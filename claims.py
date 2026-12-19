@@ -540,7 +540,8 @@ COURTESY = re.compile(
     r"ご意見(?:を)?(?:いただき)?ありがとう|ご質問(?:を)?(?:いただき)?ありがとう|ご提案(?:を)?(?:いただき)?ありがとう)",
     re.I)
 BACKGROUND = re.compile(
-    r"^\s*(?:the reviewer|reviewer \d+|you)\s+(?:\w+ly\s+)?(?:asks?|asked|requests?|requested|"
+    r"^\s*(?:the reviewer|reviewer \d+|you)\s+(?:(?:rightly|correctly|also|further|kindly|helpfully)\s+)?"
+    r"(?:asks?|asked|requests?|requested|"
     r"suggests?|suggested|notes?|noted|points? out|pointed out|mentions?|mentioned|raises?|raised|"
     r"is concerned|was concerned|comments?|commented|wonders?|wondered)\b"
     r"|^\s*(?:査読者|レビュアー|評者)[^。]{0,30}(?:指摘|質問|要望|提案)(?:され|して|いただ)", re.I)
@@ -1056,7 +1057,68 @@ def outcome(sentence):
     return bool(OUTCOME.search(sentence))
 
 
-def sentence_class(sentence, role="answer"):
+FRAME_MARKERS = {
+    "background": BACKGROUND, "decline": DECLINE, "definition": DEFINITION, "plan": PLAN,
+    "not_done": NOT_DONE, "pointer": POINTER, "prior_work": ATTRIBUTED,
+}
+
+
+def frame_class(sentence, role="answer"):
+    """The harmless frame a sentence is written in, before its content is checked (r4).
+    Returns (class, reason) or None."""
+    s = sentence.strip()
+    if role == "courtesy":
+        return "greeting", "courtesy_wording"
+    if role == "background":
+        return "background", "restates_the_reviewer"
+    if role == "decline":
+        return "decline", "declines_the_request"
+    if s.endswith(("?", "？")):
+        return "question", "interrogative"
+    if NOT_DONE.search(s) and not OUTCOME.search(re.sub(NOT_DONE, " ", s)):
+        return "not_done", "states_work_not_done"
+    if is_plan(s):
+        return "plan", "future_wording"
+    return None
+
+
+def frame_holds(sentence, cls, _depth=0):
+    """r4: a harmless class holds only when the whole sentence is positively read as that frame
+    and every other part of it, judged alone, would not wait (assertion.frame_holds)."""
+    import assertion
+    return assertion.frame_holds(sentence, cls, FRAME_MARKERS.get(cls), COURTESY, depth=_depth)
+
+
+def sentence_class(sentence, role="answer", _depth=0):
+    """(class, reason) for one answer sentence (see _sentence_class). r4: a harmless class holds
+    only when the sentence asserts nothing under it (frame_holds): "Why did our model achieve
+    perfect accuracy?" is a question in form and a claim in content. When the frame does not hold,
+    the sentence is judged on its content: needs_evidence when it reads as a report of done work,
+    otherwise unclassified (held for a person)."""
+    cls, why = _sentence_class(sentence, role)
+    if cls in HARMLESS and not frame_holds(sentence, cls, _depth):
+        # (frame did not hold) The first frame the wording suggests did not hold; another frame whose own words are
+        # present may ("再解析とは…を指します" ends like a plan and is a definition).
+        import assertion
+        for other in ("definition", "pointer", "plan", "not_done", "question"):
+            if other != cls and any(p.search(sentence) for p in assertion._frame_word_patterns(other)) \
+                    and (other != "question" or sentence.strip().endswith(("?", "？"))) \
+                    and frame_holds(sentence, other, _depth):
+                return other, {"definition": "defines_a_term", "pointer": "points_to_the_paper",
+                               "plan": "future_wording", "not_done": "states_work_not_done",
+                               "question": "interrogative"}[other]
+        body = sentence.strip().rstrip("?？") + "."
+        if cls != "question" and _content_screen(body) == "completion":
+            return "needs_evidence", "frame_carries_a_claim"
+        return "unclassified", "frame_carries_a_claim"
+    return cls, why
+
+
+HARMLESS = frozenset({"greeting", "background", "decline", "question", "plan", "not_done", "prior_work",
+                      "definition", "pointer"})
+
+
+def _sentence_class(sentence, role="answer"):
     """(class, reason) for one answer sentence, for the per-sentence record (r2, re-audit I-14).
 
     Classes: greeting, background, decline, question, plan, not_done, prior_work, definition,
@@ -1092,10 +1154,24 @@ def sentence_class(sentence, role="answer"):
 def screen(sentence):
     """Fallback class of one answer sentence: None (nothing to send to a person), "completion"
     (reads as a report of done work or an observed result), or "claim" (an assertion about
-    results that is neither). Comparisons need the evidence and are screened by the caller."""
+    results that is neither). Comparisons need the evidence and are screened by the caller.
+
+    r4: a question or a plan is exempt only when it asserts nothing under its frame."""
     s = sentence.strip()
-    if not s or s.endswith(("?", "？")) or is_plan(s):
+    if not s:
         return None
+    frame = "question" if s.endswith(("?", "？")) else "plan" if is_plan(s) else None
+    if frame:
+        if frame_holds(s, frame):
+            return None
+        s = s.rstrip("?？") + "."
+        kind = _content_screen(s)
+        # A question presupposes; it does not report done work. It waits for a person.
+        return "claim" if frame == "question" and kind else kind
+    return _content_screen(s)
+
+
+def _content_screen(s):
     found = cues(s)
     if ATTRIBUTED.search(s) and not FIRST_PERSON.search(s):
         return None  # a statement about cited prior work; anonymity and citations are checked elsewhere

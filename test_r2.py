@@ -13,6 +13,7 @@ import attestation as att
 import claims
 import confirmation_gates
 import ledger
+import testkit_r4
 import review
 from test_v22_p1a import Case
 
@@ -58,7 +59,7 @@ class Exported(Case):
         decisions = json.loads(review.read(self.run/ledger.FILE))
         entry = decisions["items"][hold_id]
         entry.update(decision=decision, reason=reason)
-        entry.setdefault("fields", {}).update(fields)
+        entry.setdefault("fields", {}).update(testkit_r4.with_record(self.run, decision, fields))
         self.put(ledger.FILE, decisions)
 
 
@@ -269,7 +270,10 @@ class I14Sentences(Exported):
     OUTCOMES = ["Swapping the tokenizer left the ordering untouched.", "Results did not move after reseeding.",
                 "A second annotator found the same labels.", "再集計しても順位は入れ替わらなかった。",
                 "フィルタを外しても差は出なかった。", "re-annotation でも ranking は変わらなかった。"]
-    NORMAL = [("We will report the tokenizer comparison in the revision.", "plan"),
+    # r4 (fix 7): "the tokenizer comparison" is two words that the comment ("Example question.") does
+    # not ask for. No ending fixes a part of speech ("the sensors malfunction"), so the object is not
+    # confirmed as a noun phrase and the sentence waits for a person (it was "plan" before).
+    NORMAL = [("We will report the tokenizer comparison in the revision.", "unclassified"),
               ("We have not yet removed the filter.", "not_done"),
               ("The threshold is defined as the median score.", "definition"),
               ("The details are in Section 3.", "pointer"),
@@ -348,6 +352,9 @@ class SignedRoute(Exported):
         record = json.loads((folder/att.RECORD22).read_text(encoding="utf-8"))
         for item in record["issues"].values():
             item.update(approved=True, reason="Each answer matches its comment")
+        # r4: the record also lists execution and result claims; the reviewer checks each one.
+        for item in record["completions"].values():
+            item.update(checked=True, reason="Sentence compared with the run record shown")
         (folder/att.RECORD22).write_bytes(att._json(record))
         att.sign22(folder, self.keys.private, self.keys.password)
         for name in (att.RECORD22, att.SIG22):
@@ -360,7 +367,7 @@ class SignedRoute(Exported):
         report = self.report(self.keys)
         record = dict(format=att.FORMAT22, **att.binding(report))
         record["issues"] = {k: {"approved": True, "reason": "Approved"} for k in ("R1.Q1", "AC.1")}
-        record["sources"], record["claims"] = {}, {}
+        record["sources"], record["claims"], record["completions"] = {}, {}, {}
         data = att._json(record)
         key = ser.load_pem_private_key(self.keys.private.read_bytes(), password=self.keys.password)
         (self.run/att.RECORD22).write_bytes(data)

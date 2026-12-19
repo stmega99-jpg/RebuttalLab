@@ -335,6 +335,51 @@ def analyze(plan):
     return report
 
 
+ALPHA_LOG10 = math.log10(.05)
+INTERVAL_SCOPE = ("The confidence interval of each comparison is not adjusted for multiple comparisons; "
+                  "only the p-value is (Holm).")
+
+
+def interval_state(row):
+    """(adjusted p below 0.05, interval excludes 0) for a row that has an adjusted p-value."""
+    low, high = row["difference_ci95_paired"] if "pairs" in row else row["difference_ci95_newcombe"]
+    return row["log10_p_holm"] < ALPHA_LOG10, bool(low > 0 or high < 0)
+
+
+def interval_differs(row):
+    """True when the Holm-adjusted p-value and the unadjusted 95% interval point different ways.
+
+    r4 (SG-3). The interval answers "what difference is plausible for this comparison alone"; the
+    adjusted p-value answers "is it surprising given all planned comparisons". They can differ for
+    valid reasons (more than one planned comparison, or two different methods), so this is a note
+    for the reader, never an error. Paired rows already report this as `methods_disagree`."""
+    if "log10_p_holm" not in row or row.get("methods_disagree"):
+        return False
+    below, excludes = interval_state(row)
+    return below != excludes
+
+
+def interval_notes(report):
+    """Plain sentences for a reader about the unadjusted intervals of an analyzed family.
+
+    Empty when inference was withheld. The first sentence is given once when more than one
+    comparison was planned; a sentence per row is given when the two results differ. analyze()'s
+    own output is unchanged, so stored results from earlier versions still replay."""
+    if report.get("inference") == "withheld":
+        return []
+    notes = []
+    if report["planned_count"] > 1:
+        notes.append(INTERVAL_SCOPE)
+    for row in report["comparisons"]:
+        if interval_differs(row):
+            below, _ = interval_state(row)
+            notes.append(
+                f"Comparison {row['id']}: the adjusted p is {'below' if below else 'not below'} 0.05 while the "
+                f"unadjusted interval {'includes' if below else 'excludes'} 0. The two answer different "
+                "questions; treat any claim of direction with caution.")
+    return notes
+
+
 def unique_keys(pairs):
     data = dict(pairs)
     if len(data) != len(pairs):
@@ -359,7 +404,10 @@ def main():
         if args.family_plan:
             plan = assemble_family(load(args.family_plan.read_bytes()),
                                    [plan]+[load(path.read_bytes()) for path in args.include])
-        print(json.dumps(analyze(plan), ensure_ascii=True, allow_nan=False, indent=2))
+        report = analyze(plan)
+        print(json.dumps(report, ensure_ascii=True, allow_nan=False, indent=2))
+        for note in interval_notes(report):
+            print("NOTE: " + note, file=sys.stderr)
     except (OSError, UnicodeError, json.JSONDecodeError, RecursionError):
         parser.error("Cannot read UTF-8 JSON input.")
     except ImportError:

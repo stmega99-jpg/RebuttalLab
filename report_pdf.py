@@ -129,9 +129,17 @@ def write(folder, draft, evidence, report):
         for paragraph in body.split("\n\n"):
             p.block(paragraph,12,INK,"Helvetica",13)
     p.heading("確認状況")
-    statuses={"absent":"独立確認の記録なし","legacy":"旧方式の判定票あり（v2.2 の判定には使わない）",
-              "attested":"v2.2 の署名付き確認票を検証済み"}
-    p.block(statuses.get(report["independent"],"独立確認は未確認"))
+    import verdict
+    for line in verdict.signature_lines(report):  # r4 (SG-7): the v2.2 signature state, not the v2.1 file
+        p.block(line, 10, AMBER if not line.startswith("[検証成功]") else INK)
+    assurance = report.get("assurance")
+    if assurance:
+        p.block("保証の範囲（" + {"independent": "独立確認", "self": "自己確認のみ", "legacy": "自己確認のみ"}.get(
+            assurance["kind"], "自己確認のみ") + "）", 10, TEAL, "Strong", 4)
+        for line in assurance["covered"]:
+            p.block("確認した: " + line, 9, INK, "Japanese", 2)
+        for line in assurance["not_covered"]:
+            p.block("確認していない: " + line, 9, AMBER, "Japanese", 2)
     axes=report.get("axes",{})
     p.block("　".join(f"{a}:{axes[a]['status']}" for a in axes),8,MUTED)
     if report["coverage"]:

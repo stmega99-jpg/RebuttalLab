@@ -20,6 +20,7 @@ from pathlib import Path
 from unittest import mock
 
 import attestation as att
+import execution_record
 import ledger
 import review
 import study
@@ -104,6 +105,12 @@ class Flow(Case):
         self.assertEqual((entry["decision"], entry["reason"], entry["fields"]["stage"]), ("", "", ""))
         entry.update(decision="supported", reason="Opened out.json of run-7 and compared it")
         entry["fields"]["stage"] = "result"
+        # r4: an execution or result claim must name a registered run. The person registers the
+        # files of run-7 (synthetic here); the log's own fields above are unchanged.
+        (self.run/"data.csv").write_text("synthetic input\n", encoding="utf-8")
+        (self.run/"out.json").write_text("{}\n", encoding="utf-8")
+        record = execution_record.register(self.run, "run-7", "python 3.13", ["out.json"], ["data.csv"])
+        entry["fields"]["record_sha256"] = record["record_sha256"]
         self.put(ledger.FILE, decisions)
 
     def sign(self, packet):
@@ -113,6 +120,8 @@ class Flow(Case):
         claims = {c["claim_id"]: c for c in json.loads((packet/"claims.json").read_text(encoding="utf-8"))}
         for item in record["issues"].values():
             item.update(approved=True, reason="Each answer matches its comment")
+        for item in record["completions"].values():  # r4: execution and result claims
+            item.update(checked=True, reason="Sentence compared with the run record shown")
         for item in record["sources"].values():
             item.update(checked=True, reason="Table 1 compared")
         for cid, item in record["claims"].items():
@@ -247,7 +256,8 @@ class Flow(Case):
         # Files that leave the person: the submission and the packet the reviewer receives.
         shared = [p for p in created if p.split("/", 1)[0] in ("submit", "packet")]
         self.assertEqual(sorted(shared), ["packet/attestation.json", "packet/attestation.sig", "packet/bundle.json",
-                                          "packet/claims.json", "packet/response.md", "packet/sources.json",
+                                          "packet/claims.json", "packet/completions.json",  # r4
+                                          "packet/response.md", "packet/sources.json",
                                           "submit/response.md"])
         secret_key = (self.keys/att.PRIVATE).read_bytes()
         for rel in created:

@@ -510,13 +510,15 @@ def audit(run,record):
 def main():
     import review
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=["plan","ingest","fetch","trace","budget"])
+    parser.add_argument("action",choices=["plan","ingest","fetch","trace","budget","show"])
     parser.add_argument("run",type=Path)
     parser.add_argument("--line",type=int)
     parser.add_argument("--limit",type=int,default=5)
     parser.add_argument("--purpose",choices=PURPOSES)
     parser.add_argument("--budget",type=int,default=0)
     parser.add_argument("--approve")
+    parser.add_argument("--snippet",action="store_true",
+                        help="show: also show each snippet (sanitized, as untrusted data)")
     parser.add_argument("--registry",type=Path,help="outside record of the case budget "
                         "(default: the study registry folder)")
     parser.add_argument("--no-registry",action="store_true")
@@ -534,6 +536,15 @@ def main():
                 return 0
             print(json.dumps(budget_state(args.run,registry)))
             return 0
+        if args.action=="show":
+            # r4: the only command that prints text written by others. It prints sanitized,
+            # truncated JSON marked as untrusted, and changes nothing.
+            import untrusted
+            guard(args.line is not None,"missing_line_or_purpose")
+            _,key,path=prepare(args.run,args.line,args.limit)
+            record=load(path,key,args.limit)
+            print(json.dumps(untrusted.view(record["result"]["data"],args.snippet)))
+            return 0
         guard(args.line is not None and args.purpose is not None,"missing_line_or_purpose")
         run,line,limit=args.run,args.line,args.limit
         _,key,path=prepare(run,line,limit)
@@ -550,9 +561,13 @@ def main():
         elif args.action=="fetch":
             fetch(run,line,limit,args.approve,args.budget,registry)
         link,record=trace(run,line,limit,args.purpose)
+        # r4: metadata only. No title, snippet, URL or cache path is printed; `show` prints
+        # sanitized fields on request. untrusted_flags counts papers whose text matched a pattern.
+        import untrusted
         print(json.dumps(dict(link=link,papers=len(record["result"]["data"]),
-                        has_more=record["result"]["has_more"],cache="scholar/"+path.name,
-                        method=record["method"],credits_used=record["credits_used"])))
+                        has_more=record["result"]["has_more"],cache_id=key[:16],
+                        method=record["method"],credits_used=record["credits_used"],
+                        untrusted_flags=untrusted.flagged_count(record["result"]["data"]))))
         return 0
     except (Problem,review.Invalid) as exc:
         print(json.dumps({"errors":[str(exc)]}))

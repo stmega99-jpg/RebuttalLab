@@ -9,6 +9,7 @@ import unittest
 import claims
 import confirmation_gates
 import ledger
+import testkit_r4
 import review
 from test_v22_p1a import Case
 
@@ -122,7 +123,7 @@ class ComparisonReading(Case):
         decisions = json.loads(review.read(self.run/ledger.FILE))
         entry = decisions["items"][hold_id]
         entry.update(decision=decision, reason=reason)
-        entry.setdefault("fields", {}).update(fields)
+        entry.setdefault("fields", {}).update(testkit_r4.with_record(self.run, decision, fields))
         self.put(ledger.FILE, decisions)
 
     def test_unparsed_comparison_waits_for_a_person(self):
@@ -227,7 +228,10 @@ class Screen(unittest.TestCase):
         self.assertEqual(claims.screen("The requested robustness check is complete."), "completion")
         self.assertEqual(claims.screen("全条件で改善を認めた。"), "completion")
         self.assertEqual(claims.screen("The method is robust to noise."), "claim")
-        self.assertIsNone(claims.screen("Does the gain persist?"))
+        # r4: a question that presupposes a result ("the gain") and is not addressed to the reviewer is
+        # no longer exempt from screening; it waits for a person ("claim"), not for a run record.
+        self.assertEqual(claims.screen("Does the gain persist?"), "claim")
+        self.assertIsNone(claims.screen("Does the reviewer prefer a paired test?"))
         self.assertIsNone(claims.screen("Example answer."))
         # Cited prior work is not screened (the v2.2 completion rule may still hold some forms).
         self.assertIsNone(claims.screen("先行研究では一貫した改善が報告されている。"))

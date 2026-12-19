@@ -42,6 +42,14 @@ Use a separate folder under `runs/` for each case. Case folders are private and 
 
 The verdict is one of `blocked`, `draft_only` or `submission_ready`. Other export modes: `export --draft` writes a private draft to `drafts/`, and `export --internal` with `--evidence`, `--diff` or `--pdf` writes internal files to `internal/`.
 
+### Claims that you ran something (r4 Phase 1)
+
+A sentence that reports finished work ("we ran the ablation") waits for a decision. From r4 a `supported` decision for an execution or result claim must name a **registered run**: `python execution_record.py register CASE --id run-1 --version "code v1.2" --input in.csv --output out.csv` stores SHA-256 digests of files inside the case folder (no contents, no absolute paths; use forward slashes) in an append-only `run-records.json`. The decision's inputs, outputs and version must match the record, and if a registered file later changes or disappears the decision stops applying. Entries such as `x`, `n/a` or `same` are never accepted. A claim backed only by your own written substitute basis and scope needs an independent check before `submission_ready`.
+
+**What this proves and what it does not.** It shows that the named files existed, had these digests and still have them. It does **not** show that the experiment was run as described: anyone who can edit the case folder can register a record. A self-confirmed `submission_ready` is not an independent check; the `assurance` field of `check` and the internal PDF list what was and was not covered. When an independent reviewer signs (SIGNING.md), the packet now also shows each execution or result claim next to its run record, and the signature covers it.
+
+Text that comes from outside (Scholar results, abstracts) is treated as untrusted data: `scholar.py` prints metadata only, `scholar.py show` prints sanitized, marked fields on request, and no scholar command can read or write an approval ([SCHOLAR.md](SCHOLAR.md)). Details and limits: [R4.md](R4.md).
+
 ### Sentences the rules cannot classify (r3.1)
 
 By default (`claim_screening: all` in `policy.json`), every sentence of an answer that the rules cannot classify goes to the confirmation table and waits for a person. For each one, record `not_a_claim` with a kind (`method`, `data_or_material`, `scope_or_limitation`, `logistics`, `courtesy`, `other_statement`) and a reason, `existing_content` with its location in the paper, or `supported` with the basis. A sentence containing a result word (such as "robust" or "improved") cannot be cleared as `not_a_claim`. A decision is tied to the review text, the answer, the evidence, the manuscript and the rule version, and expires when the sentence changes. The older `cues` mode is kept for comparison only; it adds the `claim_screening_partial` warning and never reaches `submission_ready`. Details are in [R31.md](R31.md).

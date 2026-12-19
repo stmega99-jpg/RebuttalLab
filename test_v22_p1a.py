@@ -14,6 +14,7 @@ from pathlib import Path
 
 import attestation as att
 import ledger
+import testkit_r4
 import metadata_check
 import review
 import scholar
@@ -129,7 +130,7 @@ class Case(unittest.TestCase):
         decisions = json.loads(review.read(self.run/ledger.FILE))
         entry = decisions["items"][hold_id]
         entry.update(decision=decision, reason=reason)
-        entry.setdefault("fields", {}).update(fields)
+        entry.setdefault("fields", {}).update(testkit_r4.with_record(self.run, decision, fields))
         self.put(ledger.FILE, decisions)
 
 

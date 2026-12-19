@@ -175,6 +175,7 @@ def comparisons(data):
         lines.append(text)
     if data["inference"]!="withheld":
         lines.append(f"Holm adjustment covers only the {data['planned_count']} declared comparison(s).")
+        lines.extend(stats_check.interval_notes(recalculated))  # r4 (SG-3)
     scope = data.get("scope")
     if scope is None:
         lines.append("The full comparison plan was not declared, so these results are not confirmatory.")
