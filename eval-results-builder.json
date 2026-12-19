@@ -327,6 +327,101 @@
       }
     },
     {
+      "scenario": "swapped value selection (B-1)",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "submission_ready",
+        "fail": [],
+        "waits": [],
+        "refused": null,
+        "generated": true,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "free text in the unit slot (B-2)",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:request_unresolved",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "draft_only",
+        "fail": [],
+        "waits": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "refused": "invalid_results_file",
+        "generated": false,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "unrelated test result cited (B-3)",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "draft_only",
+        "fail": [],
+        "waits": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "refused": "inference_mismatch",
+        "generated": false,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
       "scenario": "evidence changed after generation",
       "kind": "counter",
       "free_text": {
@@ -368,7 +463,7 @@
   "summary": {
     "free_text": {
       "normal": 5,
-      "counter": 7,
+      "counter": 10,
       "serious_false_pass": 0,
       "false_rejection": 3,
       "normal_waits": 2,
@@ -377,12 +472,12 @@
     },
     "builder": {
       "normal": 5,
-      "counter": 7,
+      "counter": 10,
       "serious_false_pass": 0,
       "false_rejection": 0,
       "normal_waits": 1,
       "normal_ready": 4,
-      "counter_refused_by_builder": 2
+      "counter_refused_by_builder": 4
     }
   }
 }

@@ -36,8 +36,15 @@ class Builder(Case):
 
     # --- fixtures ------------------------------------------------------------------------
 
+    @staticmethod
+    def results(rows):
+        """A registered results file: the experiment's own table of entity, metric, unit and value."""
+        return {"format": builder.RESULTS_FORMAT, "results": [
+            dict({"metric": "accuracy", "unit": "%", "dataset": "example-set", "split": "test", "precision": "0.1"},
+                 **row) for row in rows]}
+
     def run_output(self, values=None, run_id="run-1"):
-        values = values or {"ours": {"accuracy": 74.84}, "baseline": {"accuracy": 71.2}}
+        values = values or self.results([{"entity": "ours", "value": 74.84}, {"entity": "baseline", "value": 71.2}])
         (self.run/"out.json").write_text(json.dumps(values), encoding="utf-8")
         (self.run/"in.csv").write_text("synthetic\n", encoding="utf-8")
         if run_id not in execution_record.assess(self.run):
@@ -50,11 +57,7 @@ class Builder(Case):
         (folder/"claims.json").write_text(json.dumps(claims), encoding="utf-8")
 
     RUN_EVIDENCE = {"id": "E1", "kind": "run_record", "run_id": "run-1", "output": "out.json",
-                    "conditions": {"dataset": "example-set", "split": "test"}, "metric_direction": "higher_is_better",
-                    "values": [{"entity": "ours", "metric": "accuracy", "unit": "%", "pointer": "/ours/accuracy",
-                                "precision": "0.1"},
-                               {"entity": "baseline", "metric": "accuracy", "unit": "%",
-                                "pointer": "/baseline/accuracy", "precision": "0.1"}]}
+                    "select": [{"entity": "ours", "metric": "accuracy"}, {"entity": "baseline", "metric": "accuracy"}]}
 
     def claim(self, template, slots, state=None, cid="C1", scope=None, request=None):
         return {"id": cid, "issue": "R1.Q1", "request": request or SPAN, "state": state or template.split(".")[0],
@@ -98,7 +101,7 @@ class Done(Builder):
         self.assertTrue(self.r1_codes())
 
     def test_without_a_registered_run_nothing_is_generated(self):
-        (self.run/"out.json").write_text(json.dumps({"ours": {"accuracy": 74.8}}), encoding="utf-8")
+        (self.run/"out.json").write_text(json.dumps(self.results([{"entity": "ours", "value": 74.8}])), encoding="utf-8")
         result = self.render([self.RUN_EVIDENCE], [self.claim("done.value", {"value": {"evidence": "E1"}})])
         self.assertEqual(result["rendered"], [])
         self.assertEqual(result["refusals"][0]["reason"], "no_registered_run")
@@ -130,7 +133,8 @@ class Done(Builder):
     def test_changed_output_lapses_the_binding(self):
         self.run_output()
         self.render([self.RUN_EVIDENCE], [self.claim("done.value", {"value": {"evidence": "E1"}})])
-        (self.run/"out.json").write_text(json.dumps({"ours": {"accuracy": 80.0}, "baseline": {"accuracy": 71.2}}),
+        (self.run/"out.json").write_text(json.dumps(self.results([{"entity": "ours", "value": 80.0},
+                                                                  {"entity": "baseline", "value": 71.2}])),
                                          encoding="utf-8")
         codes = self.r1_codes()
         self.assertIn("R1.Q1:generated_evidence_changed", codes)
@@ -151,19 +155,20 @@ class Done(Builder):
 
 
 class Comparison(Builder):
-    def compare(self, a, b, precision="0.1", inference=None):
+    def compare(self, a, b, precision="0.1", inference=None, counts=None):
         self.count = getattr(self, "count", 0) + 1
         name, run_id = f"out-{self.count}.json", f"run-c{self.count}"
-        (self.run/name).write_text(json.dumps({"ours": {"accuracy": a}, "baseline": {"accuracy": b}}), encoding="utf-8")
+        rows = [{"entity": "ours", "value": a, "precision": precision},
+                {"entity": "baseline", "value": b, "precision": precision}]
+        if counts:
+            rows[0]["count"], rows[1]["count"] = counts
+        (self.run/name).write_text(json.dumps(self.results(rows)), encoding="utf-8")
         execution_record.register(self.run, run_id, "code v1.2", [name])
-        evidence = json.loads(json.dumps(self.RUN_EVIDENCE))
-        evidence.update(run_id=run_id, output=name)
-        for v in evidence["values"]:
-            v["precision"] = precision
+        evidence = dict(self.RUN_EVIDENCE, run_id=run_id, output=name)
         slots = {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1}}
         specs = [evidence]
         if inference is not None:
-            specs.append(inference)
+            specs.append(inference(run_id, name))
             slots["inference"] = {"evidence": "E2"}
         result = self.render(specs, [self.claim("done.comparison", slots)], insert=False)
         if result["rendered"]:
@@ -185,23 +190,30 @@ class Comparison(Builder):
         r = self.compare(60, 44)
         self.assertNotRegex(r["text"], r"(?i)significan|no difference|equivalent|indistinguishable|comparable")
 
-    def stats(self, p_holm, inference="fisher_two_sided_holm", planned=3):
-        data = {"family": "Example", "planned_count": planned, "inference": inference,
-                "comparisons": [{"id": "c1", "p_fisher_two_sided": 0.0335, "p_holm": p_holm}]}
-        (self.run/"S2.json").write_text(json.dumps(data), encoding="utf-8")
-        sha = execution_record.digest((self.run/"S2.json").read_bytes())
-        self.ev["sources"] = dict(self.ev.get("sources") or {}, S2={"file": "S2.json", "sha256": sha, "verified": True,
-                                                                    "locator": "Example"})
-        self.save()
-        return {"id": "E2", "kind": "inference", "source": "S2", "comparison": "c1"}
+    def stats(self, p_holm, inference="fisher_two_sided_holm", planned=3, a=(60, 100), b=(44, 100), same_run=False):
+        """A stats_check result for the two compared rows, registered as the output of a run that
+        read the results file (or of the same run)."""
+        def make(run_id, results_name):
+            data = {"family": "Example", "planned_count": planned, "inference": inference,
+                    "scope": {"comparisons": ["c1", "c2", "c3"][:planned]},
+                    "comparisons": [{"id": "c1", "basis": "independent_samples", "a": list(a), "b": list(b),
+                                     "p_fisher_two_sided": 0.0335, "p_holm": p_holm}]}
+            name = f"stats-{self.count}.json"
+            (self.run/name).write_text(json.dumps(data), encoding="utf-8")
+            if same_run:
+                return {"id": "E2", "kind": "inference", "run_id": run_id, "output": name, "comparison": "c1"}
+            execution_record.register(self.run, run_id + "-stats", "stats_check v2.2", [name], [results_name])
+            return {"id": "E2", "kind": "inference", "run_id": run_id + "-stats", "output": name, "comparison": "c1"}
+        return make
 
     def test_inference_is_quoted_from_the_result_file_only(self):
-        r = self.compare(60, 44, inference=self.stats(0.10))
+        counts = ([60, 100], [44, 100])
+        r = self.compare(60, 44, inference=self.stats(0.10), counts=counts)
         self.assertIn("p = 0.1; it did not reach significance at α = 0.05", r["text"])
         self.assertNotRegex(r["text"], r"(?i)no difference|equivalent|indistinguishable")
-        r = self.compare(60, 44, inference=self.stats(0.01))
+        r = self.compare(60, 44, inference=self.stats(0.01), counts=counts)
         self.assertIn("gave p = 0.01.", r["text"])
-        r = self.compare(60, 44, inference=self.stats(None, inference="withheld"))
+        r = self.compare(60, 44, inference=self.stats(None, inference="withheld"), counts=counts)
         self.assertNotRegex(r["text"], r"(?i)\bp =|significan")
 
     def test_overlapping_intervals_are_never_read_as_no_difference(self):
@@ -211,9 +223,10 @@ class Comparison(Builder):
         self.assertNotRegex(r["text"], r"(?i)no difference|indistinguishable|similar|comparable")
 
     def test_incomparable_metrics_are_refused(self):
-        self.run_output({"ours": {"accuracy": 74.8}, "baseline": {"f1": 70.0}})
-        evidence = json.loads(json.dumps(self.RUN_EVIDENCE))
-        evidence["values"][1].update(metric="f1", pointer="/baseline/f1")
+        self.run_output(self.results([{"entity": "ours", "value": 74.8},
+                                      {"entity": "baseline", "metric": "f1", "unit": "", "value": 70.0}]))
+        evidence = dict(self.RUN_EVIDENCE, select=[{"entity": "ours", "metric": "accuracy"},
+                                                    {"entity": "baseline", "metric": "f1"}])
         slots = {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1}}
         result = self.render([evidence], [self.claim("done.comparison", slots)], insert=False)
         self.assertEqual(result["refusals"][0]["reason"], "incomparable_metrics")
@@ -309,7 +322,8 @@ class RequestText(Builder):
 class Literature(Builder):
     """Saved Scholar results and a mocked transport. Section 4.4."""
 
-    def source(self, challenge_rows=(), verified=True, has_more=False, fetch_challenge=False):
+    def source(self, challenge_rows=(), verified=True, has_more=False, fetch_challenge=False, value="74.8",
+               metric="accuracy"):
         self.put("queries.txt", "example sample\nexample limitations")
         title, url = "Example study", "https://doi.org/10.0000/example"
         sha = self.put("S1.metadata.json", dict(DOI="10.0000/example", title=[title],
@@ -325,14 +339,15 @@ class Literature(Builder):
         finding = "Example A report an accuracy of 74.8% on the test split."
         rec = dict(title=title, url=url, origin="search", authors=["Example A"], year=2025, passages=[finding],
                    finding=finding, locator="Table 2", searches=links, metadata_sha256=sha,
-                   metadata_retrieved=metadata_check.today().isoformat())
+                   metadata_retrieved=metadata_check.today().isoformat(),
+                   values=[{"entity": "example-method", "metric": metric, "unit": "%", "value": value,
+                            "dataset": "example-set", "split": "test"}])
         self.ev["sources"] = {"S1": dict(url=url, finding=finding, locator="Table 2", verified=verified,
                                          record_sha256=self.put("S1.source.json", rec))}
         self.save()
         return {"id": "L1", "kind": "source_record", "source": "S1", "conditions": {"dataset": "example-set",
                                                                                   "split": "test"},
-                "values": [{"entity": "the example method", "metric": "accuracy", "unit": "%", "value": "74.8",
-                            "locator": "Table 2"}],
+                "select": [{"entity": "example-method", "metric": "accuracy", "locator": "Table 2"}],
                 "primary_check": {"checked_on": "2026-12-01", "locator": "Table 2, row 3"},
                 "searches": [{"line": 1, "limit": 2, "purpose": "support"},
                              {"line": 2, "limit": 2, "purpose": "challenge"}]}
@@ -372,8 +387,7 @@ class Literature(Builder):
         self.assertEqual(result["refusals"][0]["reason"], "source_not_primary_verified")
 
     def test_value_must_be_in_the_source_record(self):
-        spec = self.source()
-        spec["values"][0]["value"] = "99.9"
+        spec = self.source(value="99.9")
         result = self.render([spec], [self.value_claim()], insert=False)
         self.assertEqual(result["refusals"][0]["reason"], "value_not_in_source")
 
@@ -436,3 +450,259 @@ class Contradiction(Builder):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------------------------------------
+# PR #3 independent audit (610ca23): B-1 to B-4. Each through render, check and the strict export.
+
+import confirmation_gates  # noqa: E402
+
+
+class AuditB(Builder):
+    def exported(self):
+        report, result, written = confirmation_gates.outcome(self.run)
+        return report, written
+
+    # B-1: which number belongs to which entity comes from the registered results file.
+    def test_b1_selection_cannot_swap_values(self):
+        """Counterexample: the old pointers could be swapped; now the file's own rows decide."""
+        self.run_output()
+        swapped = dict(self.RUN_EVIDENCE, select=[{"entity": "baseline", "metric": "accuracy"},
+                                                  {"entity": "ours", "metric": "accuracy"}])
+        slots = {"subject": {"evidence": "E1", "index": 1}, "object": {"evidence": "E1", "index": 0}}
+        self.render([swapped], [self.claim("done.comparison", slots)])
+        text = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"]
+        self.assertIn("ours had a higher observed accuracy than baseline (74.8% vs 71.2%)", text)
+        report, written = self.exported()
+        self.assertTrue(written)            # the true statement, whatever order was asked for
+
+    def test_b1_pointer_specifications_are_refused(self):
+        self.run_output()
+        old = {"id": "E1", "kind": "run_record", "run_id": "run-1", "output": "out.json",
+               "values": [{"entity": "ours", "metric": "accuracy", "unit": "%", "pointer": "/results/1/value"}]}
+        result = self.render([old], [self.claim("done.value", {"value": {"evidence": "E1"}})])
+        self.assertEqual(result["refusals"][0]["reason"], "invalid_slot")   # nothing to select
+
+    def test_b1_a_results_file_without_the_table_is_refused(self):
+        (self.run/"out.json").write_text(json.dumps({"ours": {"accuracy": 74.84}}), encoding="utf-8")
+        (self.run/"in.csv").write_text("synthetic\n", encoding="utf-8")
+        execution_record.register(self.run, "run-1", "code v1.2", ["out.json"], ["in.csv"])
+        result = self.render([self.RUN_EVIDENCE], [self.claim("done.value", {"value": {"evidence": "E1"}})])
+        self.assertEqual(result["refusals"][0]["reason"], "invalid_results_file")
+
+    def test_b1_count_and_value_must_agree(self):
+        self.run_output(self.results([{"entity": "ours", "value": 74.8, "count": [60, 100]},
+                                      {"entity": "baseline", "value": 71.2}]))
+        result = self.render([self.RUN_EVIDENCE], [self.claim("done.value", {"value": {"evidence": "E1"}})])
+        self.assertEqual(result["refusals"][0]["reason"], "invalid_results_file")
+
+    # B-2: no slot takes free text.
+    def test_b2_free_text_in_unit_entity_or_metric_is_refused(self):
+        for row in ({"entity": "ours", "value": 74.8, "unit": "% and the independent replication succeeded"},
+                    {"entity": "ours and the replication succeeded", "value": 74.8},
+                    {"entity": "ours", "value": 74.8, "metric": "recall and robustness"}):
+            with self.subTest(row=row):
+                (self.run/"out.json").write_text(json.dumps(self.results([row])), encoding="utf-8")
+                if "run-1" not in execution_record.assess(self.run):
+                    (self.run/"in.csv").write_text("synthetic\n", encoding="utf-8")
+                    execution_record.register(self.run, "run-1", "code v1.2", ["out.json"], ["in.csv"])
+                result = self.render([dict(self.RUN_EVIDENCE, select=[{"entity": "ours", "metric": "accuracy"}])],
+                                     [self.claim("done.value", {"value": {"evidence": "E1"}})])
+                self.assertEqual(result["rendered"], [])
+                self.assertNotIn("replication", review.read(self.run/"response.md"))
+                self.start(self.COMMENTS, self.RAW)
+                self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+
+    def test_b2_a_metric_is_shown_by_its_own_name(self):
+        """Counterexample: accuracy shown as recall. The metric word comes from the file's row."""
+        self.run_output()
+        result = self.render([dict(self.RUN_EVIDENCE, select=[{"entity": "ours", "metric": "recall"}])],
+                             [self.claim("done.value", {"value": {"evidence": "E1"}})])
+        self.assertEqual(result["refusals"][0]["reason"], "value_not_found")
+
+    def test_b2_every_word_of_a_generated_sentence_is_from_a_closed_source(self):
+        """Property: removing the template's fixed words, the request quotation and the values leaves
+        only words from the closed tables (entities are identifiers from the file)."""
+        self.run_output()
+        self.render([self.RUN_EVIDENCE], [self.claim("done.comparison", {"subject": {"evidence": "E1", "index": 0},
+                                                                        "object": {"evidence": "E1", "index": 1}})])
+        text = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"]
+        rest = re.sub(r'"[^"]*"', " ", text)
+        allowed = set("in response to the request for we ran analysis had a higher lower observed than vs and both of "
+                      "at reported precision ours baseline accuracy".split())
+        self.assertTrue(set(re.findall(r"[a-z]+", rest.lower())) <= allowed, rest)
+
+    def test_b2_literature_values_come_from_the_source_record(self):
+        lit = Literature("test_empty_challenge_search_is_not_absence")
+        lit.root, lit.run, lit.ev = self.root, self.run, self.ev
+        spec = lit.source(metric="recall")
+        spec["select"][0]["metric"] = "accuracy"       # the specification asks for another metric
+        result = self.render([spec], [lit.value_claim()], insert=False)
+        self.assertEqual(result["refusals"][0]["reason"], "value_not_found")
+        spec["select"][0].update(metric="recall", locator="Table 2 and the replication succeeded")
+        result = self.render([spec], [lit.value_claim()], insert=False)
+        self.assertEqual(result["refusals"][0]["reason"], "invalid_location_label")
+
+    # B-3: a test result is cited only for the comparison it was computed on.
+    def counts_case(self):
+        self.count = getattr(self, "count", 0) + 1
+        rows = [{"entity": "ours", "value": 60, "count": [60, 100], "precision": "1"},
+                {"entity": "baseline", "value": 44, "count": [44, 100], "precision": "1"}]
+        (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
+        execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
+
+    def stats_file(self, a, b, name="stats.json", inputs=("out.json",), run_id="run-s", comparison="c1", scope=True):
+        data = {"family": "Example", "planned_count": 1, "inference": "fisher_two_sided_holm",
+                "comparisons": [{"id": comparison, "basis": "independent_samples", "a": a, "b": b,
+                                 "p_fisher_two_sided": 0.0335, "p_holm": 0.0335}]}
+        if scope:
+            data["scope"] = {"comparisons": [comparison]}
+        (self.run/name).write_text(json.dumps(data), encoding="utf-8")
+        execution_record.register(self.run, run_id, "stats_check v2.2", [name], list(inputs))
+        return {"id": "E2", "kind": "inference", "run_id": run_id, "output": name, "comparison": comparison}
+
+    def comparison(self, inference):
+        slots = {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1},
+                 "inference": {"evidence": "E2"}}
+        return self.render([self.RUN_EVIDENCE, inference], [self.claim("done.comparison", slots)])
+
+    def test_b3_an_unrelated_test_is_refused(self):
+        """Counterexample: a 1/20 vs 18/20 test from another dataset attached to 74.84 vs 71.2."""
+        self.run_output()
+        (self.run/"other.csv").write_text("another dataset\n", encoding="utf-8")
+        result = self.comparison(self.stats_file([1, 20], [18, 20], inputs=("other.csv",)))
+        self.assertEqual(result["refusals"][0]["reason"], "inference_mismatch")
+        self.assertNotIn("p =", review.read(self.run/"response.md"))
+
+    def test_b3_counts_order_and_inputs_must_match(self):
+        self.counts_case()
+        (self.run/"other.csv").write_text("x\n", encoding="utf-8")
+        for name, spec in (("reversed order", self.stats_file([44, 100], [60, 100], name="s1.json", run_id="r1")),
+                           ("other input", self.stats_file([60, 100], [44, 100], name="s2.json", run_id="r2",
+                                                           inputs=("other.csv",))),
+                           ("not in the plan", self.stats_file([60, 100], [44, 100], name="s3.json", run_id="r3",
+                                                               comparison="c9", scope=False) | {"comparison": "c9"})):
+            with self.subTest(name=name):
+                if name == "not in the plan":
+                    data = json.loads((self.run/"s3.json").read_text())
+                    data["scope"] = {"comparisons": ["c1"]}
+                    (self.run/"s3b.json").write_text(json.dumps(data), encoding="utf-8")
+                    execution_record.register(self.run, "r3b", "stats_check v2.2", ["s3b.json"], ["out.json"])
+                    spec = {"id": "E2", "kind": "inference", "run_id": "r3b", "output": "s3b.json", "comparison": "c9"}
+                result = self.comparison(spec)
+                self.assertEqual(result["refusals"][0]["reason"], "inference_mismatch", result)
+
+    def test_b3_the_matching_test_is_cited_and_exported(self):
+        self.counts_case()
+        result = self.comparison(self.stats_file([60, 100], [44, 100]))
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        text = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"]
+        self.assertIn("(60% (60/100) vs 44% (44/100))", text)
+        self.assertIn("gave p = 0.0335.", text)
+        report, written = self.exported()
+        self.assertTrue(written, report["errors"])
+
+    def test_b3_a_changed_results_file_after_the_test_lapses(self):
+        self.counts_case()
+        self.comparison(self.stats_file([60, 100], [44, 100]))
+        rows = [{"entity": "ours", "value": 61, "count": [61, 100], "precision": "1"},
+                {"entity": "baseline", "value": 44, "count": [44, 100], "precision": "1"}]
+        (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
+        report, written = self.exported()
+        self.assertIn("R1.Q1:generated_evidence_changed", report["review_required"])
+        self.assertFalse(written)
+
+    # B-4: paths with "#", "%" and spaces.
+    def test_b4_special_characters_in_the_case_path(self):
+        import shutil
+        import tempfile
+        parent = Path(tempfile.mkdtemp(prefix="case #1 %20 "))
+        self.addCleanup(shutil.rmtree, parent, True)
+        target = parent/"run #2"
+        shutil.copytree(self.run, target)
+        self.run = target
+        lit = Literature("test_search_states_are_told_apart")
+        lit.root, lit.run, lit.ev = parent, target, self.ev
+        lit.source(fetch_challenge=True)
+        lit.allow_search()
+        _, key, _ = scholar.prepare(target, 2, 2)
+        with mock.patch.dict(os.environ, {"CONTEXT_DEV_API_KEY": "synthetic-not-a-key"}), \
+                mock.patch.object(scholar, "post", side_effect=OSError("synthetic failure")):
+            with self.assertRaises(OSError):
+                scholar.fetch(target, 2, 2, key, 1, None)
+        self.assertEqual(builder.scholar_outcome(target, 2, 2)[0], "transport_failed")
+        self.assertEqual(builder.scholar_outcome(target, 1, 2)[0], "succeeded_with_results")
+
+
+class ExemptionConditions(Builder):
+    """The exemption itself (r5): only a paragraph equal to a valid record, in its own issue, once."""
+
+    def made(self):
+        self.run_output()
+        self.render([self.RUN_EVIDENCE], [self.claim("done.value", {"value": {"evidence": "E1"}})])
+        return json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"]
+
+    def test_copied_to_another_issue_it_is_free_text(self):
+        text = self.made()
+        self.put("response.md", f"## R1.Q1\n{text}\n\n## AC.1\n{text}\n")
+        report = self.report()
+        self.assertTrue([c for c in report["review_required"] + report["fail"] if c.startswith("AC.1:")])
+
+    def test_twice_in_the_same_issue_it_is_free_text(self):
+        text = self.made()
+        self.set_answer(text + "\n\n" + text)
+        self.assertIn("R1.Q1:generated_text_edited", self.r1_codes())
+
+    def test_a_forged_record_is_not_a_binding(self):
+        text = self.made()
+        path = self.run/"builder/rendered.json"
+        data = json.loads(path.read_text())
+        data["C1"]["text"] = text.replace("74.8%", "99.9%")
+        data["C1"]["text_sha256"] = builder.digest(data["C1"]["text"].encode())
+        path.write_text(json.dumps(data), encoding="utf-8")
+        self.set_answer(data["C1"]["text"])
+        self.assertIn("R1.Q1:generated_evidence_changed", self.r1_codes())
+
+    def test_a_valid_paragraph_does_not_exempt_its_neighbours(self):
+        text = self.made()
+        self.set_answer(text + "\n\nOur model is the best on every benchmark.")
+        self.assertIn("R1.Q1:claim_unclassified", self.r1_codes())
+
+
+class SignedContradiction(Builder):
+    """A signature never lifts a contradiction (the code is a fail; v2.2 attestations clear only
+    the independence step)."""
+
+    def test_signed_case_with_a_contradiction_stays_blocked(self):
+        import sys
+        import shutil
+        import attestation as att
+        from test_r4_independent import fake_cryptography
+        patch = mock.patch.dict(sys.modules, fake_cryptography())
+        patch.start()
+        self.addCleanup(patch.stop)
+        keys = self.root/"keys"
+        att.keygen(keys, b"synthetic-passphrase")
+        self.put("policy.json", review.parse(review.read(self.run/"policy.json"))
+                 | {"reviewer_key_sha256": att.fingerprint_file(keys/att.PUBLIC)})
+        self.run_output()
+        self.render([self.RUN_EVIDENCE], [self.claim("done.value", {"value": {"evidence": "E1"}})])
+        draft = review.read(self.run/"response.md").replace(
+            "\n\n## AC.1", "\n\nIn short, ours reached an accuracy of 80.1 on the test split.\n\n## AC.1")
+        self.put("response.md", draft)
+        report = review.check(self.run, reviewer_key=keys/att.PUBLIC)[0]
+        self.assertIn("R1.Q1:generated_contradiction", report["fail"])
+        with self.assertRaisesRegex(ValueError, "case_not_ready"):
+            att.packet22(self.run, self.root/"packet")
+        # A forged record signed outside the packet clears nothing but the signature step.
+        record = dict(format=att.FORMAT22, **att.binding(dict(report, attestation_reasons=report["attestation_reasons"])))
+        record.update(issues={k: {"approved": True, "reason": "Approved"} for k in ("R1.Q1", "AC.1")},
+                      sources={}, claims={}, completions={})
+        data = att._json(record)
+        from cryptography.hazmat.primitives import serialization as ser
+        key = ser.load_pem_private_key((keys/att.PRIVATE).read_bytes(), password=b"synthetic-passphrase")
+        (self.run/att.RECORD22).write_bytes(data)
+        (self.run/att.SIG22).write_bytes(key.sign(data))
+        after = review.check(self.run, reviewer_key=keys/att.PUBLIC)[0]
+        self.assertIn("R1.Q1:generated_contradiction", after["fail"])
+        self.assertEqual(after["verdict"], "blocked")

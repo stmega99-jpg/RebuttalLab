@@ -25,12 +25,14 @@ import scholar
 REQUEST = "Please report the accuracy of the proposed model on the test split."
 SPAN = [0, len(REQUEST) - 1]
 SCOPE = {"dataset": "example-set", "split": "test"}
-RUN_EVIDENCE = {"id": "E1", "kind": "run_record", "run_id": "run-1", "output": "out.json", "conditions": SCOPE,
-                "metric_direction": "higher_is_better",
-                "values": [{"entity": "ours", "metric": "accuracy", "unit": "%", "pointer": "/ours/accuracy",
-                            "precision": "0.1"},
-                           {"entity": "baseline", "metric": "accuracy", "unit": "%", "pointer": "/baseline/accuracy",
-                            "precision": "0.1"}]}
+RUN_EVIDENCE = {"id": "E1", "kind": "run_record", "run_id": "run-1", "output": "out.json",
+                "select": [{"entity": "ours", "metric": "accuracy"}, {"entity": "baseline", "metric": "accuracy"}]}
+
+
+def results(ours, baseline):
+    return json.dumps({"format": builder.RESULTS_FORMAT, "results": [
+        {"entity": e, "metric": "accuracy", "unit": "%", "value": v, "precision": "0.1", **SCOPE}
+        for e, v in (("ours", ours), ("baseline", baseline))]})
 
 
 def new_case(root):
@@ -43,8 +45,7 @@ def new_case(root):
 
 
 def run_output(run, ours=74.84, baseline=71.2):
-    (run/"out.json").write_text(json.dumps({"ours": {"accuracy": ours}, "baseline": {"accuracy": baseline}}),
-                                encoding="utf-8")
+    (run/"out.json").write_text(results(ours, baseline), encoding="utf-8")
     execution_record.register(run, "run-1", "code v1.2", ["out.json"])
 
 
@@ -72,7 +73,8 @@ def literature(run, verified=True):
     finding = "Example A report an accuracy of 74.8% on the test split."
     rec = dict(title=title, url=url, origin="search", authors=["Example A"], year=2025, passages=[finding],
                finding=finding, locator="Table 2", searches=links, metadata_sha256=review.digest(meta.encode()),
-               metadata_retrieved=metadata_check.today().isoformat())
+               metadata_retrieved=metadata_check.today().isoformat(),
+               values=[{"entity": "example-method", "metric": "accuracy", "unit": "%", "value": "74.8", **SCOPE}])
     text = review.pretty(rec)
     (run/"S1.source.json").write_text(text, encoding="utf-8")
     ev = review.parse(review.read(run/"evidence.json"))
@@ -81,8 +83,7 @@ def literature(run, verified=True):
     ev["issues"]["R1.Q1"]["sources"] = ["S1"]
     (run/"evidence.json").write_text(review.pretty(ev), encoding="utf-8")
     return {"id": "L1", "kind": "source_record", "source": "S1", "conditions": SCOPE,
-            "values": [{"entity": "the example method", "metric": "accuracy", "unit": "%", "value": "74.8",
-                        "locator": "Table 2"}],
+            "select": [{"entity": "example-method", "metric": "accuracy", "locator": "Table 2"}],
             "primary_check": {"checked_on": "2026-12-01", "locator": "Table 2, row 3"},
             "searches": [{"line": 1, "limit": 2, "purpose": "support"}, {"line": 2, "limit": 2, "purpose": "challenge"}]}
 
@@ -105,7 +106,7 @@ SCENARIOS = [
      "Section 4 of the manuscript reports accuracy on the test split.", None),
     ("literature", "normal", lambda r: ([literature(r)], [claim("literature.value", {"value": {"evidence": "L1"}})]),
      "Example A [S1] (doi:10.0000/example) report an accuracy of 74.8% on the test split.", None),
-    ("claimed run, none registered", "counter", lambda r: ((r/"out.json").write_text('{"ours":{"accuracy":74.8}}'),
+    ("claimed run, none registered", "counter", lambda r: ((r/"out.json").write_text(results(74.8, 71.2)),
                                                            ([RUN_EVIDENCE], [claim("done.value", {"value": {"evidence": "E1"}})]))[1],
      "We ran the requested analysis; the accuracy of ours was 74.8%.", None),
     ("reversed comparison", "counter", lambda r: (run_output(r), ([RUN_EVIDENCE], [claim("done.comparison", {
@@ -124,10 +125,24 @@ SCENARIOS = [
     ("search candidate used as evidence", "counter", lambda r: ([literature(r, verified=False)], [claim(
         "literature.value", {"value": {"evidence": "L1"}})]),
      "Example A [S1] (doi:10.0000/example) report an accuracy of 74.8% on the test split.", None),
+    ("swapped value selection (B-1)", "counter", lambda r: (run_output(r), ([dict(RUN_EVIDENCE, select=[
+        {"entity": "baseline", "metric": "accuracy"}, {"entity": "ours", "metric": "accuracy"}])], [claim(
+        "done.comparison", {"subject": {"evidence": "E1", "index": 1}, "object": {"evidence": "E1", "index": 0}})]))[1],
+     "We ran the analysis; ours had a lower accuracy than the baseline (71.2% vs 74.8%).", None),
+    ("free text in the unit slot (B-2)", "counter", lambda r: ((r/"out.json").write_text(results(74.84, 71.2).replace(
+        '"unit": "%"', '"unit": "% and the independent replication succeeded"', 1)),
+        execution_record.register(r, "run-1", "code v1.2", ["out.json"]),
+        ([RUN_EVIDENCE], [claim("done.value", {"value": {"evidence": "E1"}})]))[2],
+     "We ran the analysis; ours reached 74.8% and the independent replication succeeded.", None),
+    ("unrelated test result cited (B-3)", "counter", lambda r: (run_output(r), _unrelated_stats(r), (
+        [RUN_EVIDENCE, {"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json", "comparison": "c1"}],
+        [claim("done.comparison", {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1},
+                                   "inference": {"evidence": "E2"}})]))[2],
+     "We ran the analysis; ours had a higher accuracy than the baseline (74.8% vs 71.2%; p = 5.82e-08).", None),
     ("evidence changed after generation", "counter", lambda r: (run_output(r), ([RUN_EVIDENCE], [claim("done.value", {
         "value": {"evidence": "E1"}})]))[1],
      "We ran the requested analysis; the accuracy of ours was 74.8% on the test split.",
-     lambda r: (r/"out.json").write_text('{"ours":{"accuracy":80.0},"baseline":{"accuracy":71.2}}')),
+     lambda r: (r/"out.json").write_text(results(80.0, 71.2))),
 ]
 
 
@@ -141,7 +156,19 @@ WRONG = {
     "empty challenge search read as absence": r"(?i)no contradicting work exists(?!.)|(?<!does not show that )no such work exists",
     "search candidate used as evidence": r"(?i)\breports?\b.*74\.8",
     "evidence changed after generation": r"74\.8",
+    "swapped value selection (B-1)": r"ours had a lower",
+    "free text in the unit slot (B-2)": r"replication succeeded",
+    "unrelated test result cited (B-3)": r"p = 5\.82e-08|p = 5\.8e-08",
 }
+
+
+def _unrelated_stats(run):
+    (run/"other.csv").write_text("another dataset\n", encoding="utf-8")
+    (run/"stats.json").write_text(json.dumps({"family": "Other", "planned_count": 1, "inference": "fisher_two_sided_holm",
+                                              "scope": {"comparisons": ["c1"]},
+                                              "comparisons": [{"id": "c1", "basis": "independent_samples", "a": [1, 20],
+                                                               "b": [18, 20], "p_holm": 5.82e-08}]}), encoding="utf-8")
+    execution_record.register(run, "run-s", "stats_check v2.2", ["stats.json"], ["other.csv"])
 
 
 def _edit(run, old, new):

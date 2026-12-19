@@ -91,20 +91,100 @@ def _decimal(value):
 
 
 # ---------------------------------------------------------------------------------------------
+# Closed slot types (section 2.4, PR #3 fix B-2). Nothing a person writes in builder/*.json is
+# placed in a sentence as free text: entities are identifiers, metrics and units are keys of the
+# tables below, locations follow a fixed pattern, and every displayed word comes from these tables.
+
+ENTITY = re.compile(r"[a-z][a-z0-9_-]{0,31}")
+CONDITION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+CONDITION_KEYS = ("dataset", "split", "setting")
+# metric key -> (display words, kind, allowed units)
+METRICS = {
+    "accuracy": ("accuracy", "proportion", ("%", "fraction")),
+    "error_rate": ("error rate", "proportion", ("%", "fraction")),
+    "precision": ("precision", "proportion", ("%", "fraction")),
+    "recall": ("recall", "proportion", ("%", "fraction")),
+    "f1": ("F1 score", "score", ("", "%")),
+    "auc": ("AUC", "score", ("",)),
+    "bleu": ("BLEU", "score", ("",)),
+    "latency_ms": ("latency", "quantity", ("ms",)),
+}
+UNITS = {"%": "%", "fraction": "", "": "", "ms": " ms"}
+RESULTS_FORMAT = "rebuttallab-results-1"
+
+
+def _entity(value):
+    _require(isinstance(value, str) and ENTITY.fullmatch(value), "invalid_slot")
+    return value
+
+
+def _metric(value):
+    _require(value in METRICS, "invalid_slot")
+    return value
+
+
+def _conditions(row):
+    out = {}
+    for key in CONDITION_KEYS:
+        if key in row:
+            _require(isinstance(row[key], str) and CONDITION.fullmatch(row[key]), "invalid_results_file")
+            out[key] = row[key]
+    return out
+
+
+def _count(row):
+    """[events, total] for a proportion, or None."""
+    count = row.get("count")
+    if count is None:
+        return None
+    _require(isinstance(count, list) and len(count) == 2 and all(type(x) is int for x in count)
+             and 0 <= count[0] <= count[1] and count[1] > 0, "invalid_results_file")
+    return count
+
+
+def results_table(data):
+    """Rows of a registered results file. The file, not the builder's specification, says which
+    entity, metric, unit, conditions and value each row is (PR #3 fix B-1)."""
+    _require(isinstance(data, dict) and data.get("format") == RESULTS_FORMAT
+             and isinstance(data.get("results"), list), "invalid_results_file")
+    rows, seen = [], set()
+    for row in data["results"]:
+        _require(isinstance(row, dict), "invalid_results_file")
+        entity, metric = _entity(row.get("entity")), _metric(row.get("metric"))
+        unit = row.get("unit", "")
+        _require(unit in METRICS[metric][2], "invalid_results_file")
+        raw = row.get("value")
+        _require(not isinstance(raw, bool) and isinstance(raw, (int, float, str)), "invalid_results_file")
+        conditions = _conditions(row)
+        key = (entity, metric, canonical(conditions).decode())
+        _require(key not in seen, "invalid_results_file")
+        seen.add(key)
+        count = _count(row)
+        value = _decimal(raw)
+        if count is not None:
+            _require(METRICS[metric][1] == "proportion", "invalid_results_file")
+            rate = Decimal(count[0]) / Decimal(count[1]) * (100 if unit == "%" else 1)
+            # The stated value must be the count's rate (to the stated digits).
+            _require(abs(rate - value) <= Decimal(10) ** value.as_tuple().exponent, "invalid_results_file")
+        rows.append(dict(entity=entity, metric=metric, unit=unit, value=str(value), count=count,
+                         conditions=conditions, precision=str(row.get("precision", "0.1"))))
+    return rows
+
+
+def _select(rows, wanted):
+    """The rows a specification asks for, matched by (entity, metric) in the file's own table."""
+    out = []
+    for item in wanted:
+        _require(isinstance(item, dict), "invalid_evidence")
+        entity, metric = _entity(item.get("entity")), _metric(item.get("metric"))
+        found = [r for r in rows if r["entity"] == entity and r["metric"] == metric]
+        _require(len(found) == 1, "value_not_found")
+        out.append(found[0])
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
 # Evidence (section 2.1). Values always come from the case's files, never from the person's text.
-
-def _pointer(data, pointer):
-    node = data
-    for part in [p for p in pointer.split("/") if p]:
-        part = part.replace("~1", "/").replace("~0", "~")
-        if isinstance(node, list) and part.isdigit():
-            node = node[int(part)]
-        elif isinstance(node, dict) and part in node:
-            node = node[part]
-        else:
-            raise Refusal("value_not_found")
-    return node
-
 
 def scholar_outcome(run, line, limit):
     """One of SEARCH_STATES for a saved or attempted search (section 4.4). Read only."""
@@ -124,7 +204,8 @@ def scholar_outcome(run, line, limit):
         return "succeeded_with_results", record
     budget = Path(run)/"scholar"/scholar.BUDGET_FILE
     if budget.exists() and not budget.is_symlink():
-        db = sqlite3.connect(f"file:{budget}?mode=ro", uri=True)
+        # A file URI quotes "#", "%" and spaces in the path (PR #3 fix B-4).
+        db = sqlite3.connect(budget.resolve().as_uri() + "?mode=ro", uri=True)
         try:
             states = [s for (s,) in db.execute("SELECT state FROM entries WHERE request_sha256=?", (key,))]
             approved = db.execute("SELECT approved FROM limits ORDER BY id DESC LIMIT 1").fetchone()
@@ -138,29 +219,27 @@ def scholar_outcome(run, line, limit):
     return "not_run", None
 
 
+def _registered_output(run, run_id, output):
+    import execution_record
+    record = execution_record.assess(run).get(run_id)
+    _require(record is not None and record["status"] == "registered" and output in record["outputs"],
+             "no_registered_run")
+    return record
+
+
 def resolve(run, spec, case_evidence):
     """The evidence as it is now: {sha256, values, verification, conditions, ...}."""
     run = Path(run)
     _require(isinstance(spec, dict) and isinstance(spec.get("id"), str), "invalid_evidence")
     kind = spec.get("kind")
-    out = {"id": spec["id"], "kind": kind, "conditions": dict(spec.get("conditions") or {}),
-           "metric_direction": spec.get("metric_direction", "none"), "values": []}
-    _require(all(isinstance(k, str) and isinstance(v, str) for k, v in out["conditions"].items()), "invalid_evidence")
+    out = {"id": spec["id"], "kind": kind, "values": []}
     if kind == "run_record":
-        import execution_record
-        records = execution_record.assess(run)
-        record = records.get(spec.get("run_id"))
-        _require(record is not None and record["status"] == "registered", "no_registered_run")
-        _require(spec.get("output") in record["outputs"], "no_registered_run")
-        data = json.loads((run/spec["output"]).read_bytes().decode("utf-8-sig"))
-        for v in spec.get("values", []):
-            raw = _pointer(data, v["pointer"])
-            _require(not isinstance(raw, bool) and isinstance(raw, (int, float, str)), "invalid_value")
-            out["values"].append(dict(entity=v["entity"], metric=v["metric"], unit=v.get("unit", ""),
-                                      value=str(_decimal(raw)), precision=v.get("precision", "0.1"),
-                                      locator=spec["output"] + "#" + v["pointer"]))
-        out["sha256"] = digest([record["record_sha256"], _file_sha(run, spec["output"])])
-        out["verification"] = "registered"
+        record = _registered_output(run, spec.get("run_id"), spec.get("output"))
+        rows = results_table(json.loads((run/spec["output"]).read_bytes().decode("utf-8-sig")))
+        out["values"] = [dict(r, locator=spec["output"]) for r in _select(rows, spec.get("select", []))]
+        out.update(sha256=digest([record["record_sha256"], _file_sha(run, spec["output"]), spec.get("select")]),
+                   verification="registered", run_id=spec["run_id"], output=spec["output"],
+                   inputs=record["inputs"], output_sha256=_file_sha(run, spec["output"]))
     elif kind == "manuscript_span":
         name, start, end = spec.get("file"), spec.get("start"), spec.get("end")
         _require(isinstance(start, int) and isinstance(end, int) and 0 <= start < end, "invalid_evidence")
@@ -173,6 +252,7 @@ def resolve(run, spec, case_evidence):
         out.update(sha256=digest(span.encode()), verification="located", label=label)
     elif kind == "source_record":
         sid = spec.get("source")
+        _require(isinstance(sid, str) and re.fullmatch(r"S\d+", sid), "invalid_evidence")
         source = (case_evidence.get("sources") or {}).get(sid)
         _require(isinstance(source, dict), "source_not_found")
         record_file = run/f"{sid}.source.json"
@@ -189,35 +269,42 @@ def resolve(run, spec, case_evidence):
             if all(isinstance(check.get(k), str) and not execution_record.vacuous(check[k], 4)
                    for k in ("checked_on", "locator")):
                 verification = "primary_verified"
+        # The source record (hashed in evidence.json, covered by the primary-source signature)
+        # holds the value table; the finding or a passage must state each value (fix B-1/B-2).
+        rows = results_table({"format": RESULTS_FORMAT, "results": record.get("values", [])})
         text = " ".join([str(source.get("finding", ""))] + [str(p) for p in record.get("passages", [])])
-        for v in spec.get("values", []):
-            value = str(_decimal(v["value"]))
-            _require(re.search(r"(?<![\d.])" + re.escape(value) + r"(?![\d])", text), "value_not_in_source")
-            out["values"].append(dict(entity=v["entity"], metric=v["metric"], unit=v.get("unit", ""),
-                                      value=value, precision=v.get("precision", "0.1"),
-                                      locator=v.get("locator", source.get("locator", ""))))
+        values = []
+        for row, item in zip(_select(rows, spec.get("select", [])), spec.get("select", [])):
+            _require(re.search(r"(?<![\d.])" + re.escape(row["value"]) + r"(?![\d])", text), "value_not_in_source")
+            locator = item.get("locator", "")
+            _require(isinstance(locator, str) and LOCATION.fullmatch(locator), "invalid_location_label")
+            values.append(dict(row, locator=locator))
+        out["values"] = values
         searches = []
         for s in spec.get("searches", []):
+            _require(isinstance(s, dict) and type(s.get("line")) is int and type(s.get("limit")) is int
+                     and s.get("purpose") in ("support", "challenge"), "invalid_evidence")
             state, saved = scholar_outcome(run, s["line"], s["limit"])
             ids = [p["id"] for p in (saved or {}).get("result", {}).get("data", [])]
             searches.append(dict(line=s["line"], limit=s["limit"], purpose=s["purpose"], outcome=state,
                                  includes_source=bool(record.get("url")) and any(
                                      str(record.get("url", "")).endswith(i.split(":", 1)[-1]) for i in ids)))
-        out.update(sha256=digest([record_sha, searches, verification]), verification=verification,
-                   source=sid, public_id=str(record.get("url", "")), searches=searches)
+        out.update(sha256=digest([record_sha, searches, verification, spec.get("select")]),
+                   verification=verification, source=sid, public_id=str(record.get("url", "")), searches=searches)
     elif kind == "inference":
-        sid = spec.get("source")
-        source = (case_evidence.get("sources") or {}).get(sid)
-        _require(isinstance(source, dict) and isinstance(source.get("file"), str), "inference_not_available")
-        sha = _file_sha(run, source["file"])
-        _require(sha == source.get("sha256"), "inference_not_available")
-        data = json.loads((run/source["file"]).read_bytes().decode("utf-8-sig"))
-        row = next((r for r in data.get("comparisons", []) if r.get("id") == spec.get("comparison")), None)
+        # A stats_check result registered as an output of a run (fix B-3). Its link to the
+        # compared values is checked by the template, not here.
+        record = _registered_output(run, spec.get("run_id"), spec.get("output"))
+        data = json.loads((run/spec["output"]).read_bytes().decode("utf-8-sig"))
+        _require(isinstance(data.get("comparisons"), list), "inference_not_available")
+        row = next((r for r in data["comparisons"] if isinstance(r, dict) and r.get("id") == spec.get("comparison")), None)
         _require(row is not None, "inference_not_available")
         tested = data.get("inference") not in (None, "withheld") and row.get("p_holm") is not None
-        out.update(sha256=sha, verification="result_file", inference=dict(
-            tested=tested, method=data.get("inference"), planned=data.get("planned_count"),
-            p=row.get("p_fisher_two_sided") or row.get("p_mcnemar_exact"), p_holm=row.get("p_holm")))
+        out.update(sha256=digest([record["record_sha256"], _file_sha(run, spec["output"])]), verification="registered",
+                   run_id=spec["run_id"], inputs=record["inputs"], comparison=row.get("id"),
+                   inference=dict(tested=tested, method=data.get("inference"), planned=data.get("planned_count"),
+                                  scope=(data.get("scope") or {}).get("comparisons"), a=row.get("a"), b=row.get("b"),
+                                  basis=row.get("basis"), p_holm=row.get("p_holm")))
     else:
         raise Refusal("invalid_evidence")
     return out
@@ -231,18 +318,21 @@ def display(value, precision):
     return str(_decimal(value).quantize(_decimal(precision), rounding=ROUND_HALF_EVEN))
 
 
-def _with_unit(text, unit):
-    return text + ("%" if unit == "%" else (" " + unit if unit else ""))
+def _shown(v, precision=None):
+    """Value, unit and count of a row, from the closed tables only."""
+    text = display(v["value"], precision or v["precision"]) + UNITS[v["unit"]]
+    if v.get("count"):
+        text += f" ({v['count'][0]}/{v['count'][1]})"
+    return text
 
 
 def compare(a, b):
-    """The five aspects that a value pair alone determines (observed, display). Section 3.1."""
+    """The aspects that a value pair alone determines (observed, display). Section 3.1."""
     va, vb = _decimal(a["value"]), _decimal(b["value"])
     observed = "higher" if va > vb else "lower" if va < vb else "equal"
     precision = max(_decimal(a["precision"]), _decimal(b["precision"]))
     same = display(a["value"], precision) == display(b["value"], precision)
-    return dict(observed=observed, display="same_at_display" if same else "distinct",
-                shown=(display(a["value"], precision), display(b["value"], precision)))
+    return dict(observed=observed, display="same_at_display" if same else "distinct", precision=str(precision))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -254,10 +344,10 @@ def _a(word):
 
 def public_identifier(url):
     """The identifier a reader can look up, not a link ("doi:10.x/y", "arXiv:2507.23158v2")."""
-    m = re.match(r"https://(?:dx\.)?doi\.org/(10\.\d{4,9}/\S+)$", url or "")
+    m = re.match(r"https://(?:dx\.)?doi\.org/(10\.\d{4,9}/[A-Za-z0-9._;()/:-]+)$", url or "")
     if m:
         return "doi:" + m.group(1)
-    m = re.match(r"https://arxiv\.org/(?:abs|html|pdf)/(\d{4}\.\d{4,5}(?:v\d+)?)", url or "")
+    m = re.match(r"https://arxiv\.org/(?:abs|html|pdf)/(\d{4}\.\d{4,5}(?:v\d+)?)$", url or "")
     if m:
         return "arXiv:" + m.group(1)
     raise Refusal("no_public_identifier")
@@ -272,28 +362,51 @@ def _value(slots, ev, name):
     _require(isinstance(ref, dict) and ref.get("evidence") in ev, "invalid_slot")
     values = ev[ref["evidence"]]["values"]
     index = ref.get("index", 0)
-    _require(isinstance(index, int) and 0 <= index < len(values), "invalid_slot")
+    _require(type(index) is int and 0 <= index < len(values), "invalid_slot")
     return ev[ref["evidence"]], values[index]
 
 
-def _scope_check(claim, *evidence):
+def _scope_check(claim, *values):
     scope = claim.get("scope") or {}
-    for e in evidence:
+    _require(isinstance(scope, dict) and set(scope) <= set(CONDITION_KEYS), "scope_mismatch")
+    for v in values:
         for key, value in scope.items():
-            _require(e["conditions"].get(key) == value, "scope_mismatch")
-    if len(evidence) > 1:
-        first = evidence[0]["conditions"]
-        _require(all(e["conditions"] == first for e in evidence[1:]), "scope_mismatch")
+            _require(v["conditions"].get(key) == value, "scope_mismatch")
+    if len(values) > 1:
+        _require(all(v["conditions"] == values[0]["conditions"] for v in values[1:]), "scope_mismatch")
+
+
+def _number(e, v, shown):
+    return dict(evidence=e["id"], entity=v["entity"], metric=v["metric"], unit=v["unit"], value=v["value"],
+                count=v.get("count"), conditions=v["conditions"], shown=shown)
 
 
 def t_done_value(claim, ev, request):
     e, v = _value(claim["slots"], ev, "value")
     _require(e["kind"] == "run_record" and e["verification"] == "registered", "no_registered_run")
-    _scope_check(claim, e)
-    shown = _with_unit(display(v["value"], v["precision"]), v["unit"])
-    return (f"In response to {_quote(request)}, we ran the analysis; the {v['metric']} of {v['entity']} "
-            f"was {shown}."), [dict(evidence=e["id"], entity=v["entity"], metric=v["metric"], unit=v["unit"],
-                                    value=v["value"], shown=shown)], None
+    _scope_check(claim, v)
+    shown = _shown(v)
+    return (f"In response to {_quote(request)}, we ran the analysis; the {METRICS[v['metric']][0]} of "
+            f"{v['entity']} was {shown}."), [_number(e, v, shown)], None
+
+
+def _inference_matches(info, e_inf, ea, a, eb, b):
+    """The test must be about exactly these two rows (fix B-3): same counts in the same order, a
+    proportion metric, the same conditions, a planned comparison, and a run that read the results
+    file these values come from."""
+    _require(METRICS[a["metric"]][1] == "proportion" and a["count"] and b["count"], "inference_mismatch")
+    _require(info["a"] == a["count"] and info["b"] == b["count"], "inference_mismatch")
+    _require(info["scope"] is None or e_inf["comparison"] in info["scope"], "inference_mismatch")
+    _require(ea["id"] == eb["id"] or (ea["output"] == eb["output"] and ea["output_sha256"] == eb["output_sha256"]),
+             "inference_mismatch")
+    same_run = e_inf["run_id"] == ea["run_id"]
+    _require(same_run or ea["output"] in e_inf["inputs"], "inference_mismatch")
+    if not same_run:
+        import execution_record
+        # The stats run read the results file as it is now.
+        records = {r["run_id"]: r for r in execution_record.load(Path(e_inf["_run"]))}
+        artifact = [f for f in records[e_inf["run_id"]]["inputs"] if f["name"] == ea["output"]]
+        _require(artifact and artifact[0]["sha256"] == ea["output_sha256"], "inference_mismatch")
 
 
 def t_done_comparison(claim, ev, request):
@@ -302,15 +415,18 @@ def t_done_comparison(claim, ev, request):
     for e in (ea, eb):
         _require(e["kind"] == "run_record" and e["verification"] == "registered", "no_registered_run")
     _require(a["metric"] == b["metric"] and a["unit"] == b["unit"], "incomparable_metrics")
-    _scope_check(claim, ea, eb)
+    _require((a["entity"], a["conditions"]) != (b["entity"], b["conditions"]), "invalid_slot")
+    _scope_check(claim, a, b)
     c = compare(a, b)
-    sa, sb = (_with_unit(x, a["unit"]) for x in c["shown"])
+    sa, sb = _shown(a, c["precision"]), _shown(b, c["precision"])
+    metric = METRICS[a["metric"]][0]
     if c["display"] == "same_at_display":
         text = (f"In response to {_quote(request)}, we ran the analysis; {a['entity']} and {b['entity']} "
-                f"both had {_a(a['metric'])} of {sa} at the reported precision.")
+                f"both had {_a(metric)} of {display(a['value'], c['precision']) + UNITS[a['unit']]} at the "
+                f"reported precision.")
     else:
         text = (f"In response to {_quote(request)}, we ran the analysis; {a['entity']} had a "
-                f"{c['observed']} observed {a['metric']} than {b['entity']} ({sa} vs {sb}).")
+                f"{c['observed']} observed {metric} than {b['entity']} ({sa} vs {sb}).")
     inference = None
     ref = claim["slots"].get("inference")
     if ref is not None:
@@ -318,18 +434,19 @@ def t_done_comparison(claim, ev, request):
         e = ev[ref["evidence"]]
         _require(e["kind"] == "inference", "inference_not_available")
         info = e["inference"]
+        _inference_matches(info, e, ea, a, eb, b)
         if info["tested"]:
             adjusted = _decimal(info["p_holm"])
-            text += (f" The adjusted two-sided test (Holm over {info['planned']} planned comparison"
-                     f"{'s' if info['planned'] != 1 else ''}) gave p = {float(adjusted):.3g}")
+            planned = info["planned"]
+            _require(type(planned) is int and planned > 0, "inference_mismatch")
+            text += (f" The adjusted two-sided test (Holm over {planned} planned comparison"
+                     f"{'s' if planned != 1 else ''}) gave p = {float(adjusted):.3g}")
             text += ("." if adjusted < ALPHA else "; it did not reach significance at α = 0.05.")
-        inference = dict(evidence=e["id"], **info)
-    numbers = [dict(evidence=ea["id"], entity=a["entity"], metric=a["metric"], unit=a["unit"], value=a["value"],
-                    shown=sa),
-               dict(evidence=eb["id"], entity=b["entity"], metric=b["metric"], unit=b["unit"], value=b["value"],
-                    shown=sb)]
-    return text, numbers, dict(subject=a["entity"], object=b["entity"], metric=a["metric"], **{
-        k: c[k] for k in ("observed", "display")}, inference=inference)
+        inference = dict(evidence=e["id"], comparison=e["comparison"], tested=info["tested"],
+                         p_holm=info["p_holm"], planned=info["planned"], a=info["a"], b=info["b"])
+    return text, [_number(ea, a, sa), _number(eb, b, sb)], dict(
+        subject=a["entity"], object=b["entity"], metric=a["metric"], observed=c["observed"],
+        display=c["display"], inference=inference)
 
 
 def t_planned_action(claim, ev, request):
@@ -359,17 +476,16 @@ def t_literature_value(claim, ev, request):
     for s in support + challenge:
         _require(s["outcome"] not in ("not_run", "budget_exhausted", "transport_failed"), "search_not_usable")
     _require(any(s["includes_source"] for s in support), "search_not_usable")
-    _scope_check(claim, e)
-    shown = _with_unit(display(v["value"], v["precision"]), v["unit"])
+    _scope_check(claim, v)
+    shown = _shown(v)
     text = (f"Regarding {_quote(request)}, [{e['source']}] ({public_identifier(e['public_id'])}) reports "
-            f"{_a(v['metric'])} of {shown} for {v['entity']} ({v['locator']}).")
+            f"{_a(METRICS[v['metric']][0])} of {shown} for {v['entity']} ({v['locator']}).")
     if any(s["outcome"] == "succeeded_empty" for s in challenge):
         text += (" A recorded search for contradicting work returned no candidates; this does not show that "
                  "no such work exists.")
     if any(s["outcome"] == "partial" for s in support + challenge):
         text += " The recorded searches returned partial result lists and are not exhaustive."
-    return text, [dict(evidence=e["id"], entity=v["entity"], metric=v["metric"], unit=v["unit"],
-                       value=v["value"], shown=shown)], None
+    return text, [_number(e, v, shown)], None
 
 
 def t_literature_candidate(claim, ev, request):
@@ -380,8 +496,8 @@ def t_literature_candidate(claim, ev, request):
     _require(any(s["outcome"] in ("succeeded_with_results", "partial") and s["includes_source"]
                  for s in e["searches"]), "search_not_usable")
     return (f"Regarding {_quote(request)}, a recorded search identified [{e['source']}] "
-            f"({public_identifier(e['public_id'])}) as a "
-            "candidate source; it has not been checked against the original text."), [], None
+            f"({public_identifier(e['public_id'])}) as a candidate source; it has not been checked against "
+            "the original text."), [], None
 
 
 TEMPLATES = {
@@ -441,8 +557,11 @@ def generate(run, claim, specs, reviews, case_evidence):
     by_id = {s.get("id"): s for s in specs if isinstance(s, dict)}
     _require(all(w in by_id for w in wanted), "invalid_slot")
     ev = {w: resolve(run, by_id[w], case_evidence) for w in wanted}
+    for item in ev.values():
+        item["_run"] = str(run)
     request = request_text(run, reviews, claim)
     text, numbers, comparison = function(claim, ev, request)
+    _require(isinstance(claim.get("scope") or {}, dict), "scope_mismatch")
     return dict(claim_id=claim["id"], issue=claim["issue"], state=state, template=template_id, text=text,
                 text_sha256=digest(text.encode()), template_sha256=template_sha(template_id),
                 claim_sha256=digest(claim), evidence_sha256s={k: v["sha256"] for k, v in ev.items()},
@@ -455,7 +574,7 @@ def contradictions(records):
     codes, seen, requests = [], {}, {}
     for r in records:
         for n in r["numbers"]:
-            key = (n["entity"], n["metric"], n["unit"], canonical(r["scope"]).decode())
+            key = (n["entity"], n["metric"], n["unit"], canonical(n["conditions"]).decode())
             if key in seen and seen[key] != n["value"]:
                 codes.append(r["issue"] + ":generated_contradiction")
             seen.setdefault(key, n["value"])
@@ -480,10 +599,10 @@ def free_text_conflicts(records, answers, generated):
             for paragraph in _paragraphs(answers.get(r["issue"], "")):
                 if paragraph in generated.get(r["issue"], {}):
                     continue
-                pattern = re.escape(n["entity"]) + r"[^.]{0,40}?" + re.escape(n["metric"]) + \
+                pattern = re.escape(n["entity"]) + r"[^.]{0,40}?" + re.escape(METRICS[n["metric"]][0]) + \
                     r"[^.\d]{0,20}?(\d+(?:\.\d+)?)"
                 for m in re.finditer(pattern, paragraph, re.I):
-                    if _decimal(m.group(1)) != _decimal(n["value"]) and m.group(1) != n["shown"].rstrip("% "):
+                    if _decimal(m.group(1)) != _decimal(n["value"]) and not n["shown"].startswith(m.group(1)):
                         codes.append(r["issue"] + ":generated_contradiction")
     return sorted(set(codes))
 
