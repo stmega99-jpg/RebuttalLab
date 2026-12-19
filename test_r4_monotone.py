@@ -307,6 +307,53 @@ class NoPartOfSpeechFromEndings(unittest.TestCase):
         self.assertTrue(waits("We will report the sensor malfunction rate in the revision."))
 
 
+# r4 (fix 9): no word is dropped from the check because of its ending. Verbs that end in "-ly"
+# used to be skipped as adverbs ("the models rely on labels"). Adverbs are a closed list.
+LY_VERBS = ["rely on labels", "comply with regulations", "apply to adults", "multiply", "supply the gains",
+            "imply a gain", "reply to every query", "rally after tuning", "tally with the baseline", "ally with theory"]
+LY_SUBJECTS = ["the models", "the systems", "the findings", "the errors", "our results", "all units"]
+ADVERB_PLANS = ["We will state the limitation explicitly.", "We will report the results clearly in the appendix.",
+                "We will clarify the definition accordingly.", "We will report the results separately.",
+                "We will also report the results.", "We will report it briefly in the appendix."]
+
+
+def ly_cases():
+    for v in LY_VERBS:
+        for subject in LY_SUBJECTS:
+            c = f"{subject} {v}"
+            for frame in SAYING_SHORT:
+                for that in ("that ", ""):
+                    yield c, frame.format(that=that, c=c)
+
+
+class NoWordDroppedByEnding(unittest.TestCase):
+    def test_ly_verb_clauses_wait_on_their_own(self):
+        for c, _ in ly_cases():
+            with self.subTest(c=c):
+                self.assertTrue(waits(sentence(c)))
+
+    def test_ly_verb_clauses_never_pass_in_a_plan(self):
+        cases = list(ly_cases())
+        self.assertGreaterEqual(len(cases), 600)
+        self.assertEqual([w for c, w in cases if not waits(w)], [])
+
+    def test_the_audit_sentences(self):
+        for text in ("We will report the models rely on labels.", "We will report the systems comply with regulations.",
+                     "We will report the findings apply to adults.", "We will report the errors multiply."):
+            with self.subTest(text=text):
+                self.assertTrue(waits(text))
+
+    def test_plans_with_listed_adverbs_pass(self):
+        for text in ADVERB_PLANS:
+            with self.subTest(text=text):
+                self.assertFalse(waits(text))
+
+    def test_an_unlisted_ly_word_is_not_assumed_to_be_an_adverb(self):
+        """A word outside the closed list counts as a content word, so the object is no longer one
+        noun and waits; the cost of not trusting an ending."""
+        self.assertTrue(waits("We will state the limitation unequivocally."))
+
+
 class MonotoneWholeTool(Case):
     """The property at the level of the verdict, for a fixed sample of combinations."""
 
@@ -366,7 +413,8 @@ class CommentIndependence(Case):
     noun phrase, the claim's exact words as the requested object, a yes/no question, a whether-
     question) and the strict submission export must refuse in every case."""
 
-    ANSWERS = ["We will report the sensors malfunction.", "We will report the systems function.",
+    ANSWERS = ["We will report the models rely on labels.", "We will report the errors multiply.",
+               "We will report the sensors malfunction.", "We will report the systems function.",
                "We will report the cells age.", "We will report the models excel on unseen data.",
                "We will report the models beat every baseline.", "We will report our system prevails.",
                "We will report the sensor broke."]

@@ -540,7 +540,8 @@ COURTESY = re.compile(
     r"ご意見(?:を)?(?:いただき)?ありがとう|ご質問(?:を)?(?:いただき)?ありがとう|ご提案(?:を)?(?:いただき)?ありがとう)",
     re.I)
 BACKGROUND = re.compile(
-    r"^\s*(?:the reviewer|reviewer \d+|you)\s+(?:\w+ly\s+)?(?:asks?|asked|requests?|requested|"
+    r"^\s*(?:the reviewer|reviewer \d+|you)\s+(?:(?:rightly|correctly|also|further|kindly|helpfully)\s+)?"
+    r"(?:asks?|asked|requests?|requested|"
     r"suggests?|suggested|notes?|noted|points? out|pointed out|mentions?|mentioned|raises?|raised|"
     r"is concerned|was concerned|comments?|commented|wonders?|wondered)\b"
     r"|^\s*(?:査読者|レビュアー|評者)[^。]{0,30}(?:指摘|質問|要望|提案)(?:され|して|いただ)", re.I)

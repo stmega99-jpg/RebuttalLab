@@ -189,6 +189,13 @@ def pure_pointer(clause):
 # not let it pass. Absence of a past verb or a number is never enough by itself.
 # =============================================================================================
 
+# Adverbs a plan or a pointer may carry. A closed list: no word is taken to be an adverb because
+# it ends in "-ly" ("rely", "apply", "multiply" are verbs). r4 fix 9.
+ADVERBS = frozenset("""also now further fully clearly explicitly briefly carefully separately additionally
+accordingly respectively thoroughly properly precisely directly specifically formally promptly gladly
+first next then again likewise similarly correspondingly openly publicly transparently concisely
+prominently consistently""".split())
+_ADVERB_RE = "(?:" + "|".join(sorted(ADVERBS)) + ")"
 _DET = frozenset("the a an this that these those each every all any no some such our their its my your his "
                  "her both either neither another other".split())
 _PREP = frozenset("of in on at for with without by from into onto to over under between among across "
@@ -208,7 +215,7 @@ _AUTHOR_ACTION = (r"add|include|report|release|share|publish|provide|clarify|rev
                   r"wrap(?:ped)? up|make|prepare|post|upload|document|elaborate|justify|motivate|define|"
                   r"re-?run|re-?analy[sz]e|re-?annotate|re-?train|redo|finish|complete|verify|align|reconcile")
 _PASSIVE_ACTION = re.compile(
-    r"\b(?:will|shall|would)\s+(?:also\s+|now\s+)?be\s+(?:\w+ly\s+)?(?:" + _AUTHOR_ACTION.replace("ize", "ize") + r")"
+    r"\b(?:will|shall|would)\s+(?:also\s+|now\s+)?be\s+(?:" + _ADVERB_RE + r"\s+)?(?:" + _AUTHOR_ACTION.replace("ize", "ize") + r")"
     r"(?:ed|d|n)?\b", re.I)
 # Words that make up the frames themselves (positive patterns).
 FRAME_WORDS = {
@@ -230,7 +237,8 @@ FRAME_WORDS = {
                           r"(?:is|are)\s+not\s+(?:feasible|possible|applicable)|out\s+of\s+scope)\b"
                           r"|範囲外(?:です|である|だ)?|対象外(?:です|である|だ)?|行いません|行わない|困難です|できません|しません",
                           re.I),
-    "background": re.compile(r"^\s*(?:the reviewer|reviewer\s+\d+|you)\s+(?:\w+ly\s+)?(?:asks?|asked|requests?|requested|"
+    "background": re.compile(r"^\s*(?:the reviewer|reviewer\s+\d+|you)\s+(?:(?:rightly|correctly|also|further|"
+                             r"kindly|helpfully)\s+)?(?:asks?|asked|requests?|requested|"
                              r"suggests?|suggested|notes?|noted|points?\s+out|pointed\s+out|mentions?|mentioned|"
                              r"raises?|raised|is\s+concerned|was\s+concerned|comments?|commented|wonders?|wondered)\b"
                              r"|^\s*(?:査読者|レビュアー|評者)[^。]{0,30}?(?:指摘|質問|要望|提案)(?:され|して|いただ)\S*", re.I),
@@ -510,7 +518,7 @@ def _authorial_text_action(segment):
 _PLAN_LEAD = re.compile(
     r"\b(?:will|shall|plan(?:s|ned)?\s+to|intend(?:s|ed)?\s+to|are\s+going\s+to|aim\s+to|would\s+like\s+to)\s+"
     r"(?:(?:also|now|then|further|carefully|explicitly|briefly|gladly|additionally|promptly|first|next)\s+)*"
-    r"(?:(?:try|attempt|seek|continue|be\s+(?:happy|glad|able))\s+to\s+)?(?:be\s+(?:\w+ly\s+)?)?([\w-]+(?:\s+up)?)", re.I)
+    r"(?:(?:try|attempt|seek|continue|be\s+(?:happy|glad|able))\s+to\s+)?(?:be\s+(?:" + _ADVERB_RE + r"\s+)?)?([\w-]+(?:\s+up)?)", re.I)
 _AUTHOR_ACTION_WORD = re.compile(r"^(?:" + _AUTHOR_ACTION + r")(?:s|d|ed|n|ped|ing)?(?:\s+up)?$", re.I)
 _JA_ACTION = re.compile(
     r"(?:追加|追記|修正|記載|報告|実施|公開|明記|検討|対応|加筆|改訂|説明|補足|掲載|提示|記述|整理|実行|再実行|分析|評価|検証|"
@@ -604,7 +612,7 @@ def _np_only(text):
         if w in ("and", "or") or w in _PREP:
             groups.append(current)
             current = []
-        elif w not in _DET and not w.endswith("ly"):
+        elif w not in _DET and w not in ADVERBS:
             current.append(w)
     groups.append(current)
     if any(_RESULT_VERB.match(w) for g in groups for w in g):
