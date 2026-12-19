@@ -171,7 +171,8 @@ SAYING_FRAMES = ["We will report {that}{c}.", "We will show {that}{c}.", "We wil
                  "In the revision we will mention {that}{c}."]
 PLANS_NORMAL_MULTIWORD = {"We will report the paired bootstrap test.", "We will show the per-language breakdown in Table 3.",
                           "We will report the confidence intervals for both groups.",
-                          "We have not yet reported the second analysis."}
+                          "We have not yet reported the second analysis.",
+                          "We will note this limitation."}   # r4 fix 10: "this" can be a subject ("this broke")
 PLANS_NORMAL = ["We will report the results.", "We will report the paired bootstrap test.",
                 "We will report precision and recall.", "We will show the per-language breakdown in Table 3.",
                 "We will clarify the definition.", "We will note this limitation.",
@@ -354,6 +355,78 @@ class NoWordDroppedByEnding(unittest.TestCase):
         self.assertTrue(waits("We will state the limitation unequivocally."))
 
 
+# r4 (fix 10): an excluded word never removes a claim. Two properties over every word list the
+# noun-phrase check leaves out of its count, read from the code, so a word added to a list later
+# is covered too.
+#  (1) A word that English allows as a subject (an oracle list here, written from grammar, not from
+#      the code) followed by a predicate waits in a plan, whatever list it is in.
+#  (2) Inserting any excluded word anywhere in a clause that waits in a plan keeps it waiting.
+SUBJECT_CAPABLE = set("""i you he she it we they this that these those all both each either neither some any
+many few several most such another other none one ones everything everyone something someone nothing nobody
+anything anyone""".split())
+CLAUSE_PREDICATES = ["rely on labels", "malfunction", "collapse under noise", "comply with regulations", "excel"]
+WAITING_CLAUSES = ["the models rely on labels", "the sensors malfunction", "they excel on unseen data",
+                   "our system prevails"]
+
+
+def excluded_words():
+    import assertion
+    lists = {"PURE_DET": assertion.PURE_DET, "DET_OR_PRONOUN": assertion.DET_OR_PRONOUN,
+             "ADVERBS": assertion.ADVERBS, "_PREP": assertion._PREP, "_PLACEMENT": assertion._PLACEMENT,
+             "_OBJECT_PRONOUN": assertion._OBJECT_PRONOUN, "_LEADING_ADVERBS": assertion._LEADING_ADVERBS}
+    return lists
+
+
+class ExclusionKeepsClaims(unittest.TestCase):
+    def test_subject_capable_words_in_any_list_are_counted(self):
+        leaks = []
+        for name, words in excluded_words().items():
+            for w in sorted(set(words) & SUBJECT_CAPABLE):
+                for p in CLAUSE_PREDICATES:
+                    for frame in SAYING_SHORT:
+                        text = frame.format(that="", c=f"{w} {p}")
+                        if not waits(text):
+                            leaks.append((name, text))
+        self.assertEqual(leaks, [])
+
+    def test_the_audit_sentences(self):
+        for text in ("We will report all rely on labels.", "We will report these malfunction.",
+                     "We will report some collapse under noise.", "We will report all comply with regulations.",
+                     "We will report in the revision the models rely on labels."):
+            with self.subTest(text=text):
+                self.assertTrue(waits(text))
+
+    def test_inserting_an_excluded_word_never_lets_a_clause_pass(self):
+        import assertion
+        inserted = sorted(assertion.PURE_DET | assertion.ADVERBS | assertion._LEADING_ADVERBS)
+        leaks, count = [], 0
+        for clause in WAITING_CLAUSES:
+            words = clause.split()
+            for pos in range(len(words) + 1):
+                for w in inserted:
+                    variant = " ".join(words[:pos] + [w] + words[pos:])
+                    for frame in ("We will report {c}.", "We have not yet reported {c}."):
+                        count += 1
+                        text = frame.format(c=variant)
+                        if not waits(text):
+                            leaks.append(text)
+        self.assertGreater(count, 1500)
+        self.assertEqual(leaks, [])
+
+    def test_a_placement_adjunct_cannot_carry_a_clause(self):
+        self.assertTrue(waits("We will report in the revision the models rely on labels."))
+        self.assertFalse(waits("Precision, recall and calibration error are all reported in the appendix table."))
+
+    def test_normal_plans_still_pass(self):
+        for text in ("We will report the results.", "We will report it in the appendix.",
+                     "We will report the rate in Appendix C.", "We will report them whatever the outcome.",
+                     "We will also report the results.", "We will report precision and recall."):
+            with self.subTest(text=text):
+                self.assertFalse(waits(text))
+        # The cost: a determiner that can also be a pronoun is counted ("all results" waits).
+        self.assertTrue(waits("We will report all results."))
+
+
 class MonotoneWholeTool(Case):
     """The property at the level of the verdict, for a fixed sample of combinations."""
 
@@ -445,7 +518,7 @@ class CommentIndependence(Case):
         self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
         self.gate([("AC.1", "Example answer.")])
         for answer, exported in (("We will report the sensors malfunction.", False),
-                                 ("We will report this rate in Appendix C.", True)):
+                                 ("We will report the rate in Appendix C.", True)):
             with self.subTest(answer=answer):
                 self.put("response.md", f"## R1.Q1\n{answer}\n\n## AC.1\nExample answer.\n")
                 report, result, written = confirmation_gates.outcome(self.run)

@@ -196,8 +196,13 @@ accordingly respectively thoroughly properly precisely directly specifically for
 first next then again likewise similarly correspondingly openly publicly transparently concisely
 prominently consistently""".split())
 _ADVERB_RE = "(?:" + "|".join(sorted(ADVERBS)) + ")"
+# Words that are determiners and can also stand alone as a subject or object ("all rely on labels",
+# "these malfunction"). They are never dropped from a count of content words (r4 fix 10).
+DET_OR_PRONOUN = frozenset("this that these those all both each either neither some any many few several most "
+                           "such another other none".split())
 _DET = frozenset("the a an this that these those each every all any no some such our their its my your his "
                  "her both either neither another other".split())
+PURE_DET = _DET - DET_OR_PRONOUN   # the, a, an, every, no, our, their, its, my, your, his, her
 _PREP = frozenset("of in on at for with without by from into onto to over under between among across "
                   "per via about against within through during after before since until beyond than "
                   "as like".split())
@@ -328,6 +333,8 @@ def _finite(segment, frame_clause=False):
     words = [w.lower() for w in _TOKEN.findall(text_n) if re.match(r"[A-Za-z]", w)]
     while words and words[0] in _LEADING_ADVERBS:
         words = words[1:]                             # "yet it works", "still the gain holds"
+    if not frame_clause and _subject_start(words):
+        return True                                   # "all rely on labels", "these malfunction"
     if any(w in _AUX for w in words):
         return True
     if not frame_clause and len(words) > 1 and words[0] in _SUBJ_PRON:
@@ -582,6 +589,11 @@ _PLACEMENT = frozenset("revision revised version camera-ready final paper manusc
                        "page pages repository release outcome outcomes whatever regardless".split())
 
 
+def _subject_start(words):
+    """A segment whose first word can stand alone as a subject and is followed by more words."""
+    return len(words) > 1 and words[0] in DET_OR_PRONOUN and words[1] not in _PREP and words[1] not in _DET
+
+
 def _np_only(text):
     """True when the text after a verb of saying is POSITIVELY a noun phrase.
 
@@ -612,12 +624,18 @@ def _np_only(text):
         if w in ("and", "or") or w in _PREP:
             groups.append(current)
             current = []
-        elif w not in _DET and w not in ADVERBS:
+        elif w not in PURE_DET and w not in ADVERBS:
             current.append(w)
     groups.append(current)
     if any(_RESULT_VERB.match(w) for g in groups for w in g):
         return False
     return all(len(g) <= 1 for g in groups)
+
+
+def _placement_only(text):
+    """Every content word says where something appears ("in the appendix table")."""
+    words = [w.lower() for w in _TOKEN.findall(strip_structure(text)) if re.match(r"[A-Za-z]", w)]
+    return all(w in _PREP or w in PURE_DET or w in _PLACEMENT or w in ADVERBS for w in words)
 
 
 def _saying_clauses(segment):
@@ -626,7 +644,7 @@ def _saying_clauses(segment):
     for m in _SAYING.finditer(unicodedata.normalize("NFKC", segment)):
         rest = m.group(1).strip()
         first = rest.split()[0].lower() if rest.split() else ""
-        if first in _PREP and not _finite(rest):
+        if first in _PREP and not _finite(rest) and _placement_only(rest):
             continue          # an adjunct ("reported in the appendix table"), not a clause object
         if rest and not _np_only(rest):
             found.append(rest)
