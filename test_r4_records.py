@@ -474,7 +474,7 @@ class ClauseRule(unittest.TestCase):
                      "Thank you for the careful reading. We have revised the appendix.",
                      "We have revised the appendix. We will add the checks in the next version.",
                      "We have revised the appendix. See Section 5 for details.",
-                     "We have revised the appendix. Why was the experiment excluded?",
+                     "We have revised the appendix. Could the reviewer clarify which experiment is meant?",
                      "本文を修正した。追加実験は改訂版で行う予定です。",
                      "We have revised the appendix and will run the ablation in the next version."):
             with self.subTest(text=text):
@@ -483,7 +483,9 @@ class ClauseRule(unittest.TestCase):
     def test_a_plan_cannot_hide_a_report(self):
         for text in ("We have revised the appendix. We achieved perfect accuracy and will revise the text.",
                      "We have revised the appendix. Since we completed the checks, we will now revise the text.",
-                     "We have revised the appendix. The appendix now lists all prompts."):
+                     "We have revised the appendix. The appendix now lists all prompts.",
+                     # r4: a question that presupposes a past fact is not harmless
+                     "We have revised the appendix. Why was the experiment excluded?"):
             with self.subTest(text=text):
                 self.assertTrue(self.needs(text))
 

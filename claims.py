@@ -1056,7 +1056,57 @@ def outcome(sentence):
     return bool(OUTCOME.search(sentence))
 
 
+FRAME_MARKERS = {
+    "background": BACKGROUND, "decline": DECLINE, "definition": DEFINITION, "plan": PLAN,
+    "not_done": NOT_DONE, "pointer": POINTER, "prior_work": ATTRIBUTED,
+}
+
+
+def frame_class(sentence, role="answer"):
+    """The harmless frame a sentence is written in, before its content is checked (r4).
+    Returns (class, reason) or None."""
+    s = sentence.strip()
+    if role == "courtesy":
+        return "greeting", "courtesy_wording"
+    if role == "background":
+        return "background", "restates_the_reviewer"
+    if role == "decline":
+        return "decline", "declines_the_request"
+    if s.endswith(("?", "？")):
+        return "question", "interrogative"
+    if NOT_DONE.search(s) and not OUTCOME.search(re.sub(NOT_DONE, " ", s)):
+        return "not_done", "states_work_not_done"
+    if is_plan(s):
+        return "plan", "future_wording"
+    return None
+
+
+def frame_holds(sentence, cls):
+    """r4: the shared condition every harmless class meets (assertion.frame_holds)."""
+    import assertion
+    return assertion.frame_holds(sentence, cls, FRAME_MARKERS.get(cls), COURTESY)
+
+
 def sentence_class(sentence, role="answer"):
+    """(class, reason) for one answer sentence (see _sentence_class). r4: a harmless class holds
+    only when the sentence asserts nothing under it (frame_holds): "Why did our model achieve
+    perfect accuracy?" is a question in form and a claim in content. When the frame does not hold,
+    the sentence is judged on its content: needs_evidence when it reads as a report of done work,
+    otherwise unclassified (held for a person)."""
+    cls, why = _sentence_class(sentence, role)
+    if cls in HARMLESS and not frame_holds(sentence, cls):
+        body = sentence.strip().rstrip("?？") + "."
+        if _content_screen(body) == "completion":
+            return "needs_evidence", "frame_carries_a_claim"
+        return "unclassified", "frame_carries_a_claim"
+    return cls, why
+
+
+HARMLESS = frozenset({"greeting", "background", "decline", "question", "plan", "not_done", "prior_work",
+                      "definition", "pointer"})
+
+
+def _sentence_class(sentence, role="answer"):
     """(class, reason) for one answer sentence, for the per-sentence record (r2, re-audit I-14).
 
     Classes: greeting, background, decline, question, plan, not_done, prior_work, definition,
@@ -1092,10 +1142,21 @@ def sentence_class(sentence, role="answer"):
 def screen(sentence):
     """Fallback class of one answer sentence: None (nothing to send to a person), "completion"
     (reads as a report of done work or an observed result), or "claim" (an assertion about
-    results that is neither). Comparisons need the evidence and are screened by the caller."""
+    results that is neither). Comparisons need the evidence and are screened by the caller.
+
+    r4: a question or a plan is exempt only when it asserts nothing under its frame."""
     s = sentence.strip()
-    if not s or s.endswith(("?", "？")) or is_plan(s):
+    if not s:
         return None
+    frame = "question" if s.endswith(("?", "？")) else "plan" if is_plan(s) else None
+    if frame:
+        if frame_holds(s, frame):
+            return None
+        s = s.rstrip("?？") + "."
+    return _content_screen(s)
+
+
+def _content_screen(s):
     found = cues(s)
     if ATTRIBUTED.search(s) and not FIRST_PERSON.search(s):
         return None  # a statement about cited prior work; anonymity and citations are checked elsewhere

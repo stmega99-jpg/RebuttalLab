@@ -133,3 +133,5 @@
 !test_r4_scholar.py
 !test_r4_stats.py
 !test_r4_pdf.py
+!test_r4_frames.py
+!assertion.py

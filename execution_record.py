@@ -402,12 +402,14 @@ def clause_kind(clause, role="answer", harmless=None):
     """"work", "edit", "interpretation", "harmless" or None (unknown) for one clause.
 
     harmless(clause, role) returns the rules' class name when it is one that reports nothing as
-    done (plan, question, courtesy, pointer, ...), else None. A question is harmless whatever
-    it mentions; the other classes only when the clause has no number and no past or perfect
-    verb, so that "we achieved X and will do Y" cannot hide behind the plan."""
+    done (plan, question, courtesy, pointer, ...), else None. Every class, questions included, is
+    harmless only when the clause has no number and no past or perfect verb, so that "we
+    achieved X and will do Y" or "why did we achieve X?" cannot hide behind the frame."""
     text = unicodedata.normalize("NFKC", _STRUCTURE.sub(" ", clause))
+    # r4: no frame is harmless by its form alone; the rules' class already requires that the
+    # clause asserts nothing under it (claims.frame_holds), and numbers and past verbs never pass.
     named = harmless(clause, role) if harmless is not None else None
-    if named == "question" or (named and not re.search(r"\d", text) and not _past_marked(clause)):
+    if named and not re.search(r"\d", text) and not _past_marked(clause):
         return "harmless"
     if _WORK_EN.search(text) or _WORK_JA.search(text) or re.search(r"\d", text):
         return "work"

@@ -127,3 +127,5 @@ test_r4_independent.py
 test_r4_scholar.py
 test_r4_stats.py
 test_r4_pdf.py
+assertion.py
+test_r4_frames.py

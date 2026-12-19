@@ -1342,7 +1342,10 @@ def claim_checks(key, comment, answer, entry, rows, sources, local, audit, hosts
                 # The whole paragraph is a passage checked against a verified source record, or a
                 # revision report matched to an approved manuscript change.
                 cls, why = "cited_or_revised", "approved_source_passage_or_revision"
-            if cls == "unclassified" and role == "answer" and screening == "all":
+            # r4: a greeting, a restatement or a declined request whose frame does not hold is
+            # held like any other unclassified sentence (claims.frame_holds).
+            if cls == "unclassified" and (role == "answer" or why == "frame_carries_a_claim") \
+                    and screening == "all":
                 unclassified.add(sentence.strip())
             at = paragraph.find(sentence.strip(), sentence_cursor)
             if at >= 0:
@@ -1360,7 +1363,7 @@ def claim_checks(key, comment, answer, entry, rows, sources, local, audit, hosts
         if unclassified or (not exempt and not basis):
             # r1 (re-audit condition 1): other result claims that no rule classified go to a person.
             for sentence, role in claims.answer_sentences(paragraph):
-                if role != "answer":
+                if role != "answer" and sentence.strip() not in unclassified:
                     continue
                 kind = claims.screen(sentence) if not exempt and not basis else None
                 if kind is None and sentence.strip() in unclassified:
