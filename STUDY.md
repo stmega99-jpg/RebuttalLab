@@ -69,7 +69,7 @@ python study.py history runs/trial
 
 ## リバタルに使う
 
-explore または confirm の結果を非公開案件の S1.json として保存し、READMEのローカル出典手順に従う。確認用に sampling_limits を記載する。厳格な最終出力では [原データ・計画・実行台帳の照合](REPLAY.md) を行う。照合のない確認側の結果は草稿で Unverified split と表示する。ハッシュ値や集計表を含む結果ファイルは内部用とする。
+explore または confirm の結果を非公開案件の S1.json として保存し、README.ja.md のローカル出典手順に従う。確認用に sampling_limits を記載する。厳格な最終出力では [原データ・計画・実行台帳の照合](REPLAY.md) を行う。照合のない確認側の結果は草稿で Unverified split と表示する。ハッシュ値や集計表を含む結果ファイルは内部用とする。
 
 照合では、明示した台帳内で同じ入力ファイル一式を使った探索・登録・確認を集計する。複数の登録または確認は `multiple_study_runs`、シード・探索割合・コードのいずれかが異なる探索は `exploration_overlap_possible` で知らせる。この警告は探索側と確認側で標本が重なる可能性を示す。実際の重複数や閲覧の順序は証明できない。削除済み・指定外の台帳や別形式のデータは対象外。
 

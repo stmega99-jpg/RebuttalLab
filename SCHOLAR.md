@@ -6,7 +6,7 @@
 
 1. 公開情報だけで検索語を組み立て、`RUN/queries.txt` に1行ずつ保存する。例として1行目を `example analysis`、2行目を `example limitations` とする。`--line` は空行を除いた1始まりの番号。`--limit` は1〜5件で、既定は5件。
 2. [非公開語の登録](PRIVACY.md)に従い、`RUN/private.txt` と `policy.json` の `private_identifiers` に著者名、所属、未公開手法名などを記録する。空行を除く全検索語を調べ、危険な行が1つでもあれば停止する。短い固有名や言い換えなどの検出には限界があるため、送信前に目視でも確認する。
-3. [利用モード](README.md#利用モードと保管先)を確認する。`policy.json` の既定値 `local` では新規の外部検索を拒否する。公開資料だけの `public` と、規定・開示方法・データ利用条件を記録した `assisted` は、実際に外部利用の許可を確認して `external_approved` が `true` の場合のみ送信できる。
+3. [利用モード](README.ja.md#利用モードと保管先)を確認する。`policy.json` の既定値 `local` では新規の外部検索を拒否する。公開資料だけの `public` と、規定・開示方法・データ利用条件を記録した `assisted` は、実際に外部利用の許可を確認して `external_approved` が `true` の場合のみ送信できる。
 
 ## 手元の結果を取り込む
 

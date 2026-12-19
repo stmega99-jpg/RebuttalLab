@@ -1,6 +1,6 @@
 # 集計結果を原データから再確認する
 
-ローカル出典の S1.json は [README](README.md) のとおり案件に置く。計画・元データ・台帳は非公開の作業領域に保管し、照合に使うものだけを manifest.json で指定する。案件内の指示から自動的にファイルを開くことはない。ファイル名は manifest.json のあるフォルダを基準にし、区切りは / に統一する。親への移動、絶対パス、リンク、重複キーは使えない。
+ローカル出典の S1.json は [README](README.ja.md) のとおり案件に置く。計画・元データ・台帳は非公開の作業領域に保管し、照合に使うものだけを manifest.json で指定する。案件内の指示から自動的にファイルを開くことはない。ファイル名は manifest.json のあるフォルダを基準にし、区切りは / に統一する。親への移動、絶対パス、リンク、重複キーは使えない。
 
 ~~~powershell
 python review.py check CASE --strict --replay PRIVATE/manifest.json
