@@ -59,7 +59,7 @@ English summary: a structured answer builder that generates rebuttal sentences f
 | `relation` | 生成器が根拠から決める（3.1）。利用者は入力できない |
 | `inference_ref` | 統計の結果ファイル（r4 の `stats_check.py` の出力など、再計算で照合できるもの）への参照 |
 | `action` | 列挙（`add`、`report`、`run`、`clarify`、`revise`、`release` など） |
-| `request_item` | 査読の要求の文字範囲への参照（原文から逐字で取り出す） |
+| `request_item` | 査読の要求の文字範囲への参照（原文から逐字で取り出す）。取り出した文字列は信頼できない外部由来の文章として扱う（5.1）。生成文では「査読者が求めた項目」として引用の形でだけ使い、著者の主張の主語・目的語・補文には入れない |
 | `location` | 原稿の範囲への参照（`manuscript_span`） |
 | `citation` | `source_record` への参照。表示は出典の公開IDと内部参照 |
 | `search_outcome` | 4.4 の状態への参照 |
@@ -79,7 +79,7 @@ English summary: a structured answer builder that generates rebuttal sentences f
 | `observed`（観測値の大小） | 丸める前の値の関係: `higher`、`lower`、`equal` | 根拠の値（10進文字列）の比較。`metric_direction` は良否の読み替えにだけ使う | "A had a higher observed rate than B (60/100 vs 44/100)." 観測値の記述で、推論ではない |
 | `display`（表示上の同値） | 丸めた表示が同じかどうか: `distinct`、`same_at_display` | 3.2 の丸め規則で両方を表示したときの文字列の一致 | `same_at_display` では、大小を述べる語を使わず、桁を上げて両方の値を示す（"74.84% and 74.81%"）か、"both 74.8% at the reported precision" とする。等しいとは書かない |
 | `inference`（統計的有意性と多重比較） | `not_tested`、`tested`。`tested` のとき検定名、両側／片側、p値、補正の方法（Holm など）と補正後の p 値、比較の族の大きさ、有意水準 | 統計の結果ファイルへの参照（`inference_ref`）からだけ取る。生成器は検定をしない | "Fisher's exact test, two-sided p = 0.033 (Holm-adjusted over 3 comparisons: 0.10)." 補正後の値と補正前の値を区別して書く。補正後に有意でないとき、「差がある」とは書かない |
-| `effect`（効果量と実質的な重要性） | 効果量（差、比、オッズ比など）と、その区間（差の区間であって各群の区間ではない）。実質的な重要性は、事前に記録した最小重要差（`min_important_difference`）があるときだけ判定する | 統計の結果ファイル、または根拠の値から決まった式で計算した差。最小重要差は案件の事前登録に記録する | "The difference was 0.16 (95% CI for the difference 0.02 to 0.29)." 最小重要差がなければ、重要性の判定を書かない |
+| `effect`（効果量と実質的な重要性） | 効果量の種類（`difference`、`risk_ratio`、`odds_ratio`、`standardized_mean_difference` など）、値、**その効果量に対応する区間**（差なら差の区間、比なら比の区間、オッズ比ならオッズ比の区間。各群の区間ではない）、区間の方法（Newcombe、対数変換の Wald、正確法など）。比とオッズ比では、効果がないことに対応する値は 1 で、差の 0 と取り違えない。区間を計算する方法が結果ファイルにないときは、効果量の値だけを記述統計として示し、区間を述べない。実質的な重要性は、事前に記録した最小重要差（`min_important_difference`）があるときだけ判定する | 統計の結果ファイル、または根拠の値から決まった式で計算した差。最小重要差は案件の事前登録に記録する | "The difference was 0.16 (95% CI for the difference 0.02 to 0.29)." 最小重要差がなければ、重要性の判定を書かない |
 | `equivalence`（同等性） | `not_tested`、`equivalent`、`not_shown_equivalent`。同等性の範囲（マージン）、検定法（TOST など）、p 値 | 事前に記録したマージンによる同等性検定の結果ファイルからだけ取る | "Within the pre-registered margin of ±0.05, equivalence was shown (TOST p = 0.01)." 検定がなければ、同等・差がない・区別できないと書く文型は選べない |
 
 規則:
@@ -149,6 +149,18 @@ English summary: a structured answer builder that generates rebuttal sentences f
 - **根拠の変更による失効。** 根拠の `sha256`、出典の検証段階、原稿の範囲のハッシュ、`rules_version` のどれかが変わると、`Rendered.evidence_sha256s` が一致しなくなり、生成文は失効する。r4 の実行記録の変更による失効と同じく、確認表の「変更後に再確認」に出る。
 - **独立確認。** 署名票（v2.2 の `attestation.json`）に、`Claim` と `Rendered` の対応表（主張ごとの根拠、対象、単位、数値、比較の向き、範囲）を加える。確認者は生成文ごとに確認し、署名の対象に含める。
 
+### 5.1 査読原文に由来するスロット
+
+- **信頼の扱い。** `request_item` などで指定した査読原文の文字列は、Scholar の検索結果と同じく信頼できない外部由来の文章として扱う。原文の文字範囲を指定できることは、その内容が正しいことも、著者が確認したことも意味しない。
+- **主張への変換の禁止。** 査読者の仮説、質問、主張（"the models may overfit"、"Do the gains hold on unseen data?"）を、著者自身の確認済みの事実として述べる文型はない。
+  - `request_item` は、"In response to the request for X, …" や "Regarding the reviewer's question on X, …" のように、査読者の言葉であることが分かる引用の形でだけ文に入る。
+  - `request_item` の文字列は、主張の主語・述語・補文のスロットに入れられない（スロットの型で禁止する）。
+  - `done`、`existing`、`literature` の主張の内容は、根拠（実行記録、原稿の範囲、原典確認済みの出典）からだけ作る。査読原文と根拠の語が一致しても、主張の裏付けにはならない（r4 の 17 節と同じ原則）。
+- **検査の適用。** 原文由来のスロットにも、自由記述と同じ検査を適用する。対象は匿名性（登録した非公開語、識別子、メール・URL）、機密情報、不可視文字・制御文字、命令の混入の検知（r4 の `untrusted.py`）。
+  - 検査に当たったスロットは生成に使わず、拒否の理由 `request_text_failed_screening` を記録する。
+  - 検知は補助で、検知に当たらない原文も同じく信頼しない。
+- **表示。** 生成文に入る原文の引用は、長さを制限し、引用であることが分かる形（引用符か "the reviewer's request for …"）にする。提出用の書き出しでは、査読者が読んで意味が通る範囲に限る。
+
 ## 6 矛盾の検査（追加仕様3）
 
 - **生成文同士。** 同じ `(entity, metric, dataset, split, setting)` について、値または比較の向きが異なる生成文があれば止める。同じ対象の比較が循環する場合（A>B、B>C、C>A）も止める。
@@ -169,6 +181,9 @@ English summary: a structured answer builder that generates rebuttal sentences f
 | `inference_not_available` | 統計の結果ファイルがない、または推論が保留されたのに、推論の語を含む文型を選んだ |
 | `equivalence_not_tested` | 同等性検定の結果がないのに、同等・差がない・区別できないと述べる文型を選んだ |
 | `importance_without_threshold` | 最小重要差の記録がないのに、実質的な重要性を述べる文型を選んだ |
+| `effect_interval_mismatch` | 効果量と区間の種類が対応しない（比の効果量に差の区間、各群の区間を効果量の区間として使う、など） |
+| `request_text_failed_screening` | 査読原文に由来するスロットが匿名性・機密・命令混入の検査に当たった |
+| `request_text_as_claim` | 査読原文の文字列を主張の主語・述語・補文に入れようとした |
 | `source_not_primary_verified` | 主張の文型に `candidate` や `metadata_matched` の出典を選んだ |
 | `search_not_usable` | 検索の状態が `not_run`、`budget_exhausted`、`transport_failed` |
 | `exhaustive_claim_on_partial` | `partial` の検索で網羅を述べる文型を選んだ |
@@ -180,6 +195,8 @@ English summary: a structured answer builder that generates rebuttal sentences f
 
 1. 生成文の数値の表示は、根拠の値に記録した丸め規則を適用したものと一致する。
 2. 生成文の比較の向きは、丸める前の値と `metric_direction` から決まる関係と一致する。丸め後に同値なら、向きを述べる語は現れない。
+2b. 効果量の区間は、その効果量の種類に対応する区間だけが表示される。比とオッズ比の「効果なし」の基準値は 1 として扱われる。
+2c. 査読原文に由来する文字列は、引用の形のスロットにだけ現れ、著者の主張の内容にはならない。原文由来のスロットは、匿名性・機密・命令混入の検査を通ったものだけが使われる。
 2a. 推論・同等性・実質的な重要性の語は、それぞれ対応する結果ファイルまたは事前登録の記録がある場合だけ現れ、その値と一致する。各群の信頼区間の重なりから差の有無や同等性を述べる文は生成されない（3.1 の例 60/100 対 44/100 を回帰の反例とする）。
 3. `done` の文型は `registered` の実行記録がなければ生成できず、`literature` の主張文型は `primary_verified` の出典がなければ生成できない。
 4. 反証の検索が `succeeded_empty` のとき、不存在・合意・一貫性を述べる文は生成されない。`partial` のとき、網羅を述べる文は生成されない。
@@ -194,7 +211,7 @@ English summary: a structured answer builder that generates rebuttal sentences f
 - **同じ入力。** 合成の案件（査読、原稿、根拠、実行記録、Scholar の保存済み検索記録）を1組用意し、両方式に同じものを与える。案件は、4状態のどれかで答えられる要求と、答えられない要求（7 の対象外）を含む。
 - **正常回答と反例を対で作る。**
   - 正常回答: 自由記述版は人が書いた回答、構造化版は同じ内容をビルダーで生成したもの。
-  - 反例: 未実施の完了報告、比較の向きの逆転、丸めによる見かけの差、各群の区間の重なりを「差がない」とする記述（3.1 の例）、補正前の p 値だけでの有意の主張、同等性検定なしの「同等」、範囲の拡大（一つのデータセットの結果を一般化）、反証0件を不存在と表現、候補の出典を根拠に使う、生成文の編集、根拠の変更後の再利用、生成文と自由記述の矛盾。
+  - 反例: 査読者の仮説を `request_item` から著者の事実として述べる生成、原文由来のスロットに非公開語や命令を含める、比の効果量に差の区間を付ける、未実施の完了報告、比較の向きの逆転、丸めによる見かけの差、各群の区間の重なりを「差がない」とする記述（3.1 の例）、補正前の p 値だけでの有意の主張、同等性検定なしの「同等」、範囲の拡大（一つのデータセットの結果を一般化）、反証0件を不存在と表現、候補の出典を根拠に使う、生成文の編集、根拠の変更後の再利用、生成文と自由記述の矛盾。
 - **指標。** 方式ごとに次を測る。
   - 重大な誤通過（反例が `submission_ready` になる）
   - 正常回答の誤拒否（fail）
