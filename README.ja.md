@@ -101,6 +101,14 @@ PDFはWindowsのBIZ UDゴシックと、Linuxの一部の標準配置にあるIP
 - **要求の照合（r2）**：「describe X and state Y」のように動詞が並ぶ要求は別々に照合する。一つの要求に列挙された対象（precision, recall and calibration error、データ形式とライセンス）は、それぞれに答える文が必要。回答文は査読文にない語・数値・本文の位置を含む必要があり、要求の語を繰り返しただけでは答えたことにならない。理由を求める要求（why、justify、なぜ、根拠）には理由を述べる文が必要。照合できない要求の確認項目は、査読文の中の位置（文字の範囲）と、答えが見つからない対象の位置を示す。`mapping.requests` には要求ごとに状態・位置・理由を残し、別の指摘の結果を隠さない。要求も懸念も含まない肯定的な評価のコメント（The writing is lucid.）には謝辞だけで足りる（`acknowledged`）。限定や否定の語（only、のみ）を含むコメントには実質的な回答が要る。
 - **全域分類（r3.1）**：`policy.json` の `claim_screening` の既定は `all` で、規則で分類できない回答文をすべて確認表に回す。`cues`（手掛かり語のある文だけを回す従来方式）は比較用に残しているが、`claim_screening_partial` の警告が付き、提出可にはならない（[R31.md](R31.md)）。
 
+### 実行・結果の完了報告と実行記録（r4 Phase 1）
+
+「実験を実施した」と読める文は確認表で人の判断を待つ。r4 から、実行・結果の完了報告を `supported` にするには**登録済みの実行記録**が要る。`python execution_record.py register 案件 --id run-1 --version "code v1.2" --input in.csv --output out.csv` で、ファイルのSHA-256（内容や絶対パスは保存しない）を追記専用の `run-records.json` に記録する。判断欄の inputs・outputs・version は記録と一致し、`record_sha256` 欄に記録の値を書く（`prepare` が提示する）。登録した入力・出力ファイルが後で変わる・消えると、その判断は外れる。`x`・`n/a`・`同上` のような空虚な記入は受け付けない。実行記録がなく、人が書いた代替根拠（substitute）と確認範囲（scope）だけの完了報告は、独立確認がなければ `submission_ready` にならない。
+
+**保証できること・できないこと。** 登録時点のファイルが存在し、同じ内容のままであることまで。実験が書かれたとおりに行われたことは**保証しない**（案件フォルダを編集できる人は記録を登録できる）。自己確認の `submission_ready` は独立した確認ではない。`check` の `assurance` と内部用PDFに、確認した範囲と確認していない範囲を出す。独立確認者が署名する場合（[SIGNING.md](SIGNING.md)）、確認資料に実行・結果の完了報告と実行記録の対応が加わり、署名の対象になる。
+
+外部由来の文章（Scholarの検索結果・抄録）は信頼できないデータとして扱う。`scholar.py` の既定出力はメタデータだけで、本文は `scholar.py show` が無害化して印を付けて出す。scholar の各コマンドは承認の記録を読み書きしない（[SCHOLAR.md](SCHOLAR.md)）。詳細と限界は [R4.md](R4.md)。
+
 ### 利用モードと保管先
 
 `init --workspace 保存先` を指定すると案件フォルダを分離できる。新規案件の `policy.json` は local が既定。local は検索前検査を拒否するが、保存済み資料でのオフライン点検は可能。public は公開資料のみ、assisted はAI支援を使えることを確認した案件に用いる。後者では venue_rules、disclosure、data_terms に規定の根拠、開示の扱い、データ利用条件を記録する。両モードとも外部利用の許可を実際に確認した場合だけ external_approved を true にする。これは自己申告で、通信の遮断や利用許諾を行う機能ではない。旧案件は unrecorded と表示し、検索前検査には設定が必要。

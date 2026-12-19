@@ -15,6 +15,7 @@ from pathlib import Path
 
 import import_table
 import ledger
+import testkit_r4
 import replay
 import review
 import stats_check
@@ -53,7 +54,10 @@ class Positions(Case):
         ids = sorted(data["items"])
         first, second = ids
         data["items"][first].update(decision="supported", reason="Checked")
-        data["items"][first]["fields"].update(stage="result", run_id="r", inputs="i", outputs="o", version="v")
+        # r4: the old fixture ("r", "i", "o", "v") is now an invalid, empty entry; use a registered run.
+        data["items"][first]["fields"].update(testkit_r4.with_record(
+            self.run, "supported", dict(stage="result", run_id="run-1", inputs="in.csv", outputs="out.csv",
+                                        version="v1")))
         data["items"][second].update(decision="supported", reason="")  # invalid: no reason
         self.put(ledger.FILE, data)
         review.prepare(self.run)

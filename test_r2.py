@@ -13,6 +13,7 @@ import attestation as att
 import claims
 import confirmation_gates
 import ledger
+import testkit_r4
 import review
 from test_v22_p1a import Case
 
@@ -58,7 +59,7 @@ class Exported(Case):
         decisions = json.loads(review.read(self.run/ledger.FILE))
         entry = decisions["items"][hold_id]
         entry.update(decision=decision, reason=reason)
-        entry.setdefault("fields", {}).update(fields)
+        entry.setdefault("fields", {}).update(testkit_r4.with_record(self.run, decision, fields))
         self.put(ledger.FILE, decisions)
 
 

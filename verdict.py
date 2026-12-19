@@ -5,7 +5,7 @@ The verdict is recomputed from these codes. Fields in input JSON never set it.
 """
 import re
 
-RULES_VERSION = "rebuttallab-rules-2.2.0-r3.1"  # r3: decisions are bound to it
+RULES_VERSION = "rebuttallab-rules-2.2.0-r4.0"  # r3: decisions are bound to it; r4: run records
 
 # Axis names follow SPEC-v2.2 section 2. "format" (length limits, heading order and
 # citation syntax) is an extra mandatory gate kept from v2.1.
@@ -46,6 +46,10 @@ TABLE = {
     "completion_requires_manual_review": ("completion", REVIEW),
     "completion_unsupported": ("completion", REVIEW), "completion_rejected": ("completion", FAIL),
     "completion_decision_stale": ("completion", REVIEW),
+    # r4: a "supported" decision must match a registered run whose files are unchanged.
+    "completion_run_unregistered": ("completion", REVIEW), "completion_run_changed": ("completion", REVIEW),
+    "completion_record_stale": ("completion", REVIEW), "completion_record_mismatch": ("completion", REVIEW),
+    "completion_manual_basis": ("completion", REVIEW),
     "revision_not_rendered": ("completion", FAIL), "revision_render_unverified": ("completion", REVIEW),
     "revision_hidden_text": ("completion", FAIL),
     "original_change_not_found": ("completion", FAIL), "revised_change_not_found": ("completion", FAIL),
@@ -207,13 +211,61 @@ def judge(errors, warnings, *, mandatory_independence, independence_reason=None,
     return verdict, axes
 
 
-def display(verdict, axes, independence_kind):
+def assurance(kind, completions, attestation="absent"):
+    """What a submission_ready verdict does and does not cover, in plain Japanese (r4).
+
+    kind is "independent", "self" or "legacy"; completions counts the cleared execution and result
+    claims by basis: {"registered": n, "manual": n}."""
+    registered, manual = completions.get("registered", 0), completions.get("manual", 0)
+    covered = ["回答と査読要求の対応、数値・出典・匿名性・禁止語の機械照合",
+               "完了報告ごとの人の判断の記入（空虚な記入は無効）"]
+    if registered:
+        covered.append(f"実行・結果の完了報告 {registered} 件と登録済み実行記録の対応"
+                       "（入力・出力・版の記載、出力ファイルのSHA-256が登録時のまま）")
+    if manual:
+        covered.append(f"実行・結果の完了報告 {manual} 件は人が書いた代替根拠と確認範囲のみ")
+    if kind == "independent":
+        covered.append("独立確認者が署名した範囲: 数値の対象、出典、指摘ごとの判断、"
+                       "実行・結果の完了報告と記録の対応")
+    not_covered = ["実験が実際に行われたこと、記録のファイルが文の主張どおりの内容であること",
+                   "科学的妥当性、情報源の実在、完全な匿名性"]
+    if kind != "independent":
+        not_covered.insert(0, "独立した第三者による確認（自己確認のみ。著者が記録と判断の両方を書ける）")
+    if kind == "independent":
+        not_covered.insert(0, "確認者が著者から独立していること（鍵の登録は案件内の利用方針に依存する）")
+    return {"kind": kind, "attestation": attestation, "covered": covered, "not_covered": not_covered}
+
+
+# r4 (SG-7): the state of the v2.2 signed record, as report["attestation"] gives it. The
+# PDF used to read the v2.1 file status instead and never showed a verified v2.2 signature.
+SIGNATURE = {
+    "absent": "[未署名] v2.2 署名票はありません。",
+    "unverified": "[未検証] 署名票はありますが、確認者の鍵が利用方針に登録されていない、または鍵が指定されていないため、署名を検証していません。",
+    "attested": "[検証成功] 登録済みの確認者の鍵で署名を検証し、現在の入力・回答・対応表と一致しました。確認者が著者から独立している保証ではありません。",
+    "invalid": "[無効] 署名の検証に失敗したか、確認者の鍵が著者の鍵です。",
+    "outdated": "[無効] 署名後に入力・回答・対応表が変わったため、この署名は現在の版に使えません。",
+    "incomplete": "[無効] 署名票の記入が不完全です。",
+    "rejected": "[拒否] 確認者が差し戻したか、数値の対象が対応表と一致しません。",
+}
+
+
+def signature_lines(report):
+    """Plain lines on the v2.2 signature (and on a v2.1 file, which no longer counts)."""
+    state = report.get("attestation", "absent")
+    lines = [SIGNATURE.get(state, "[未検証] 署名票の状態を判別できません: " + str(state))]
+    if report.get("independent") == "legacy":
+        lines.append("旧方式（v2.1）の判定票があります。v2.2 の判定には使いません。")
+    return lines
+
+
+def display(verdict, axes, independence_kind, attestation="absent"):
     """Plain Japanese summary for people. It contains codes and counts only."""
     head = {"blocked": "提出不可（必須の確認で不一致あり）",
             "draft_only": "草稿のみ（未確認の項目あり）",
             "submission_ready": "この版の指定項目を確認済み"}[verdict]
     lines = [head, "確認の種類: " + {"independent": "独立確認", "self": "自己確認のみ",
                                        "legacy": "旧方式の記録（判定に使わない）"}[independence_kind],
+             SIGNATURE.get(attestation, SIGNATURE["unverified"]),
              "対象外: 科学的妥当性、情報源の実在、完全な匿名性、他の作業環境を含めた未閲覧性"]
     for axis in AXES:
         item = axes[axis]

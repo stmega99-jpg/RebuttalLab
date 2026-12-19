@@ -118,3 +118,12 @@ test_v22_p1c.py
 test_v22_p2.py
 verdict.py
 wildchat.py
+R4.md
+execution_record.py
+untrusted.py
+testkit_r4.py
+test_r4_records.py
+test_r4_independent.py
+test_r4_scholar.py
+test_r4_stats.py
+test_r4_pdf.py

@@ -163,6 +163,17 @@ def fields_valid(candidate, item):
         manual = all(_text(fields, n) for n in ("substitute", "scope"))
         if stage not in STAGES or not (run or manual):
             return False
+        # r4: an entry that says nothing ("x", "n/a", "same") never counts as a record or a basis.
+        import execution_record as record
+        if run:
+            values = [_text(fields, n) for n in ("run_id", "inputs", "outputs", "version")]
+            if any(record.vacuous(v) for v in values):
+                return False
+            if any(record.same_text(a, b) for i, a in enumerate(values) for b in values[i + 1:]):
+                return False
+        elif record.vacuous(_text(fields, "substitute"), 8) or record.vacuous(_text(fields, "scope"), 4) \
+                or record.same_text(_text(fields, "substitute"), _text(fields, "scope")):
+            return False
     check = candidate.get("check")
     return check(fields, item) if check else True
 
@@ -235,7 +246,7 @@ def template_fields(candidate):
     kind = candidate["kind"]
     names = list(FIELDS.get(kind, ()))
     if kind == "completion":
-        names += ["run_id", "inputs", "outputs", "version", "substitute", "scope"]
+        names += ["run_id", "inputs", "outputs", "version", "record_sha256", "substitute", "scope"]
     if kind == "comparison":
         names += ["subject", "relation", "object"]
     if kind == "claim":

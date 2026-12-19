@@ -16,6 +16,7 @@ from privacy import normalized, query_risks, risks
 import privacy
 import results
 import claims
+import execution_record
 import ledger
 import manuscript
 import replay
@@ -900,11 +901,17 @@ def mapping_table(claim_table, source_draft, answers, candidate, to_candidate, t
 
     Spans are 0-based, end-exclusive code-point offsets into the submission candidate (LF only).
     """
-    claims_out, cursor = [], 0
+    claims_out, cursor, completions = [], 0, {}
     for key, table in claim_table.items():
         start = source_draft.find("## " + key, cursor)
         body = source_draft.index(answers[key], start) if answers.get(key) else start
         cursor = body
+        completions[key] = []
+        for row in table["completions"]:
+            row = dict(row)
+            if "start" in row:
+                row["reply_span"] = [to_candidate(body + row.pop("start")), to_candidate(body + row.pop("end"))]
+            completions[key].append(row)
         for row in table["quantities"]:
             span = [to_candidate(body + row["start"]), to_candidate(body + row["end"])]
             value = candidate[span[0]:span[1]]
@@ -918,7 +925,7 @@ def mapping_table(claim_table, source_draft, answers, candidate, to_candidate, t
                                    status=row["status"]))
     return {"claims": claims_out,
             "requests": {k: t["requests"] for k, t in claim_table.items()},
-            "completions": {k: t["completions"] for k, t in claim_table.items()},
+            "completions": completions,
             "screened": {k: t.get("screened", []) for k, t in claim_table.items()},
             "sentences": {k: t.get("sentences", []) for k, t in claim_table.items()},
             "aliases": {k: t["aliases"] for k, t in claim_table.items() if t["aliases"]},
@@ -1068,7 +1075,8 @@ def decision_basis(comment, answer, entry, sources, local, manuscript_files):
 
 
 def claim_checks(key, comment, answer, entry, rows, sources, local, audit, hosts, decisions,
-                 candidates, errors, warnings, revisions=(), approved=None, screening="cues", bound_to=None):
+                 candidates, errors, warnings, revisions=(), approved=None, screening="cues", bound_to=None,
+                 records=None):
     """Bind numbers, comparisons, requests and completion claims to evidence (v2.2 P1-A).
 
     Returns the per-issue table that the report and the v2.2 attestation record carry, plus the
@@ -1088,6 +1096,7 @@ def claim_checks(key, comment, answer, entry, rows, sources, local, audit, hosts
         cand["state"] = state
         if not any(c["id"] == cand["id"] for c in candidates):
             candidates.append(cand)
+        decide.last = cand
         return state, (decisions.get(cand["id"]) or {})
 
     def add(code):
@@ -1275,9 +1284,28 @@ def claim_checks(key, comment, answer, entry, rows, sources, local, audit, hosts
                                  "」の根拠（実行ID・入力・出力・版、"
                                  "または代替資料と確認範囲）を記録してください",
                                  start=offset, end=offset + len(paragraph))
-            table["completions"].append(dict(paragraph=offset, state=state, basis=basis,
-                                             stage=(item.get("fields") or {}).get("stage", "")
-                                             if state == "cleared" else ""))
+            fields = item.get("fields") or {}
+            kind = None
+            if state == "cleared":
+                # r4: a cleared decision must still match a registered run (execution and result
+                # stages) and the run's files must be unchanged. Otherwise it no longer applies.
+                problem = execution_record.decision_problem(fields, records)
+                if problem:
+                    state = decide.last["state"] = "invalid"
+                    decide.last["problem"] = problem
+                    add(problem)
+                else:
+                    kind = execution_record.evidence_kind(fields, records)
+                    if kind in ("manual", "declared") and fields.get("stage") in execution_record.EXECUTION_STAGES:
+                        add("completion_manual_basis")
+            table["completions"].append(dict(
+                paragraph=offset, state=state, basis=basis,
+                stage=fields.get("stage", "") if state == "cleared" else "",
+                start=offset, end=offset + len(paragraph), completion_id=decide.last["id"],
+                evidence=kind or "none",
+                record_id=str(fields.get("run_id", "")).strip() if kind == "registered" else "",
+                record_sha256=(records or {}).get(str(fields.get("run_id", "")).strip(), {}).get(
+                    "record_sha256", "") if kind == "registered" else ""))
             if state == "cleared":
                 completion_ok.add(stripped)
             elif state == "rejected":
@@ -1412,9 +1440,14 @@ def check(run, mandatory=False, *, ignore_record=False, reviewer_key=None, stric
     require(not ignore_record or (not mandatory and reviewer_key is None),"incompatible_review_flags")
     strict = True
     inputs = {n: read(run/n) for n in ("reviews.md", "response.md", "evidence.json")}
-    for name in ("manuscript.txt", "private.txt", "queries.txt", "policy.json", ledger.FILE):
+    for name in ("manuscript.txt", "private.txt", "queries.txt", "policy.json", ledger.FILE,
+                 execution_record.FILE):
         if (run/name).exists():
             inputs[name] = digest(read(run/name).encode())
+    try:
+        records = execution_record.assess(run)
+    except execution_record.RecordError as exc:
+        raise Invalid(str(exc)) from None
     reviews = sections(inputs["reviews.md"])
     require(all(reviews.values()), "empty_comment")
     draft = inputs["response.md"]
@@ -1490,7 +1523,8 @@ def check(run, mandatory=False, *, ignore_record=False, reviewer_key=None, stric
                 decisions, claim_candidates, errors, warnings,
                 tex["approved_revisions"].get(key, ()), approved, screening=screening,
                 bound_to=decision_basis(reviews[key], answers[key], issues[key], sources or {}, local,
-                                     fingerprints))
+                                     fingerprints),
+                records=records)
             claim_table[key] = table
             if any(STRUCTURAL.search(p) and not REF.search(p)
                    for p in re.split(r"\n[ \t]*\n",answers[key])):
@@ -1563,7 +1597,11 @@ def check(run, mandatory=False, *, ignore_record=False, reviewer_key=None, stric
         errors.append("reviewer_key_is_author")
     required_by_policy = policy_info.get("independent_required", False)
     require(type(required_by_policy) is bool, "invalid_independent_required")
-    mandatory_independence = bool(mandatory or required_by_policy or reviewer_key is not None or audit)
+    # r4: a completion claim backed only by a person's own written basis (no registered run)
+    # needs an independent check; it cannot reach submission_ready on self-confirmation.
+    manual_basis = any(c.endswith(":completion_manual_basis") for c in warnings)
+    mandatory_independence = bool(mandatory or required_by_policy or reviewer_key is not None or audit
+                                  or manual_basis)
     status = ("ignored" if ignore_record else
               independent(run, snapshot, reviews.keys(), response_hash, errors, warnings, audit))
     if mandatory_independence and not ignore_record:
@@ -1607,7 +1645,13 @@ def check(run, mandatory=False, *, ignore_record=False, reviewer_key=None, stric
                                  not_applicable=na)
     kind = "independent" if attested == "attested" else ("legacy" if status == "legacy" else "self")
     blocking = [c for a in verdict.AXES for c in axes[a]["fail"] + axes[a]["review_required"]]
-    report = {"verdict": result, "axes": axes, "display": verdict.display(result, axes, kind),
+    tally = {"registered": 0, "manual": 0}
+    for rows in mapping["completions"].values():
+        for row in rows:
+            if row.get("state") == "cleared" and row.get("stage") in execution_record.EXECUTION_STAGES:
+                tally["registered" if row.get("evidence") == "registered" else "manual"] += 1
+    report = {"verdict": result, "axes": axes, "display": verdict.display(result, axes, kind, attested),
+              "assurance": verdict.assurance(kind, tally, attested),
               "errors": blocking, "fail": [c for a in verdict.AXES for c in axes[a]["fail"]],
               "review_required": [c for a in verdict.AXES for c in axes[a]["review_required"]],
               "warnings": warnings, "unresolved": {a: len(axes[a]["fail"]) + len(axes[a]["review_required"])
@@ -2118,7 +2162,7 @@ def _usable(candidate, fields):
     return fields if candidate.get("kind") == "completion" else {}
 
 
-def reuse(candidates, decisions, previous, states, runs, answers, sources, run):
+def reuse(candidates, decisions, previous, states, runs, answers, sources, run, registry=None):
     """Pre-fill the fields of undecided candidates from evidence a person already recorded:
     (1) the decision on the same issue that an edit made stale, (2) a cleared decision of the
     same kind whose fields pass this candidate's own check, (3) the execution log or a local
@@ -2141,13 +2185,19 @@ def reuse(candidates, decisions, previous, states, runs, answers, sources, run):
             typed = str(((entry or {}).get("fields") or {}).get("run_id") or "").strip()
             if not hits and typed in runs:
                 hits = [typed]
-            if len(hits) == 1:
+            if typed in (registry or {}):
+                fields.update(execution_record.prefill(registry, typed))
+                origin.append("登録済み実行記録 " + typed)
+            elif len(hits) == 1:
                 fields.update(runs[hits[0]])
                 origin.append("実行ログ " + hits[0])
             elif hits:
                 c["run_options"] = hits
             elif runs:
                 c["run_options"] = sorted(runs)[:10]
+                c["run_choose"] = True
+            if registry and typed not in registry and "run_options" not in c:
+                c["run_options"] = sorted(registry)[:10]
                 c["run_choose"] = True
             if not hits:
                 for sid in REF.findall(paragraph):
@@ -2194,7 +2244,11 @@ def prepare(run, runs=None, replay_map=None):
     states = {h["id"]: h["state"] for h in report["name_holds"]}
     states.update({c["id"]: c["state"] for c in claim_items})
     items = names + claim_items
-    reuse(items, decisions, previous, states, log, answers, evidence.get("sources") or {}, run)
+    try:
+        registry = execution_record.assess(run)
+    except execution_record.RecordError as exc:
+        raise Invalid(str(exc)) from None
+    reuse(items, decisions, previous, states, log, answers, evidence.get("sources") or {}, run, registry)
     for c in items:
         c["state"] = states.get(c["id"], "pending")
         c["location"] = candidate_location(c, source, starts, local, evidence_text)
@@ -2248,6 +2302,8 @@ def review_table(run, report, draft, candidates, stale=()):
         choices = "　選択肢: " + ", ".join(c["options"]) if c.get("options") else ""
         extra = ("　前の判断: " + ", ".join(c["changed_from"]) if c.get("changed_from") else "")
         extra += ("　記入欄の引き継ぎ元: " + ", ".join(c["reuse_from"]) if c.get("reuse_from") else "")
+        if c.get("problem"):
+            extra += "　不備: " + execution_record.PROBLEM_TEXT.get(c["problem"], c["problem"])
         extra += (("　実行ログの実行ID（run_id 欄に一つ書くと、次の prepare で残りの欄を写します）: "
                    if c.get("run_choose") else "　該当する実行ID: ") + ", ".join(c["run_options"])
                   if c.get("run_options") else "")

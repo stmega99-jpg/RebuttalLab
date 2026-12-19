@@ -1,0 +1,319 @@
+"""r4 Phase 1, F-1: completion decisions need a registered run, not just filled-in fields.
+
+Each defect has a counterexample (must stay unresolved) and a normal case (must still pass).
+Synthetic data only; no network.
+"""
+import json
+import os
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+import execution_record as er
+import ledger
+import review
+import testkit_r4
+from test_v22_p1a import Case
+
+HERE = Path(__file__).resolve().parent
+CLAIM = "Additional ablations confirm the effect."
+GOOD = dict(stage="result", run_id="run-1", inputs="in.csv", outputs="out.csv", version="code v1.2")
+
+
+class Records(Case):
+    def setUp(self):
+        super().setUp()
+        self.put("response.md", f"## R1.Q1\n{CLAIM}\n\n## AC.1\nExample answer.\n")
+
+    def hold(self):
+        report = self.check()
+        [item] = [c for c in report["claim_holds"] if c["kind"] == "completion"]
+        return report, item
+
+    def check(self):
+        return review.check(self.run)[0]
+
+    def decide(self, decision="supported", reason="Checked by hand", register=True, **fields):
+        _, item = self.hold()
+        review.prepare(self.run)
+        data = json.loads(review.read(self.run/ledger.FILE))
+        entry = data["items"][item["id"]]
+        fields = dict(GOOD, **fields)
+        if register:
+            fields = testkit_r4.with_record(self.run, decision, fields)
+        entry.update(decision=decision, reason=reason)
+        entry.setdefault("fields", {}).update(fields)
+        self.put(ledger.FILE, data)
+        return item["id"]
+
+    def codes(self):
+        return self.check()["review_required"]
+
+    # --- empty entries -------------------------------------------------------------------
+
+    def test_empty_entries_do_not_approve(self):
+        """Counterexample: "x" in every field used to clear the hold (F-1)."""
+        for bad in ("x", "n/a", "TBD", "同上", "  ", "..", "ok"):
+            with self.subTest(bad=bad):
+                self.decide(register=False, run_id=bad, inputs=bad, outputs=bad, version=bad)
+                report = self.check()
+                self.assertEqual(report["axes"]["completion"]["status"], "review_required")
+                self.assertIn("R1.Q1:completion_requires_manual_review", report["review_required"])
+
+    def test_one_empty_field_is_enough_to_refuse(self):
+        for field in ("run_id", "inputs", "outputs", "version"):
+            with self.subTest(field=field):
+                self.decide(register=False, **{field: "x"})
+                self.assertEqual(self.check()["axes"]["completion"]["status"], "review_required")
+
+    def test_same_text_in_every_field_is_refused(self):
+        self.decide(register=False, run_id="run-1", inputs="run-1", outputs="run-1", version="run-1")
+        self.assertEqual(self.check()["axes"]["completion"]["status"], "review_required")
+
+    def test_a_filled_in_registered_run_still_passes(self):
+        """Normal case: the same sentence clears once the run is registered and described."""
+        self.decide()
+        report = self.check()
+        self.assertEqual(report["axes"]["completion"]["status"], "pass", report["review_required"])
+        self.assertEqual(report["assurance"]["kind"], "self")
+        self.assertTrue(any("登録済み実行記録" in line for line in report["assurance"]["covered"]))
+
+    # --- existence of the record -------------------------------------------------------------
+
+    def test_plausible_but_unregistered_run_is_refused(self):
+        self.decide(register=False)
+        report = self.check()
+        self.assertIn("R1.Q1:completion_run_unregistered", report["review_required"])
+        self.assertEqual(report["axes"]["completion"]["status"], "review_required")
+        self.assertNotEqual(report["verdict"], "submission_ready")
+
+    def test_interpretation_stage_needs_no_run(self):
+        """Normal case: a sentence that interprets, not executes, is not forced to name a run."""
+        self.decide(register=False, stage="interpretation", run_id="run-9", inputs="notes.txt",
+                    outputs="notes-2.txt", version="draft 2")
+        self.assertEqual(self.check()["axes"]["completion"]["status"], "pass")
+
+    def test_input_output_and_version_must_match_the_record(self):
+        self.decide()
+        for change in (dict(outputs="other.csv"), dict(inputs="other-in.csv"), dict(version="code v9")):
+            with self.subTest(change=change):
+                data = json.loads(review.read(self.run/ledger.FILE))
+                [entry] = [e for e in data["items"].values() if e["kind"] == "completion"]
+                saved = dict(entry["fields"])
+                entry["fields"].update(change)
+                self.put(ledger.FILE, data)
+                self.assertIn("R1.Q1:completion_record_mismatch", self.codes())
+                entry["fields"] = saved
+                self.put(ledger.FILE, data)
+                self.assertEqual(self.check()["axes"]["completion"]["status"], "pass")
+
+    def test_the_table_says_why_a_decision_does_not_apply(self):
+        self.decide()
+        (self.run/"out.csv").write_text("a different result\n", encoding="utf-8")
+        review.prepare(self.run)
+        table = review.read(self.run/ledger.FOLDER/"review-table.md")
+        self.assertIn("### 記入不備", table)
+        self.assertIn("登録した入力・出力ファイルが変更または削除されています", table)
+
+    def test_the_record_digest_field_must_match(self):
+        self.decide(record_sha256="0" * 64)
+        self.assertIn("R1.Q1:completion_record_stale", self.codes())
+
+    # --- changes after approval ------------------------------------------------------------
+
+    def test_changed_output_file_withdraws_the_approval(self):
+        self.decide()
+        self.assertEqual(self.check()["axes"]["completion"]["status"], "pass")
+        (self.run/"out.csv").write_text("a different result\n", encoding="utf-8")
+        report = self.check()
+        self.assertIn("R1.Q1:completion_run_changed", report["review_required"])
+        self.assertEqual(report["axes"]["completion"]["status"], "review_required")
+        (self.run/"out.csv").write_text("synthetic file for out.csv\n", encoding="utf-8")
+        self.assertEqual(self.check()["axes"]["completion"]["status"], "pass")  # restored: applies again
+
+    def test_deleted_output_file_withdraws_the_approval(self):
+        self.decide()
+        (self.run/"out.csv").unlink()
+        self.assertIn("R1.Q1:completion_run_changed", self.codes())
+
+    def test_changed_input_file_withdraws_the_approval(self):
+        self.decide()
+        (self.run/"in.csv").write_text("edited input\n", encoding="utf-8")
+        self.assertIn("R1.Q1:completion_run_changed", self.codes())
+
+    def test_unrelated_file_change_does_not_withdraw_it(self):
+        """Normal case: only files named in the record matter."""
+        self.decide()
+        (self.run/"notes.txt").write_text("unrelated\n", encoding="utf-8")
+        self.assertEqual(self.check()["axes"]["completion"]["status"], "pass")
+
+    def test_second_run_does_not_disturb_the_first(self):
+        self.decide()
+        testkit_r4.with_record(self.run, "supported", dict(GOOD, run_id="run-2", outputs="out2.csv"))
+        self.assertEqual(self.check()["axes"]["completion"]["status"], "pass")
+
+    def test_edited_registry_is_refused(self):
+        self.decide()
+        path = self.run/er.FILE
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["records"][0]["version"] = "code v9.9"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaises(review.Invalid):
+            self.check()
+
+    def test_registry_change_changes_the_snapshot(self):
+        before = self.check()["snapshot"]
+        self.decide()
+        self.assertNotEqual(before, self.check()["snapshot"])
+
+    # --- manual basis ---------------------------------------------------------------------
+
+    def manual(self, substitute, scope, stage="result"):
+        self.decide(register=False, stage=stage, run_id="", inputs="", outputs="", version="",
+                    substitute=substitute, scope=scope)
+
+    def test_manual_basis_must_say_something(self):
+        for substitute, scope in (("x", "y"), ("n/a", "n/a"), ("same", "same"), ("checked by hand", "ok"),
+                                  ("a written note from a colleague", "a written note from a colleague")):
+            with self.subTest(substitute=substitute, scope=scope):
+                self.manual(substitute, scope)
+                self.assertEqual(self.check()["axes"]["completion"]["status"], "review_required")
+
+    def test_manual_basis_needs_an_independent_check(self):
+        self.manual("Re-read the lab notebook entry dated before submission",
+                    "Only the second ablation table; not the raw logs")
+        report = self.check()
+        self.assertIn("R1.Q1:completion_manual_basis", report["review_required"])
+        self.assertTrue(report["independence_required"])
+        self.assertNotEqual(report["verdict"], "submission_ready")
+        self.assertTrue(any("代替根拠" in line for line in report["assurance"]["covered"]))
+
+    def test_manual_basis_for_a_non_execution_stage_is_not_escalated(self):
+        """Normal case: an edit or interpretation claim is not an execution claim."""
+        self.manual("Compared the revised paragraph with the previous draft",
+                    "Section 4 only", stage="interpretation")
+        report = self.check()
+        self.assertNotIn("R1.Q1:completion_manual_basis", report["review_required"])
+        self.assertEqual(report["axes"]["completion"]["status"], "pass")
+
+    # --- assurance statement --------------------------------------------------------------
+
+    def test_assurance_says_what_is_not_covered(self):
+        self.decide()
+        a = self.check()["assurance"]
+        joined = "\n".join(a["not_covered"])
+        self.assertIn("実験が実際に行われたこと", joined)
+        self.assertIn("独立した第三者", joined)  # self confirmation is not independent
+        self.assertEqual(a["kind"], "self")
+
+    # --- prepare offers the record's fields, never a decision -------------------------------
+
+    def test_prepare_copies_record_fields_but_not_the_decision(self):
+        testkit_r4.with_record(self.run, "supported", GOOD)
+        _, item = self.hold()
+        review.prepare(self.run)
+        data = json.loads(review.read(self.run/ledger.FILE))
+        data["items"][item["id"]]["fields"]["run_id"] = "run-1"
+        self.put(ledger.FILE, data)
+        review.prepare(self.run)
+        entry = json.loads(review.read(self.run/ledger.FILE))["items"][item["id"]]
+        self.assertEqual((entry["decision"], entry["reason"]), ("", ""))
+        self.assertEqual(entry["fields"]["outputs"], "out.csv")
+        self.assertEqual(entry["fields"]["record_sha256"], er.assess(self.run)["run-1"]["record_sha256"])
+        self.assertEqual(entry["fields"]["stage"], "")
+
+
+class RegisterRun(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.run = Path(tmp.name)
+        (self.run/"out.csv").write_text("result\n", encoding="utf-8")
+        (self.run/"in.csv").write_text("input\n", encoding="utf-8")
+
+    def reg(self, **kw):
+        args = dict(run_id="run-1", version="v1", outputs=["out.csv"], inputs=["in.csv"])
+        args.update(kw)
+        return er.register(self.run, **args)
+
+    def code(self, **kw):
+        with self.assertRaises(er.RecordError) as caught:
+            self.reg(**kw)
+        return str(caught.exception)
+
+    def test_normal_registration_and_chain(self):
+        first = self.reg()
+        (self.run/"out2.csv").write_text("more\n", encoding="utf-8")
+        second = self.reg(run_id="run-2", outputs=["out2.csv"])
+        self.assertEqual(second["prev_sha256"], first["record_sha256"])
+        self.assertEqual({k: v["status"] for k, v in er.assess(self.run).items()},
+                         {"run-1": "registered", "run-2": "registered"})
+        text = (self.run/er.FILE).read_text(encoding="utf-8")
+        self.assertNotIn(str(self.run), text)  # no absolute path is stored
+
+    def test_refusals(self):
+        self.assertEqual(self.code(run_id="x"), "invalid_run_id")
+        self.assertEqual(self.code(version="x"), "vacuous_version")
+        self.assertEqual(self.code(outputs=[]), "output_required")
+        self.assertEqual(self.code(outputs=["missing.csv"]), "artifact_missing")
+        self.assertEqual(self.code(outputs=["../out.csv"]), "invalid_artifact_name")
+        self.assertEqual(self.code(outputs=["/etc/hostname"]), "invalid_artifact_name")
+        self.assertEqual(self.code(outputs=["C:/x/out.csv"]), "invalid_artifact_name")
+        self.assertEqual(self.code(outputs=["out.csv"], inputs=["out.csv"]), "duplicate_artifact")
+        self.reg()
+        self.assertEqual(self.code(), "duplicate_run_id")
+
+    def test_links_are_refused(self):
+        outside = self.run.parent/(self.run.name + "-outside.txt")
+        outside.write_text("x\n", encoding="utf-8")
+        self.addCleanup(outside.unlink)
+        try:
+            os.symlink(outside, self.run/"link.csv")
+        except (OSError, NotImplementedError):
+            self.skipTest("symbolic links are not available")
+        self.assertEqual(self.code(outputs=["link.csv"]), "artifact_missing")
+
+    def test_declared_input_digest_cannot_be_rechecked_and_is_marked(self):
+        entry = self.reg(inputs=[], input_digests=[("big/input.parquet", "a" * 64)])
+        self.assertFalse(entry["inputs"][0]["verifiable"])
+        self.assertEqual(er.assess(self.run)["run-1"]["status"], "registered")
+        self.assertEqual(er.assess(self.run)["run-1"]["declared_inputs"], ["big/input.parquet"])
+
+    def test_edit_or_removal_in_the_middle_is_detected(self):
+        self.reg()
+        (self.run/"out2.csv").write_text("more\n", encoding="utf-8")
+        self.reg(run_id="run-2", outputs=["out2.csv"])
+        path = self.run/er.FILE
+        data = json.loads(path.read_text(encoding="utf-8"))
+        del data["records"][0]
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaises(er.RecordError):
+            er.load(self.run)
+
+    def test_cli_registers_and_verifies(self):
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        done = subprocess.run([sys.executable, "-B", str(HERE/"execution_record.py"), "register", str(self.run),
+                               "--id", "run-5", "--version", "v2", "--output", "out.csv", "--input", "in.csv"],
+                              capture_output=True, text=True, env=env)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("does not show that the run took place", done.stdout)
+        ok = subprocess.run([sys.executable, "-B", str(HERE/"execution_record.py"), "verify", str(self.run)],
+                            capture_output=True, text=True, env=env)
+        self.assertEqual(ok.returncode, 0)
+        (self.run/"out.csv").write_text("changed\n", encoding="utf-8")
+        bad = subprocess.run([sys.executable, "-B", str(HERE/"execution_record.py"), "verify", str(self.run)],
+                             capture_output=True, text=True, env=env)
+        self.assertEqual(bad.returncode, 1)
+        self.assertIn("artifact_changed", bad.stdout)
+
+    def test_vacuous_function_pairs(self):
+        for text in ("x", "", "  ", "n/a", "同上", "ｘｘ", "....", "none", "ok", "-"):
+            self.assertTrue(er.vacuous(text), text)
+        for text in ("run-3", "v1", "out.csv", "二回目の追加実験", "code 2.0", "ablation_no_retrieval"):
+            self.assertFalse(er.vacuous(text), text)
+
+
+if __name__ == "__main__":
+    unittest.main()

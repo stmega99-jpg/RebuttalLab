@@ -255,7 +255,10 @@ FORMAT22 = "rebuttallab-attestation-2.2"
 RECORD22 = "attestation.json"
 SIG22 = "attestation.sig"
 SCOPE22 = ("Each listed number, its target, unit and position were compared with the listed "
-           "sources, and each answer with its comment. Scientific validity is out of scope.")
+           "sources, and each answer with its comment. Each listed completion claim was compared "
+           "with the registered run record or the written basis shown with it; that the work took "
+           "place is not verified. Scientific validity is out of scope.")
+EXECUTION_STAGES = ("execution", "result")
 OUTPUTS22 = ["response.md"]
 
 
@@ -278,6 +281,43 @@ def binding(report):
             "verdict_reasons": report["attestation_reasons"]}
 
 
+def completion_items(mapping):
+    """Cleared execution and result claims that the reviewer must also compare: {id: row}."""
+    found = {}
+    for issue, rows in (mapping.get("completions") or {}).items():
+        for row in rows:
+            if (row.get("state") == "cleared" and row.get("stage") in EXECUTION_STAGES
+                    and row.get("completion_id") and row.get("reply_span")):
+                found[row["completion_id"]] = dict(row, issue=issue)
+    return found
+
+
+def completion_view(run, draft, mapping):
+    """What the reviewer sees for each completion claim: the sentence, the stage, and either the
+    registered run (file names, digests, version) or the written substitute basis. Only names and
+    digests are shown, never file contents."""
+    import execution_record
+    import ledger
+    registry = execution_record.assess(run)
+    decisions = ledger.load(run)
+    view = []
+    for cid, row in sorted(completion_items(mapping).items()):
+        fields = (decisions.get(cid) or {}).get("fields") or {}
+        item = {"completion_id": cid, "issue": row["issue"], "reply_span": row["reply_span"],
+                "sentence": _sentence(draft, *row["reply_span"]), "stage": row["stage"],
+                "basis": row["evidence"]}
+        if row["evidence"] == "registered":
+            record = registry[row["record_id"]]
+            item["run"] = {"run_id": row["record_id"], "version": record["version"],
+                           "record_sha256": record["record_sha256"], "artifacts": record["artifacts"],
+                           "declared_not_rechecked": record["declared_inputs"]}
+            item["author_wrote"] = {k: fields.get(k, "") for k in ("inputs", "outputs", "version")}
+        else:
+            item["author_wrote"] = {k: fields.get(k, "") for k in ("substitute", "scope")}
+        view.append(item)
+    return view
+
+
 def packet22(run: Path, directory: Path, include_reviews=False, *, replay_map=None):
     """Reviewer workspace for a v2.2 attestation. Only when nothing but the independent check
     (and the primary-source comparison it covers) is still open."""
@@ -289,7 +329,8 @@ def packet22(run: Path, directory: Path, include_reviews=False, *, replay_map=No
     open_items = [c for c in report["review_required"]
                   if not (c in ("independent_signature_required", "reviewer_key_pin_required",
                                 "legacy_attestation_ignored")
-                          or c.endswith(":primary_source_review_required"))]
+                          or c.endswith(":primary_source_review_required")
+                          or c.endswith(":completion_manual_basis"))]
     _require(not report["fail"] and not open_items, "case_not_ready")
     body = draft.encode("utf-8")
     _require(hashlib.sha256(body).hexdigest() == report["response_sha256"], "bad_response")
@@ -308,8 +349,12 @@ def packet22(run: Path, directory: Path, include_reviews=False, *, replay_map=No
                     "sources": [s for s in evidence["issues"][c["issue"]].get("sources", []) if s in sources],
                     "choose_entity_from": sorted(entities.get(c["issue"], [])) + ["other"]}
                    for c in quantities]
+    completions_view = completion_view(run, draft, report["mapping"])
     for text in _strings(claims_view):
         _require(not review.risks(text, private), "material_failed_screening")
+    # Names and digests of the run record can carry a person's name or a path; screen them too.
+    for text in _strings(completions_view):
+        _require(not set(review.risks(text, private)) - {"identifier"}, "material_failed_screening")
     # Source records point at public papers, so a public link there is expected. Every other
     # screen (private names, hidden characters, embedded instructions) still applies.
     for text in _strings(sources):
@@ -318,10 +363,12 @@ def packet22(run: Path, directory: Path, include_reviews=False, *, replay_map=No
     record["issues"] = {i: {"approved": None, "reason": ""} for i in evidence["issues"]}
     record["sources"] = {sid: {"checked": None, "reason": ""} for sid in sources}
     record["claims"] = {c["claim_id"]: {"entity_id": "", "checked": None, "reason": ""} for c in quantities}
+    record["completions"] = {c["completion_id"]: {"checked": None, "reason": ""} for c in completions_view}
     directory.mkdir(mode=0o700, exist_ok=False)
     _write(directory/"response.md", body)
     _write(directory/"claims.json", _json(claims_view))
     _write(directory/"sources.json", _json(sources))
+    _write(directory/"completions.json", _json(completions_view))
     if include_reviews:
         text = review.read(run/"reviews.md")
         _require(not review.risks(text, private), "reviews_failed_screening")
@@ -335,9 +382,9 @@ def _record22(data):
     obj = _object(data)
     _require(obj.get("format") == FORMAT22, "unsupported_record")
     keys = {"format", "rules_version", "scope", "inputs_sha256", "candidate_sha256", "outputs",
-            "mapping_sha256", "verdict_reasons", "issues", "sources", "claims"}
+            "mapping_sha256", "verdict_reasons", "issues", "sources", "claims", "completions"}
     _require(set(obj) == keys, "unsupported_record")
-    for name in ("issues", "sources", "claims"):
+    for name in ("issues", "sources", "claims", "completions"):
         _require(isinstance(obj[name], dict), "unsupported_record")
     return obj
 
@@ -348,6 +395,7 @@ def _complete22(obj):
                 and isinstance(item.get("reason"), str) and bool(item["reason"].strip()))
     return (all(filled(i, "approved") for i in obj["issues"].values())
             and all(filled(i, "checked") for i in obj["sources"].values())
+            and all(filled(i, "checked") for i in obj["completions"].values())
             and all(filled(i, "checked") and isinstance(i.get("entity_id"), str) and i["entity_id"].strip()
                     for i in obj["claims"].values()))
 
@@ -406,7 +454,8 @@ def evaluate22(run: Path, public_key, policy, report):
         return "incomplete", ["attestation_scope_incomplete"], set()
     codes = []
     if any(item["approved"] is False for item in obj["issues"].values()) or any(
-            item["checked"] is False for item in obj["claims"].values()):
+            item["checked"] is False for item in obj["claims"].values()) or any(
+            item["checked"] is False for item in obj["completions"].values()):
         codes.append("independent_review_rejected")
     codes += [sid + ":primary_source_rejected" for sid, item in obj["sources"].items()
               if item["checked"] is False]
@@ -414,6 +463,8 @@ def evaluate22(run: Path, public_key, policy, report):
     if set(obj["claims"]) != set(quantities):
         return "outdated", ["attestation_outdated"], set()
     if set(obj["sources"]) != set(report.get("bibliography") or {}):
+        return "outdated", ["attestation_outdated"], set()
+    if set(obj["completions"]) != set(completion_items(report["mapping"])):
         return "outdated", ["attestation_outdated"], set()
     if any(obj["claims"][cid]["entity_id"].strip() != c["entity_id"] for cid, c in quantities.items()):
         codes.append("attestation_target_mismatch")
@@ -423,7 +474,8 @@ def evaluate22(run: Path, public_key, policy, report):
     # notice that the old file was ignored no longer needs a person. An explicit rejection in the
     # old file that still points at this version keeps blocking (it is a fail, not cleared here).
     cleared = {"independent_signature_required", "legacy_attestation_ignored"} | {
-        sid + ":primary_source_review_required" for sid in obj["sources"]}
+        sid + ":primary_source_review_required" for sid in obj["sources"]} | {
+        c for c in report.get("attestation_reasons", []) if c.endswith(":completion_manual_basis")}
     return "attested", [], cleared
 
 
