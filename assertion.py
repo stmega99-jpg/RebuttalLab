@@ -256,7 +256,7 @@ _ASSERTIVE_LINK = re.compile(
     r"|^\s*(?:given|due\s+to|thanks\s+to|owing\s+to|considering|since|because|although|as|once|while)\b\s*"
     r"|ので、?|ため、|から、|けれど(?:も)?、?|けど、?|のに、?|が、|ものの、?|を踏まえ(?:て)?、?|を受けて、?|により、|"
     r"によって、|おかげで、?|(?:こと|の)を(?=(?:報告|示|確認|実証|証明|明らかに|主張|述べ))|という(?=(?:結果|事実))"
-    r"|と(?=(?:考え|思|判断|結論|みなし|言え|確信|推定|判明)))", re.I)
+    r"|と(?=(?:考え|思|判断|結論|みなし|言え|確信|推定|判明|報告|示|主張|述べ|明記|記載|説明|強調|結論)))", re.I)
 _NONASSERTIVE_LINK = re.compile(r"\s+\b(?:whether|if|which|what|where|when|who)\b\s*|か(?=(?:ご教示|お教え|教えて|確認))",
                                 re.I)
 _COORD = re.compile(r"\s*,\s*(?:and|but|or)?\s*|\s+(?:and|but|or)\s+|、|，|また、?|さらに、?|そして、?", re.I)
@@ -291,7 +291,7 @@ def _neutral_np(text):
 
 
 _LEADING_ADVERBS = frozenset("yet still so then thus hence however therefore besides indeed also moreover "
-                             "nevertheless nonetheless instead meanwhile otherwise anyway".split())
+                             "nevertheless nonetheless instead meanwhile otherwise anyway where there".split())
 # What a reason for declining positively names: a constraint, not a result.
 _CONSTRAINT = re.compile(
     r"\b(?:not|no|cannot|can't|unable|lack\w*|beyond|outside|scope|licen[cs]\w*|forbid\w*|prohibit\w*|"
@@ -462,6 +462,12 @@ def frame_holds(sentence, frame, frame_marker=None, courtesy=None, depth=0):
         return False
     if frame in ("pointer", "definition", "greeting", "decline") and not _neutral_np(rest):
         return False
+    # A clause after a verb of saying, with "that" left out, is judged alone (fix 5).
+    if frame not in ("background", "question", "prior_work"):
+        for i in sorted(in_frame):
+            for rest in _saying_clauses(parts[i][1]):
+                if _alone(rest, depth):
+                    return False
     # Every other part is judged alone (or, for reported content, checked for own work).
     for i, (link, seg) in enumerate(parts):
         if i in in_frame:
@@ -534,6 +540,62 @@ def _plan_action(clause):
         return bool(re.search(r"\b(?:in\s+future\s+work|in\s+the\s+camera-ready|in\s+the\s+final\s+version)\b",
                               text, re.I)) and bool(_AUTHORS_EN.search(text))
     return bool(_AUTHOR_ACTION_WORD.match(m.group(1)))
+
+
+# ---------------------------------------------------------------------------------------------
+# r4 (fix 5): a clause with "that" left out.
+#
+# Verbs of saying, showing and finding take a clause as their object with or without "that"
+# ("we will report [that] the models beat every baseline"). After such a verb, what follows is
+# treated as a possible clause and judged alone, unless it is positively a noun phrase: a
+# pronoun object, or a short noun phrase (at most two content words before a preposition or the
+# end, with no second determiner and no verb form among them). Anything else is a clause, so a
+# subject in the plural with a verb in the base form ("the models beat ...") does not slip
+# through for lack of an -s or -ed ending.
+_SAYING_VERBS = (r"report|show|state|note|explain|clarify|confirm|demonstrate|argue|mention|emphasi[sz]e|"
+                 r"highlight|acknowledge|find|conclude|verify|prove|claim|say|indicate|stress|point\s+out|"
+                 r"establish|observe|assert|add|write|record|document|reiterate|remark")
+_SAYING = re.compile(r"\b(?:" + _SAYING_VERBS + r")(?:s|es|ed|d|ing)?\b\s+(?!that\b|whether\b|if\b|how\s+many\b|"
+                     r"how\s+much\b)(.+)$", re.I)
+_OBJECT_PRONOUN = frozenset("it them this these those both all each one ones".split())
+# Verbs that commonly report a result. A fallback only, for a two-word clause such as "the
+# models win"; longer clauses are caught by structure.
+_RESULT_VERB = re.compile(
+    r"^(?:beat|outperform|exceed|surpass|match|improve|reduce|increase|decrease|achieve|reach|obtain|yield|hold|"
+    r"generali[sz]e|win|fail|dominate|remain|stay|perform|work|converge|scale|transfer|solve|predict|detect|"
+    r"rank|lead|lag|trail|rival|equal|top|overtake|underperform|succeed|help|hurt|matter|differ|agree|"
+    r"replicate|reproduce|persist|vanish|disappear|emerge|drop|rise|grow|shrink|exist)(?:s|es|ed|d)?$", re.I)
+
+
+def _np_only(text):
+    """True when the text after a verb of saying is positively a noun phrase."""
+    text_n = re.sub(r"[\u3040-\u30ff\u3400-\u9fff]+", " nounx ", unicodedata.normalize("NFKC", text))
+    words = [w.lower() for w in _TOKEN.findall(text_n) if re.match(r"[A-Za-z]", w)]
+    if not words:
+        return True
+    if words[0] in _OBJECT_PRONOUN and (len(words) == 1 or words[1] in _PREP or words[1] in ("and", "or")):
+        return True
+    span = []
+    for w in words:
+        if w in _PREP or w in ("and", "or"):
+            break
+        span.append(w)
+    head = [w for w in span if w not in _DET and not (w.endswith("ed") and w not in ("need", "seed"))]
+    if len(head) > 2 or sum(1 for w in span if w in _DET) > 1:
+        return False
+    if any(w in _AUX or _RESULT_VERB.match(w) for w in head):
+        return False
+    return not past_marked(" ".join(span))
+
+
+def _saying_clauses(segment):
+    """The possible clauses that follow a verb of saying in a segment."""
+    found = []
+    for m in _SAYING.finditer(unicodedata.normalize("NFKC", segment)):
+        rest = m.group(1).strip()
+        if rest and not _np_only(rest):
+            found.append(rest)
+    return found
 
 
 def _AUX_TO_REVIEWER(clause):

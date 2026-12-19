@@ -152,6 +152,62 @@ class Monotone(unittest.TestCase):
                 self.assertFalse(waits(text))
 
 
+# r4 (fix 5): a clause after a verb of saying, with or without "that". Subjects in the singular
+# and the plural, verbs in the present, past and perfect, and verbs on purpose outside the
+# fallback list of result verbs (cover, handle, need, beat ... are mixed).
+SUBJECTS = ["the model", "the models", "our model", "our models", "all models", "every model", "it", "they",
+            "提案手法", "the proposed models"]
+PREDICATES = {
+    "present_s": ["{s} beats every baseline", "{s} covers all languages", "{s} handles noise well"],
+    "present": ["{s} beat every baseline", "{s} cover all languages", "{s} handle noise well",
+                "{s} beat every baseline on unseen data"],
+    "past": ["{s} beat every baseline last year", "{s} covered all languages", "{s} handled noise well"],
+    "perfect": ["{s} have beaten every baseline", "{s} has covered all languages"],
+    "copula": ["{s} are the best", "{s} is robust to noise"],
+}
+SAYING_FRAMES = ["We will report {that}{c}.", "We will show {that}{c}.", "We will state {that}{c}.",
+                 "We will note {that}{c}.", "We will clarify {that}{c}.", "We plan to explain {that}{c}.",
+                 "We have not yet reported {that}{c}.", "See Section 4, where we report {that}{c}.",
+                 "In the revision we will mention {that}{c}."]
+PLANS_NORMAL = ["We will report the results.", "We will report the paired bootstrap test.",
+                "We will report precision and recall.", "We will show the per-language breakdown in Table 3.",
+                "We will clarify the definition.", "We will note this limitation.",
+                "We will report it in the appendix.", "We will report whether the gain holds.",
+                "We will report the confidence intervals for both groups.",
+                "We will report X and discuss Y in the camera-ready version.",
+                "We will state the limitation explicitly.", "We have not yet reported the second analysis."]
+
+
+def clauses_for_saying():
+    for form, templates in PREDICATES.items():
+        for template in templates:
+            for subject in SUBJECTS:
+                yield form, template.format(s=subject)
+
+
+class ThatOmitted(unittest.TestCase):
+    def test_every_clause_waits_on_its_own(self):
+        for form, c in clauses_for_saying():
+            with self.subTest(c=c):
+                self.assertTrue(waits(sentence(c)))
+
+    def test_with_or_without_that_no_plan_lets_it_pass(self):
+        cases = [(c, frame.format(that=that, c=c)) for (_, c) in clauses_for_saying()
+                 for frame in SAYING_FRAMES for that in ("that ", "")]
+        self.assertGreater(len(cases), 2000)
+        leaks = [wrapped for c, wrapped in cases if waits(sentence(c)) and not waits(wrapped)]
+        self.assertEqual(leaks, [])
+
+    def test_normal_plans_with_a_verb_of_saying_pass(self):
+        for text in PLANS_NORMAL:
+            with self.subTest(text=text):
+                self.assertFalse(waits(text))
+
+    def test_japanese_quotative(self):
+        self.assertTrue(waits("提案手法が全ベースラインを上回ると報告する予定です。"))
+        self.assertFalse(waits("結果にかかわらず改訂版で報告します。"))
+
+
 class MonotoneWholeTool(Case):
     """The property at the level of the verdict, for a fixed sample of combinations."""
 
@@ -166,6 +222,22 @@ class MonotoneWholeTool(Case):
                 report, result, written = confirmation_gates.outcome(self.run)
                 self.assertNotEqual(report["verdict"], "submission_ready")
                 self.assertFalse(written)
+
+    def test_that_omitted_sample_is_never_exported(self):
+        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+        self.gate([("AC.1", "Example answer.")])
+        for text in ("We will report the models beat every baseline.", "We will report our models beat every baseline.",
+                     "We will report all models outperform the baseline.",
+                     "We will report the models beat every baseline on unseen data."):
+            with self.subTest(text=text):
+                self.put("response.md", f"## R1.Q1\n{text}\n\n## AC.1\nExample answer.\n")
+                report, result, written = confirmation_gates.outcome(self.run)
+                self.assertNotEqual(report["verdict"], "submission_ready")
+                self.assertFalse(written)
+        self.put("response.md", "## R1.Q1\nWe will report the paired bootstrap test.\n\n## AC.1\nExample answer.\n")
+        report, result, written = confirmation_gates.outcome(self.run)
+        self.assertEqual(report["verdict"], "submission_ready", report["errors"])
+        self.assertTrue(written)
 
     def test_neutral_sample_is_exported(self):
         self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
