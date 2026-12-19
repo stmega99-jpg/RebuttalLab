@@ -9,6 +9,7 @@
 !.gitignore
 !AGENTS.md
 !AUDIT.md
+!BUILDER-SPEC.md
 !LICENSE
 !EVAL-RESULTS-r1.md
 !EVAL-RESULTS-r2.md

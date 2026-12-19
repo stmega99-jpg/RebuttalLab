@@ -118,3 +118,4 @@ test_v22_p1c.py
 test_v22_p2.py
 verdict.py
 wildchat.py
+BUILDER-SPEC.md
