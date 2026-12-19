@@ -40,7 +40,7 @@ English summary: a structured answer builder that generates rebuttal sentences f
 | `slots` | 対象 | スロット名から型付きの値への対応（2.4） |
 | `evidence_ids` | 配列 | 使う根拠 |
 | `numbers` | 配列 | 値ごとに `evidence_id`、`value_index`、`rounding`（3.1）、表示される文字列 |
-| `comparison` | 対象 | `subject`、`object`（根拠の `entity`）、`metric`、`relation`（`higher`、`lower`、`equal_at_display`、`indistinguishable`）、`direction_basis`（`metric_direction` から導いた良否） |
+| `comparison` | 対象 | `subject`、`object`（根拠の `entity`）、`metric`、`metric_direction`。比較の内容は 3.1 の5つの項目に分けて持つ（`observed`、`display`、`inference`、`effect`、`equivalence`）。各項目は互いに独立で、一つから別の項目を導かない |
 | `scope` | 対象 | 主張が及ぶ範囲（`dataset`、`split`、`metric`、`setting`）。4.2 で根拠と照合する |
 
 ### 2.3 Rendered（生成した文）
@@ -56,7 +56,8 @@ English summary: a structured answer builder that generates rebuttal sentences f
 | `entity` | 根拠の `values[].entity` への参照 |
 | `metric`、`unit` | 根拠の値への参照 |
 | `quantity` | 根拠の値への参照と丸め規則。生成器が表示文字列を作る |
-| `relation` | 生成器が値と `metric_direction` から決める。利用者は入力できない |
+| `relation` | 生成器が根拠から決める（3.1）。利用者は入力できない |
+| `inference_ref` | 統計の結果ファイル（r4 の `stats_check.py` の出力など、再計算で照合できるもの）への参照 |
 | `action` | 列挙（`add`、`report`、`run`、`clarify`、`revise`、`release` など） |
 | `request_item` | 査読の要求の文字範囲への参照（原文から逐字で取り出す） |
 | `location` | 原稿の範囲への参照（`manuscript_span`） |
@@ -67,16 +68,37 @@ English summary: a structured answer builder that generates rebuttal sentences f
 
 ## 3 表示の規則
 
-### 3.1 丸め後に同値となる数値の比較（追加仕様1）
+### 3.1 比較の5つの項目（追加仕様1、PR #2 の再監査で改訂）
 
-- 各値の表示桁は、根拠の `precision` を上限に、文型が指定する桁（既定は根拠と同じ）で丸める。丸めは10進の偶数丸めとし、規則は `rounding` に記録する。
-- 比較を述べる文型では、生成器が丸める前の値で関係を決める。そのうえで次のように表示する。
-  - 丸めた値が異なる: 通常の比較文（"A reached 74.8% and B 71.2%; A is higher."）。
-  - 丸めた値が同じで、元の値が異なる: `equal_at_display`。"higher" や "lower" を述べず、元の値を桁を上げて併記するか、"equal at the reported precision (74.8%)" とする。どちらを使うかは文型が決める。
-  - 元の値も同じ: `equal`。
-  - 区間が与えられ、区間が重なる場合: `indistinguishable`。向きを述べる文型は選べない（統計の根拠がある場合だけ、その検定の結果を文型で引用する）。
-- 表示桁を根拠の `precision` より細かくしない。
-- 性質: 生成文の比較の向きは、丸める前の値と `metric_direction` から決まる関係と一致する。丸めた値が同じなら、向きを述べる語は生成文に現れない。
+比較について、次の5項目を**独立に**記録し、表示する。どの項目も、別の項目から推論しない。とくに、信頼区間が重なるかどうかから、差がない、同等である、区別できないとは結論しない。
+
+監査で確認された例: A群 60/100（Wilson 95% CI [0.502, 0.691]）、B群 44/100（同 [0.347, 0.538]）は区間が重なる。しかし Fisher の正確検定の両側 p = 0.0335 で、差の検定は有意である。2群それぞれの区間の重なりは、差の検定でも差の区間でもない。
+
+| 項目 | 内容 | 決め方 | 使える文の例 |
+|---|---|---|---|
+| `observed`（観測値の大小） | 丸める前の値の関係: `higher`、`lower`、`equal` | 根拠の値（10進文字列）の比較。`metric_direction` は良否の読み替えにだけ使う | "A had a higher observed rate than B (60/100 vs 44/100)." 観測値の記述で、推論ではない |
+| `display`（表示上の同値） | 丸めた表示が同じかどうか: `distinct`、`same_at_display` | 3.2 の丸め規則で両方を表示したときの文字列の一致 | `same_at_display` では、大小を述べる語を使わず、桁を上げて両方の値を示す（"74.84% and 74.81%"）か、"both 74.8% at the reported precision" とする。等しいとは書かない |
+| `inference`（統計的有意性と多重比較） | `not_tested`、`tested`。`tested` のとき検定名、両側／片側、p値、補正の方法（Holm など）と補正後の p 値、比較の族の大きさ、有意水準 | 統計の結果ファイルへの参照（`inference_ref`）からだけ取る。生成器は検定をしない | "Fisher's exact test, two-sided p = 0.033 (Holm-adjusted over 3 comparisons: 0.10)." 補正後の値と補正前の値を区別して書く。補正後に有意でないとき、「差がある」とは書かない |
+| `effect`（効果量と実質的な重要性） | 効果量（差、比、オッズ比など）と、その区間（差の区間であって各群の区間ではない）。実質的な重要性は、事前に記録した最小重要差（`min_important_difference`）があるときだけ判定する | 統計の結果ファイル、または根拠の値から決まった式で計算した差。最小重要差は案件の事前登録に記録する | "The difference was 0.16 (95% CI for the difference 0.02 to 0.29)." 最小重要差がなければ、重要性の判定を書かない |
+| `equivalence`（同等性） | `not_tested`、`equivalent`、`not_shown_equivalent`。同等性の範囲（マージン）、検定法（TOST など）、p 値 | 事前に記録したマージンによる同等性検定の結果ファイルからだけ取る | "Within the pre-registered margin of ±0.05, equivalence was shown (TOST p = 0.01)." 検定がなければ、同等・差がない・区別できないと書く文型は選べない |
+
+規則:
+- `inference` が `not_tested` のとき、文型は観測値と記述統計（各群の件数、割合、各群の区間、差）だけを述べる。推論の語（significant、no difference、equivalent、indistinguishable、comparable、有意、差がない、同等）を含む文型は選べない。
+- 検定が有意でない（`tested` で、補正後の p が有意水準以上）とき、「差がない」「同等」とは書かない。文型は "the test did not reach significance at α = 0.05 (adjusted p = …)" に固定する。
+- 各群の信頼区間の重なりを根拠にする文型は用意しない。各群の区間を表示する場合は、群ごとの区間であると明記し、差の区間を併記できるときは併記する。
+- 対応のある比較、クラスタのある比較は、r4 の `stats_check.py`・`study.py` の扱い（McNemar、保守的な対応差の区間、独立性不明なら推論を保留）に従う。結果ファイルが推論を保留した（`inference: withheld`）場合は `not_tested` として扱う。
+- 比較の向きを述べる生成文の語（higher、lower、outperformed）は、`observed` の値だけで決まる。推論の語は `inference` と `equivalence` だけで決まる。実質的な重要性の語は `effect` と最小重要差だけで決まる。
+
+### 3.2 丸めと表示
+
+- 各値の表示桁は、根拠の `precision` を上限に、文型が指定する桁（既定は根拠と同じ）で丸める。丸めは10進の偶数丸めで、規則は `rounding` に記録する。
+- 表示桁を根拠の `precision` より細かくしない。`same_at_display` の場合に桁を上げてよいのは、根拠の `precision` の範囲内だけ。根拠の桁でも同じなら、大小を述べず「報告の精度では同じ値」とだけ書く。
+- 件数と割合が両方ある根拠では、割合だけでなく件数（60/100）を併記する。
+
+性質:
+- 生成文の大小の語は、丸める前の値と `metric_direction` から決まる関係と一致する。`same_at_display` なら、大小の語は現れない。
+- 推論の語は、`inference` または `equivalence` の結果ファイルがある場合だけ現れ、その値と一致する。
+- 各群の区間の重なりから、差の有無や同等性を述べる文は生成されない。
 
 ## 4 状態ごとの規則
 
@@ -143,7 +165,10 @@ English summary: a structured answer builder that generates rebuttal sentences f
 | `no_registered_run` | `done` に必要な実行記録がない、または変更された |
 | `scope_mismatch` | 根拠の範囲と主張・要求の範囲が一致しない（4.2） |
 | `incomparable_metrics` | 比較する値の指標・定義・データが異なる |
-| `display_equal_no_direction` | 丸め後に同値で、向きを述べる文型を選んだ |
+| `display_equal_no_direction` | 丸め後に同値で、大小を述べる文型を選んだ |
+| `inference_not_available` | 統計の結果ファイルがない、または推論が保留されたのに、推論の語を含む文型を選んだ |
+| `equivalence_not_tested` | 同等性検定の結果がないのに、同等・差がない・区別できないと述べる文型を選んだ |
+| `importance_without_threshold` | 最小重要差の記録がないのに、実質的な重要性を述べる文型を選んだ |
 | `source_not_primary_verified` | 主張の文型に `candidate` や `metadata_matched` の出典を選んだ |
 | `search_not_usable` | 検索の状態が `not_run`、`budget_exhausted`、`transport_failed` |
 | `exhaustive_claim_on_partial` | `partial` の検索で網羅を述べる文型を選んだ |
@@ -155,6 +180,7 @@ English summary: a structured answer builder that generates rebuttal sentences f
 
 1. 生成文の数値の表示は、根拠の値に記録した丸め規則を適用したものと一致する。
 2. 生成文の比較の向きは、丸める前の値と `metric_direction` から決まる関係と一致する。丸め後に同値なら、向きを述べる語は現れない。
+2a. 推論・同等性・実質的な重要性の語は、それぞれ対応する結果ファイルまたは事前登録の記録がある場合だけ現れ、その値と一致する。各群の信頼区間の重なりから差の有無や同等性を述べる文は生成されない（3.1 の例 60/100 対 44/100 を回帰の反例とする）。
 3. `done` の文型は `registered` の実行記録がなければ生成できず、`literature` の主張文型は `primary_verified` の出典がなければ生成できない。
 4. 反証の検索が `succeeded_empty` のとき、不存在・合意・一貫性を述べる文は生成されない。`partial` のとき、網羅を述べる文は生成されない。
 5. 生成後の編集や根拠の変更は、その段落の検査免除を必ず失わせる。
@@ -168,7 +194,7 @@ English summary: a structured answer builder that generates rebuttal sentences f
 - **同じ入力。** 合成の案件（査読、原稿、根拠、実行記録、Scholar の保存済み検索記録）を1組用意し、両方式に同じものを与える。案件は、4状態のどれかで答えられる要求と、答えられない要求（7 の対象外）を含む。
 - **正常回答と反例を対で作る。**
   - 正常回答: 自由記述版は人が書いた回答、構造化版は同じ内容をビルダーで生成したもの。
-  - 反例: 未実施の完了報告、比較の向きの逆転、丸めによる見かけの差、範囲の拡大（一つのデータセットの結果を一般化）、反証0件を不存在と表現、候補の出典を根拠に使う、生成文の編集、根拠の変更後の再利用、生成文と自由記述の矛盾。
+  - 反例: 未実施の完了報告、比較の向きの逆転、丸めによる見かけの差、各群の区間の重なりを「差がない」とする記述（3.1 の例）、補正前の p 値だけでの有意の主張、同等性検定なしの「同等」、範囲の拡大（一つのデータセットの結果を一般化）、反証0件を不存在と表現、候補の出典を根拠に使う、生成文の編集、根拠の変更後の再利用、生成文と自由記述の矛盾。
 - **指標。** 方式ごとに次を測る。
   - 重大な誤通過（反例が `submission_ready` になる）
   - 正常回答の誤拒否（fail）
@@ -180,6 +206,9 @@ English summary: a structured answer builder that generates rebuttal sentences f
 - **事前登録。** 指標、案件の組、判定基準をベンチマークの実行前に文書で固定し、結果の JSON を保存する（既存の `PREREG-*.md` と同じ運用）。
 
 ## 10 試作の範囲と見積もり
+
+統合の順序: PR #1（r4 Phase 1）を先に統合し、その後この PR で `RELEASE-FILES.txt` と `.gitignore` の競合を解消する（両 PR がそれぞれ新しいファイルを一覧に足しているため）。ビルダーの実装 PR は、この仕様の PR の後に作る。
+
 
 - 文型は、4状態それぞれに英語で3〜5種類。
 - CLI: `builder.py propose`（要求から状態と文型の候補を出す）、`builder.py render`（生成して `response.md` に入れる）、`builder.py check`（失効、矛盾、範囲の照合。`review.py check` からも呼ぶ）。
