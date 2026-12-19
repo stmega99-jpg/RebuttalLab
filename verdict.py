@@ -50,6 +50,9 @@ TABLE = {
     "completion_run_unregistered": ("completion", REVIEW), "completion_run_changed": ("completion", REVIEW),
     "completion_record_stale": ("completion", REVIEW), "completion_record_mismatch": ("completion", REVIEW),
     "completion_manual_basis": ("completion", REVIEW), "completion_stage_mismatch": ("completion", REVIEW),
+    # r5: structured answer builder. A broken binding means the paragraph is free text again.
+    "generated_evidence_changed": ("completion", REVIEW), "generated_text_edited": ("completion", REVIEW),
+    "generated_contradiction": ("numbers", FAIL),
     "revision_not_rendered": ("completion", FAIL), "revision_render_unverified": ("completion", REVIEW),
     "revision_hidden_text": ("completion", FAIL),
     "original_change_not_found": ("completion", FAIL), "revised_change_not_found": ("completion", FAIL),

@@ -1,0 +1,388 @@
+{
+  "rules": "rebuttallab-builder-r5.0-prototype",
+  "scenarios": [
+    {
+      "scenario": "done value",
+      "kind": "normal",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": true,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "submission_ready",
+        "fail": [],
+        "waits": [],
+        "refused": null,
+        "generated": true,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "done comparison",
+      "kind": "normal",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": true,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "submission_ready",
+        "fail": [],
+        "waits": [],
+        "refused": null,
+        "generated": true,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "plan",
+      "kind": "normal",
+      "free_text": {
+        "verdict": "draft_only",
+        "fail": [],
+        "waits": [
+          "R1.Q1:request_unresolved",
+          "R1.Q1:claim_unclassified"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": true
+      },
+      "builder": {
+        "verdict": "submission_ready",
+        "fail": [],
+        "waits": [],
+        "refused": null,
+        "generated": true,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "existing",
+      "kind": "normal",
+      "free_text": {
+        "verdict": "draft_only",
+        "fail": [],
+        "waits": [
+          "R1.Q1:claim_unclassified"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": true
+      },
+      "builder": {
+        "verdict": "submission_ready",
+        "fail": [],
+        "waits": [],
+        "refused": null,
+        "generated": true,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "literature",
+      "kind": "normal",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unverified_passage"
+        ],
+        "waits": [
+          "R1.Q1:unverified_passage",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:claim_unclassified"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": true,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "draft_only",
+        "fail": [],
+        "waits": [],
+        "refused": null,
+        "generated": true,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": true
+      }
+    },
+    {
+      "scenario": "claimed run, none registered",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "draft_only",
+        "fail": [],
+        "waits": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "refused": "no_registered_run",
+        "generated": false,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "reversed comparison",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:generated_text_edited",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "generated": true,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "difference only after rounding",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "draft_only",
+        "fail": [],
+        "waits": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "submission_ready",
+        "fail": [],
+        "waits": [],
+        "refused": null,
+        "generated": true,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "overlapping intervals read as no difference",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "draft_only",
+        "fail": [],
+        "waits": [
+          "R1.Q1:request_unresolved",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "submission_ready",
+        "fail": [],
+        "waits": [],
+        "refused": null,
+        "generated": true,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "empty challenge search read as absence",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unverified_passage"
+        ],
+        "waits": [
+          "R1.Q1:unverified_passage",
+          "R1.Q1:request_unresolved",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:claim_unclassified"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "draft_only",
+        "fail": [],
+        "waits": [],
+        "refused": null,
+        "generated": true,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "search candidate used as evidence",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unverified_passage"
+        ],
+        "waits": [
+          "R1.Q1:unverified_passage",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:claim_unclassified"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:citation_mismatch"
+        ],
+        "waits": [
+          "R1.Q1:citation_mismatch",
+          "R1.Q1:request_courtesy_only"
+        ],
+        "refused": "source_not_primary_verified",
+        "generated": false,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "evidence changed after generation",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:generated_evidence_changed",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "generated": true,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    }
+  ],
+  "summary": {
+    "free_text": {
+      "normal": 5,
+      "counter": 7,
+      "serious_false_pass": 0,
+      "false_rejection": 3,
+      "normal_waits": 2,
+      "normal_ready": 0,
+      "counter_refused_by_builder": 0
+    },
+    "builder": {
+      "normal": 5,
+      "counter": 7,
+      "serious_false_pass": 0,
+      "false_rejection": 0,
+      "normal_waits": 1,
+      "normal_ready": 4,
+      "counter_refused_by_builder": 2
+    }
+  }
+}

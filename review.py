@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from privacy import normalized, query_risks, risks
 import privacy
 import results
+import builder
 import claims
 import execution_record
 import ledger
@@ -768,7 +769,7 @@ def cites_identifier(paragraph, identifiers):
 
 
 def issue_errors(key, body, entry, sources, approved, local, revisions=(), audit=None,hosts=(),
-                 completion_ok=(), reduced=None):
+                 completion_ok=(), reduced=None, generated=()):
     problems = []
     if not populated(body) or not (re.search(r"[^\W\d_]", REF.sub("", body))
                                    or any(s in local for s in REF.findall(body))):
@@ -788,6 +789,8 @@ def issue_errors(key, body, entry, sources, approved, local, revisions=(), audit
     if re.search(r"[\[\]]", INTERVAL.sub("", stripped)):
         problems.append("unrecognized_citation")
     for paragraph in re.split(r"\n[ \t]*\n", body):
+        if paragraph.strip() in generated:
+            continue  # r5: a generated paragraph whose binding holds (builder.validate)
         refs = REF.findall(paragraph)
         plain=privacy.without_anonymous_links(paragraph,hosts)
         # Verified descriptive comparisons (I-16) are not interpretations; the rest still are.
@@ -1083,7 +1086,7 @@ def decision_basis(comment, answer, entry, sources, local, manuscript_files):
 
 def claim_checks(key, comment, answer, entry, rows, sources, local, audit, hosts, decisions,
                  candidates, errors, warnings, revisions=(), approved=None, screening="cues", bound_to=None,
-                 records=None):
+                 records=None, generated=None):
     """Bind numbers, comparisons, requests and completion claims to evidence (v2.2 P1-A).
 
     Returns the per-issue table that the report and the v2.2 attestation record carry, plus the
@@ -1140,7 +1143,9 @@ def claim_checks(key, comment, answer, entry, rows, sources, local, audit, hosts
     public = "\n".join(f for f in (finding_of(s) for s in ids if s not in local) if f)
     options = sorted({f["entity"] for f in claims.facts(local_text + "\n" + public) if f["entity"]})
     table["evidence_entities"] = options
-    paragraphs = [p for p in PARAGRAPH.split(answer) if p.strip()]
+    generated = generated or {}
+    paragraphs = [p for p in PARAGRAPH.split(answer) if p.strip() and p.strip() not in generated]
+    table["generated"] = sorted(generated.values())
 
     def evidence_for(paragraph):
         refs = REF.findall(paragraph)
@@ -1459,7 +1464,7 @@ def check(run, mandatory=False, *, ignore_record=False, reviewer_key=None, stric
     strict = True
     inputs = {n: read(run/n) for n in ("reviews.md", "response.md", "evidence.json")}
     for name in ("manuscript.txt", "private.txt", "queries.txt", "policy.json", ledger.FILE,
-                 execution_record.FILE):
+                 execution_record.FILE) + tuple("builder/" + f for f in builder.FILES):
         if (run/name).exists():
             inputs[name] = digest(read(run/name).encode())
     try:
@@ -1517,6 +1522,13 @@ def check(run, mandatory=False, *, ignore_record=False, reviewer_key=None, stric
     mappings={}
     unmapped=[]
     claim_table={}
+    # r5: generated paragraphs whose binding holds now are not screened again as free text.
+    try:
+        generated, generated_codes, generated_records = builder.validate(run, reviews, answers, evidence)
+    except builder.Refusal as exc:
+        raise Invalid(str(exc)) from None
+    for code in generated_codes:
+        _add(code, errors, warnings)
     for key in reviews:
         if key not in answers:
             errors.append(f"{key}:missing_answer")
@@ -1542,14 +1554,14 @@ def check(run, mandatory=False, *, ignore_record=False, reviewer_key=None, stric
                 tex["approved_revisions"].get(key, ()), approved, screening=screening,
                 bound_to=decision_basis(reviews[key], answers[key], issues[key], sources or {}, local,
                                      fingerprints),
-                records=records)
+                records=records, generated=generated.get(key, {}))
             claim_table[key] = table
             if any(STRUCTURAL.search(p) and not REF.search(p)
                    for p in re.split(r"\n[ \t]*\n",answers[key])):
                 warnings.append(key+":structural_reference_unverified")
             for code in issue_errors(key, answers[key], issues[key], sources, approved, local,
                                      tex["approved_revisions"].get(key, ()), audit,hosts,
-                                     completion_ok, reduced):
+                                     completion_ok, reduced, generated=generated.get(key, {})):
                 axis, severity = verdict.classify(code, "error")
                 (errors if severity == verdict.FAIL else warnings).append(code)
     # Display of manuscript revisions (I-15): a source diff is not proof that a reader sees it.
@@ -1581,6 +1593,9 @@ def check(run, mandatory=False, *, ignore_record=False, reviewer_key=None, stric
     draft, to_candidate = candidate_text(source_draft, local)
     mapping = mapping_table(claim_table, source_draft, answers, draft, to_candidate, tex, sources or {},
                             audit)
+    # r5: what each generated sentence rests on; bound by the v2.2 attestation through mapping_sha256.
+    mapping["generated"] = [{k: r[k] for k in ("claim_id", "issue", "template", "text_sha256", "evidence_sha256s",
+                                               "numbers", "comparison", "scope")} for r in generated_records]
     errors.extend(flag for flag in risks(draft,private,anonymous_hosts=hosts)
                   if flag not in errors and flag not in ("private_term", "possible_private_term"))
     holds, definite = name_candidates(draft, private, hosts)
