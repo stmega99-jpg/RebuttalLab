@@ -276,6 +276,63 @@ class UnconfirmedNounPhrase(unittest.TestCase):
                 self.assertFalse(waits(text))
 
 
+# r4 (fix 7): words that are both nouns and verbs. With a plural subject the base-form verb looks
+# like a compound noun ("the sensors malfunction"); irregular pasts have no ending at all
+# ("the sensor broke"). None of these words is in any list in the code.
+HOMOGRAPH_VERBS = ["malfunction", "function", "age", "mature", "rupture", "fracture", "progress", "transition",
+                   "balance", "feature", "pressure", "structure", "process", "experience", "measure"]
+HOMOGRAPH_SUBJECTS = ["the sensors", "the systems", "the cells", "the controls", "our models", "all units"]
+IRREGULAR = ["the sensor broke", "the model froze", "the run went well", "the cell grew", "the system shook"]
+
+
+def homograph_cases():
+    clauses = [f"{s} {v}" for s in HOMOGRAPH_SUBJECTS for v in HOMOGRAPH_VERBS]
+    clauses += [c + " under load" for c in clauses[:30]] + IRREGULAR
+    for c in clauses:
+        for frame in SAYING_SHORT:
+            for that in ("that ", ""):
+                yield c, frame.format(that=that, c=c)
+
+
+class NoPartOfSpeechFromEndings(unittest.TestCase):
+    def test_homograph_clauses_wait_on_their_own(self):
+        for c, _ in homograph_cases():
+            with self.subTest(c=c):
+                self.assertTrue(waits(sentence(c)))
+
+    def test_homograph_clauses_never_pass_in_a_plan(self):
+        import assertion
+        cases = list(homograph_cases())
+        self.assertGreater(len(cases), 1200)
+        for context in (None, COMMENT, ECHO + " Do the sensors malfunction?"):
+            with self.subTest(context=context and context[:20]):
+                if context is None:
+                    leaks = [w for c, w in cases if not waits(w)]
+                else:
+                    with assertion.requested(context):
+                        leaks = [w for c, w in cases if not waits(w)]
+                self.assertEqual(leaks, [])
+
+    def test_the_audit_sentences(self):
+        for text in ("We will report the sensors malfunction.", "We will report the systems function.",
+                     "We will report the cells age.", "We will report the controls mature.",
+                     "We will report the cells rupture."):
+            with self.subTest(text=text):
+                self.assertTrue(waits(text))
+
+    def test_the_same_words_as_requested_objects_pass(self):
+        """Normal case: when the comment asks for the item, the noun reading is confirmed by it."""
+        import assertion
+        with assertion.requested("Please report the sensor malfunction rate and the tokenizer comparison."):
+            for text in ("We will report the sensor malfunction rate in the revision.",
+                         "We will report the tokenizer comparison in the revision."):
+                with self.subTest(text=text):
+                    self.assertFalse(waits(text))
+        for text in ("We will report the tokenizer comparison in the revision.",):
+            with self.subTest(text=text, context=None):
+                self.assertTrue(waits(text))   # not confirmed without the comment
+
+
 class MonotoneWholeTool(Case):
     """The property at the level of the verdict, for a fixed sample of combinations."""
 

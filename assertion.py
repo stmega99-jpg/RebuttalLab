@@ -621,7 +621,6 @@ def requested(comment):
         REQUEST_WORDS.reset(token)
 
 
-_NOUN_SUFFIX = re.compile(r"(?:tion|sion|ment|ness|ity|ance|ence|ism|ure|ison|ysis|sis|ogy|ship|hood|age|ics)$")
 _PLACEMENT = frozenset("revision revised version camera-ready final paper manuscript text main appendix "
                        "appendices supplement supplementary material materials section sections subsection table "
                        "tables figure figures footnote footnotes discussion limitations introduction conclusion "
@@ -634,6 +633,7 @@ def _np_only(text):
     Accepted: nothing; a pronoun object ("it", "them", "these" before a preposition or the end);
     a single content word ("report precision"); or several content words that all name what the
     reviewer's comment asks about ("the paired bootstrap test" when the comment asks for one).
+    No word is taken to be a noun because of its ending (r4 fix 7).
     Anything else, including a clause with a verb this module has never seen ("the models excel
     on unseen data", "the models suffice"), is not confirmed and is judged as a clause. Every
     content word of the whole text counts, not only those before the first preposition."""
@@ -666,16 +666,10 @@ def _np_only(text):
     head = groups[0]
     if any(_RESULT_VERB.match(w) for w in content) or cjk and not REQUEST_WORDS.get():
         return False
-    first_prep = next((i for i, w in enumerate(words) if w in _PREP), len(words))
-    tail_words = [w for w in words[first_prep:] if w not in _DET and w not in _PREP and w not in ("and", "or")]
-    tail_ok = all(w in _PLACEMENT for w in tail_words)
     if len(head) <= 1 and all(len(g) <= 1 for g in groups) and not cjk:
         return True
-    # Two words whose last carries a noun suffix ("the tokenizer comparison"): a subject and a
-    # verb cannot end that way, so this is a noun phrase by its form, not by a list of words.
-    if (len(head) == 2 and _NOUN_SUFFIX.search(head[-1]) and head[0] not in _SUBJ_PRON and tail_ok
-            and all(len(g) <= 1 for g in groups[1:]) and not cjk):
-        return True
+    # r4 (fix 7): a word's ending does not fix its part of speech ("the sensors malfunction",
+    # "the cells age"), so two or more unconfirmed words are never accepted on their form alone.
     known = REQUEST_WORDS.get()
     if not known:
         return False

@@ -270,7 +270,10 @@ class I14Sentences(Exported):
     OUTCOMES = ["Swapping the tokenizer left the ordering untouched.", "Results did not move after reseeding.",
                 "A second annotator found the same labels.", "再集計しても順位は入れ替わらなかった。",
                 "フィルタを外しても差は出なかった。", "re-annotation でも ranking は変わらなかった。"]
-    NORMAL = [("We will report the tokenizer comparison in the revision.", "plan"),
+    # r4 (fix 7): "the tokenizer comparison" is two words that the comment ("Example question.") does
+    # not ask for. No ending fixes a part of speech ("the sensors malfunction"), so the object is not
+    # confirmed as a noun phrase and the sentence waits for a person (it was "plan" before).
+    NORMAL = [("We will report the tokenizer comparison in the revision.", "unclassified"),
               ("We have not yet removed the filter.", "not_done"),
               ("The threshold is defined as the median score.", "definition"),
               ("The details are in Section 3.", "pointer"),
