@@ -26,8 +26,6 @@ condition the frame no longer applies and the clause is judged as any other sent
 person, or needing evidence. No word list decides this; the lists below only name the verb forms,
 pronouns and pointing words the conditions are about. Standard library only.
 """
-import contextlib
-import contextvars
 import re
 import unicodedata
 
@@ -467,9 +465,10 @@ def frame_holds(sentence, frame, frame_marker=None, courtesy=None, depth=0):
     # A clause after a verb of saying, with "that" left out, is judged alone (fix 5).
     if frame not in ("background", "question", "prior_work"):
         for i in sorted(in_frame):
-            for rest in _saying_clauses(parts[i][1]):
-                if _alone(rest, depth):
-                    return False
+            if _saying_clauses(parts[i][1]):
+                # Not confirmed as a noun phrase: a possible clause. It is not re-read under another
+                # frame ("the sensors malfunction in Table 3" is not a pointer), it waits (r4 fix 8).
+                return False
     # Every other part is judged alone (or, for reported content, checked for own work).
     for i, (link, seg) in enumerate(parts):
         if i in in_frame:
@@ -569,58 +568,6 @@ _RESULT_VERB = re.compile(
     r"replicate|reproduce|persist|vanish|disappear|emerge|drop|rise|grow|shrink|exist)(?:s|es|ed|d)?$", re.I)
 
 
-# The words of the reviewer's comment for the issue being checked (set by review.claim_checks).
-# A noun phrase of several words after a verb of saying is accepted only when it names what the
-# reviewer asked about; without this context nothing longer than one word is accepted.
-REQUEST_WORDS = contextvars.ContextVar("request_words", default=None)
-_STOP = frozenset("a an the this that these those of in on at for with by to from and or is are was were be "
-                  "been it its their our your we you they he she i please also more any some each every all "
-                  "can could would should will may might must do does did not no".split())
-
-
-def _stem(word):
-    word = word.lower()
-    for suffix in ("ies", "es", "s", "ed", "ing"):
-        if len(word) > len(suffix) + 2 and word.endswith(suffix):
-            return word[:-len(suffix)] + ("y" if suffix == "ies" else "")
-    return word
-
-
-def content_words(text):
-    """Stems of the content words of a text, and its runs of Japanese or Chinese characters."""
-    text = unicodedata.normalize("NFKC", text or "")
-    found = {_stem(w) for w in re.findall(r"[A-Za-z][A-Za-z\-]+", text) if w.lower() not in _STOP}
-    found |= set(re.findall(r"[\u3040-\u30ff\u3400-\u9fff]+", text))
-    return found
-
-
-_YES_NO = re.compile(r"^\s*(?:do|does|did|is|are|was|were|has|have|had|can|could|would|will|should|may|might|must)"
-                     r"\s+(?!you\b|the\s+authors\b|we\b)", re.I)
-
-
-def request_words(comment):
-    """Content words of what the reviewer asks for. A yes/no question about the work ("Do the
-    models excel on unseen data?") and a clause after whether/if are hypotheses, not requested
-    items, so their words do not count: echoing them after "we will report" is still a clause."""
-    import claims
-    kept = []
-    for sentence in claims.sentences(unicodedata.normalize("NFKC", comment or "")):
-        if _YES_NO.search(sentence):
-            continue
-        kept.append(re.split(r"\b(?:whether|if|that|how|why|what|which)\b|かどうか|か(?=を|、|。)", sentence, flags=re.I)[0])
-    return content_words(" ".join(kept))
-
-
-@contextlib.contextmanager
-def requested(comment):
-    """Make the reviewer's comment the context for noun-phrase checks."""
-    token = REQUEST_WORDS.set(request_words(comment))
-    try:
-        yield
-    finally:
-        REQUEST_WORDS.reset(token)
-
-
 _PLACEMENT = frozenset("revision revised version camera-ready final paper manuscript text main appendix "
                        "appendices supplement supplementary material materials section sections subsection table "
                        "tables figure figures footnote footnotes discussion limitations introduction conclusion "
@@ -628,20 +575,21 @@ _PLACEMENT = frozenset("revision revised version camera-ready final paper manusc
 
 
 def _np_only(text):
-    """True when the text after a verb of saying is POSITIVELY a noun phrase (r4 fix 6).
+    """True when the text after a verb of saying is POSITIVELY a noun phrase.
 
-    Accepted: nothing; a pronoun object ("it", "them", "these" before a preposition or the end);
-    a single content word ("report precision"); or several content words that all name what the
-    reviewer's comment asks about ("the paired bootstrap test" when the comment asks for one).
-    No word is taken to be a noun because of its ending (r4 fix 7).
-    Anything else, including a clause with a verb this module has never seen ("the models excel
-    on unseen data", "the models suffice"), is not confirmed and is judged as a clause. Every
-    content word of the whole text counts, not only those before the first preposition."""
+    Accepted: nothing; a pronoun object ("it", "them", "these" followed only by prepositions and
+    placement words); or content words that stand one per noun ("report the results", "report
+    precision and recall"). Two or more content words together are never confirmed: no word ending
+    fixes a part of speech ("the sensors malfunction", r4 fix 7), and the reviewer's vocabulary
+    says nothing about whether the answer's words form a claim (r4 fix 8, so the comment is not
+    consulted). Such an object is judged as a clause and waits for a person."""
     plain = unicodedata.normalize("NFKC", text)
     text_n = re.sub(r"[\u3040-\u30ff\u3400-\u9fff]+", " nounx ", plain)
     words = [w.lower() for w in _TOKEN.findall(text_n) if re.match(r"[A-Za-z]", w)]
     if not words:
         return True
+    if re.search(r"[\u3040-\u30ff\u3400-\u9fff]", plain):
+        return False
     if words[0] in _OBJECT_PRONOUN:
         rest = [w for w in words[1:] if w not in _DET]
         if not rest:
@@ -649,12 +597,8 @@ def _np_only(text):
         if (words[1] in _PREP or words[1] in ("whatever", "regardless")) and all(
                 w in _PREP or w in _PLACEMENT for w in rest):
             return True                       # "them whatever the outcome", "it in the appendix"
-    content = [w for w in words if w not in _DET and w not in _PREP and w not in ("and", "or", "nounx")
-               and not w.endswith("ly") and w not in _OBJECT_PRONOUN - {"it", "them"}]
-    cjk = re.findall(r"[\u3040-\u30ff\u3400-\u9fff]+", plain)
     if any(w in _AUX for w in words) or past_marked(plain):
         return False
-    # Coordinated single nouns ("precision and recall") are each one word.
     groups, current = [], []
     for w in words:
         if w in ("and", "or") or w in _PREP:
@@ -663,22 +607,9 @@ def _np_only(text):
         elif w not in _DET and not w.endswith("ly"):
             current.append(w)
     groups.append(current)
-    head = groups[0]
-    if any(_RESULT_VERB.match(w) for w in content) or cjk and not REQUEST_WORDS.get():
+    if any(_RESULT_VERB.match(w) for g in groups for w in g):
         return False
-    if len(head) <= 1 and all(len(g) <= 1 for g in groups) and not cjk:
-        return True
-    # r4 (fix 7): a word's ending does not fix its part of speech ("the sensors malfunction",
-    # "the cells age"), so two or more unconfirmed words are never accepted on their form alone.
-    known = REQUEST_WORDS.get()
-    if not known:
-        return False
-    # Words after the first preposition may also say where the item will appear (a closed list).
-    first_prep = next((i for i, w in enumerate(words) if w in _PREP), len(words))
-    tail = set(words[first_prep:]) | {"whatever", "regardless", "outcome", "outcomes"}
-    return (all(_stem(w) in known or (w in tail and w in _PLACEMENT) for w in content if w not in ("it", "them"))
-            and all(c in known or any(c in k or k in c for k in known if len(k) > 1) for c in cjk)
-            and not any(_RESULT_VERB.match(w) for w in content))
+    return all(len(g) <= 1 for g in groups)
 
 
 def _saying_clauses(segment):
@@ -686,6 +617,9 @@ def _saying_clauses(segment):
     found = []
     for m in _SAYING.finditer(unicodedata.normalize("NFKC", segment)):
         rest = m.group(1).strip()
+        first = rest.split()[0].lower() if rest.split() else ""
+        if first in _PREP and not _finite(rest):
+            continue          # an adjunct ("reported in the appendix table"), not a clause object
         if rest and not _np_only(rest):
             found.append(rest)
     return found

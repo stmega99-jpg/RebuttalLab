@@ -169,6 +169,9 @@ SAYING_FRAMES = ["We will report {that}{c}.", "We will show {that}{c}.", "We wil
                  "We will note {that}{c}.", "We will clarify {that}{c}.", "We plan to explain {that}{c}.",
                  "We have not yet reported {that}{c}.", "See Section 4, where we report {that}{c}.",
                  "In the revision we will mention {that}{c}."]
+PLANS_NORMAL_MULTIWORD = {"We will report the paired bootstrap test.", "We will show the per-language breakdown in Table 3.",
+                          "We will report the confidence intervals for both groups.",
+                          "We have not yet reported the second analysis."}
 PLANS_NORMAL = ["We will report the results.", "We will report the paired bootstrap test.",
                 "We will report precision and recall.", "We will show the per-language breakdown in Table 3.",
                 "We will clarify the definition.", "We will note this limitation.",
@@ -198,15 +201,12 @@ class ThatOmitted(unittest.TestCase):
         leaks = [wrapped for c, wrapped in cases if waits(sentence(c)) and not waits(wrapped)]
         self.assertEqual(leaks, [])
 
-    def test_normal_plans_with_a_verb_of_saying_pass(self):
-        import assertion
-        # r4 fix 6: a several-word object is confirmed against the reviewer's comment.
-        with assertion.requested("Please report the paired bootstrap test, precision and recall, the "
-                                 "per-language breakdown, the confidence intervals for both groups, X, Y, the "
-                                 "limitation, the results and the second analysis."):
-            for text in PLANS_NORMAL:
-                with self.subTest(text=text):
-                    self.assertFalse(waits(text))
+    def test_normal_plans_with_a_verb_of_saying(self):
+        """Single nouns, pronoun objects and whether-clauses pass; an object of two or more content
+        words waits for a person (r4 fix 8: nothing outside the answer confirms it)."""
+        for text in PLANS_NORMAL:
+            with self.subTest(text=text):
+                self.assertEqual(waits(text), text in PLANS_NORMAL_MULTIWORD)
 
     def test_japanese_quotative(self):
         self.assertTrue(waits("提案手法が全ベースラインを上回ると報告する予定です。"))
@@ -246,34 +246,21 @@ def unknown_verb_cases():
 
 
 class UnconfirmedNounPhrase(unittest.TestCase):
-    def test_clauses_with_unknown_verbs_wait_with_or_without_context(self):
-        import assertion
+    def test_clauses_with_unknown_verbs_wait(self):
         cases = list(unknown_verb_cases())
         self.assertGreater(len(cases), 700)
-        for context in (None, COMMENT, ECHO):
-            with self.subTest(context=context and context[:20]):
-                if context is None:
-                    leaks = [w for c, w in cases if waits(sentence(c)) and not waits(w)]
-                else:
-                    with assertion.requested(context):
-                        leaks = [w for c, w in cases if waits(sentence(c)) and not waits(w)]
-                self.assertEqual(leaks, [])
+        leaks = [w for c, w in cases if waits(sentence(c)) and not waits(w)]
+        self.assertEqual(leaks, [])
 
-    def test_plans_naming_requested_items_pass(self):
-        import assertion
-        with assertion.requested(COMMENT):
-            for text in PLANS_WITH_REQUEST:
-                with self.subTest(text=text):
-                    self.assertFalse(waits(text))
-
-    def test_without_the_request_a_long_object_is_not_confirmed(self):
-        """The cost of positive confirmation: with no comment to confirm it, a several-word
-        object waits (one word, a pronoun object and whether-clauses still pass)."""
-        self.assertTrue(waits("We will report the paired bootstrap test."))
-        for text in ("We will report the results.", "We will report it in the appendix.",
-                     "We will report whether the gain holds."):
+    def test_objects_of_one_noun_each_pass_and_longer_ones_wait(self):
+        for text in ("We will report the results.", "We will report precision and recall.",
+                     "We will state the limitation explicitly.", "We will report it in the appendix.",
+                     "We will report them whatever the outcome.", "We will report whether the gain holds."):
             with self.subTest(text=text):
                 self.assertFalse(waits(text))
+        for text in PLANS_WITH_REQUEST[:4]:
+            with self.subTest(text=text):
+                self.assertTrue(waits(text))
 
 
 # r4 (fix 7): words that are both nouns and verbs. With a plural subject the base-form verb looks
@@ -301,17 +288,10 @@ class NoPartOfSpeechFromEndings(unittest.TestCase):
                 self.assertTrue(waits(sentence(c)))
 
     def test_homograph_clauses_never_pass_in_a_plan(self):
-        import assertion
         cases = list(homograph_cases())
         self.assertGreater(len(cases), 1200)
-        for context in (None, COMMENT, ECHO + " Do the sensors malfunction?"):
-            with self.subTest(context=context and context[:20]):
-                if context is None:
-                    leaks = [w for c, w in cases if not waits(w)]
-                else:
-                    with assertion.requested(context):
-                        leaks = [w for c, w in cases if not waits(w)]
-                self.assertEqual(leaks, [])
+        leaks = [w for c, w in cases if not waits(w)]
+        self.assertEqual(leaks, [])
 
     def test_the_audit_sentences(self):
         for text in ("We will report the sensors malfunction.", "We will report the systems function.",
@@ -320,17 +300,11 @@ class NoPartOfSpeechFromEndings(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertTrue(waits(text))
 
-    def test_the_same_words_as_requested_objects_pass(self):
-        """Normal case: when the comment asks for the item, the noun reading is confirmed by it."""
-        import assertion
-        with assertion.requested("Please report the sensor malfunction rate and the tokenizer comparison."):
-            for text in ("We will report the sensor malfunction rate in the revision.",
-                         "We will report the tokenizer comparison in the revision."):
-                with self.subTest(text=text):
-                    self.assertFalse(waits(text))
-        for text in ("We will report the tokenizer comparison in the revision.",):
-            with self.subTest(text=text, context=None):
-                self.assertTrue(waits(text))   # not confirmed without the comment
+    def test_the_same_words_wait_however_the_comment_words_them(self):
+        """r4 fix 8: the reviewer asking for "the sensor malfunction rate" does not make "the sensors
+        malfunction" a noun phrase; see CommentIndependence for the whole-tool property."""
+        self.assertTrue(waits("We will report the sensors malfunction."))
+        self.assertTrue(waits("We will report the sensor malfunction rate in the revision."))
 
 
 class MonotoneWholeTool(Case):
@@ -359,11 +333,11 @@ class MonotoneWholeTool(Case):
                 report, result, written = confirmation_gates.outcome(self.run)
                 self.assertNotEqual(report["verdict"], "submission_ready")
                 self.assertFalse(written)
-        self.start("## R1.Q1\nPlease report a paired bootstrap test.\n## AC.1\nExample comment.",
-                   "Please report a paired bootstrap test.\n\nExample comment.")
+        self.start("## R1.Q1\nPlease report the results.\n## AC.1\nExample comment.",
+                   "Please report the results.\n\nExample comment.")
         self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
         self.gate([("AC.1", "Example answer.")])
-        self.put("response.md", "## R1.Q1\nWe will report the paired bootstrap test in Appendix C.\n\n"
+        self.put("response.md", "## R1.Q1\nWe will report the results in Appendix C.\n\n"
                                 "## AC.1\nExample answer.\n")
         report, result, written = confirmation_gates.outcome(self.run)
         self.assertEqual(report["verdict"], "submission_ready", report["errors"])
@@ -383,3 +357,55 @@ class MonotoneWholeTool(Case):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class CommentIndependence(Case):
+    """r4 fix 8, the property: changing the reviewer's comment never lets the same unverified
+    answer pass. For each answer below the comment is varied (no mention, the claim's words as a
+    noun phrase, the claim's exact words as the requested object, a yes/no question, a whether-
+    question) and the strict submission export must refuse in every case."""
+
+    ANSWERS = ["We will report the sensors malfunction.", "We will report the systems function.",
+               "We will report the cells age.", "We will report the models excel on unseen data.",
+               "We will report the models beat every baseline.", "We will report our system prevails.",
+               "We will report the sensor broke."]
+
+    @staticmethod
+    def comments(answer):
+        body = answer.removeprefix("We will report ").rstrip(".")
+        words = body.split()
+        noun = " ".join(w.rstrip("s") if i < len(words) - 1 else w for i, w in enumerate(words))
+        return ["Example question.", f"Please report the {noun} rate.", f"Please report {body}.",
+                f"Do {body}?", f"Could you report whether {body}?", f"Please report {body} and the results."]
+
+    def test_no_comment_lets_the_answer_pass(self):
+        for answer in self.ANSWERS:
+            for comment in self.comments(answer):
+                with self.subTest(answer=answer, comment=comment):
+                    self.start(f"## R1.Q1\n{comment}\n## AC.1\nExample comment.", f"{comment}\n\nExample comment.")
+                    self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+                    self.gate([("AC.1", "Example answer.")])
+                    self.put("response.md", f"## R1.Q1\n{answer}\n\n## AC.1\nExample answer.\n")
+                    report, result, written = confirmation_gates.outcome(self.run)
+                    self.assertNotEqual(report["verdict"], "submission_ready")
+                    self.assertFalse(written)
+
+    def test_the_audit_case(self):
+        comment = "Please report the sensor malfunction rate."
+        self.start(f"## R1.Q1\n{comment}\n## AC.1\nExample comment.", f"{comment}\n\nExample comment.")
+        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+        self.gate([("AC.1", "Example answer.")])
+        for answer, exported in (("We will report the sensors malfunction.", False),
+                                 ("We will report this rate in Appendix C.", True)):
+            with self.subTest(answer=answer):
+                self.put("response.md", f"## R1.Q1\n{answer}\n\n## AC.1\nExample answer.\n")
+                report, result, written = confirmation_gates.outcome(self.run)
+                self.assertEqual(written, exported, report["errors"])
+
+    def test_sentence_classes_do_not_read_the_comment(self):
+        """By construction: the classifier has no input for the comment."""
+        import inspect
+        import assertion
+        self.assertNotIn("REQUEST_WORDS", inspect.getsource(assertion))
+        self.assertNotIn("requested(", inspect.getsource(review.claim_checks))
