@@ -973,6 +973,13 @@ JA_WORK = re.compile(r"実験|評価|検証|分析|解析|測定|データ|再�
 JA_CHAR = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
 
 
+# Classes of an answer clause that report nothing as done (r4): plans, questions, courtesy, a
+# declined request, restated reviewer text, work said not to be done, a pointer into the paper,
+# a definition, a statement attributed to cited work.
+HARMLESS_CLASSES = frozenset({"greeting", "question", "plan", "not_done", "decline", "background",
+                              "pointer", "definition", "prior_work"})
+
+
 def completion_signal(paragraph):
     return completion_basis(paragraph) is not None
 
@@ -1289,8 +1296,9 @@ def claim_checks(key, comment, answer, entry, rows, sources, local, audit, hosts
             # r4 (fix 2): what the sentence claims is read from its wording. The stage a person
             # writes cannot lift the need for a run; an unclear sentence counts as work.
             needs_run = execution_record.requires_run(
-                claims.sentences(REF.sub(" ", paragraph)),
-                lambda sentence: _completion_rule(sentence) or claims.screen(sentence) == "completion")
+                claims.answer_sentences(REF.sub(" ", paragraph)),
+                lambda clause, role: (lambda name: name if name in HARMLESS_CLASSES else None)(
+                    claims.sentence_class(clause, role)[0]))
             if state == "cleared":
                 # r4: a cleared decision must still match a registered run (execution and result
                 # stages) and the run's files must be unchanged. Otherwise it no longer applies.

@@ -21,7 +21,7 @@ import execution_record as er
 import ledger
 import review
 import testkit_r4
-from test_r4_records import CLAIM, EDIT, GOOD
+from test_r4_records import CLAIM, EDIT, EDITS, GOOD, MIXED
 from test_v22_p1a import Case
 
 SECRETS = {}
@@ -192,6 +192,55 @@ class Independent(IndependentBase):
         self.assertNotEqual(self.report()["verdict"], "submission_ready")
         self.sign()
         self.assertEqual(self.report()["verdict"], "submission_ready")
+
+    def test_mixed_edit_sentences_are_listed_with_a_written_basis_and_need_the_signature(self):
+        """Independent signature, counterexamples: an edit plus another report is listed for the
+        reviewer, and without the signature the case is not ready."""
+        for text in MIXED[:6]:
+            with self.subTest(text=text):
+                self.start(self.COMMENTS, self.RAW)
+                self.put("policy.json", review.parse(review.read(self.run/"policy.json"))
+                         | {"reviewer_key_sha256": att.fingerprint_file(self.public)})
+                self.claim_case(manual=("Re-read the dated lab notebook entry", "Second ablation table only"),
+                                stage="edit", text=text)
+                self.assertNotEqual(self.report()["verdict"], "submission_ready")
+                att.packet22(self.run, self.root/"p")
+                [view] = json.loads((self.root/"p"/"completions.json").read_text(encoding="utf-8"))
+                self.assertEqual((view["stage"], view["basis"]), ("edit", "manual"))
+                shutil.rmtree(self.root/"p")
+                self.sign()
+                self.assertEqual(self.report()["verdict"], "submission_ready", text)
+
+    def test_mixed_edit_sentences_with_an_unregistered_run_get_no_packet(self):
+        """A signature cannot launder an unregistered run: no packet is made."""
+        for text in MIXED[:6]:
+            with self.subTest(text=text):
+                self.start(self.COMMENTS, self.RAW)
+                self.put("policy.json", review.parse(review.read(self.run/"policy.json"))
+                         | {"reviewer_key_sha256": att.fingerprint_file(self.public)})
+                self.put("response.md", f"## R1.Q1\n{text}\n\n## AC.1\nExample answer.\n")
+                [item] = [c for c in self.check()["claim_holds"] if c["kind"] == "completion"]
+                review.prepare(self.run)
+                data = json.loads(review.read(self.run/ledger.FILE))
+                data["items"][item["id"]].update(decision="supported", reason="Checked by hand")
+                data["items"][item["id"]].setdefault("fields", {}).update(
+                    stage="edit", run_id="run-9", inputs="notes.txt", outputs="notes-2.txt", version="draft 2")
+                self.put(ledger.FILE, data)
+                with self.assertRaisesRegex(ValueError, "case_not_ready"):
+                    att.packet22(self.run, self.root/"p2")
+                self.assertNotEqual(self.report()["verdict"], "submission_ready")
+
+    def test_edits_alone_are_not_listed_and_need_no_signature(self):
+        """Normal case: English, Japanese and mixed edit statements stay self-confirmed."""
+        for text in EDITS:
+            with self.subTest(text=text):
+                self.start(self.COMMENTS, self.RAW)
+                self.put("policy.json", review.parse(review.read(self.run/"policy.json"))
+                         | {"reviewer_key_sha256": att.fingerprint_file(self.public)})
+                self.claim_case(registered=False, stage="edit", text=text)
+                record = att.packet22(self.run, self.root/"p3")
+                shutil.rmtree(self.root/"p3")
+                self.assertEqual(record["completions"], {})
 
     def test_manual_basis_is_shown_in_full(self):
         self.claim_case(manual=("Re-read the dated lab notebook entry", "Second ablation table only"))

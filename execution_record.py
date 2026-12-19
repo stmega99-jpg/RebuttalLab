@@ -264,71 +264,191 @@ def _mentions(text, names):
     return False
 
 
-# --- what the sentence claims, read from the text (r4 fix 2) ---------------------------------
+# --- what the sentence claims, read from the text (r4 fix 2 and 3) ----------------------------
 #
-# The stage a person writes in a decision is a label, not evidence. A sentence that reports work
-# or a result needs a registered run whatever its label says. Only a sentence that clearly is an
-# edit of the manuscript or a hedged interpretation may rest on a written basis alone, and only
-# when it contains no word of executed work, no observed outcome and no number. Anything the
-# rules cannot place clearly is treated as work: it waits for a run record. Heuristic wording
-# lists cannot be complete; the safe direction on a miss is "needs a record".
+# The stage a person writes in a decision is a label, not evidence. Whether a held paragraph
+# needs a registered run is read from its wording, by a rule that fails toward "needs a run":
+#
+# * A clause counts as an edit only if EVERY word of it belongs to a short closed vocabulary of
+#   editing (an edit verb, a part of the manuscript, articles, prepositions, the reviewer's
+#   comment). One word outside it, such as "completed", "verified" or "accuracy", makes the clause
+#   unknown. The list of words that signal work is not what protects; the closed list is.
+# * A sentence is split into clauses at coordinators ("and", commas, "、"). One unknown clause
+#   in a sentence of several clauses makes the whole sentence need a run, whatever else it says,
+#   because the sentence may report two things and only one is an edit.
+# * A clause counts as an interpretation only if it is hedged, has no number, no past or perfect
+#   verb and no first-person action. Plans, questions, courtesy and the like are harmless only on
+#   their own clause.
+# * In a paragraph that already holds a completion claim, a sentence that is not clearly an edit,
+#   an interpretation or harmless also needs a run: it may be a second report.
+#
+# Heuristic wording lists cannot be complete; on a miss the safe direction is "needs a record".
 _STRUCTURE = re.compile(
-    r"(?:section|sec\.|table|figure|fig\.|appendix|eq\.|equation|line|page|theorem|lemma|algorithm|step|"
-    r"節|章|表|図|付録|式|行|ページ)\s*[A-Za-z]?\d+(?:[.\-]\d+)*", re.I)
+    r"(?<![A-Za-z])(?:section|sec\.|table|figure|fig\.|appendix|eq\.|equation|line|page|theorem|lemma|algorithm|step|"
+    r"reviewer|referee|comment|point|question|r|節|章|表|図|付録|式|行|ページ|査読者|コメント)\s*[A-Za-z]?\d+(?:[.\-]\d+)*",
+    re.I)
 _WORK_EN = re.compile(
     r"\b(?:ran|run|runs|rerun|re-?ran|repeated|conducted?|performed?|executed?|carried out|trained|retrained|"
     r"replicat\w*|reproduc\w*|simulat\w*|comput\w*|calculat\w*|measur\w*|collect\w*|tested|testing|"
     r"evaluat\w*|analy[sz]\w*|bootstrap\w*|ablat\w*|experiment\w*|obtained|observ\w*|found|showed|shown|"
     r"shows?|demonstrat\w*|confirm\w*|reveal\w*|yield\w*|improv\w*|reduc\w*|increas\w*|decreas\w*|"
-    r"outperform\w*|significan\w*|statistic\w*|p\s*[<=>]|n\s*=)\b"
+    r"outperform\w*|significan\w*|statistic\w*|complet\w*|finish\w*|verif\w*|validat\w*|achiev\w*|"
+    r"p\s*[<=>]|n\s*=)\b"
     r"|\b(?:new|additional|further|extra|follow-?up|supplementary|updated|extended|latest|recent)\b[^.!?\n]{0,40}"
     r"\b(?:results?|experiments?|analys[ie]s|ablations?|runs?|evaluations?|tests?|data|findings?)\b", re.I)
 _WORK_JA = re.compile(
     r"実施|実験|行った|行いました|おこなっ|確認した|確認でき|確認され|得られ|示された|示した|見られ|観察|測定|検定|"
     r"評価し|分析し|解析し|再現し|検証し|集計|計算し|追加(?:の)?(?:実験|解析|分析|検証|評価|試験)|有意|向上|低下|"
-    r"改善|増加|減少|上回|下回|結果(?:は|が|、)(?:同様|変わ|一致|得)")
-_EDIT_EN = re.compile(
-    r"\b(?:revised|updated|clarified|corrected|reworded|rephrased|changed|edited|modified|rewrote|rewritten|"
-    r"expanded|reorgani[sz]ed|moved|inserted|added|amended)\b", re.I)
-_PART_EN = re.compile(
-    r"\b(?:manuscript|text|wording|sentences?|paragraphs?|sections?|abstract|introduction|discussion|"
-    r"limitations?|captions?|references?|citations?|footnotes?|related work|notation|definitions?|"
-    r"descriptions?|explanations?|appendix|statements?|terminology|title)\b", re.I)
-_EDIT_JA = re.compile(r"(?:修正|追記|加筆|改訂|書き換|書き直|明確化|訂正|差し替|変更|削除|追加)(?:し|いた|済)")
-_PART_JA = re.compile(r"本文|原稿|節|章|記述|説明|表現|文章|段落|定義|脚注|参考文献|謝辞|キャプション|凡例|付録|用語|タイトル")
-_INTERP_EN = re.compile(
+    r"改善|増加|減少|上回|下回|完了|完遂|達成|点検|結果(?:は|が|、)(?:同様|変わ|一致|得)")
+
+_EDIT_VERBS_EN = frozenset("""revised revise revising updated update clarified clarify corrected correct reworded
+reword rephrased rephrase changed change edited edit modified modify rewrote rewritten rewrite expanded expand
+reorganized reorganised moved move inserted insert added add amended amend fixed fix shortened shorten removed
+remove deleted delete replaced replace renamed rename relocated relocate polished tightened streamlined""".split())
+_WORDS_EN = frozenset("""we i our authors author have has had been be was were is are also now then already accordingly
+carefully slightly minor minorly thoroughly the a an this that these those it its their his her your in of to on for
+with and as per by at from into throughout within or both each all any some please see further requested suggested
+asked raised pointed out reviewer reviewers referee comment comments point points request requests suggestion
+suggestions concern concerns text texts manuscript paper wording sentence sentences paragraph paragraphs section
+sections subsection subsections abstract introduction discussion limitation limitations caption captions reference
+references citation citations footnote footnotes notation definition definitions description descriptions
+explanation explanations appendix appendices statement statements terminology title figure figures table tables
+equation equations symbol symbols typo typos grammar spelling language formatting layout order clarity readability
+accordingly respectively too well so that thus therefore here below above following previous earlier later
+more fully clearly explicitly briefly further additionally also""".split())
+_JA_NOUN = ("本文 原稿 論文 節 章 項 記述 説明 表現 文章 文言 文 段落 定義 脚注 参考文献 文献 引用 謝辞 キャプション 凡例 付録 "
+            "用語 表記 タイトル 題名 概要 要旨 序論 導入 議論 考察 限界 制約 はじめに 図 表 式 数式 記号 誤字 脱字 タイポ 文法 "
+            "体裁 書式 構成 順序 順番 箇所 部分 内容 全体 一部 各 該当 当該 それぞれ").split()
+_JA_VERB = "修正 追記 加筆 改訂 書き換え 書き直し 書換 明確化 訂正 差し替え 変更 削除 追加 補足 整理 拡充 更新".split()
+_JA_ENDING = ("しました いたしました いたしており しており しています していま して した し 済み する します いたします "
+              "しております").split()
+_JA_FUNCTION = ("を に の は が で と も や へ から まで など および ならびに 並びに また さらに あわせて 併せて 同様に 適宜 "
+                "そのため ため ように とおり 通り ご指摘 指摘 ご要望 要望 コメント 査読者 レビュアー ご質問 ご提案 提案 "
+                "ご意見 意見 上記 以下 今回 その この 当 につき について に関して において にて として により による "
+                "のため です ます ました でした である だ").split()
+_JA_STRIP = re.compile("|".join(sorted(
+    [re.escape(v) + "(?:" + "|".join(map(re.escape, sorted(_JA_ENDING, key=len, reverse=True))) + ")?"
+     for v in _JA_VERB] + [re.escape(w) for w in _JA_NOUN + _JA_FUNCTION], key=len, reverse=True)))
+_JA_VERB_FOUND = re.compile("|".join(map(re.escape, _JA_VERB)))
+_PUNCT = re.compile(r"[\s.,;:、。，．！!?？()（）「」『』\"'“”‘’\-–—/・]+")
+_CLAUSE_SPLIT = re.compile(
+    r"[;；]|,\s*|、|，|\s+(?:and|but|while|whereas|so|which|although|though|yet|then|also)\s+|"
+    r"(?<=[a-z])\s+and\s+|(?:また|さらに|そして|ものの|とともに|うえで|が、)")
+_HEDGE_EN = re.compile(
     r"\b(?:suggest\w*|indicat\w*|may|might|could|would|likely|plausibl\w+|possibl\w+|probabl\w+|"
     r"consistent with|one (?:explanation|interpretation|reading)|interpret\w*|"
-    r"we (?:believe|think|argue|read|understand|expect|speculate)|can be (?:explained|understood|seen|read)|"
+    r"we (?:believe|think|argue|read|understand|expect|speculate|suspect)|can be (?:explained|understood|seen|read)|"
     r"appears? to|seems? to|reflects?)\b", re.I)
-_INTERP_JA = re.compile(r"示唆|考えられる|解釈|可能性|思われる|考える|読める|ではないか|かもしれない|だろう|推測|説明できる|捉え")
+_HEDGE_JA = re.compile(r"示唆|考えられる|解釈|可能性|思われる|考える|読める|ではないか|かもしれない|だろう|推測|説明できる|捉え")
+_HEDGE_PERSON = re.compile(r"\bwe (?:believe|think|argue|read|understand|expect|speculate|suspect)\b", re.I)
+_PAST_EN = re.compile(
+    r"\b(?:\w+ed|ran|found|got|made|took|saw|gave|showed|did|done|had|has|have|been|began|set|put|held|kept|led|"
+    r"built|won|lost|met|paid|read|sent|spent|told|thought|understood|wrote|drew|chose|grew|knew|shown|seen|"
+    r"taken|given|written|drawn|chosen|known|doubled|halved)\b", re.I)
+_PAST_OK_EN = frozenset("based related expected limited biased skewed imbalanced unbalanced unexplained "
+                        "correlated associated affected needed indeed supposed".split())
+_PAST_JA = re.compile(r"(?:た|だった|でした|ました|済み|ており|ていた|てきた)(?:[。、\s]|$)")
+_FIRST_PERSON = re.compile(r"\b(?:we|i|our|us|my)\b", re.I)
+
+
+def _edit_only(clause):
+    """True when every word of the clause is in the closed editing vocabulary. A clause made only of
+    that vocabulary ("as requested by Reviewer 2") says nothing that needs evidence; numbers and any
+    other word make it not an edit."""
+    text = unicodedata.normalize("NFKC", clause).casefold()
+    text = _STRUCTURE.sub(" ", text)
+    text = re.sub(r"(?<=[a-z])['’]s\b", "", text)       # "reviewer's" is "reviewer"
+    verbs_ja = bool(_JA_VERB_FOUND.search(text))
+    previous = None
+    while previous != text:                      # nested fragments: strip until nothing more is removed
+        previous = text
+        text = _JA_STRIP.sub(" ", text)
+    text = _PUNCT.sub(" ", text)
+    words = text.split()
+    if not words and not verbs_ja:
+        return False
+    for word in words:
+        word = word.strip("'")
+        if word not in _EDIT_VERBS_EN and word not in _WORDS_EN:
+            return False                         # a number, a CJK character or any other word
+    return True
+
+
+def _interpretive(clause):
+    """A hedged clause with no number, no past or perfect verb and no first-person action."""
+    text = unicodedata.normalize("NFKC", clause)
+    if not (_HEDGE_EN.search(text) or _HEDGE_JA.search(text)) or re.search(r"\d", text):
+        return False
+    if _PAST_JA.search(text):
+        return False
+    if any(m.group().lower() not in _PAST_OK_EN for m in _PAST_EN.finditer(text)):
+        return False
+    return not _FIRST_PERSON.search(_HEDGE_PERSON.sub(" ", text))
+
+
+def clauses(sentence):
+    parts = [p.strip() for p in _CLAUSE_SPLIT.split(sentence) if p and p.strip()]
+    return parts or [sentence.strip()]
+
+
+def _past_marked(clause):
+    """A past or perfect verb: the clause may report something as done."""
+    text = unicodedata.normalize("NFKC", clause)
+    return bool(_PAST_JA.search(text)) or any(
+        m.group().lower() not in _PAST_OK_EN for m in _PAST_EN.finditer(text))
+
+
+def clause_kind(clause, role="answer", harmless=None):
+    """"work", "edit", "interpretation", "harmless" or None (unknown) for one clause.
+
+    harmless(clause, role) returns the rules' class name when it is one that reports nothing as
+    done (plan, question, courtesy, pointer, ...), else None. A question is harmless whatever
+    it mentions; the other classes only when the clause has no number and no past or perfect
+    verb, so that "we achieved X and will do Y" cannot hide behind the plan."""
+    text = unicodedata.normalize("NFKC", _STRUCTURE.sub(" ", clause))
+    named = harmless(clause, role) if harmless is not None else None
+    if named == "question" or (named and not re.search(r"\d", text) and not _past_marked(clause)):
+        return "harmless"
+    if _WORK_EN.search(text) or _WORK_JA.search(text) or re.search(r"\d", text):
+        return "work"
+    if _edit_only(clause):
+        return "edit"
+    if _interpretive(clause):
+        return "interpretation"
+    return "harmless" if named else None
+
+
+def sentence_kind(sentence, role="answer", harmless=None):
+    """"work", "edit", "interpretation", "harmless" or None for a sentence.
+
+    "work" if any clause is work, or if the sentence has several clauses and any of them is
+    unknown (it may report two things). None for a single unknown clause (requires_run treats it
+    as needing a run)."""
+    parts = clauses(sentence)
+    kinds = [clause_kind(c, role, harmless) for c in parts]
+    if "work" in kinds or (len(parts) > 1 and None in kinds):
+        return "work"
+    if None in kinds:
+        return None
+    if all(k in ("edit", "harmless") for k in kinds):
+        return "edit" if "edit" in kinds else "harmless"
+    return "interpretation"
 
 
 def classify_sentence(sentence):
-    """"work", "edit", "interpretation" or None for one sentence, from its wording alone."""
-    text = unicodedata.normalize("NFKC", _STRUCTURE.sub(" ", sentence))
-    if _WORK_EN.search(text) or _WORK_JA.search(text) or re.search(r"\d", text):
-        return "work"
-    if (_EDIT_EN.search(text) and _PART_EN.search(text)) or (_EDIT_JA.search(text) and _PART_JA.search(text)):
-        return "edit"
-    if _INTERP_EN.search(text) or _INTERP_JA.search(text):
-        return "interpretation"
-    return None
+    """sentence_kind with no help from the rules' own classes (for tests and documentation)."""
+    return sentence_kind(sentence)
 
 
-def requires_run(sentences, is_claim):
-    """True when a paragraph needs evidence of executed work whatever stage a decision names.
+def requires_run(items, harmless):
+    """True when a held paragraph needs evidence of executed work whatever stage a decision names.
 
-    sentences: the paragraph's sentences. is_claim(sentence): whether the sentence reports
-    something as done or observed (the rules' own test). A claim sentence that is not clearly an
-    edit or an interpretation counts as work."""
-    for sentence in sentences:
-        kind = classify_sentence(sentence)
-        if kind == "work":
-            return True
-        if kind is None and is_claim(sentence):
-            return True
-    return False
+    items: [(sentence, role)] for the whole paragraph. harmless(clause, role): the rules' class
+    for a clause is one that reports nothing as done (a plan, a question, courtesy, a pointer,
+    a definition, a citation of prior work). Every sentence must be clearly an edit, a hedged
+    interpretation or harmless; an unknown sentence beside them may be a second report, so it
+    needs a run too."""
+    return any(sentence_kind(sentence, role, harmless) in ("work", None) for sentence, role in items)
 
 
 PROBLEM_TEXT = {

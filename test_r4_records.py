@@ -20,6 +20,31 @@ HERE = Path(__file__).resolve().parent
 CLAIM = "Additional ablations confirm the effect."
 EDIT = "We have revised the limitations section."
 CLAIM_JA = "追加実験を実施し、効果を確認した。"
+# An edit statement with a second report in the same sentence or paragraph (independent audit,
+# 5f57387). The first group is the audit's list; the others are worded differently on purpose.
+MIXED = [
+    "We have revised the appendix and completed the robustness checks.",
+    "We have revised the appendix and verified every label.",
+    "We have revised the appendix and validated the model on unseen data.",
+    "We have revised the appendix and doubled the sample size.",
+    "We have revised the appendix and achieved perfect accuracy.",
+    "本文の説明を修正し、全件の再点検を完了した。",
+    "We have revised the appendix. We completed the robustness checks.",
+    "We have revised the appendix, 全件の再点検を完了した。",          # English and Japanese in one sentence
+    "We have revised the appendix and the pipeline now runs end to end without errors.",
+    "We revised the text and every reviewer concern is resolved.",
+    "We corrected the text and the sample is now balanced.",
+    "We have revised the appendix and nothing else was affected.",
+]
+EDITS = [
+    "We have revised the appendix.",
+    "We have revised the appendix, as requested by Reviewer 2.",
+    "We revised the text per the reviewer's comment and fixed typos.",
+    "We have revised the 本文 and clarified the definition.",         # English and Japanese
+    "本文の説明を修正した。",
+    "原稿の定義を明確化し、脚注を追記した。",
+    "Thank you. We have revised the appendix.",
+]
 GOOD = dict(stage="result", run_id="run-1", inputs="in.csv", outputs="out.csv", version="code v1.2")
 
 
@@ -135,6 +160,82 @@ class Records(Case):
         verdict, written = self.exported()
         self.assertEqual(verdict, "submission_ready")
         self.assertTrue(written)
+
+    def test_an_edit_does_not_lift_the_requirement_for_the_rest_of_the_sentence(self):
+        """Counterexample (independent audit of 5f57387): "revised the appendix and completed the
+        checks" with an unregistered run and stage=edit used to reach submission_ready."""
+        self.gate([("AC.1", "Example answer.")])
+        for text in MIXED:
+            with self.subTest(text=text):
+                self.say(text)
+                self.decide(register=False, stage="edit", run_id="run-9", inputs="notes.txt",
+                            outputs="notes-2.txt", version="draft 2")
+                report = self.check()
+                self.assertIn("R1.Q1:completion_stage_mismatch", report["review_required"])
+                verdict, written = self.exported()
+                self.assertNotEqual(verdict, "submission_ready")
+                self.assertFalse(written)
+
+    def test_the_same_mixed_sentences_pass_with_a_registered_run(self):
+        """Normal case for the pair above: the record is what lifts the requirement."""
+        self.gate([("AC.1", "Example answer.")])
+        fields = testkit_r4.with_record(self.run, "supported", dict(GOOD))
+        for text in MIXED[:6]:
+            with self.subTest(text=text):
+                self.say(text)
+                self.decide(register=False, stage="edit", run_id=fields["run_id"],
+                            record_sha256=fields["record_sha256"])
+                self.assertEqual(self.check()["axes"]["completion"]["status"], "pass")
+
+    def test_an_edit_alone_needs_no_run(self):
+        """Normal case: sentences that only report editing, English, Japanese and mixed."""
+        self.gate([("AC.1", "Example answer.")])
+        for text in EDITS:
+            with self.subTest(text=text):
+                self.say(text)
+                self.decide(register=False, stage="edit", run_id="run-9", inputs="notes.txt",
+                            outputs="notes-2.txt", version="draft 2")
+                report = self.check()
+                self.assertEqual(report["axes"]["completion"]["status"], "pass", report["review_required"])
+                verdict, written = self.exported()
+                self.assertEqual(verdict, "submission_ready")
+                self.assertTrue(written)
+
+    def test_a_written_basis_for_a_mixed_sentence_needs_an_independent_check(self):
+        for text in MIXED:
+            with self.subTest(text=text):
+                self.say(text)
+                self.manual("Re-read the dated lab notebook entry", "Second ablation table only", stage="edit")
+                report = self.check()
+                self.assertIn("R1.Q1:completion_manual_basis", report["review_required"])
+                self.assertTrue(report["independence_required"])
+                self.assertNotEqual(report["verdict"], "submission_ready")
+
+    def test_an_edit_with_a_written_basis_stays_self_confirmed(self):
+        for text in EDITS:
+            with self.subTest(text=text):
+                self.say(text)
+                self.manual("Compared the revised paragraph with the previous draft", "Appendix only", stage="edit")
+                report = self.check()
+                self.assertNotIn("R1.Q1:completion_manual_basis", report["review_required"])
+                self.assertFalse(report["independence_required"])
+
+    def test_closed_vocabulary_and_clauses(self):
+        """The rule, not the word list: one word outside the editing vocabulary, or one unknown
+        clause among several, makes the sentence need a run."""
+        for text, expected in (
+                ("We have revised the appendix and the model is robust.", "work"),    # no work word needed
+                ("We have revised the appendix and it works.", "work"),
+                ("The appendix is now complete and the sample balanced.", "work"),
+                ("本文を修正し、結果が安定した。", "work"),
+                ("We have revised the appendix.", "edit"),
+                ("We have revised the text, as requested by Reviewer 2.", "edit"),
+                ("The gap may reflect sampling.", "interpretation"),
+                ("The gap may reflect sampling, and we validated the model.", "work"),
+                ("The gap may reflect sampling and we validate the model.", "work"),   # first person acting
+                ("We will revise the appendix.", None)):                               # one unknown clause
+            with self.subTest(text=text):
+                self.assertEqual(er.classify_sentence(text), expected)
 
     def test_a_stage_label_does_not_lift_it_for_a_written_basis_either(self):
         for stage in ("interpretation", "edit"):
@@ -321,6 +422,70 @@ class Records(Case):
         self.assertEqual(entry["fields"]["outputs"], "out.csv")
         self.assertEqual(entry["fields"]["record_sha256"], er.assess(self.run)["run-1"]["record_sha256"])
         self.assertEqual(entry["fields"]["stage"], "")
+
+
+class ClauseRule(unittest.TestCase):
+    """The rule, not a word list: an edit statement followed or joined by any other report needs a
+    run. The reports below avoid the words the older lists knew; the protection is that anything
+    outside the closed editing vocabulary, or any unknown clause or sentence, counts as work."""
+
+    @staticmethod
+    def needs(paragraph):
+        import claims
+
+        def harmless(clause, role):
+            name = claims.sentence_class(clause, role)[0]
+            return name if name in review.HARMLESS_CLASSES else None
+        return er.requires_run(claims.answer_sentences(review.REF.sub(" ", paragraph)), harmless)
+
+    REPORTS_EN = ["the results held", "everything passes", "it is robust", "we are confident", "no errors remain",
+                  "the reviewers agreed", "the baseline lost", "coverage is complete", "the bug is gone",
+                  "performance doubled", "the model generalizes", "nothing changed", "the gap closed",
+                  "all labels are correct", "we did it", "the checks are done"]
+    REPORTS_JA = ["結果は安定した", "すべて問題なかった", "精度が上がった", "誤りはなくなった", "全件を確認した",
+                  "差は消えた", "うまくいった", "問題は解消した"]
+    EDIT_EN = ["We have revised the appendix", "We revised the text", "We clarified the definition",
+               "We have added a limitation paragraph"]
+    EDIT_JA = ["本文の説明を修正し", "原稿の定義を明確化し", "脚注を追記し"]
+
+    def test_edit_plus_another_report_needs_a_run(self):
+        cases = []
+        for edit in self.EDIT_EN:
+            for report in self.REPORTS_EN:
+                for joint in (" and ", ", ", "; ", ", and ", " and also ", ", but ", ": "):
+                    cases.append(f"{edit}{joint}{report}.")
+                cases.append(f"{edit}. {report[0].upper() + report[1:]}.")
+            for report in self.REPORTS_JA:
+                cases += [f"{edit}、{report}。", f"{edit}。{report}。"]          # English edit, Japanese report
+        for edit in self.EDIT_JA:
+            for report in self.REPORTS_JA + self.REPORTS_EN:
+                end = "。" if report in self.REPORTS_JA else "."
+                cases += [f"{edit}、{report}{end}", f"{edit}。{report}{end}", f"{edit} and {report}{end}"]
+        self.assertGreater(len(cases), 700)
+        missed = [c for c in cases if not self.needs(c)]
+        self.assertEqual(missed, [])
+
+    def test_edits_alone_and_harmless_neighbours_need_no_run(self):
+        """Normal cases: English, Japanese and mixed."""
+        for text in ("We have revised the appendix.", "We have revised the appendix, as requested by Reviewer 2.",
+                     "We revised the 本文 and clarified the definition.", "本文の説明を修正した。",
+                     "原稿の定義を明確化し、脚注を追記した。", "We have revised Section 3 and Table 2 for clarity.",
+                     "本文を修正し、図2のキャプションを訂正した。",
+                     "Thank you for the careful reading. We have revised the appendix.",
+                     "We have revised the appendix. We will add the checks in the next version.",
+                     "We have revised the appendix. See Section 5 for details.",
+                     "We have revised the appendix. Why was the experiment excluded?",
+                     "本文を修正した。追加実験は改訂版で行う予定です。",
+                     "We have revised the appendix and will run the ablation in the next version."):
+            with self.subTest(text=text):
+                self.assertFalse(self.needs(text))
+
+    def test_a_plan_cannot_hide_a_report(self):
+        for text in ("We have revised the appendix. We achieved perfect accuracy and will revise the text.",
+                     "We have revised the appendix. Since we completed the checks, we will now revise the text.",
+                     "We have revised the appendix. The appendix now lists all prompts."):
+            with self.subTest(text=text):
+                self.assertTrue(self.needs(text))
 
 
 class RegisterRun(unittest.TestCase):
