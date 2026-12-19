@@ -199,13 +199,81 @@ class ThatOmitted(unittest.TestCase):
         self.assertEqual(leaks, [])
 
     def test_normal_plans_with_a_verb_of_saying_pass(self):
-        for text in PLANS_NORMAL:
-            with self.subTest(text=text):
-                self.assertFalse(waits(text))
+        import assertion
+        # r4 fix 6: a several-word object is confirmed against the reviewer's comment.
+        with assertion.requested("Please report the paired bootstrap test, precision and recall, the "
+                                 "per-language breakdown, the confidence intervals for both groups, X, Y, the "
+                                 "limitation, the results and the second analysis."):
+            for text in PLANS_NORMAL:
+                with self.subTest(text=text):
+                    self.assertFalse(waits(text))
 
     def test_japanese_quotative(self):
         self.assertTrue(waits("提案手法が全ベースラインを上回ると報告する予定です。"))
         self.assertFalse(waits("結果にかかわらず改訂版で報告します。"))
+
+
+# r4 (fix 6): a clause after a verb of saying is accepted as a noun phrase only when that is
+# positively confirmed: one content word, a pronoun object, or words that all name what the
+# reviewer's comment asks for (the comment is the context review.check uses). The verbs below are
+# not in any list in the code; short clauses and clauses with long prepositional tails are mixed.
+UNKNOWN_VERB_CLAUSES = [
+    "{s} excel", "{s} suffice", "{s} collapse", "{s} thrive", "{s} falter", "{s} prevail", "{s} plateau",
+    "{s} excel on unseen data", "{s} collapse under noise", "{s} suffice for every task",
+    "{s} thrive across every domain under heavy noise", "{s} falter only on the hardest split of the test set",
+    "{s} prevail in all settings with no tuning",
+]
+UNKNOWN_SUBJECTS = ["the models", "our models", "all models", "the proposed models", "our system", "they"]
+SAYING_SHORT = ["We will report {that}{c}.", "We will show {that}{c}.", "We have not yet reported {that}{c}.",
+                "We plan to note {that}{c}.", "See Section 4, where we report {that}{c}."]
+# Comments that ask for the plan's objects, and one that also echoes the clause as a hypothesis.
+COMMENT = ("Please run a paired bootstrap test, report confidence intervals for both groups and a "
+           "per-language breakdown, and add the second analysis.")
+ECHO = COMMENT + " Do the models excel on unseen data? Could you report whether our system prevails?"
+PLANS_WITH_REQUEST = ["We will report the paired bootstrap test.", "We will report the confidence intervals for both groups.",
+                      "We will show the per-language breakdown in Table 3.", "We have not yet reported the second analysis.",
+                      "We will report the results.", "We will report precision and recall.",
+                      "We will state the limitation explicitly.", "We will report it in the appendix."]
+
+
+def unknown_verb_cases():
+    for template in UNKNOWN_VERB_CLAUSES:
+        for subject in UNKNOWN_SUBJECTS:
+            c = template.format(s=subject)
+            for frame in SAYING_SHORT:
+                for that in ("that ", ""):
+                    yield c, frame.format(that=that, c=c)
+
+
+class UnconfirmedNounPhrase(unittest.TestCase):
+    def test_clauses_with_unknown_verbs_wait_with_or_without_context(self):
+        import assertion
+        cases = list(unknown_verb_cases())
+        self.assertGreater(len(cases), 700)
+        for context in (None, COMMENT, ECHO):
+            with self.subTest(context=context and context[:20]):
+                if context is None:
+                    leaks = [w for c, w in cases if waits(sentence(c)) and not waits(w)]
+                else:
+                    with assertion.requested(context):
+                        leaks = [w for c, w in cases if waits(sentence(c)) and not waits(w)]
+                self.assertEqual(leaks, [])
+
+    def test_plans_naming_requested_items_pass(self):
+        import assertion
+        with assertion.requested(COMMENT):
+            for text in PLANS_WITH_REQUEST:
+                with self.subTest(text=text):
+                    self.assertFalse(waits(text))
+
+    def test_without_the_request_a_long_object_is_not_confirmed(self):
+        """The cost of positive confirmation: with no comment to confirm it, a several-word
+        object waits (one word, a pronoun object and whether-clauses still pass)."""
+        self.assertTrue(waits("We will report the paired bootstrap test."))
+        for text in ("We will report the results.", "We will report it in the appendix.",
+                     "We will report whether the gain holds."):
+            with self.subTest(text=text):
+                self.assertFalse(waits(text))
 
 
 class MonotoneWholeTool(Case):
@@ -234,7 +302,12 @@ class MonotoneWholeTool(Case):
                 report, result, written = confirmation_gates.outcome(self.run)
                 self.assertNotEqual(report["verdict"], "submission_ready")
                 self.assertFalse(written)
-        self.put("response.md", "## R1.Q1\nWe will report the paired bootstrap test.\n\n## AC.1\nExample answer.\n")
+        self.start("## R1.Q1\nPlease report a paired bootstrap test.\n## AC.1\nExample comment.",
+                   "Please report a paired bootstrap test.\n\nExample comment.")
+        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+        self.gate([("AC.1", "Example answer.")])
+        self.put("response.md", "## R1.Q1\nWe will report the paired bootstrap test in Appendix C.\n\n"
+                                "## AC.1\nExample answer.\n")
         report, result, written = confirmation_gates.outcome(self.run)
         self.assertEqual(report["verdict"], "submission_ready", report["errors"])
         self.assertTrue(written)

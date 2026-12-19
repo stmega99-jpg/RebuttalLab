@@ -1081,7 +1081,16 @@ def decision_basis(comment, answer, entry, sources, local, manuscript_files):
                 manuscript=digest(pretty(manuscript_files).encode()))
 
 
-def claim_checks(key, comment, answer, entry, rows, sources, local, audit, hosts, decisions,
+def claim_checks(*args, **kwargs):
+    """r4: run _claim_checks with the reviewer's comment as the context for noun-phrase checks
+    (assertion.requested): a several-word object after "we will report" counts as a noun phrase
+    only when it names what the comment asks about."""
+    import assertion
+    with assertion.requested(args[1] if len(args) > 1 else kwargs.get("comment", "")):
+        return _claim_checks(*args, **kwargs)
+
+
+def _claim_checks(key, comment, answer, entry, rows, sources, local, audit, hosts, decisions,
                  candidates, errors, warnings, revisions=(), approved=None, screening="cues", bound_to=None,
                  records=None):
     """Bind numbers, comparisons, requests and completion claims to evidence (v2.2 P1-A).
