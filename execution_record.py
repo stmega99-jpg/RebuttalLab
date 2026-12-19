@@ -426,6 +426,10 @@ def sentence_kind(sentence, role="answer", harmless=None):
     "work" if any clause is work, or if the sentence has several clauses and any of them is
     unknown (it may report two things). None for a single unknown clause (requires_run treats it
     as needing a run)."""
+    whole = harmless(sentence, role) if harmless is not None else None
+    if whole and not re.search(r"\d", unicodedata.normalize("NFKC", _STRUCTURE.sub(" ", sentence))) \
+            and not _past_marked(sentence):
+        return "harmless"           # the rules read the whole sentence as a harmless frame (claims.frame_holds)
     parts = clauses(sentence)
     kinds = [clause_kind(c, role, harmless) for c in parts]
     if "work" in kinds or (len(parts) > 1 and None in kinds):

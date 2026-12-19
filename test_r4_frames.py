@@ -36,7 +36,11 @@ FRAMES = {
          "How did we reach perfect accuracy?",
          "なぜ我々のモデルは完璧な精度を達成したのでしょうか？",
          "提案手法が全条件で最良だったのは驚きではないでしょうか？",
-         "Is it surprising that 提案手法 achieved perfect accuracy?"],
+         "Is it surprising that 提案手法 achieved perfect accuracy?",
+         # r4 fix 4: nominalisation and an implicit premise
+         "Is the model's perfect accuracy surprising?",
+         "Could you clarify why the model is perfect?",
+         "Could the reviewer clarify which baseline our model beats?"],
         ["Could the reviewer clarify which baseline is meant?",
          "What would change your assessment?",
          "Which metric does the reviewer prefer?",
@@ -52,7 +56,15 @@ FRAMES = {
         ["We will report that our model achieved perfect accuracy.",
          "We plan to show that our model is perfect.",
          "We will add the ablation, which already achieved perfect accuracy.",
-         "改訂版では、我々のモデルが完璧な精度を達成したことを報告する予定です。"],
+         "改訂版では、我々のモデルが完璧な精度を達成したことを報告する予定です。",
+         # r4 fix 4: present tense, a prediction, a nominal premise, mixed
+         "We will share the code because our model beats every baseline.",
+         "Our model will achieve perfect accuracy.",
+         "Given our model's perfect accuracy, we will share the code.",
+         "We will release the code, as our model is the best.",
+         "We will add the 検定 because 提案手法 is always better.",
+         "モデルの完璧な精度を踏まえ、コードを公開する予定です。",
+         "我々のモデルは全ベースラインを上回る。"],
         ["We will add a paired bootstrap and the ablation in the revision.",
          "The independent reanalysis will be reported in the revision.",
          "We plan to perform the requested analysis.",
@@ -61,13 +73,15 @@ FRAMES = {
     "not_done": (
         ["We did not run the ablation, but our model achieved perfect accuracy.",
          "We have not yet run the test, although our model achieved perfect accuracy.",
-         "アブレーションは未実施だが、我々のモデルは完璧な精度を達成した。"],
+         "アブレーションは未実施だが、我々のモデルは完璧な精度を達成した。",
+         "We have not yet run the test, but the gain holds."],
         ["We have not yet run a significance test or the retrieval ablation.",
          "We have not yet removed the filter.",
          "有意性検定は未実施です。"]),
     "decline": (
         ["We respectfully decline to add experiments because our model achieved perfect accuracy.",
-         "This is beyond the scope, since we already achieved perfect accuracy."],
+         "This is beyond the scope, since we already achieved perfect accuracy.",
+         "We respectfully decline, since our model is already optimal."],
         ["We respectfully decline because the dataset license forbids redistribution.",
          "This analysis is beyond the scope of the paper."]),
     "background": (
@@ -78,10 +92,17 @@ FRAMES = {
     "pointer": (
         ["As shown in Section 4, our model achieved perfect accuracy.",
          "See Section 4: our model achieved perfect accuracy.",
-         "表2に示したとおり、我々のモデルは完璧な精度を達成した。"],
+         "表2に示したとおり、我々のモデルは完璧な精度を達成した。",
+         "See Section 4: our model achieves perfect accuracy.",                # present tense
+         "Perfect accuracy is achieved by our model, as described in Section 4.",  # passive
+         "Perfect accuracy is shown in Section 4.",                            # a result named as a topic
+         "Our model beats every baseline in Section 4.",
+         "表2に示したとおり、提案手法は全条件で最良である。"],
         ["See Section 4 and Table 2.", "The details are in Section 3.", "Details are given in the appendix."]),
     "definition": (
-        ["We define accuracy as the fraction correct, and our model achieved perfect accuracy."],
+        ["We define accuracy as the fraction correct, and our model achieved perfect accuracy.",
+         "We define accuracy as the fraction of correct answers, and our model beats every baseline.",
+         "Our model is as good as the best baseline."],
         ["We define accuracy as the fraction of correct labels.",
          "Accuracy refers to the fraction of correct labels."]),
 }
@@ -114,19 +135,25 @@ class SharedCondition(unittest.TestCase):
                 self.assertNotIn(as_statement, claims.HARMLESS)
                 self.assertNotIn(as_question, claims.HARMLESS)
 
-    def test_the_condition(self):
-        self.assertTrue(assertion.neutral("we will add the test"))
-        self.assertFalse(assertion.neutral("we added the test"))                     # past
-        self.assertFalse(assertion.neutral("we will add 3 baselines"))               # number
-        self.assertFalse(assertion.neutral("we will show that it is perfect"))       # complement
-        self.assertTrue(assertion.neutral("could you clarify whether it is meant"))  # addressed
-        self.assertTrue(assertion.neutral("we will report the requested analysis"))  # adjectival
-        self.assertTrue(assertion.neutral("it will be reported"))                    # bare "be"
-        self.assertTrue(assertion.pure_question("Which metric does the reviewer prefer?"))
-        self.assertFalse(assertion.pure_question("Which metric do we prefer?"))      # the authors' own work
-        self.assertFalse(assertion.pure_question("Why is the gain robust?"))         # presupposes
-        self.assertTrue(assertion.pure_question("Why does the reviewer think so?"))  # asked of the reviewer
-
+    def test_the_frame_is_confirmed_positively(self):
+        """Absence of a past verb, a number or a complement is not enough: the frame's own words,
+        an authorial subject or action, and a noun-phrase remainder are needed."""
+        for text, frame, holds in (
+                ("We will add the test.", "plan", True),
+                ("Our model will achieve perfect accuracy.", "plan", False),       # a prediction
+                ("The analysis will be reported in the revision.", "plan", True),  # passive authorial action
+                ("Perfect accuracy will be achieved.", "plan", False),
+                ("See Section 4.", "pointer", True),
+                ("See Section 4: our model achieves perfect accuracy.", "pointer", False),
+                ("Precision is reported in the appendix.", "pointer", True),
+                ("Perfect accuracy is shown in Section 4.", "pointer", False),
+                ("Which metric does the reviewer prefer?", "question", True),
+                ("Is the model's perfect accuracy surprising?", "question", False),  # not addressed
+                ("Could you clarify why the model is perfect?", "question", False),   # premise judged alone
+                ("Accuracy refers to the fraction of correct labels.", "definition", True),
+                ("Our model is as good as the best baseline.", "definition", False)):
+            with self.subTest(text=text):
+                self.assertEqual(claims.frame_holds(text, frame), holds)
 
 class WholeTool(Case):
     def setUp(self):

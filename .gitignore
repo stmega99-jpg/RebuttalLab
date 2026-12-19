@@ -134,4 +134,5 @@
 !test_r4_stats.py
 !test_r4_pdf.py
 !test_r4_frames.py
+!test_r4_monotone.py
 !assertion.py

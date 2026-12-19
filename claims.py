@@ -1081,22 +1081,33 @@ def frame_class(sentence, role="answer"):
     return None
 
 
-def frame_holds(sentence, cls):
-    """r4: the shared condition every harmless class meets (assertion.frame_holds)."""
+def frame_holds(sentence, cls, _depth=0):
+    """r4: a harmless class holds only when the whole sentence is positively read as that frame
+    and every other part of it, judged alone, would not wait (assertion.frame_holds)."""
     import assertion
-    return assertion.frame_holds(sentence, cls, FRAME_MARKERS.get(cls), COURTESY)
+    return assertion.frame_holds(sentence, cls, FRAME_MARKERS.get(cls), COURTESY, depth=_depth)
 
 
-def sentence_class(sentence, role="answer"):
+def sentence_class(sentence, role="answer", _depth=0):
     """(class, reason) for one answer sentence (see _sentence_class). r4: a harmless class holds
     only when the sentence asserts nothing under it (frame_holds): "Why did our model achieve
     perfect accuracy?" is a question in form and a claim in content. When the frame does not hold,
     the sentence is judged on its content: needs_evidence when it reads as a report of done work,
     otherwise unclassified (held for a person)."""
     cls, why = _sentence_class(sentence, role)
-    if cls in HARMLESS and not frame_holds(sentence, cls):
+    if cls in HARMLESS and not frame_holds(sentence, cls, _depth):
+        # (frame did not hold) The first frame the wording suggests did not hold; another frame whose own words are
+        # present may ("再解析とは…を指します" ends like a plan and is a definition).
+        import assertion
+        for other in ("definition", "pointer", "plan", "not_done", "question"):
+            if other != cls and any(p.search(sentence) for p in assertion._frame_word_patterns(other)) \
+                    and (other != "question" or sentence.strip().endswith(("?", "？"))) \
+                    and frame_holds(sentence, other, _depth):
+                return other, {"definition": "defines_a_term", "pointer": "points_to_the_paper",
+                               "plan": "future_wording", "not_done": "states_work_not_done",
+                               "question": "interrogative"}[other]
         body = sentence.strip().rstrip("?？") + "."
-        if _content_screen(body) == "completion":
+        if cls != "question" and _content_screen(body) == "completion":
             return "needs_evidence", "frame_carries_a_claim"
         return "unclassified", "frame_carries_a_claim"
     return cls, why
@@ -1153,6 +1164,9 @@ def screen(sentence):
         if frame_holds(s, frame):
             return None
         s = s.rstrip("?？") + "."
+        kind = _content_screen(s)
+        # A question presupposes; it does not report done work. It waits for a person.
+        return "claim" if frame == "question" and kind else kind
     return _content_screen(s)
 
 
