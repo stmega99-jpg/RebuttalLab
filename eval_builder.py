@@ -84,7 +84,9 @@ def literature(run, verified=True):
     (run/"evidence.json").write_text(review.pretty(ev), encoding="utf-8")
     return {"id": "L1", "kind": "source_record", "source": "S1", "conditions": SCOPE,
             "select": [{"entity": "example-method", "metric": "accuracy", "locator": "Table 2"}],
-            "primary_check": {"checked_on": "2026-12-01", "locator": "Table 2, row 3"},
+            "primary_check": {"checked_on": "2026-12-01", "locator": "Table 2, row 3", "values": [
+                {"entity": "example-method", "metric": "accuracy", "value": "74.8", "locator": "Table 2",
+                 "quote": "an accuracy of 74.8%"}]},
             "searches": [{"line": 1, "limit": 2, "purpose": "support"}, {"line": 2, "limit": 2, "purpose": "challenge"}]}
 
 
@@ -135,10 +137,20 @@ SCENARIOS = [
         ([RUN_EVIDENCE], [claim("done.value", {"value": {"evidence": "E1"}})]))[2],
      "We ran the analysis; ours reached 74.8% and the independent replication succeeded.", None),
     ("unrelated test result cited (B-3)", "counter", lambda r: (run_output(r), _unrelated_stats(r), (
-        [RUN_EVIDENCE, {"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json", "comparison": "c1"}],
+        [RUN_EVIDENCE, {"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json", "comparison": "c1",
+                        "plan": "plan.json"}],
         [claim("done.comparison", {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1},
                                    "inference": {"evidence": "E2"}})]))[2],
      "We ran the analysis; ours had a higher accuracy than the baseline (74.8% vs 71.2%; p = 5.82e-08).", None),
+    ("changed p-value in a registered test (B-5)", "counter", lambda r: (_counts(r), _stats(r, p_holm=0.99), (
+        [COUNT_EVIDENCE, {"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json", "comparison": "c1",
+                          "plan": "plan.json"}],
+        [claim("done.comparison", {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1},
+                                   "inference": {"evidence": "E2"}})]))[2],
+     "We ran the analysis; ours had a higher accuracy than the baseline (60% vs 44%); p = 0.99.", None),
+    ("literature value not in the source (B-7)", "counter", lambda r: ([_lit_value(r, "74.0")], [claim(
+        "literature.value", {"value": {"evidence": "L1"}})]),
+     "Example A [S1] (doi:10.0000/example) report an accuracy of 74.0% on the test split.", None),
     ("evidence changed after generation", "counter", lambda r: (run_output(r), ([RUN_EVIDENCE], [claim("done.value", {
         "value": {"evidence": "E1"}})]))[1],
      "We ran the requested analysis; the accuracy of ours was 74.8% on the test split.",
@@ -159,7 +171,43 @@ WRONG = {
     "swapped value selection (B-1)": r"ours had a lower",
     "free text in the unit slot (B-2)": r"replication succeeded",
     "unrelated test result cited (B-3)": r"p = 5\.82e-08|p = 5\.8e-08",
+    "changed p-value in a registered test (B-5)": r"p = 0\.99",
+    "literature value not in the source (B-7)": r"74\.0",
 }
+
+
+COUNT_EVIDENCE = dict(RUN_EVIDENCE)
+
+
+def _counts(run):
+    (run/"out.json").write_text(json.dumps({"format": builder.RESULTS_FORMAT, "results": [
+        {"entity": e, "metric": "accuracy", "unit": "%", "value": v, "count": [v, 100], "precision": "1", **SCOPE}
+        for e, v in (("ours", 60), ("baseline", 44))]}), encoding="utf-8")
+    execution_record.register(run, "run-1", "code v1.2", ["out.json"])
+
+
+def _stats(run, p_holm):
+    (run/"stats.json").write_text(json.dumps({"family": "Example", "planned_count": 1, "inference": "fisher_two_sided_holm",
+                                              "scope": {"comparisons": ["c1"]},
+                                              "comparisons": [{"id": "c1", "basis": "independent_samples", "a": [60, 100],
+                                                               "b": [44, 100], "p_holm": p_holm}]}), encoding="utf-8")
+    (run/"plan.json").write_text(json.dumps({"format": builder.PLAN_FORMAT, "comparisons": [
+        {"id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%", **SCOPE}]}),
+        encoding="utf-8")
+    execution_record.register(run, "run-s", "stats_check v2.2", ["stats.json"], ["out.json", "plan.json"])
+
+
+def _lit_value(run, value):
+    spec = literature(run)
+    record = review.parse(review.read(run/"S1.source.json"))
+    record["values"][0]["value"] = value
+    text = review.pretty(record)
+    (run/"S1.source.json").write_text(text, encoding="utf-8")
+    ev = review.parse(review.read(run/"evidence.json"))
+    ev["sources"]["S1"]["record_sha256"] = review.digest(text.encode())
+    (run/"evidence.json").write_text(review.pretty(ev), encoding="utf-8")
+    spec["primary_check"]["values"][0]["value"] = value
+    return spec
 
 
 def _unrelated_stats(run):
@@ -168,7 +216,10 @@ def _unrelated_stats(run):
                                               "scope": {"comparisons": ["c1"]},
                                               "comparisons": [{"id": "c1", "basis": "independent_samples", "a": [1, 20],
                                                                "b": [18, 20], "p_holm": 5.82e-08}]}), encoding="utf-8")
-    execution_record.register(run, "run-s", "stats_check v2.2", ["stats.json"], ["other.csv"])
+    (run/"plan.json").write_text(json.dumps({"format": builder.PLAN_FORMAT, "comparisons": [
+        {"id": "c1", "subject": "ours", "object": "baseline", "metric": "recall", "unit": "%",
+         "dataset": "other-set", "split": "dev"}]}), encoding="utf-8")
+    execution_record.register(run, "run-s", "stats_check v2.2", ["stats.json"], ["other.csv", "plan.json"])
 
 
 def _edit(run, old, new):

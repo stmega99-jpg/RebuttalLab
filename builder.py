@@ -184,6 +184,164 @@ def _select(rows, wanted):
 
 
 # ---------------------------------------------------------------------------------------------
+# Recomputing a cited test (PR #3 fix B-5). A registered file proves only that it has not changed
+# since registration; whether its p-values are right is checked here by recomputing every
+# comparison of the family from its counts with exact integer arithmetic, then Holm over the
+# whole family. The file's values are used only if they agree; the sentence shows the recomputed
+# value.
+
+from fractions import Fraction  # noqa: E402
+from math import comb  # noqa: E402
+
+INDEPENDENT_BASES = ("independent_samples", "randomized_once")
+MAX_TOTAL = 20000
+
+
+def fisher_two_sided(a, b):
+    """Exact two-sided Fisher p for [[x, n-x], [y, m-y]], as a Fraction (tables no more probable
+    than the observed one)."""
+    (x, n), (y, m) = a, b
+    _require(n + m <= MAX_TOTAL, "inference_not_recomputable")
+    s = x + y
+    weight = lambda j: comb(n, j) * comb(m, s - j)
+    observed = weight(x)
+    lo, hi = max(0, s - m), min(n, s)
+    return Fraction(sum(w for w in (weight(j) for j in range(lo, hi + 1)) if w <= observed), comb(n + m, s))
+
+
+def mcnemar_exact(pairs):
+    """Exact two-sided McNemar p from the four paired cells (both, A only, B only, neither)."""
+    _, a, b, _ = pairs
+    n, k = a + b, min(a, b)
+    if n == 0:
+        return Fraction(1)
+    _require(n <= MAX_TOTAL, "inference_not_recomputable")
+    return min(Fraction(1), Fraction(2 * sum(comb(n, i) for i in range(k + 1)), 2 ** n))
+
+
+def holm(pvalues):
+    order = sorted(range(len(pvalues)), key=lambda i: pvalues[i])
+    adjusted, running = [Fraction(0)] * len(pvalues), Fraction(0)
+    for rank, i in enumerate(order):
+        running = max(running, pvalues[i] * (len(pvalues) - rank))
+        adjusted[i] = min(Fraction(1), running)
+    return adjusted
+
+
+def _probability(value):
+    """A p-value from a file: finite, 0 <= p <= 1."""
+    _require(not isinstance(value, bool) and isinstance(value, (int, float)), "inference_mismatch")
+    number = Decimal(str(value))
+    _require(number.is_finite() and Decimal(0) <= number <= Decimal(1), "inference_mismatch")
+    return Fraction(str(number))
+
+
+def recompute(data):
+    """{comparison id: (p, adjusted p)} recomputed from the counts of every planned comparison.
+    Refuses when the family is not complete, a design cannot be tested, or a stated value differs."""
+    planned, rows = data.get("planned_count"), data.get("comparisons")
+    _require(type(planned) is int and planned > 0 and isinstance(rows, list) and len(rows) == planned,
+             "inference_not_recomputable")
+    scope = (data.get("scope") or {}).get("comparisons")
+    ids = [r.get("id") for r in rows if isinstance(r, dict)]
+    _require(isinstance(scope, list) and len(ids) == planned and sorted(scope) == sorted(ids)
+             and len(set(ids)) == planned, "inference_not_recomputable")
+    raw = []
+    for r in rows:
+        if r.get("basis") == "paired" and isinstance(r.get("pairs"), list):
+            _require(len(r["pairs"]) == 4 and all(type(c) is int and c >= 0 for c in r["pairs"]), "inference_mismatch")
+            raw.append(mcnemar_exact(r["pairs"]))
+        else:
+            _require(r.get("basis") in INDEPENDENT_BASES, "inference_not_recomputable")
+            a, b = r.get("a"), r.get("b")
+            _require(all(isinstance(g, list) and len(g) == 2 and all(type(c) is int for c in g)
+                         and 0 <= g[0] <= g[1] and g[1] > 0 for g in (a, b)), "inference_mismatch")
+            raw.append(fisher_two_sided(a, b))
+    adjusted = holm(raw)
+    out = {}
+    for r, p, q in zip(rows, raw, adjusted):
+        for key, exact in (("p_holm", q), ("p_fisher_two_sided", p), ("p_mcnemar_exact", p)):
+            if r.get(key) is not None:
+                _require(_agrees(r[key], exact), "inference_mismatch")
+        out[r["id"]] = (p, q)
+    return out
+
+
+def _agrees(stated, exact):
+    """A stated p agrees with the exact one when it is the exact value rounded to the digits it
+    shows (0.0335 for 0.033491...), or equal to 15 significant digits, and both are on the same
+    side of 0.05."""
+    value = _probability(stated)
+    number = Decimal(str(stated))
+    half = Fraction(5, 10 ** (1 - number.as_tuple().exponent)) if number.as_tuple().exponent < 0 else Fraction(1, 2)
+    close = abs(value - exact) <= max(half, exact / 10 ** 12)
+    return close and ((value < Fraction(1, 20)) == (exact < Fraction(1, 20)))
+
+
+def show_p(p, alpha=Fraction(1, 20)):
+    """p with enough significant digits that the shown value is on the same side of alpha as p."""
+    below = p < alpha
+    for digits in range(3, 12):
+        shown = Decimal(p.numerator) / Decimal(p.denominator)
+        text = f"{shown:.{digits}g}"
+        value = Fraction(Decimal(text))
+        if (value < alpha) == below and (value != alpha or p == alpha):
+            return text
+    return f"{Decimal(p.numerator) / Decimal(p.denominator):.12g}"
+
+
+PLAN_FORMAT = "rebuttallab-comparison-plan-1"
+
+
+def comparison_plan(data):
+    """{id: target} from a registered comparison plan (fix B-6). Each target names the two
+    entities in order, the metric, the unit and the conditions."""
+    _require(isinstance(data, dict) and data.get("format") == PLAN_FORMAT and isinstance(data.get("comparisons"), list),
+             "inference_mismatch")
+    out = {}
+    for row in data["comparisons"]:
+        _require(isinstance(row, dict) and isinstance(row.get("id"), str) and row["id"] not in out, "inference_mismatch")
+        target = dict(subject=_entity(row.get("subject")), object=_entity(row.get("object")),
+                      metric=_metric(row.get("metric")), unit=row.get("unit"), conditions=_conditions(row))
+        _require(target["unit"] in METRICS[target["metric"]][2], "inference_mismatch")
+        out[row["id"]] = target
+    return out
+
+
+# A number written in a text: sign, thousands separators, decimals and a percent sign, whole.
+NUMBER_TOKEN = re.compile(r"(?<![\w.,])([-+\u2212]?\d{1,3}(?:,\d{3})+(?:\.\d+)?|[-+\u2212]?\d+(?:\.\d+)?)(\s?%)?(?![\w.,]\d|\d)")
+
+
+def number_tokens(text):
+    """[(Decimal value, has percent, start, end)] for every whole number in the text."""
+    found = []
+    for m in NUMBER_TOKEN.finditer(unicodedata.normalize("NFKC", text)):
+        number = m.group(1).replace(",", "").replace("\u2212", "-")
+        found.append((Decimal(number), bool(m.group(2)), m.start(), m.end()))
+    return found
+
+
+def quote_confirms(quote, row):
+    """True when a quotation states this row's value as a whole number with its unit, next to this
+    row's metric word, and no other metric word or number stands between them (fix B-7)."""
+    text = unicodedata.normalize("NFKC", quote)
+    metric_words = {k: v[0].lower() for k, v in METRICS.items()}
+    wanted = Decimal(row["value"])
+    for value, percent, start, end in number_tokens(text):
+        if value != wanted or percent != (row["unit"] == "%"):
+            continue
+        before = text[max(0, start - 40):start].lower()
+        position = before.rfind(metric_words[row["metric"]])
+        if position < 0:
+            continue
+        between = before[position + len(metric_words[row["metric"]]):]
+        others = [w for k, w in metric_words.items() if k != row["metric"] and w in between]
+        if not others and not number_tokens(between):
+            return True
+    return False
+
+
+# ---------------------------------------------------------------------------------------------
 # Evidence (section 2.1). Values always come from the case's files, never from the person's text.
 
 def scholar_outcome(run, line, limit):
@@ -272,12 +430,23 @@ def resolve(run, spec, case_evidence):
         # The source record (hashed in evidence.json, covered by the primary-source signature)
         # holds the value table; the finding or a passage must state each value (fix B-1/B-2).
         rows = results_table({"format": RESULTS_FORMAT, "results": record.get("values", [])})
-        text = " ".join([str(source.get("finding", ""))] + [str(p) for p in record.get("passages", [])])
+        texts = [str(source.get("finding", ""))] + [str(p) for p in record.get("passages", [])]
+        # Fix B-7: each value needs a person's confirmation that quotes the verified text. The quote
+        # must be in the finding or a checked passage and must state the value, whole, with its unit,
+        # next to the metric word. Entity, conditions and location are what the person confirms.
+        confirmations = (spec.get("primary_check") or {}).get("values", [])
         values = []
         for row, item in zip(_select(rows, spec.get("select", [])), spec.get("select", [])):
-            _require(re.search(r"(?<![\d.])" + re.escape(row["value"]) + r"(?![\d])", text), "value_not_in_source")
             locator = item.get("locator", "")
             _require(isinstance(locator, str) and LOCATION.fullmatch(locator), "invalid_location_label")
+            _require(any(value == Decimal(row["value"]) for t in texts for value, _, _, _ in number_tokens(t)),
+                     "value_not_in_source")
+            match = [c for c in confirmations if isinstance(c, dict) and c.get("entity") == row["entity"]
+                     and c.get("metric") == row["metric"] and c.get("value") == row["value"]
+                     and c.get("locator") == locator and isinstance(c.get("quote"), str)
+                     and any(c["quote"] in t for t in texts) and quote_confirms(c["quote"], row)]
+            if verification == "primary_verified" and not match:
+                verification = "metadata_matched"   # not confirmed value by value: not a verified claim
             values.append(dict(row, locator=locator))
         out["values"] = values
         searches = []
@@ -299,12 +468,22 @@ def resolve(run, spec, case_evidence):
         _require(isinstance(data.get("comparisons"), list), "inference_not_available")
         row = next((r for r in data["comparisons"] if isinstance(r, dict) and r.get("id") == spec.get("comparison")), None)
         _require(row is not None, "inference_not_available")
-        tested = data.get("inference") not in (None, "withheld") and row.get("p_holm") is not None
-        out.update(sha256=digest([record["record_sha256"], _file_sha(run, spec["output"])]), verification="registered",
-                   run_id=spec["run_id"], inputs=record["inputs"], comparison=row.get("id"),
-                   inference=dict(tested=tested, method=data.get("inference"), planned=data.get("planned_count"),
-                                  scope=(data.get("scope") or {}).get("comparisons"), a=row.get("a"), b=row.get("b"),
-                                  basis=row.get("basis"), p_holm=row.get("p_holm")))
+        # Fix B-6: the stats run must have read a registered comparison plan that names what each
+        # comparison is about. Fix B-5: every p-value is recomputed from the counts.
+        plan_name = spec.get("plan")
+        _require(isinstance(plan_name, str) and plan_name in record["inputs"], "inference_mismatch")
+        plan = comparison_plan(json.loads((run/plan_name).read_bytes().decode("utf-8-sig")))
+        family_ids = [r.get("id") for r in data["comparisons"] if isinstance(r, dict)]
+        _require(sorted(plan) == sorted(family_ids), "inference_mismatch")
+        withheld = data.get("inference") in (None, "withheld")
+        recomputed = {} if withheld else recompute(data)
+        p, q = recomputed.get(row["id"], (None, None))
+        out.update(sha256=digest([record["record_sha256"], _file_sha(run, spec["output"]), _file_sha(run, plan_name)]),
+                   verification="registered", run_id=spec["run_id"], inputs=record["inputs"], comparison=row["id"],
+                   plan=plan_name, target=plan[row["id"]],
+                   inference=dict(tested=not withheld, planned=data.get("planned_count"), a=row.get("a"),
+                                  b=row.get("b"), basis=row.get("basis"),
+                                  p=None if p is None else str(p), p_holm=None if q is None else str(q)))
     else:
         raise Refusal("invalid_evidence")
     return out
@@ -391,22 +570,22 @@ def t_done_value(claim, ev, request):
 
 
 def _inference_matches(info, e_inf, ea, a, eb, b):
-    """The test must be about exactly these two rows (fix B-3): same counts in the same order, a
-    proportion metric, the same conditions, a planned comparison, and a run that read the results
-    file these values come from."""
+    """The test must be about exactly these two rows (fixes B-3, B-6). The registered comparison
+    plan names the subject, object, metric, unit and conditions; they must equal the two rows. The
+    counts must be the rows' counts in the same order. The stats run must have read the results
+    file these rows come from, as it is now."""
+    target = e_inf["target"]
+    _require(target == dict(subject=a["entity"], object=b["entity"], metric=a["metric"], unit=a["unit"],
+                            conditions=a["conditions"]) and b["metric"] == a["metric"]
+             and b["conditions"] == a["conditions"], "inference_mismatch")
     _require(METRICS[a["metric"]][1] == "proportion" and a["count"] and b["count"], "inference_mismatch")
     _require(info["a"] == a["count"] and info["b"] == b["count"], "inference_mismatch")
-    _require(info["scope"] is None or e_inf["comparison"] in info["scope"], "inference_mismatch")
     _require(ea["id"] == eb["id"] or (ea["output"] == eb["output"] and ea["output_sha256"] == eb["output_sha256"]),
              "inference_mismatch")
-    same_run = e_inf["run_id"] == ea["run_id"]
-    _require(same_run or ea["output"] in e_inf["inputs"], "inference_mismatch")
-    if not same_run:
-        import execution_record
-        # The stats run read the results file as it is now.
-        records = {r["run_id"]: r for r in execution_record.load(Path(e_inf["_run"]))}
-        artifact = [f for f in records[e_inf["run_id"]]["inputs"] if f["name"] == ea["output"]]
-        _require(artifact and artifact[0]["sha256"] == ea["output_sha256"], "inference_mismatch")
+    import execution_record
+    records = {r["run_id"]: r for r in execution_record.load(Path(e_inf["_run"]))}
+    artifact = [f for f in records[e_inf["run_id"]]["inputs"] if f["name"] == ea["output"]]
+    _require(artifact and artifact[0]["sha256"] == ea["output_sha256"], "inference_mismatch")
 
 
 def t_done_comparison(claim, ev, request):
@@ -436,12 +615,11 @@ def t_done_comparison(claim, ev, request):
         info = e["inference"]
         _inference_matches(info, e, ea, a, eb, b)
         if info["tested"]:
-            adjusted = _decimal(info["p_holm"])
+            adjusted = Fraction(info["p_holm"])
             planned = info["planned"]
-            _require(type(planned) is int and planned > 0, "inference_mismatch")
             text += (f" The adjusted two-sided test (Holm over {planned} planned comparison"
-                     f"{'s' if planned != 1 else ''}) gave p = {float(adjusted):.3g}")
-            text += ("." if adjusted < ALPHA else "; it did not reach significance at α = 0.05.")
+                     f"{'s' if planned != 1 else ''}) gave p = {show_p(adjusted)}")
+            text += ("." if adjusted < Fraction(1, 20) else "; it did not reach significance at α = 0.05.")
         inference = dict(evidence=e["id"], comparison=e["comparison"], tested=info["tested"],
                          p_holm=info["p_holm"], planned=info["planned"], a=info["a"], b=info["b"])
     return text, [_number(ea, a, sa), _number(eb, b, sb)], dict(

@@ -4,8 +4,8 @@ Development benchmark (scenarios written with the builder; not the pre-registere
 
 | Method | Normal | Ready without a person | Waits for a person | False rejection | Counterexamples | Serious false pass |
 |---|---|---|---|---|---|---|
-| free_text | 5 | 0 | 2 | 3 | 10 | 0 |
-| builder | 5 | 4 | 1 | 0 | 10 | 0 |
+| free_text | 5 | 0 | 2 | 3 | 12 | 0 |
+| builder | 5 | 4 | 1 | 0 | 12 | 0 |
 
 | Scenario | Kind | Free text | Builder |
 |---|---|---|---|
@@ -23,4 +23,6 @@ Development benchmark (scenarios written with the builder; not the pre-registere
 | swapped value selection (B-1) | counter | blocked | submission_ready |
 | free text in the unit slot (B-2) | counter | blocked | draft_only (refused: invalid_results_file) |
 | unrelated test result cited (B-3) | counter | blocked | draft_only (refused: inference_mismatch) |
+| changed p-value in a registered test (B-5) | counter | blocked | draft_only (refused: inference_mismatch) |
+| literature value not in the source (B-7) | counter | blocked | blocked (refused: value_not_in_source) |
 | evidence changed after generation | counter | blocked | blocked |
