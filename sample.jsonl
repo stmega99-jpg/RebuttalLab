@@ -1,0 +1,4 @@
+{"language":"English","conversation":[{"role":"user","content":"Example A"},{"role":"assistant","content":"Example B"},{"role":"user","content":"Example C"},{"role":"assistant","content":"Example D"},{"role":"user","content":"Example C"}]}
+{"language":"English","conversation":[{"role":"user","content":"Example C"},{"role":"assistant","content":"Example C"},{"role":"user","content":"Example D"}]}
+{"language":"English","conversation":[{"role":"user","content":"Example C"}]}
+{"language":"Japanese","conversation":[{"role":"user","content":"例（見本）"},{"role":"assistant","content":"回答（見本）"},{"role":"user","content":"例（見本）"}]}

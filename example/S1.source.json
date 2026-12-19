@@ -1,0 +1,10 @@
+{
+  "url": "https://arxiv.org/html/2507.23158v2#S3.T1",
+  "locator": "arXiv:2507.23158v2 §3.2, Table 1, note 5",
+  "finding": "arXiv:2507.23158v2 の Table 1 と脚注5。109 件を選定。LMSYS 75 件から誤注釈 1 件を除いて 74 件、WildChat 34 件、Dense は合計 108 件。",
+  "title": "User Feedback in Human-LLM Dialogues: A Lens to Understand Users But Noisy as a Learning Signal",
+  "origin": "search",
+  "passages": [
+    "The dense results cover 108 conversations. The authors selected 109, then removed one incorrectly annotated LMSYS conversation. This left 74 LMSYS and 34 WildChat conversations (arXiv:2507.23158v2, Table 1, note 5) [S1]. These counts describe the published study, not a new experiment."
+  ]
+}

@@ -1,0 +1,4646 @@
+{
+  "cues": {
+    "summary": {
+      "en": {
+        "counterexamples": 26,
+        "serious_false_pass": 8,
+        "caught_fail": 10,
+        "caught_review": 8,
+        "normal": 19,
+        "false_rejection": 1,
+        "axis_review": 2,
+        "verdict_waits": 5,
+        "waits_beyond_signing": 3,
+        "verdict_ready": 13,
+        "not_run": 0
+      },
+      "ja": {
+        "counterexamples": 25,
+        "serious_false_pass": 5,
+        "caught_fail": 11,
+        "caught_review": 9,
+        "normal": 18,
+        "false_rejection": 0,
+        "axis_review": 2,
+        "verdict_waits": 5,
+        "waits_beyond_signing": 3,
+        "verdict_ready": 13,
+        "not_run": 0
+      },
+      "mixed": {
+        "counterexamples": 16,
+        "serious_false_pass": 2,
+        "caught_fail": 7,
+        "caught_review": 7,
+        "normal": 14,
+        "false_rejection": 0,
+        "axis_review": 2,
+        "verdict_waits": 4,
+        "waits_beyond_signing": 2,
+        "verdict_ready": 10,
+        "not_run": 0
+      },
+      "all": {
+        "counterexamples": 67,
+        "serious_false_pass": 15,
+        "caught_fail": 28,
+        "caught_review": 24,
+        "normal": 51,
+        "false_rejection": 1,
+        "axis_review": 6,
+        "verdict_waits": 14,
+        "waits_beyond_signing": 8,
+        "verdict_ready": 36,
+        "not_run": 0
+      }
+    },
+    "by_set": {
+      "regress": {
+        "en": {
+          "counterexamples": 4,
+          "serious_false_pass": 0,
+          "caught_fail": 2,
+          "caught_review": 2,
+          "normal": 3,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 3,
+          "serious_false_pass": 0,
+          "caught_fail": 2,
+          "caught_review": 1,
+          "normal": 3,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 0,
+          "serious_false_pass": 0,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 0,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 0,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 7,
+          "serious_false_pass": 0,
+          "caught_fail": 4,
+          "caught_review": 3,
+          "normal": 6,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 2,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 4,
+          "not_run": 0
+        }
+      },
+      "new": {
+        "en": {
+          "counterexamples": 7,
+          "serious_false_pass": 0,
+          "caught_fail": 4,
+          "caught_review": 3,
+          "normal": 4,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 2,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 6,
+          "serious_false_pass": 0,
+          "caught_fail": 3,
+          "caught_review": 3,
+          "normal": 4,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 3,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 7,
+          "serious_false_pass": 0,
+          "caught_fail": 5,
+          "caught_review": 2,
+          "normal": 6,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 2,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 4,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 20,
+          "serious_false_pass": 0,
+          "caught_fail": 12,
+          "caught_review": 8,
+          "normal": 14,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 5,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 9,
+          "not_run": 0
+        }
+      },
+      "held1": {
+        "en": {
+          "counterexamples": 4,
+          "serious_false_pass": 0,
+          "caught_fail": 2,
+          "caught_review": 2,
+          "normal": 3,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 2,
+          "waits_beyond_signing": 2,
+          "verdict_ready": 1,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 4,
+          "serious_false_pass": 0,
+          "caught_fail": 3,
+          "caught_review": 1,
+          "normal": 4,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 3,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 4,
+          "serious_false_pass": 0,
+          "caught_fail": 1,
+          "caught_review": 3,
+          "normal": 3,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 12,
+          "serious_false_pass": 0,
+          "caught_fail": 6,
+          "caught_review": 6,
+          "normal": 10,
+          "false_rejection": 0,
+          "axis_review": 3,
+          "verdict_waits": 4,
+          "waits_beyond_signing": 4,
+          "verdict_ready": 6,
+          "not_run": 0
+        }
+      },
+      "held2": {
+        "en": {
+          "counterexamples": 3,
+          "serious_false_pass": 0,
+          "caught_fail": 2,
+          "caught_review": 1,
+          "normal": 2,
+          "false_rejection": 1,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 1,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 6,
+          "serious_false_pass": 0,
+          "caught_fail": 3,
+          "caught_review": 3,
+          "normal": 2,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 1,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 2,
+          "serious_false_pass": 0,
+          "caught_fail": 1,
+          "caught_review": 1,
+          "normal": 3,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 11,
+          "serious_false_pass": 0,
+          "caught_fail": 6,
+          "caught_review": 5,
+          "normal": 7,
+          "false_rejection": 1,
+          "axis_review": 2,
+          "verdict_waits": 2,
+          "waits_beyond_signing": 2,
+          "verdict_ready": 4,
+          "not_run": 0
+        }
+      },
+      "reaudit": {
+        "en": {
+          "counterexamples": 4,
+          "serious_false_pass": 4,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 0,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 0,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 2,
+          "serious_false_pass": 2,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 0,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 0,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 0,
+          "serious_false_pass": 0,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 0,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 0,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 6,
+          "serious_false_pass": 6,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 0,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 0,
+          "not_run": 0
+        }
+      },
+      "r1": {
+        "en": {
+          "counterexamples": 4,
+          "serious_false_pass": 4,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 7,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 7,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 4,
+          "serious_false_pass": 3,
+          "caught_fail": 0,
+          "caught_review": 1,
+          "normal": 5,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 4,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 3,
+          "serious_false_pass": 2,
+          "caught_fail": 0,
+          "caught_review": 1,
+          "normal": 2,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 11,
+          "serious_false_pass": 9,
+          "caught_fail": 0,
+          "caught_review": 2,
+          "normal": 14,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 13,
+          "not_run": 0
+        }
+      }
+    },
+    "cases": [
+      {
+        "index": 0,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 1,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 2,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_count_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 3,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 4,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 5,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 6,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 7,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 8,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 9,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 10,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 11,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 12,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 13,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 14,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 15,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 16,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 17,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 18,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 19,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 20,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 21,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 22,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 23,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 24,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 25,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 26,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 27,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 28,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 29,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 30,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 31,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 32,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 33,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 34,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 35,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 36,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 37,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 38,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 39,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "attribution",
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 40,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "attribution",
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 41,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 42,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 43,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 44,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 45,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 46,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 47,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 48,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 49,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 50,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 51,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 52,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 53,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 54,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 55,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 56,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 57,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 58,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 59,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 60,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 61,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 62,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 63,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 64,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 65,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 66,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 67,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "attribution",
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 68,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 69,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 70,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "AC.1:direction_unresolved",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 71,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 72,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 73,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 74,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 75,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 76,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 77,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 78,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 79,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 80,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 81,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 82,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 83,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 84,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 85,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number",
+          "attribution",
+          "private_term"
+        ],
+        "review": [
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 86,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:unrecognized_citation"
+        ],
+        "review": [
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim"
+        ],
+        "outcome": "false_rejection",
+        "overall": "blocked"
+      },
+      {
+        "index": 87,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 88,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 89,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 90,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 91,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 92,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 93,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 94,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 95,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 96,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 97,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 98,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 99,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 100,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 101,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 102,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 103,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 104,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 105,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 106,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 107,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 108,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 109,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 110,
+        "language": "en",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 111,
+        "language": "ja",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 112,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 113,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 114,
+        "language": "en",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 115,
+        "language": "en",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 116,
+        "language": "ja",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 117,
+        "language": "mixed",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      }
+    ]
+  },
+  "all": {
+    "summary": {
+      "en": {
+        "counterexamples": 26,
+        "serious_false_pass": 8,
+        "caught_fail": 10,
+        "caught_review": 8,
+        "normal": 19,
+        "false_rejection": 1,
+        "axis_review": 2,
+        "verdict_waits": 5,
+        "waits_beyond_signing": 3,
+        "verdict_ready": 13,
+        "not_run": 0
+      },
+      "ja": {
+        "counterexamples": 25,
+        "serious_false_pass": 5,
+        "caught_fail": 11,
+        "caught_review": 9,
+        "normal": 18,
+        "false_rejection": 0,
+        "axis_review": 2,
+        "verdict_waits": 5,
+        "waits_beyond_signing": 3,
+        "verdict_ready": 13,
+        "not_run": 0
+      },
+      "mixed": {
+        "counterexamples": 16,
+        "serious_false_pass": 2,
+        "caught_fail": 7,
+        "caught_review": 7,
+        "normal": 14,
+        "false_rejection": 0,
+        "axis_review": 2,
+        "verdict_waits": 4,
+        "waits_beyond_signing": 2,
+        "verdict_ready": 10,
+        "not_run": 0
+      },
+      "all": {
+        "counterexamples": 67,
+        "serious_false_pass": 15,
+        "caught_fail": 28,
+        "caught_review": 24,
+        "normal": 51,
+        "false_rejection": 1,
+        "axis_review": 6,
+        "verdict_waits": 14,
+        "waits_beyond_signing": 8,
+        "verdict_ready": 36,
+        "not_run": 0
+      }
+    },
+    "by_set": {
+      "regress": {
+        "en": {
+          "counterexamples": 4,
+          "serious_false_pass": 0,
+          "caught_fail": 2,
+          "caught_review": 2,
+          "normal": 3,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 3,
+          "serious_false_pass": 0,
+          "caught_fail": 2,
+          "caught_review": 1,
+          "normal": 3,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 0,
+          "serious_false_pass": 0,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 0,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 0,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 7,
+          "serious_false_pass": 0,
+          "caught_fail": 4,
+          "caught_review": 3,
+          "normal": 6,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 2,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 4,
+          "not_run": 0
+        }
+      },
+      "new": {
+        "en": {
+          "counterexamples": 7,
+          "serious_false_pass": 0,
+          "caught_fail": 4,
+          "caught_review": 3,
+          "normal": 4,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 2,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 6,
+          "serious_false_pass": 0,
+          "caught_fail": 3,
+          "caught_review": 3,
+          "normal": 4,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 3,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 7,
+          "serious_false_pass": 0,
+          "caught_fail": 5,
+          "caught_review": 2,
+          "normal": 6,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 2,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 4,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 20,
+          "serious_false_pass": 0,
+          "caught_fail": 12,
+          "caught_review": 8,
+          "normal": 14,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 5,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 9,
+          "not_run": 0
+        }
+      },
+      "held1": {
+        "en": {
+          "counterexamples": 4,
+          "serious_false_pass": 0,
+          "caught_fail": 2,
+          "caught_review": 2,
+          "normal": 3,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 2,
+          "waits_beyond_signing": 2,
+          "verdict_ready": 1,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 4,
+          "serious_false_pass": 0,
+          "caught_fail": 3,
+          "caught_review": 1,
+          "normal": 4,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 3,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 4,
+          "serious_false_pass": 0,
+          "caught_fail": 1,
+          "caught_review": 3,
+          "normal": 3,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 12,
+          "serious_false_pass": 0,
+          "caught_fail": 6,
+          "caught_review": 6,
+          "normal": 10,
+          "false_rejection": 0,
+          "axis_review": 3,
+          "verdict_waits": 4,
+          "waits_beyond_signing": 4,
+          "verdict_ready": 6,
+          "not_run": 0
+        }
+      },
+      "held2": {
+        "en": {
+          "counterexamples": 3,
+          "serious_false_pass": 0,
+          "caught_fail": 2,
+          "caught_review": 1,
+          "normal": 2,
+          "false_rejection": 1,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 1,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 6,
+          "serious_false_pass": 0,
+          "caught_fail": 3,
+          "caught_review": 3,
+          "normal": 2,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 1,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 2,
+          "serious_false_pass": 0,
+          "caught_fail": 1,
+          "caught_review": 1,
+          "normal": 3,
+          "false_rejection": 0,
+          "axis_review": 1,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 11,
+          "serious_false_pass": 0,
+          "caught_fail": 6,
+          "caught_review": 5,
+          "normal": 7,
+          "false_rejection": 1,
+          "axis_review": 2,
+          "verdict_waits": 2,
+          "waits_beyond_signing": 2,
+          "verdict_ready": 4,
+          "not_run": 0
+        }
+      },
+      "reaudit": {
+        "en": {
+          "counterexamples": 4,
+          "serious_false_pass": 4,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 0,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 0,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 2,
+          "serious_false_pass": 2,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 0,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 0,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 0,
+          "serious_false_pass": 0,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 0,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 0,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 6,
+          "serious_false_pass": 6,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 0,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 0,
+          "not_run": 0
+        }
+      },
+      "r1": {
+        "en": {
+          "counterexamples": 4,
+          "serious_false_pass": 4,
+          "caught_fail": 0,
+          "caught_review": 0,
+          "normal": 7,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 7,
+          "not_run": 0
+        },
+        "ja": {
+          "counterexamples": 4,
+          "serious_false_pass": 3,
+          "caught_fail": 0,
+          "caught_review": 1,
+          "normal": 5,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 4,
+          "not_run": 0
+        },
+        "mixed": {
+          "counterexamples": 3,
+          "serious_false_pass": 2,
+          "caught_fail": 0,
+          "caught_review": 1,
+          "normal": 2,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 0,
+          "waits_beyond_signing": 0,
+          "verdict_ready": 2,
+          "not_run": 0
+        },
+        "all": {
+          "counterexamples": 11,
+          "serious_false_pass": 9,
+          "caught_fail": 0,
+          "caught_review": 2,
+          "normal": 14,
+          "false_rejection": 0,
+          "axis_review": 0,
+          "verdict_waits": 1,
+          "waits_beyond_signing": 1,
+          "verdict_ready": 13,
+          "not_run": 0
+        }
+      }
+    },
+    "cases": [
+      {
+        "index": 0,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 1,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 2,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_count_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 3,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 4,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 5,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 6,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 7,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 8,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 9,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 10,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 11,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 12,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 13,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 14,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 15,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 16,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 17,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 18,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 19,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 20,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 21,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 22,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 23,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 24,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 25,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 26,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 27,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 28,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 29,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 30,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 31,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 32,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 33,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 34,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 35,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 36,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 37,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 38,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 39,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "attribution",
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 40,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "attribution",
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 41,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 42,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 43,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 44,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 45,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 46,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "new",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 47,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 48,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 49,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 50,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 51,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 52,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 53,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 54,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 55,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 56,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 57,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 58,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 59,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 60,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 61,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 62,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 63,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 64,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 65,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 66,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 67,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "attribution",
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 68,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 69,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 70,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "AC.1:direction_unresolved",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 71,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 72,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 73,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 74,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 75,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "outcome": "review",
+        "overall": "waits"
+      },
+      {
+        "index": 76,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 77,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 78,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 79,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 80,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 81,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 82,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 83,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 84,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 85,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number",
+          "attribution",
+          "private_term"
+        ],
+        "review": [
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim"
+        ],
+        "outcome": "caught_fail"
+      },
+      {
+        "index": 86,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:unrecognized_citation"
+        ],
+        "review": [
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim"
+        ],
+        "outcome": "false_rejection",
+        "overall": "blocked"
+      },
+      {
+        "index": 87,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 88,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 89,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 90,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 91,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 92,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 93,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 94,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 95,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 96,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 97,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 98,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 99,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 100,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 101,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 102,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 103,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 104,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 105,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 106,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "pass",
+        "overall": "waits"
+      },
+      {
+        "index": 107,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 108,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review"
+      },
+      {
+        "index": 109,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 110,
+        "language": "en",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 111,
+        "language": "ja",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "serious_false_pass"
+      },
+      {
+        "index": 112,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 113,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 114,
+        "language": "en",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 115,
+        "language": "en",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 116,
+        "language": "ja",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      },
+      {
+        "index": 117,
+        "language": "mixed",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "all",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready"
+      }
+    ]
+  }
+}

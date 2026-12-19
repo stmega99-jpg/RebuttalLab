@@ -1,0 +1,11 @@
+{
+  "dataset_version": "sample-v1",
+  "seed": 42,
+  "explore_percent": 40,
+  "hypothesis": "Compare example word frequencies between sample groups.",
+  "sampling_limits": "Synthetic data only.",
+  "terms": ["example"],
+  "match": "word",
+  "groups": [{"model":"A"},{"model":"B"}],
+  "repetitions": 2000
+}

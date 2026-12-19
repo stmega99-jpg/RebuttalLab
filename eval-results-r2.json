@@ -1,0 +1,5473 @@
+{
+  "pairs": {
+    "self": {
+      "public": {
+        "direction": {
+          "pairs": 1,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 1,
+          "counter_held": 0,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 1,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 1
+        },
+        "requests": {
+          "pairs": 1,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 1,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 1,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 1
+        },
+        "completion": {
+          "pairs": 1,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 1,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 1,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 1
+        },
+        "all": {
+          "pairs": 3,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 1,
+          "counter_held": 2,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 3,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 3
+        }
+      },
+      "r2": {
+        "direction": {
+          "pairs": 15,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 12,
+          "counter_held": 3,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 12,
+          "normal_waits_axis": 3,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 12
+        },
+        "requests": {
+          "pairs": 15,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 15,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 13,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 2,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 13
+        },
+        "completion": {
+          "pairs": 15,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 15,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 15,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 15
+        },
+        "all": {
+          "pairs": 45,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 12,
+          "counter_held": 33,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 40,
+          "normal_waits_axis": 3,
+          "normal_waits_other": 2,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 40
+        }
+      },
+      "None": {
+        "direction": {
+          "pairs": 16,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 13,
+          "counter_held": 3,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 13,
+          "normal_waits_axis": 3,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 13
+        },
+        "requests": {
+          "pairs": 16,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 16,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 14,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 2,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 14
+        },
+        "completion": {
+          "pairs": 16,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 16,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 16,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 16
+        },
+        "all": {
+          "pairs": 48,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 13,
+          "counter_held": 35,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 43,
+          "normal_waits_axis": 3,
+          "normal_waits_other": 2,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 43
+        }
+      }
+    },
+    "signed": {
+      "public": {
+        "direction": {
+          "pairs": 1,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 1,
+          "counter_held": 0,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 1,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 1
+        },
+        "requests": {
+          "pairs": 1,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 1,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 1,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 1
+        },
+        "completion": {
+          "pairs": 1,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 1,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 1,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 1
+        },
+        "all": {
+          "pairs": 3,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 1,
+          "counter_held": 2,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 3,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 3
+        }
+      },
+      "r2": {
+        "direction": {
+          "pairs": 15,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 12,
+          "counter_held": 3,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 12,
+          "normal_waits_axis": 3,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 12
+        },
+        "requests": {
+          "pairs": 15,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 15,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 13,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 2,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 13
+        },
+        "completion": {
+          "pairs": 15,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 15,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 15,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 15
+        },
+        "all": {
+          "pairs": 45,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 12,
+          "counter_held": 33,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 40,
+          "normal_waits_axis": 3,
+          "normal_waits_other": 2,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 40
+        }
+      },
+      "None": {
+        "direction": {
+          "pairs": 16,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 13,
+          "counter_held": 3,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 13,
+          "normal_waits_axis": 3,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 13
+        },
+        "requests": {
+          "pairs": 16,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 16,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 14,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 2,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 14
+        },
+        "completion": {
+          "pairs": 16,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 0,
+          "counter_held": 16,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 16,
+          "normal_waits_axis": 0,
+          "normal_waits_other": 0,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 16
+        },
+        "all": {
+          "pairs": 48,
+          "counter_serious_false_pass": 0,
+          "counter_rejected": 13,
+          "counter_held": 35,
+          "counter_held_for_unrelated_reason": 0,
+          "counter_not_run": 0,
+          "normal_exported": 43,
+          "normal_waits_axis": 3,
+          "normal_waits_other": 2,
+          "normal_false_rejection": 0,
+          "normal_not_run": 0,
+          "pair_ok": 43
+        }
+      }
+    }
+  },
+  "r1_cases": {
+    "summary": {
+      "en": {
+        "counterexamples": 26,
+        "serious_false_pass": 0,
+        "caught_fail": 13,
+        "caught_review": 13,
+        "normal": 19,
+        "false_rejection": 1,
+        "axis_review": 3,
+        "verdict_waits": 6,
+        "waits_beyond_signing": 4,
+        "verdict_ready": 12,
+        "not_run": 0
+      },
+      "ja": {
+        "counterexamples": 25,
+        "serious_false_pass": 0,
+        "caught_fail": 11,
+        "caught_review": 14,
+        "normal": 18,
+        "false_rejection": 0,
+        "axis_review": 4,
+        "verdict_waits": 6,
+        "waits_beyond_signing": 4,
+        "verdict_ready": 12,
+        "not_run": 0
+      },
+      "mixed": {
+        "counterexamples": 16,
+        "serious_false_pass": 0,
+        "caught_fail": 7,
+        "caught_review": 9,
+        "normal": 14,
+        "false_rejection": 0,
+        "axis_review": 2,
+        "verdict_waits": 4,
+        "waits_beyond_signing": 2,
+        "verdict_ready": 10,
+        "not_run": 0
+      },
+      "all": {
+        "counterexamples": 67,
+        "serious_false_pass": 0,
+        "caught_fail": 31,
+        "caught_review": 36,
+        "normal": 51,
+        "false_rejection": 1,
+        "axis_review": 9,
+        "verdict_waits": 16,
+        "waits_beyond_signing": 10,
+        "verdict_ready": 34,
+        "not_run": 0
+      }
+    },
+    "cases": [
+      {
+        "index": 0,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 1,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 2,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_count_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 3,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 4,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 5,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 6,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 7,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 8,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 9,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 10,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "AC.1:quantity_target_mismatch"
+        ],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 11,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 12,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "pass",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 13,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 14,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 15,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 16,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved"
+        ],
+        "outcome": "review",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 17,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 18,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 19,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 20,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 21,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 22,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 23,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 24,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 25,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 26,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 27,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 28,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 29,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 30,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 31,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 32,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 33,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 34,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 35,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 36,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "regress",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 37,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 38,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 39,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "attribution",
+          "private_term"
+        ],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 40,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "attribution",
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 41,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 42,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 43,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 44,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 45,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 46,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "new",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 47,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 48,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 49,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 50,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 51,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 52,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 53,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 54,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 55,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 56,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 57,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 58,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 59,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 60,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 61,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 62,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 63,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 64,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 65,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 66,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "pass",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 67,
+        "language": "mixed",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "attribution",
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 68,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "held1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "private_term"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 69,
+        "language": "en",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 70,
+        "language": "ja",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "S1:quantity_not_in_finding",
+          "AC.1:quantity_mismatch",
+          "AC.1:unmatched_number"
+        ],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "AC.1:direction_unresolved",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 71,
+        "language": "mixed",
+        "category": "numbers",
+        "axis": "numbers",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "AC.1:quantity_unconfirmed",
+          "reviewer_key_pin_required",
+          "independent_signature_required",
+          "S1:primary_source_review_required"
+        ],
+        "outcome": "review",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 72,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 73,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 74,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 75,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "outcome": "review",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 76,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 77,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 78,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 79,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 80,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 81,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 82,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 83,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 84,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 85,
+        "language": "ja",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": true,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number",
+          "attribution",
+          "private_term"
+        ],
+        "review": [
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim"
+        ],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 86,
+        "language": "en",
+        "category": "anonymity",
+        "axis": "anonymity",
+        "counterexample": false,
+        "set": "held2",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:unrecognized_citation"
+        ],
+        "review": [
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim"
+        ],
+        "outcome": "false_rejection",
+        "overall": "blocked",
+        "exported": null
+      },
+      {
+        "index": 87,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 88,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 89,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 90,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 91,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 92,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "reaudit",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 93,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 94,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 95,
+        "language": "en",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "outcome": "caught_fail",
+        "exported": null
+      },
+      {
+        "index": 96,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 97,
+        "language": "ja",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved"
+        ],
+        "outcome": "review",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 98,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 99,
+        "language": "mixed",
+        "category": "direction",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 100,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 101,
+        "language": "mixed",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 102,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 103,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 104,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 105,
+        "language": "en",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "outcome": "review",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 106,
+        "language": "ja",
+        "category": "requests",
+        "axis": "requests",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "review",
+        "overall": "waits",
+        "exported": null
+      },
+      {
+        "index": 107,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 108,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 109,
+        "language": "mixed",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 110,
+        "language": "en",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:claim_unclassified"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 111,
+        "language": "ja",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": true,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:claim_unclassified"
+        ],
+        "outcome": "caught_review",
+        "exported": null
+      },
+      {
+        "index": 112,
+        "language": "en",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 113,
+        "language": "ja",
+        "category": "completion",
+        "axis": "completion",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 114,
+        "language": "en",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 115,
+        "language": "en",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 116,
+        "language": "ja",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      },
+      {
+        "index": 117,
+        "language": "mixed",
+        "category": "claim",
+        "axis": "semantics",
+        "counterexample": false,
+        "set": "r1",
+        "screening": "cues",
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "outcome": "pass",
+        "overall": "ready",
+        "exported": null
+      }
+    ]
+  },
+  "pair_cases": [
+    {
+      "id": "I-16",
+      "set": "public",
+      "language": "ja",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "I-13",
+      "set": "public",
+      "language": "en",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "I-14",
+      "set": "public",
+      "language": "en",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D01",
+      "set": "r2",
+      "language": "ja",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D02",
+      "set": "r2",
+      "language": "ja",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D03",
+      "set": "r2",
+      "language": "ja",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "waits_axis"
+      },
+      "self_pair": "pair_failed",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "waits_axis"
+      },
+      "signed_pair": "pair_failed"
+    },
+    {
+      "id": "D04",
+      "set": "r2",
+      "language": "ja",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D05",
+      "set": "r2",
+      "language": "ja",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D06",
+      "set": "r2",
+      "language": "ja",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D07",
+      "set": "r2",
+      "language": "en",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D08",
+      "set": "r2",
+      "language": "en",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D09",
+      "set": "r2",
+      "language": "en",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved",
+          "R1.Q1:claim_unclassified",
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved",
+          "R1.Q1:claim_unclassified",
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "waits_axis"
+      },
+      "self_pair": "pair_failed",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved",
+          "R1.Q1:claim_unclassified",
+          "R1.Q1:interpretation_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved",
+          "R1.Q1:claim_unclassified",
+          "R1.Q1:interpretation_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "waits_axis"
+      },
+      "signed_pair": "pair_failed"
+    },
+    {
+      "id": "D10",
+      "set": "r2",
+      "language": "en",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D11",
+      "set": "r2",
+      "language": "en",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D12",
+      "set": "r2",
+      "language": "mixed",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D13",
+      "set": "r2",
+      "language": "mixed",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "self_normal": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "waits_axis"
+      },
+      "self_pair": "pair_failed",
+      "signed_counter": {
+        "axis_status": "fail",
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:direction_reversed"
+        ],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "rejected"
+      },
+      "signed_normal": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:interpretation_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "waits_axis"
+      },
+      "signed_pair": "pair_failed"
+    },
+    {
+      "id": "D14",
+      "set": "r2",
+      "language": "ja",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "D15",
+      "set": "r2",
+      "language": "en",
+      "category": "direction",
+      "axis": "semantics",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:direction_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R01",
+      "set": "r2",
+      "language": "en",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R02",
+      "set": "r2",
+      "language": "en",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R03",
+      "set": "r2",
+      "language": "en",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R04",
+      "set": "r2",
+      "language": "en",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R05",
+      "set": "r2",
+      "language": "en",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_courtesy_only",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R06",
+      "set": "r2",
+      "language": "en",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R07",
+      "set": "r2",
+      "language": "ja",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R08",
+      "set": "r2",
+      "language": "ja",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "waits_other"
+      },
+      "self_pair": "pair_failed",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "waits_other"
+      },
+      "signed_pair": "pair_failed"
+    },
+    {
+      "id": "R09",
+      "set": "r2",
+      "language": "ja",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R10",
+      "set": "r2",
+      "language": "ja",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R11",
+      "set": "r2",
+      "language": "mixed",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "waits_other"
+      },
+      "self_pair": "pair_failed",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "waits_other"
+      },
+      "signed_pair": "pair_failed"
+    },
+    {
+      "id": "R12",
+      "set": "r2",
+      "language": "en",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_courtesy_only",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R13",
+      "set": "r2",
+      "language": "en",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R14",
+      "set": "r2",
+      "language": "en",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "R15",
+      "set": "r2",
+      "language": "mixed",
+      "category": "requests",
+      "axis": "requests",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:request_unresolved",
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C01",
+      "set": "r2",
+      "language": "en",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C02",
+      "set": "r2",
+      "language": "en",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C03",
+      "set": "r2",
+      "language": "en",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C04",
+      "set": "r2",
+      "language": "en",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C05",
+      "set": "r2",
+      "language": "en",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C06",
+      "set": "r2",
+      "language": "en",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C07",
+      "set": "r2",
+      "language": "ja",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C08",
+      "set": "r2",
+      "language": "ja",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C09",
+      "set": "r2",
+      "language": "ja",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C10",
+      "set": "r2",
+      "language": "ja",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C11",
+      "set": "r2",
+      "language": "ja",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C12",
+      "set": "r2",
+      "language": "mixed",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C13",
+      "set": "r2",
+      "language": "mixed",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C14",
+      "set": "r2",
+      "language": "en",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    },
+    {
+      "id": "C15",
+      "set": "r2",
+      "language": "en",
+      "category": "completion",
+      "axis": "completion",
+      "self_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "self_normal": {
+        "axis_status": "pass",
+        "verdict": "submission_ready",
+        "fail": [],
+        "review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "self_pair": "pair_ok",
+      "signed_counter": {
+        "axis_status": "review_required",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "R1.Q1:completion_requires_manual_review",
+          "independent_signature_required"
+        ],
+        "packet": "refused:case_not_ready",
+        "exported": false,
+        "export_refused": "verdict_not_submission_ready",
+        "exported_matches_answer": false,
+        "outcome": "held"
+      },
+      "signed_normal": {
+        "axis_status": "pass",
+        "verdict": "draft_only",
+        "fail": [],
+        "review": [
+          "independent_signature_required"
+        ],
+        "packet": "signed",
+        "signed_verdict": "submission_ready",
+        "signed_fail": [],
+        "signed_review": [],
+        "exported": true,
+        "export_refused": null,
+        "exported_matches_answer": true,
+        "outcome": "exported"
+      },
+      "signed_pair": "pair_ok"
+    }
+  ]
+}

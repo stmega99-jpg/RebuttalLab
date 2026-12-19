@@ -1,0 +1,33 @@
+{
+  "max_words": 100,
+  "max_chars": 700,
+  "issues": {
+    "R1.1": {
+      "decision": "revise",
+      "manuscript": "模擬原稿の指標定義（見本）",
+      "basis": "満足して次の作業を頼む場合も会話は続く。観測した指標を会話の継続と呼ぶ。",
+      "limitations": "訂正要求があっても主観的な不満を直接測定したことにはならない。",
+      "sources": [],
+      "pending": []
+    },
+    "R1.2": {
+      "decision": "answer",
+      "manuscript": "模擬原稿の関連研究（見本）",
+      "basis": "文献の選定数と表に残った分析数を区別する。74 + 34 = 108。",
+      "limitations": "この研究の標本数から全会話の不満率は推定しない。",
+      "sources": [
+        "S1"
+      ],
+      "pending": []
+    }
+  },
+  "sources": {
+    "S1": {
+      "url": "https://arxiv.org/html/2507.23158v2#S3.T1",
+      "locator": "arXiv:2507.23158v2 §3.2, Table 1, note 5",
+      "finding": "arXiv:2507.23158v2 の Table 1 と脚注5。109 件を選定。LMSYS 75 件から誤注釈 1 件を除いて 74 件、WildChat 34 件、Dense は合計 108 件。",
+      "verified": true,
+      "record_sha256": "5e9595e5e0b0b572a5d623b2eb193027e8b08792afdb4b5cfce9b03675e61da8"
+    }
+  }
+}
