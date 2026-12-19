@@ -53,6 +53,11 @@ TABLE = {
     # r5: structured answer builder. A broken binding means the paragraph is free text again.
     "generated_evidence_changed": ("completion", REVIEW), "generated_text_edited": ("completion", REVIEW),
     "generated_contradiction": ("numbers", FAIL),
+    # r5 (statistics audit): what a generated sentence carries forward from its calculation.
+    "generated_methods_disagree": ("numbers", REVIEW), "generated_inference_exploratory": ("numbers", NOTE),
+    "generated_plan_self_recorded": ("provenance", NOTE),
+    "generated_challenge_candidates_unreviewed": ("provenance", REVIEW),
+    "generated_contradicting_source_recorded": ("provenance", REVIEW),
     "revision_not_rendered": ("completion", FAIL), "revision_render_unverified": ("completion", REVIEW),
     "revision_hidden_text": ("completion", FAIL),
     "original_change_not_found": ("completion", FAIL), "revised_change_not_found": ("completion", FAIL),

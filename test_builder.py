@@ -19,6 +19,7 @@ import review
 import scholar
 from test_v22_p1a import Case
 
+DESIGN = {"design": "independent", "observation_unit": "item", "samples": {"subject": "sample-a", "object": "sample-b"}}
 REQUEST = "Please report the accuracy of the proposed model on the test split."
 COMMENTS = f"## R1.Q1\n{REQUEST}\n## AC.1\nExample comment."
 RAW = f"{REQUEST}\n\nExample comment."
@@ -46,6 +47,7 @@ class Builder(Case):
     def plan_file(self, name="plan.json", comparisons=None, **target):
         rows = comparisons or [dict({"id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy",
                                      "unit": "%", "dataset": "example-set", "split": "test"}, **target)]
+        rows = [dict(DESIGN, **r) for r in rows]
         (self.run/name).write_text(json.dumps({"format": builder.PLAN_FORMAT, "comparisons": rows}), encoding="utf-8")
         return name
 
@@ -168,6 +170,8 @@ class Comparison(Builder):
                 {"entity": "baseline", "value": b, "precision": precision}]
         if counts:
             rows[0]["count"], rows[1]["count"] = counts
+        if inference is not None and getattr(inference, "preregister", None):
+            inference.preregister()            # the plan is recorded before the results
         (self.run/name).write_text(json.dumps(self.results(rows)), encoding="utf-8")
         execution_record.register(self.run, run_id, "code v1.2", [name])
         evidence = dict(self.RUN_EVIDENCE, run_id=run_id, output=name)
@@ -208,12 +212,16 @@ class Comparison(Builder):
                                     for i in range(2, planned + 1)]
             name = f"stats-{self.count}.json"
             (self.run/name).write_text(json.dumps(data), encoding="utf-8")
+            plan = f"plan-{self.count}.json"
+            execution_record.register(self.run, run_id + "-stats", "stats_check v2.2", [name], [results_name, plan])
+            return {"id": "E2", "kind": "inference", "run_id": run_id + "-stats", "output": name, "comparison": "c1",
+                    "plan": plan, "results": [results_name]}
+        def preregister():
             plan = self.plan_file(f"plan-{self.count}.json", comparisons=[
                 {"id": f"c{i}", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
                  "dataset": "example-set", "split": "test" if i == 1 else f"other{i}"} for i in range(1, planned + 1)])
-            execution_record.register(self.run, run_id + "-stats", "stats_check v2.2", [name], [results_name, plan])
-            return {"id": "E2", "kind": "inference", "run_id": run_id + "-stats", "output": name, "comparison": "c1",
-                    "plan": plan}
+            execution_record.register(self.run, f"plan-{self.count}", "plan v1", [plan])
+        make.preregister = preregister
         return make
 
     def test_inference_is_recomputed_not_quoted(self):
@@ -361,7 +369,7 @@ class Literature(Builder):
                 "select": [{"entity": "example-method", "metric": "accuracy", "locator": "Table 2"}],
                 "primary_check": {"checked_on": "2026-12-01", "locator": "Table 2, row 3", "values": [
                     {"entity": "example-method", "metric": metric, "value": value, "locator": "Table 2",
-                     "quote": "an accuracy of 74.8%"}]},
+                     "dataset": "example-set", "split": "test", "quote": "an accuracy of 74.8%"}]},
                 "searches": [{"line": 1, "limit": 2, "purpose": "support"},
                              {"line": 2, "limit": 2, "purpose": "challenge"}]}
 
@@ -482,6 +490,8 @@ class AuditBase(Builder):
         self.count = getattr(self, "count", 0) + 1
         rows = [{"entity": "ours", "value": 60, "count": [60, 100], "precision": "1"},
                 {"entity": "baseline", "value": 44, "count": [44, 100], "precision": "1"}]
+        self.plan_file("plan.json")
+        execution_record.register(self.run, "plan-1", "plan v1", ["plan.json"])   # before the results
         (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
         execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
 
@@ -496,12 +506,14 @@ class AuditBase(Builder):
         if scope:
             data["scope"] = {"comparisons": [comparison]}
         (self.run/name).write_text(json.dumps(data), encoding="utf-8")
+        if plan is None and not target and comparison == "c1" and (self.run/"plan.json").exists():
+            plan = "plan.json"                   # the plan recorded before the results
         plan = plan or self.plan_file("plan-" + name, comparisons=[dict(
             {"id": comparison, "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
              "dataset": "example-set", "split": "test"}, **target)])
         execution_record.register(self.run, run_id, "stats_check v2.2", [name], list(inputs) + [plan])
         return {"id": "E2", "kind": "inference", "run_id": run_id, "output": name, "comparison": comparison,
-                "plan": plan}
+                "plan": plan, "results": ["out.json"]}
 
     def comparison(self, inference):
         slots = {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1},
@@ -621,7 +633,8 @@ class AuditB(AuditBase):
                     data["scope"] = {"comparisons": ["c1"]}
                     (self.run/"s3b.json").write_text(json.dumps(data), encoding="utf-8")
                     execution_record.register(self.run, "r3b", "stats_check v2.2", ["s3b.json"], ["out.json"])
-                    spec = {"id": "E2", "kind": "inference", "run_id": "r3b", "output": "s3b.json", "comparison": "c9"}
+                    spec = {"id": "E2", "kind": "inference", "run_id": "r3b", "output": "s3b.json", "comparison": "c9",
+                            "plan": spec["plan"], "results": ["out.json"]}
                 result = self.comparison(spec)
                 self.assertEqual(result["refusals"][0]["reason"], "inference_mismatch", result)
 
@@ -778,18 +791,27 @@ class AuditB5to7(AuditBase):
                                 {"id": "c2", "basis": "independent_samples", "a": [50, 100], "b": [50, 100]},
                                 {"id": "c3", "basis": "independent_samples", "a": [51, 100], "b": [50, 100]}]}
         (self.run/"stats.json").write_text(json.dumps(data), encoding="utf-8")
+        self.start(self.COMMENTS, self.RAW)
+        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+        self.gate([("AC.1", "Example answer.")])
         plan = self.plan_file("plan3.json", comparisons=[
             {"id": c, "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
              "dataset": "example-set", "split": s} for c, s in (("c1", "test"), ("c2", "dev"), ("c3", "train"))])
+        execution_record.register(self.run, "plan-3", "plan v1", [plan])
+        rows = [{"entity": "ours", "value": 60, "count": [60, 100], "precision": "1"},
+                {"entity": "baseline", "value": 44, "count": [44, 100], "precision": "1"}]
+        (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
+        execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
+        (self.run/"stats.json").write_text(json.dumps(data), encoding="utf-8")
         execution_record.register(self.run, "run-s", "stats_check v2.2", ["stats.json"], ["out.json", plan])
         result = self.comparison({"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json",
-                                  "comparison": "c1", "plan": plan})
+                                  "comparison": "c1", "plan": plan, "results": ["out.json"]})
         self.assertEqual(result["refusals"][0]["reason"], "inference_mismatch")
         data["comparisons"][0]["p_holm"] = float(builder.fisher_two_sided([60, 100], [44, 100]) * 3)
         (self.run/"stats2.json").write_text(json.dumps(data), encoding="utf-8")
         execution_record.register(self.run, "run-s2", "stats_check v2.2", ["stats2.json"], ["out.json", plan])
         result = self.comparison({"id": "E2", "kind": "inference", "run_id": "run-s2", "output": "stats2.json",
-                                  "comparison": "c1", "plan": plan})
+                                  "comparison": "c1", "plan": plan, "results": ["out.json"]})
         self.assertEqual(result["rendered"], ["C1"], result["refusals"])
         self.assertIn("p = 0.100; it did not reach significance",
                       json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"])
@@ -845,7 +867,8 @@ class AuditB5to7(AuditBase):
         return lit, self.render([spec], claims[:1], insert=False)
 
     def confirm(self, metric, value, quote):
-        return {"entity": "example-method", "metric": metric, "value": value, "locator": "Table 2", "quote": quote}
+        return {"entity": "example-method", "metric": metric, "value": value, "locator": "Table 2", "quote": quote,
+                "dataset": "example-set", "split": "test"}
 
     def test_b7_a_partial_number_or_another_metric_is_not_confirmed(self):
         finding = "Example A report an accuracy of 74.8% on the test split."
@@ -930,3 +953,297 @@ class SignedRefusedInference(AuditBase):
         after = review.check(self.run, reviewer_key=keys/att.PUBLIC)[0]
         self.assertNotEqual(after["verdict"], "submission_ready")
         self.assertTrue([c for c in after["fail"] + after["review_required"] if c.startswith("R1.Q1:")])
+
+
+# ---------------------------------------------------------------------------------------------
+# Independent statistics audit (534fe39): F2, F3, F4, F5, F6, F7, F13.
+
+from fractions import Fraction  # noqa: E402
+
+
+class StatsAudit(AuditBase):
+    def fresh(self):
+        self.start(self.COMMENTS, self.RAW)
+        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+        self.gate([("AC.1", "Example answer.")])
+
+    def results_rows(self, *rows, precision="0.1"):
+        return self.results([dict({"precision": precision}, **r) for r in rows])
+
+    def text(self):
+        return json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"]
+
+    def compare_rows(self, results, select=None):
+        (self.run/"out.json").write_text(json.dumps(results), encoding="utf-8")
+        if "run-1" not in execution_record.assess(self.run):
+            execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
+        spec = dict(self.RUN_EVIDENCE, select=select or self.RUN_EVIDENCE["select"])
+        slots = {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1}}
+        return self.render([spec], [self.claim("done.comparison", slots)])
+
+    # F4 ------------------------------------------------------------------------------------
+    def test_f4_value_that_disagrees_with_its_counts_is_refused(self):
+        result = self.compare_rows(self.results_rows({"entity": "ours", "value": "61", "count": [600, 1000]},
+                                                     {"entity": "baseline", "value": "60.5", "count": [605, 1000]}))
+        self.assertEqual(result["refusals"][0]["reason"], "invalid_results_file")
+        report, written = self.exported()
+        self.assertFalse(written)
+
+    def test_f4_the_counts_decide_the_direction(self):
+        result = self.compare_rows(self.results_rows({"entity": "ours", "value": "60.0", "count": [600, 1000]},
+                                                     {"entity": "baseline", "value": "60.5", "count": [605, 1000]}))
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("ours had a lower observed accuracy than baseline (60.0% (600/1000) vs 60.5% (605/1000))",
+                      self.text())
+        report, written = self.exported()
+        self.assertTrue(written, report["errors"])
+
+    def test_f4_input_order_does_not_change_the_statement(self):
+        result = self.compare_rows(self.results_rows({"entity": "ours", "value": "60.0", "count": [600, 1000]},
+                                                     {"entity": "baseline", "value": "60.5", "count": [605, 1000]}),
+                                   select=[{"entity": "baseline", "metric": "accuracy"},
+                                           {"entity": "ours", "metric": "accuracy"}])
+        self.assertIn("baseline had a higher observed accuracy than ours (60.5% (605/1000) vs 60.0% (600/1000))",
+                      self.text())
+
+    def test_f4_rounding_boundaries_half_even(self):
+        cases = [([6005, 10000], "0.01", "60.05", True), ([6005, 10000], "0.01", "60.06", False),
+                 ([1, 8], "0.1", "12.5", True), ([125, 1000], "0.1", "12.5", True), ([125, 1000], "1", "12", True),
+                 ([125, 1000], "1", "13", False), ([135, 1000], "1", "14", True), ([600, 1000], "1", "61", False)]
+        for count, precision, value, ok in cases:
+            with self.subTest(count=count, precision=precision, value=value):
+                row = {"entity": "ours", "metric": "accuracy", "unit": "%", "value": value, "count": count,
+                       "precision": precision}
+                if ok:
+                    builder.results_table({"format": builder.RESULTS_FORMAT, "results": [row]})
+                else:
+                    with self.assertRaisesRegex(builder.Refusal, "invalid_results_file"):
+                        builder.results_table({"format": builder.RESULTS_FORMAT, "results": [row]})
+
+    def test_f4_equal_at_display_states_no_order(self):
+        self.compare_rows(self.results_rows({"entity": "ours", "value": "60.0", "count": [6004, 10000]},
+                                            {"entity": "baseline", "value": "60.0", "count": [6001, 10000]}))
+        self.assertNotRegex(self.text(), r"\b(?:higher|lower)\b")
+        self.assertIn("both had an accuracy of 60.0% at the reported precision", self.text())
+
+    # F3 ------------------------------------------------------------------------------------
+    def paired_case(self, design="paired", basis="paired", with_observations=True):
+        self.fresh()
+        units = [(f"item-{i}", 1, 0) for i in range(60)] + [(f"item-{i}", 0, 1) for i in range(60, 100)]
+        (self.run/"obs.csv").write_text("unit_id,ours,baseline\n" + "".join(f"{u},{a},{b}\n" for u, a, b in units),
+                                        encoding="utf-8")
+        row = {"id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
+               "dataset": "example-set", "split": "test", "design": design, "observation_unit": "item",
+               "samples": {"subject": "test-items", "object": "test-items" if design == "paired" else "other-items"}}
+        if with_observations:
+            row["observations"] = "obs.csv"
+        (self.run/"plan.json").write_text(json.dumps({"format": builder.PLAN_FORMAT, "comparisons": [row]}),
+                                          encoding="utf-8")
+        execution_record.register(self.run, "plan-1", "plan v1", ["plan.json"])
+        rows = [{"entity": "ours", "value": 60, "count": [60, 100], "precision": "1"},
+                {"entity": "baseline", "value": 40, "count": [40, 100], "precision": "1"}]
+        (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
+        execution_record.register(self.run, "run-1", "code v1.2", ["out.json"], ["obs.csv"])
+        comparison = {"id": "c1", "basis": basis, "a": [60, 100], "b": [40, 100]}
+        if basis == "paired":
+            comparison["pairs"] = [0, 60, 40, 0]
+        data = {"family": "F", "planned_count": 1, "inference": "exact_two_sided_holm", "scope": {"comparisons": ["c1"]},
+                "comparisons": [comparison]}
+        (self.run/"stats.json").write_text(json.dumps(data), encoding="utf-8")
+        execution_record.register(self.run, "run-s", "stats_check v2.2", ["stats.json"], ["out.json", "plan.json", "obs.csv"])
+        return self.comparison({"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json",
+                                "comparison": "c1", "plan": "plan.json", "results": ["out.json"]})
+
+    def test_f3_reference_values(self):
+        self.assertAlmostEqual(float(builder.fisher_two_sided([60, 100], [40, 100])), 0.00706, places=5)
+        self.assertAlmostEqual(float(builder.mcnemar_exact([0, 60, 40, 0])), 0.05688793, places=8)
+
+    def test_f3_same_items_need_the_paired_test(self):
+        result = self.paired_case()
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("exact McNemar test on the paired outcomes", self.text())
+        self.assertIn("p = 0.0569; it did not reach significance", self.text())
+        self.assertNotIn("0.00706", self.text())
+
+    def test_f3_an_independent_test_on_paired_data_is_refused(self):
+        result = self.paired_case(basis="independent_samples")
+        self.assertEqual(result["refusals"][0]["reason"], "inference_mismatch")
+        self.assertNotIn("0.00706", review.read(self.run/"response.md"))
+
+    def test_f3_an_unknown_design_gives_no_inference(self):
+        for kwargs in ({"design": "unknown"}, {"with_observations": False}):
+            with self.subTest(**kwargs):
+                result = self.paired_case(**kwargs)
+                self.assertEqual(result["refusals"][0]["reason"], "inference_design_unknown")
+                report, written = self.exported()
+                self.assertNotIn("p =", review.read(self.run/"response.md"))
+
+    def test_f3_descriptive_statistics_remain(self):
+        self.paired_case()
+        claim = self.claim("done.comparison", {"subject": {"evidence": "E1", "index": 0},
+                                               "object": {"evidence": "E1", "index": 1}})
+        result = self.render([self.RUN_EVIDENCE], [claim])
+        self.assertEqual(result["rendered"], ["C1"])
+        self.assertIn("(60% (60/100) vs 40% (40/100))", self.text())
+
+    # F2 ------------------------------------------------------------------------------------
+    def test_f2_holm_family_example(self):
+        two = builder.holm([Fraction(18, 1000), Fraction(40, 1000)])
+        three = builder.holm([Fraction(18, 1000), Fraction(40, 1000), Fraction(30, 1000)])
+        self.assertEqual(two[0], Fraction(36, 1000))
+        self.assertEqual(three[0], Fraction(54, 1000))
+
+    def test_f2_one_selected_comparison_from_a_registered_family_is_refused(self):
+        """Counterexample: the plan registered 20 comparisons; the stats file keeps the smallest p."""
+        self.fresh()
+        plan = self.plan_file("plan20.json", comparisons=[
+            {"id": f"c{i}", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
+             "dataset": "example-set", "split": "test" if i == 1 else f"s{i}"} for i in range(1, 21)])
+        execution_record.register(self.run, "plan-20", "plan v1", [plan])
+        rows = [{"entity": "ours", "value": 60, "count": [60, 100], "precision": "1"},
+                {"entity": "baseline", "value": 44, "count": [44, 100], "precision": "1"}]
+        (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
+        execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
+        data = {"family": "F", "planned_count": 1, "inference": "fisher_two_sided_holm", "scope": {"comparisons": ["c1"]},
+                "comparisons": [{"id": "c1", "basis": "independent_samples", "a": [60, 100], "b": [44, 100]}]}
+        (self.run/"stats.json").write_text(json.dumps(data), encoding="utf-8")
+        execution_record.register(self.run, "run-s", "stats_check v2.2", ["stats.json"], ["out.json", plan])
+        result = self.comparison({"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json",
+                                  "comparison": "c1", "plan": plan, "results": ["out.json"]})
+        self.assertEqual(result["refusals"][0]["reason"], "inference_mismatch")
+
+    def test_f2_a_plan_recorded_after_the_results_is_exploratory(self):
+        self.counts_case()
+        (self.run/"plan.json").unlink()
+        result = self.comparison(self.stats_file([60, 100], [44, 100], plan=self.plan_file("late-plan.json")))
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        text = self.text()
+        self.assertIn("As an exploratory analysis", text)
+        self.assertNotRegex(text, r"(?i)significan")
+        report = self.report()
+        self.assertIn("R1.Q1:generated_inference_exploratory", report["warnings"])
+
+    def test_f2_a_plan_recorded_first_is_confirmatory_but_self_recorded(self):
+        self.counts_case()
+        self.comparison(self.stats_file([60, 100], [44, 100]))
+        self.assertIn("Holm-adjusted over the 1 comparison of the registered plan", self.text())
+        self.assertIn("not independently time-stamped", self.text())
+        self.assertIn("R1.Q1:generated_plan_self_recorded", self.report()["warnings"])
+
+    def test_f2_changing_the_plan_lapses_the_sentence(self):
+        self.counts_case()
+        self.comparison(self.stats_file([60, 100], [44, 100]))
+        self.plan_file("plan.json", comparisons=[{"id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy",
+                                                   "unit": "%", "dataset": "example-set", "split": "test"},
+                                                  {"id": "c2", "subject": "ours", "object": "baseline", "metric": "accuracy",
+                                                   "unit": "%", "dataset": "example-set", "split": "dev"}])
+        self.assertIn("R1.Q1:generated_evidence_changed", self.report()["review_required"])
+
+    # F5 ------------------------------------------------------------------------------------
+    def test_f5_methods_disagree_is_carried_into_the_sentence_and_the_check(self):
+        self.fresh()
+        units = ([(1, 1)] * 40 + [(1, 0)] * 15 + [(0, 1)] * 5 + [(0, 0)] * 40)
+        (self.run/"obs.csv").write_text("unit_id,ours,baseline\n" + "".join(
+            f"u{i},{a},{b}\n" for i, (a, b) in enumerate(units)), encoding="utf-8")
+        plan = {"format": builder.PLAN_FORMAT, "comparisons": [{
+            "id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%", "dataset": "example-set",
+            "split": "test", "design": "paired", "observation_unit": "item", "observations": "obs.csv",
+            "samples": {"subject": "items", "object": "items"}}]}
+        (self.run/"plan.json").write_text(json.dumps(plan), encoding="utf-8")
+        execution_record.register(self.run, "plan-1", "plan v1", ["plan.json"])
+        rows = [{"entity": "ours", "value": 55, "count": [55, 100], "precision": "1"},
+                {"entity": "baseline", "value": 45, "count": [45, 100], "precision": "1"}]
+        (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
+        execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
+        data = {"family": "F", "planned_count": 1, "inference": "exact_two_sided_holm", "scope": {"comparisons": ["c1"]},
+                "comparisons": [{"id": "c1", "basis": "paired", "pairs": [40, 15, 5, 40], "a": [55, 100], "b": [45, 100]}]}
+        (self.run/"stats.json").write_text(json.dumps(data), encoding="utf-8")   # the flag is missing on purpose
+        execution_record.register(self.run, "run-s", "stats_check v2.2", ["stats.json"], ["out.json", "plan.json", "obs.csv"])
+        result = self.comparison({"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json",
+                                  "comparison": "c1", "plan": "plan.json", "results": ["out.json"]})
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("p = 0.0414", self.text())
+        self.assertIn("disagree, so no direction is claimed from the test", self.text())
+        report, written = self.exported()
+        self.assertIn("R1.Q1:generated_methods_disagree", report["review_required"])
+        self.assertFalse(written)
+
+    def test_f5_reference_interval(self):
+        low, high = builder.paired_interval([40, 15, 5, 40])
+        self.assertAlmostEqual(low, -0.0433513, places=6)
+        self.assertAlmostEqual(high, 0.23419, places=5)
+        self.assertAlmostEqual(float(builder.mcnemar_exact([40, 15, 5, 40])), 0.0413895, places=6)
+
+    # F13 -----------------------------------------------------------------------------------
+    def test_f13_large_samples_render_without_errors(self):
+        self.fresh()
+        self.plan_file("plan.json")
+        execution_record.register(self.run, "plan-1", "plan v1", ["plan.json"])
+        rows = [{"entity": "ours", "value": "50.5", "count": [5050, 10000]},
+                {"entity": "baseline", "value": "49.0", "count": [4900, 10000]}]
+        (self.run/"out.json").write_text(json.dumps(self.results_rows(*rows)), encoding="utf-8")
+        execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
+        result = self.comparison(self.stats_file([5050, 10000], [4900, 10000], p_holm=None))
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertRegex(self.text(), r"gave p = 0\.03\d+")
+        report, written = self.exported()
+        self.assertTrue(written, report["errors"])
+
+    def test_f13_over_the_limit_fails_safely(self):
+        with self.assertRaisesRegex(builder.Refusal, "inference_not_recomputable"):
+            builder.fisher_two_sided([150000, 150000], [100000, 150000])
+
+
+class LiteratureAudit(AuditBase):
+    """F6 and F7 (literature)."""
+
+    def lit(self, challenge_rows=(), reviews=None, split="test", entity="example-method"):
+        lit = Literature("test_empty_challenge_search_is_not_absence")
+        lit.root, lit.run, lit.ev = self.root, self.run, self.ev
+        spec = lit.source(challenge_rows=challenge_rows)
+        record = json.loads((self.run/"S1.source.json").read_text())
+        record["values"][0].update(split=split, entity=entity)
+        self.ev["sources"]["S1"]["record_sha256"] = self.put("S1.source.json", record)
+        self.ev["issues"]["R1.Q1"]["sources"] = ["S1"]
+        self.save()
+        spec["select"][0]["entity"] = entity
+        spec["primary_check"]["values"][0].update(split=split, entity=entity)
+        if reviews is not None:
+            spec["challenge_review"] = reviews
+        return lit, self.render([spec], [self.claim("literature.value", {"value": {"evidence": "L1"}},
+                                                    scope={"dataset": "example-set", "split": split})])
+
+    def test_f6_a_value_registered_for_another_split_is_refused(self):
+        _, result = self.lit(split="dev")
+        self.assertEqual(result["refusals"][0]["reason"], "source_condition_mismatch")
+
+    def test_f6_what_the_person_confirmed_is_recorded(self):
+        _, result = self.lit()
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        number = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["numbers"][0]
+        self.assertIn("split", number["confirmed"]["machine"])
+        self.assertIn("entity", number["confirmed"]["person"])
+        self.assertNotIn("entity", number["confirmed"]["machine"])
+
+    def test_f7_unreviewed_challenge_candidates_are_shown_and_hold(self):
+        rows = [dict(id="doi:10.0000/fail1", title="Replication failure", url="https://doi.org/10.0000/fail1"),
+                dict(id="doi:10.0000/fail2", title="Does not generalise", url="https://doi.org/10.0000/fail2")]
+        _, result = self.lit(challenge_rows=rows)
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])   # candidates never refuse by themselves
+        text = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"]
+        self.assertIn("found 2 candidates (doi:10.0000/fail1, doi:10.0000/fail2) not yet checked", text)
+        report = self.report()
+        self.assertIn("R1.Q1:generated_challenge_candidates_unreviewed", report["review_required"])
+
+    def test_f7_reviewed_candidates(self):
+        rows = [dict(id="doi:10.0000/fail1", title="Replication failure", url="https://doi.org/10.0000/fail1")]
+        _, result = self.lit(challenge_rows=rows, reviews=[
+            {"id": "doi:10.0000/fail1", "status": "not_relevant", "reason": "Different task and metric"}])
+        self.assertNotIn("R1.Q1:generated_challenge_candidates_unreviewed", self.report()["review_required"])
+        self.start(self.COMMENTS, self.RAW)
+        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+        _, result = self.lit(challenge_rows=rows, reviews=[
+            {"id": "doi:10.0000/fail1", "status": "contradicts", "reason": "Reports a failed replication on Table 2"}])
+        text = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"]
+        self.assertIn("The authors judged doi:10.0000/fail1 to report a contradicting result", text)
+        self.assertIn("R1.Q1:generated_contradicting_source_recorded", self.report()["review_required"])

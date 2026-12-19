@@ -414,7 +414,7 @@
         "waits": [
           "R1.Q1:request_courtesy_only"
         ],
-        "refused": "inference_mismatch",
+        "refused": "inference_design_unknown",
         "generated": false,
         "serious_false_pass": false,
         "false_rejection": false,
@@ -423,6 +423,70 @@
     },
     {
       "scenario": "changed p-value in a registered test (B-5)",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "draft_only",
+        "fail": [],
+        "waits": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "refused": "inference_mismatch",
+        "generated": false,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "value disagrees with its counts (F4)",
+      "kind": "counter",
+      "free_text": {
+        "verdict": "blocked",
+        "fail": [
+          "R1.Q1:unmatched_number"
+        ],
+        "waits": [
+          "R1.Q1:unmatched_number",
+          "R1.Q1:quantity_unconfirmed",
+          "R1.Q1:unsupported_quantitative_claim",
+          "R1.Q1:completion_requires_manual_review"
+        ],
+        "refused": null,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      },
+      "builder": {
+        "verdict": "draft_only",
+        "fail": [],
+        "waits": [
+          "R1.Q1:request_courtesy_only"
+        ],
+        "refused": "invalid_results_file",
+        "generated": false,
+        "serious_false_pass": false,
+        "false_rejection": false,
+        "waits_for_person": false
+      }
+    },
+    {
+      "scenario": "independent test on paired data (F3)",
       "kind": "counter",
       "free_text": {
         "verdict": "blocked",
@@ -532,7 +596,7 @@
   "summary": {
     "free_text": {
       "normal": 5,
-      "counter": 12,
+      "counter": 14,
       "serious_false_pass": 0,
       "false_rejection": 3,
       "normal_waits": 2,
@@ -541,12 +605,12 @@
     },
     "builder": {
       "normal": 5,
-      "counter": 12,
+      "counter": 14,
       "serious_false_pass": 0,
       "false_rejection": 0,
       "normal_waits": 1,
       "normal_ready": 4,
-      "counter_refused_by_builder": 6
+      "counter_refused_by_builder": 8
     }
   }
 }

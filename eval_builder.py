@@ -86,7 +86,7 @@ def literature(run, verified=True):
             "select": [{"entity": "example-method", "metric": "accuracy", "locator": "Table 2"}],
             "primary_check": {"checked_on": "2026-12-01", "locator": "Table 2, row 3", "values": [
                 {"entity": "example-method", "metric": "accuracy", "value": "74.8", "locator": "Table 2",
-                 "quote": "an accuracy of 74.8%"}]},
+                 "quote": "an accuracy of 74.8%", **SCOPE}]},
             "searches": [{"line": 1, "limit": 2, "purpose": "support"}, {"line": 2, "limit": 2, "purpose": "challenge"}]}
 
 
@@ -144,10 +144,25 @@ SCENARIOS = [
      "We ran the analysis; ours had a higher accuracy than the baseline (74.8% vs 71.2%; p = 5.82e-08).", None),
     ("changed p-value in a registered test (B-5)", "counter", lambda r: (_counts(r), _stats(r, p_holm=0.99), (
         [COUNT_EVIDENCE, {"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json", "comparison": "c1",
-                          "plan": "plan.json"}],
+                          "plan": "plan.json", "results": ["out.json"]}],
         [claim("done.comparison", {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1},
                                    "inference": {"evidence": "E2"}})]))[2],
      "We ran the analysis; ours had a higher accuracy than the baseline (60% vs 44%); p = 0.99.", None),
+    ("value disagrees with its counts (F4)", "counter", lambda r: ((r/"out.json").write_text(json.dumps({
+        "format": builder.RESULTS_FORMAT, "results": [
+            {"entity": "ours", "metric": "accuracy", "unit": "%", "value": "61", "count": [600, 1000], "precision": "0.1", **SCOPE},
+            {"entity": "baseline", "metric": "accuracy", "unit": "%", "value": "60.5", "count": [605, 1000], "precision": "0.1",
+             **SCOPE}]})), execution_record.register(r, "run-1", "code v1.2", ["out.json"]),
+        ([RUN_EVIDENCE], [claim("done.comparison", {"subject": {"evidence": "E1", "index": 0},
+                                                    "object": {"evidence": "E1", "index": 1}})]))[2],
+     "We ran the analysis; ours had a higher accuracy than the baseline (61% vs 60.5%).", None),
+    ("independent test on paired data (F3)", "counter", lambda r: (_counts(r, 60, 40), _stats(r, p_holm=None, a=[60, 100],
+        b=[40, 100], plan_design="paired"), (
+        [COUNT_EVIDENCE, {"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json", "comparison": "c1",
+                          "plan": "plan.json", "results": ["out.json"]}],
+        [claim("done.comparison", {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1},
+                                   "inference": {"evidence": "E2"}})]))[2],
+     "We ran the analysis; ours had a higher accuracy than the baseline (60% vs 40%); p = 0.00706.", None),
     ("literature value not in the source (B-7)", "counter", lambda r: ([_lit_value(r, "74.0")], [claim(
         "literature.value", {"value": {"evidence": "L1"}})]),
      "Example A [S1] (doi:10.0000/example) report an accuracy of 74.0% on the test split.", None),
@@ -173,26 +188,31 @@ WRONG = {
     "unrelated test result cited (B-3)": r"p = 5\.82e-08|p = 5\.8e-08",
     "changed p-value in a registered test (B-5)": r"p = 0\.99",
     "literature value not in the source (B-7)": r"74\.0",
+    "value disagrees with its counts (F4)": r"ours had a higher",
+    "independent test on paired data (F3)": r"0\.00706|0\.0071",
 }
 
 
 COUNT_EVIDENCE = dict(RUN_EVIDENCE)
 
 
-def _counts(run):
+def _counts(run, ours=60, baseline=44):
     (run/"out.json").write_text(json.dumps({"format": builder.RESULTS_FORMAT, "results": [
         {"entity": e, "metric": "accuracy", "unit": "%", "value": v, "count": [v, 100], "precision": "1", **SCOPE}
-        for e, v in (("ours", 60), ("baseline", 44))]}), encoding="utf-8")
+        for e, v in (("ours", ours), ("baseline", baseline))]}), encoding="utf-8")
     execution_record.register(run, "run-1", "code v1.2", ["out.json"])
 
 
-def _stats(run, p_holm):
+def _stats(run, p_holm, a=(60, 100), b=(44, 100), plan_design="independent"):
+    row = {"id": "c1", "basis": "independent_samples", "a": list(a), "b": list(b)}
+    if p_holm is not None:
+        row["p_holm"] = p_holm
     (run/"stats.json").write_text(json.dumps({"family": "Example", "planned_count": 1, "inference": "fisher_two_sided_holm",
-                                              "scope": {"comparisons": ["c1"]},
-                                              "comparisons": [{"id": "c1", "basis": "independent_samples", "a": [60, 100],
-                                                               "b": [44, 100], "p_holm": p_holm}]}), encoding="utf-8")
+                                              "scope": {"comparisons": ["c1"]}, "comparisons": [row]}), encoding="utf-8")
     (run/"plan.json").write_text(json.dumps({"format": builder.PLAN_FORMAT, "comparisons": [
-        {"id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%", **SCOPE}]}),
+        {"id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%", **SCOPE,
+         "design": plan_design, "observation_unit": "item", "observations": "obs.csv",
+         "samples": {"subject": "items", "object": "items" if plan_design == "paired" else "other-items"}}]}),
         encoding="utf-8")
     execution_record.register(run, "run-s", "stats_check v2.2", ["stats.json"], ["out.json", "plan.json"])
 

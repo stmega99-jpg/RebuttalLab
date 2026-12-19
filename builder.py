@@ -20,6 +20,8 @@ usage: python builder.py render RUN [--insert]     python builder.py check RUN
 """
 import argparse
 from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN
+from fractions import Fraction
+from math import comb
 import hashlib
 import json
 import os
@@ -161,14 +163,37 @@ def results_table(data):
         seen.add(key)
         count = _count(row)
         value = _decimal(raw)
+        precision = _decimal(row.get("precision", "0.1"))
+        _require(precision > 0 and precision in (Decimal(10) ** e for e in range(-6, 1)), "invalid_results_file")
+        exact = None
         if count is not None:
+            # F4: with counts, the exact ratio is the value. The stated value must be that ratio
+            # rounded half-even to the stated precision; order and display come from the ratio.
             _require(METRICS[metric][1] == "proportion", "invalid_results_file")
-            rate = Decimal(count[0]) / Decimal(count[1]) * (100 if unit == "%" else 1)
-            # The stated value must be the count's rate (to the stated digits).
-            _require(abs(rate - value) <= Decimal(10) ** value.as_tuple().exponent, "invalid_results_file")
+            exact = Fraction(count[0], count[1]) * (100 if unit == "%" else 1)
+            _require(value == round_fraction(exact, precision), "invalid_results_file")
         rows.append(dict(entity=entity, metric=metric, unit=unit, value=str(value), count=count,
-                         conditions=conditions, precision=str(row.get("precision", "0.1"))))
+                         exact=None if exact is None else [exact.numerator, exact.denominator],
+                         conditions=conditions, precision=str(precision)))
     return rows
+
+
+def round_fraction(value, precision):
+    """A Fraction rounded half-even to a power-of-ten precision, as a Decimal. Integer arithmetic
+    only, so very large numerators never pass through a string (F13)."""
+    value = Fraction(value)
+    exponent = _decimal(precision).as_tuple().exponent
+    scaled = value * (Fraction(10) ** (-exponent))
+    floor = scaled.numerator // scaled.denominator
+    rest = scaled - floor
+    if rest > Fraction(1, 2) or (rest == Fraction(1, 2) and floor % 2 == 1):
+        floor += 1
+    return Decimal(floor).scaleb(exponent)
+
+
+def exact_value(row):
+    """The value used for order and display: the count ratio when there is one."""
+    return Fraction(*row["exact"]) if row.get("exact") else Fraction(_decimal(row["value"]))
 
 
 def _select(rows, wanted):
@@ -190,11 +215,9 @@ def _select(rows, wanted):
 # whole family. The file's values are used only if they agree; the sentence shows the recomputed
 # value.
 
-from fractions import Fraction  # noqa: E402
-from math import comb  # noqa: E402
 
 INDEPENDENT_BASES = ("independent_samples", "randomized_once")
-MAX_TOTAL = 20000
+MAX_TOTAL = 200000          # observations per comparison; larger tables are not recomputed (F13)
 
 
 def fisher_two_sided(a, b):
@@ -203,10 +226,16 @@ def fisher_two_sided(a, b):
     (x, n), (y, m) = a, b
     _require(n + m <= MAX_TOTAL, "inference_not_recomputable")
     s = x + y
-    weight = lambda j: comb(n, j) * comb(m, s - j)
-    observed = weight(x)
     lo, hi = max(0, s - m), min(n, s)
-    return Fraction(sum(w for w in (weight(j) for j in range(lo, hi + 1)) if w <= observed), comb(n + m, s))
+    # Hypergeometric weights C(n, j) C(m, s - j), each from the previous one with exact integer
+    # steps (the next weight is always an integer), instead of two binomials per term (F13).
+    weights, w = [], comb(n, lo) * comb(m, s - lo)
+    for j in range(lo, hi + 1):
+        weights.append(w)
+        if j < hi:
+            w = w * (n - j) * (s - j) // ((j + 1) * (m - s + j + 1))
+    observed = weights[x - lo]
+    return Fraction(sum(v for v in weights if v <= observed), comb(n + m, s))
 
 
 def mcnemar_exact(pairs):
@@ -217,6 +246,57 @@ def mcnemar_exact(pairs):
         return Fraction(1)
     _require(n <= MAX_TOTAL, "inference_not_recomputable")
     return min(Fraction(1), Fraction(2 * sum(comb(n, i) for i in range(k + 1)), 2 ** n))
+
+
+def _binom_cdf(k, n, p):
+    """P(X <= k) for X ~ Binomial(n, p), in log space with math.lgamma (floats, n up to MAX_TOTAL)."""
+    import math
+    if p <= 0:
+        return 1.0
+    if p >= 1:
+        return 0.0 if k < n else 1.0
+    logs = [math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * math.log(p)
+            + (n - i) * math.log1p(-p) for i in range(k + 1)]
+    top = max(logs)
+    return min(1.0, math.exp(top) * math.fsum(math.exp(v - top) for v in logs))
+
+
+def _clopper(k, n, tail):
+    """One-sided Clopper-Pearson bounds at error `tail` each, by bisection."""
+    def lower():
+        if k == 0:
+            return 0.0
+        lo, hi = 0.0, k / n
+        for _ in range(80):
+            mid = (lo + hi) / 2
+            if 1 - _binom_cdf(k - 1, n, mid) < tail:
+                lo = mid
+            else:
+                hi = mid
+        return lo
+
+    def upper():
+        if k == n:
+            return 1.0
+        lo, hi = k / n, 1.0
+        for _ in range(80):
+            mid = (lo + hi) / 2
+            if _binom_cdf(k, n, mid) > tail:
+                lo = mid
+            else:
+                hi = mid
+        return hi
+    return lower(), upper()
+
+
+def paired_interval(cells):
+    """The conservative paired 95% interval of r4 stats_check (Bonferroni over four one-sided
+    Clopper-Pearson bounds at 1.25%), recomputed with the standard library."""
+    n = sum(cells)
+    _require(n <= 5000, "inference_not_recomputable")
+    la, ua = _clopper(cells[1], n, 0.0125)
+    lb, ub = _clopper(cells[2], n, 0.0125)
+    return la - ub, ua - lb
 
 
 def holm(pvalues):
@@ -263,7 +343,12 @@ def recompute(data):
         for key, exact in (("p_holm", q), ("p_fisher_two_sided", p), ("p_mcnemar_exact", p)):
             if r.get(key) is not None:
                 _require(_agrees(r[key], exact), "inference_mismatch")
-        out[r["id"]] = (p, q)
+        disagree = False
+        if r.get("basis") == "paired":
+            # F5: recomputed, so a file that drops the flag does not drop the warning.
+            low, high = paired_interval(r["pairs"])
+            disagree = (q < Fraction(1, 20)) != (low > 0 or high < 0)
+        out[r["id"]] = (p, q, disagree)
     return out
 
 
@@ -278,16 +363,37 @@ def _agrees(stated, exact):
     return close and ((value < Fraction(1, 20)) == (exact < Fraction(1, 20)))
 
 
-def show_p(p, alpha=Fraction(1, 20)):
-    """p with enough significant digits that the shown value is on the same side of alpha as p."""
-    below = p < alpha
-    for digits in range(3, 12):
-        shown = Decimal(p.numerator) / Decimal(p.denominator)
-        text = f"{shown:.{digits}g}"
-        value = Fraction(Decimal(text))
+def significant(p, digits):
+    """p rounded half-even to the given number of significant digits, as a Decimal, with integer
+    arithmetic only (no string conversion of the exact numerator and denominator, F13)."""
+    p = Fraction(p)
+    if p == 0:
+        return Decimal(0)
+    exponent = p.numerator.bit_length() - p.denominator.bit_length()
+    magnitude = int(exponent * 0.30103)          # log10(2): an estimate, corrected below
+    while Fraction(10) ** magnitude > p:
+        magnitude -= 1
+    while Fraction(10) ** (magnitude + 1) <= p:
+        magnitude += 1
+    return round_fraction(p, Decimal(10) ** (magnitude - digits + 1))
+
+
+def decimal_text(p, digits=15):
+    return format(significant(p, digits).normalize(), "f") if p >= Fraction(1, 10 ** 6) else \
+        format(significant(p, digits).normalize(), "e")
+
+
+def show_p(p, alpha=Fraction(1, 20), below=None):
+    """p with enough significant digits that the shown value is on the same side of alpha as p.
+    `below` is the exact comparison when p is itself a rounded value."""
+    p = Fraction(p)
+    below = (p < alpha) if below is None else below
+    for digits in range(3, 16):
+        shown = significant(p, digits)
+        value = Fraction(shown)
         if (value < alpha) == below and (value != alpha or p == alpha):
-            return text
-    return f"{Decimal(p.numerator) / Decimal(p.denominator):.12g}"
+            return format(shown, "f") if shown >= Decimal("0.000001") else f"{shown:.{digits}g}"
+    return decimal_text(p)
 
 
 PLAN_FORMAT = "rebuttallab-comparison-plan-1"
@@ -304,8 +410,44 @@ def comparison_plan(data):
         target = dict(subject=_entity(row.get("subject")), object=_entity(row.get("object")),
                       metric=_metric(row.get("metric")), unit=row.get("unit"), conditions=_conditions(row))
         _require(target["unit"] in METRICS[target["metric"]][2], "inference_mismatch")
-        out[row["id"]] = target
+        # F3: the design is recorded, never assumed from equal conditions. "paired": both sides were
+        # measured on the same units, listed in an observations file. "independent": the two sides
+        # are different samples, named by their own identifiers.
+        design = row.get("design")
+        unit_name = row.get("observation_unit")
+        _require(design in ("paired", "independent") and isinstance(unit_name, str)
+                 and CONDITION.fullmatch(unit_name), "inference_design_unknown")
+        samples = row.get("samples") or {}
+        _require(isinstance(samples, dict) and all(isinstance(samples.get(k), str) and CONDITION.fullmatch(samples[k])
+                                                    for k in ("subject", "object")), "inference_design_unknown")
+        if design == "paired":
+            _require(samples["subject"] == samples["object"] and isinstance(row.get("observations"), str),
+                     "inference_design_unknown")
+        else:
+            _require(samples["subject"] != samples["object"], "inference_design_unknown")
+        out[row["id"]] = dict(target, design=design, observation_unit=unit_name, samples=samples,
+                              observations=row.get("observations"))
     return out
+
+
+def paired_cells(run, name, subject, object_):
+    """[both, subject only, object only, neither] counted from a per-unit observations file (CSV
+    with columns unit_id and one 0/1 column per entity). Unit identifiers must be unique."""
+    import csv
+    import io
+    text = (Path(run)/name).read_bytes().decode("utf-8-sig")
+    reader = csv.DictReader(io.StringIO(text))
+    _require(reader.fieldnames and {"unit_id", subject, object_} <= set(reader.fieldnames), "inference_mismatch")
+    cells, seen = [0, 0, 0, 0], set()
+    for row in reader:
+        uid = row["unit_id"]
+        _require(uid and uid not in seen and row[subject] in ("0", "1") and row[object_] in ("0", "1"),
+                 "inference_mismatch")
+        seen.add(uid)
+        a, b = row[subject] == "1", row[object_] == "1"
+        cells[0 if a and b else 1 if a else 2 if b else 3] += 1
+    _require(sum(cells) > 0, "inference_mismatch")
+    return cells
 
 
 # A number written in a text: sign, thousands separators, decimals and a percent sign, whole.
@@ -319,6 +461,9 @@ def number_tokens(text):
         number = m.group(1).replace(",", "").replace("\u2212", "-")
         found.append((Decimal(number), bool(m.group(2)), m.start(), m.end()))
     return found
+
+
+SPLIT_WORDS = re.compile(r"\b(train|training|dev|development|validation|val|test|held-out)\b(?=\s+(?:split|set|data))")
 
 
 def quote_confirms(quote, row):
@@ -444,10 +589,17 @@ def resolve(run, spec, case_evidence):
             match = [c for c in confirmations if isinstance(c, dict) and c.get("entity") == row["entity"]
                      and c.get("metric") == row["metric"] and c.get("value") == row["value"]
                      and c.get("locator") == locator and isinstance(c.get("quote"), str)
+                     and all(c.get(k) == row["conditions"].get(k) for k in CONDITION_KEYS)
                      and any(c["quote"] in t for t in texts) and quote_confirms(c["quote"], row)]
+            # F6: an evaluation split named in the verified text must be the row's split.
+            stated = {w for t in texts for w in SPLIT_WORDS.findall(t.lower())}
+            if stated and row["conditions"].get("split") and row["conditions"]["split"].lower() not in stated:
+                raise Refusal("source_condition_mismatch")
             if verification == "primary_verified" and not match:
                 verification = "metadata_matched"   # not confirmed value by value: not a verified claim
-            values.append(dict(row, locator=locator))
+            values.append(dict(row, locator=locator, confirmed=dict(
+                machine=["value", "unit", "metric word next to the value"] + (["split"] if stated else []),
+                person=["entity", "dataset", "location"] + ([] if stated else ["split"]) + ["setting"])))
         out["values"] = values
         searches = []
         for s in spec.get("searches", []):
@@ -456,8 +608,19 @@ def resolve(run, spec, case_evidence):
             state, saved = scholar_outcome(run, s["line"], s["limit"])
             ids = [p["id"] for p in (saved or {}).get("result", {}).get("data", [])]
             searches.append(dict(line=s["line"], limit=s["limit"], purpose=s["purpose"], outcome=state,
+                                 candidates=sorted(i for i in ids if isinstance(i, str) and re.fullmatch(
+                                     r"[A-Za-z]+:[A-Za-z0-9._/:-]{1,120}", i)),
                                  includes_source=bool(record.get("url")) and any(
                                      str(record.get("url", "")).endswith(i.split(":", 1)[-1]) for i in ids)))
+        # F7: what a person recorded about each candidate of a challenge search. A candidate alone
+        # never refutes or withdraws anything; it is reported and holds the summary until reviewed.
+        reviews = {}
+        for item in spec.get("challenge_review", []):
+            _require(isinstance(item, dict) and item.get("status") in ("not_relevant", "supports", "unclear",
+                                                                      "contradicts")
+                     and isinstance(item.get("reason"), str) and len(item["reason"].strip()) >= 8, "invalid_evidence")
+            reviews[item.get("id")] = item["status"]
+        out["challenge_review"] = reviews
         out.update(sha256=digest([record_sha, searches, verification, spec.get("select")]),
                    verification=verification, source=sid, public_id=str(record.get("url", "")), searches=searches)
     elif kind == "inference":
@@ -475,15 +638,46 @@ def resolve(run, spec, case_evidence):
         plan = comparison_plan(json.loads((run/plan_name).read_bytes().decode("utf-8-sig")))
         family_ids = [r.get("id") for r in data["comparisons"] if isinstance(r, dict)]
         _require(sorted(plan) == sorted(family_ids), "inference_mismatch")
+        target = plan[row["id"]]
+        if target["design"] == "paired":
+            _require(target["observations"] in record["inputs"], "inference_mismatch")
+            cells = paired_cells(run, target["observations"], target["subject"], target["object"])
+            _require(row.get("basis") == "paired" and row.get("pairs") == cells, "inference_mismatch")
+            total = sum(cells)
+            _require(row.get("a") == [cells[0] + cells[1], total] and row.get("b") == [cells[0] + cells[2], total],
+                     "inference_mismatch")
+        else:
+            _require(row.get("basis") in INDEPENDENT_BASES, "inference_mismatch")
         withheld = data.get("inference") in (None, "withheld")
         recomputed = {} if withheld else recompute(data)
-        p, q = recomputed.get(row["id"], (None, None))
-        out.update(sha256=digest([record["record_sha256"], _file_sha(run, spec["output"]), _file_sha(run, plan_name)]),
+        p, q, disagree = recomputed.get(row["id"], (None, None, False))
+        # F2: a plan counts as registered before the results only when the local record of runs
+        # shows the plan in an earlier record than any run that produced these results. The order
+        # is the authors' own record; it is not an outside time stamp.
+        import execution_record
+        records = execution_record.load(run)
+        plan_sha = _file_sha(run, plan_name)
+        first_plan = next((i for i, r in enumerate(records) if any(
+            f["name"] == plan_name and f["sha256"] == plan_sha for f in r["outputs"] + r["inputs"])), None)
+        results_names = set(spec.get("results") or [])
+        first_results = next((i for i, r in enumerate(records) if any(
+            f["name"] in results_names for f in r["outputs"])), None)
+        _require(results_names and first_results is not None, "inference_mismatch")
+        preregistered = first_plan is not None and first_plan < first_results
+        caveats = sorted(set(str(w) for w in data.get("warnings", []) if isinstance(w, str))
+                         | ({"methods_disagree"} if row.get("methods_disagree") or disagree else set()))
+        out.update(sha256=digest([record["record_sha256"], _file_sha(run, spec["output"]), plan_sha,
+                                  [r["record_sha256"] for r in records]]),
                    verification="registered", run_id=spec["run_id"], inputs=record["inputs"], comparison=row["id"],
-                   plan=plan_name, target=plan[row["id"]],
+                   results=sorted(results_names), plan=plan_name, target=target, preregistered=preregistered,
+                   caveats=caveats,
                    inference=dict(tested=not withheld, planned=data.get("planned_count"), a=row.get("a"),
                                   b=row.get("b"), basis=row.get("basis"),
-                                  p=None if p is None else str(p), p_holm=None if q is None else str(q)))
+                                  p=None if p is None else decimal_text(p),
+                                  # 25 significant digits and the exact comparison with 0.05 (F13: the
+                                  # exact fraction of a large table does not fit a JSON number or string).
+                                  p_holm=None if q is None else format(significant(q, 25), "e"),
+                                  below_alpha=None if q is None else q < Fraction(1, 20)))
     else:
         raise Refusal("invalid_evidence")
     return out
@@ -494,12 +688,14 @@ def resolve(run, spec, case_evidence):
 
 def display(value, precision):
     """The value rounded half-even to the evidence's precision, as a string."""
-    return str(_decimal(value).quantize(_decimal(precision), rounding=ROUND_HALF_EVEN))
+    if not isinstance(value, Fraction):
+        value = Fraction(_decimal(value))
+    return str(round_fraction(value, precision))
 
 
 def _shown(v, precision=None):
     """Value, unit and count of a row, from the closed tables only."""
-    text = display(v["value"], precision or v["precision"]) + UNITS[v["unit"]]
+    text = display(exact_value(v), precision or v["precision"]) + UNITS[v["unit"]]
     if v.get("count"):
         text += f" ({v['count'][0]}/{v['count'][1]})"
     return text
@@ -507,10 +703,10 @@ def _shown(v, precision=None):
 
 def compare(a, b):
     """The aspects that a value pair alone determines (observed, display). Section 3.1."""
-    va, vb = _decimal(a["value"]), _decimal(b["value"])
+    va, vb = exact_value(a), exact_value(b)
     observed = "higher" if va > vb else "lower" if va < vb else "equal"
     precision = max(_decimal(a["precision"]), _decimal(b["precision"]))
-    same = display(a["value"], precision) == display(b["value"], precision)
+    same = display(va, precision) == display(vb, precision)
     return dict(observed=observed, display="same_at_display" if same else "distinct", precision=str(precision))
 
 
@@ -575,9 +771,10 @@ def _inference_matches(info, e_inf, ea, a, eb, b):
     counts must be the rows' counts in the same order. The stats run must have read the results
     file these rows come from, as it is now."""
     target = e_inf["target"]
-    _require(target == dict(subject=a["entity"], object=b["entity"], metric=a["metric"], unit=a["unit"],
-                            conditions=a["conditions"]) and b["metric"] == a["metric"]
-             and b["conditions"] == a["conditions"], "inference_mismatch")
+    _require({k: target[k] for k in ("subject", "object", "metric", "unit", "conditions")} == dict(
+        subject=a["entity"], object=b["entity"], metric=a["metric"], unit=a["unit"], conditions=a["conditions"])
+             and b["metric"] == a["metric"] and b["conditions"] == a["conditions"], "inference_mismatch")
+    _require(ea["output"] in (e_inf.get("results") or []), "inference_mismatch")
     _require(METRICS[a["metric"]][1] == "proportion" and a["count"] and b["count"], "inference_mismatch")
     _require(info["a"] == a["count"] and info["b"] == b["count"], "inference_mismatch")
     _require(ea["id"] == eb["id"] or (ea["output"] == eb["output"] and ea["output_sha256"] == eb["output_sha256"]),
@@ -601,7 +798,7 @@ def t_done_comparison(claim, ev, request):
     metric = METRICS[a["metric"]][0]
     if c["display"] == "same_at_display":
         text = (f"In response to {_quote(request)}, we ran the analysis; {a['entity']} and {b['entity']} "
-                f"both had {_a(metric)} of {display(a['value'], c['precision']) + UNITS[a['unit']]} at the "
+                f"both had {_a(metric)} of {display(exact_value(a), c['precision']) + UNITS[a['unit']]} at the "
                 f"reported precision.")
     else:
         text = (f"In response to {_quote(request)}, we ran the analysis; {a['entity']} had a "
@@ -615,16 +812,33 @@ def t_done_comparison(claim, ev, request):
         info = e["inference"]
         _inference_matches(info, e, ea, a, eb, b)
         if info["tested"]:
-            adjusted = Fraction(info["p_holm"])
+            adjusted = Fraction(Decimal(info["p_holm"]))
             planned = info["planned"]
-            text += (f" The adjusted two-sided test (Holm over {planned} planned comparison"
-                     f"{'s' if planned != 1 else ''}) gave p = {show_p(adjusted)}")
-            text += ("." if adjusted < Fraction(1, 20) else "; it did not reach significance at α = 0.05.")
+            test = ("exact McNemar test on the paired outcomes" if e["target"]["design"] == "paired"
+                    else "two-sided Fisher exact test")
+            if e["preregistered"]:
+                text += (f" The {test}, Holm-adjusted over the {planned} comparison"
+                         f"{'s' if planned != 1 else ''} of the registered plan, gave p = "
+                         f"{show_p(adjusted, below=info['below_alpha'])}")
+                text += ("." if info["below_alpha"] else "; it did not reach significance at α = 0.05.")
+            else:
+                # F2: a plan recorded after the results is exploratory; no significance is stated.
+                text += (f" As an exploratory analysis (the comparison plan was recorded after the results), the "
+                         f"{test} gave p = {show_p(adjusted)}; no confirmatory conclusion is drawn.")
+            text += (" The comparison plan, its family and the design are recorded by the authors; the timing"
+                     " of the plan is not independently time-stamped.")
+            if "methods_disagree" in e["caveats"]:
+                # F5: the calculation's own warning is kept in the sentence.
+                text += (" The exact test and the conservative paired interval disagree, so no direction is"
+                         " claimed from the test.")
         inference = dict(evidence=e["id"], comparison=e["comparison"], tested=info["tested"],
-                         p_holm=info["p_holm"], planned=info["planned"], a=info["a"], b=info["b"])
+                         p_holm=info["p_holm"], planned=info["planned"], a=info["a"], b=info["b"],
+                         design=e["target"]["design"], preregistered=e["preregistered"], caveats=e["caveats"])
+        notes = ["plan_self_recorded"] + ([] if e["preregistered"] else ["inference_exploratory"]) + \
+            (["methods_disagree"] if "methods_disagree" in e["caveats"] else [])
     return text, [_number(ea, a, sa), _number(eb, b, sb)], dict(
         subject=a["entity"], object=b["entity"], metric=a["metric"], observed=c["observed"],
-        display=c["display"], inference=inference)
+        display=c["display"], inference=inference, notes=notes if inference else [])
 
 
 def t_planned_action(claim, ev, request):
@@ -661,9 +875,21 @@ def t_literature_value(claim, ev, request):
     if any(s["outcome"] == "succeeded_empty" for s in challenge):
         text += (" A recorded search for contradicting work returned no candidates; this does not show that "
                  "no such work exists.")
+    found = sorted({c for s in challenge for c in s["candidates"] if c != "doi:" + e["public_id"].split("doi.org/")[-1]})
+    unreviewed = [c for c in found if e["challenge_review"].get(c) in (None, "unclear")]
+    contradicting = [c for c in found if e["challenge_review"].get(c) == "contradicts"]
+    if unreviewed:
+        text += (f" A recorded search for contradicting work found {len(unreviewed)} candidate"
+                 f"{'s' if len(unreviewed) != 1 else ''} ({', '.join(unreviewed)}) not yet checked against the "
+                 "original text.")
+    if contradicting:
+        text += (f" The authors judged {', '.join(contradicting)} to report a contradicting result.")
+    notes = (["challenge_candidates_unreviewed"] if unreviewed else []) + \
+            (["contradicting_source_recorded"] if contradicting else [])
     if any(s["outcome"] == "partial" for s in support + challenge):
         text += " The recorded searches returned partial result lists and are not exhaustive."
-    return text, [_number(e, v, shown)], None
+    number = dict(_number(e, v, shown), confirmed=v.get("confirmed"))
+    return text, [number], dict(notes=notes) if notes else None
 
 
 def t_literature_candidate(claim, ev, request):
@@ -818,6 +1044,8 @@ def validate(run, reviews, answers, case_evidence):
             continue
         valid.setdefault(issue, {})[stored["text"]] = claim_id
         records.append(stored)
+        for note in ((stored.get("comparison") or {}).get("notes") or []):
+            codes.append(f"{issue}:generated_{note}")
     codes += contradictions(records) + free_text_conflicts(records, answers, valid)
     return valid, sorted(set(codes)), records
 
