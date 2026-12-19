@@ -471,11 +471,53 @@ if __name__ == "__main__":
 import confirmation_gates  # noqa: E402
 
 
-class AuditB(Builder):
+class AuditBase(Builder):
+    """Helpers for the audit tests; no tests of its own."""
+
     def exported(self):
         report, result, written = confirmation_gates.outcome(self.run)
         return report, written
 
+    def counts_case(self):
+        self.count = getattr(self, "count", 0) + 1
+        rows = [{"entity": "ours", "value": 60, "count": [60, 100], "precision": "1"},
+                {"entity": "baseline", "value": 44, "count": [44, 100], "precision": "1"}]
+        (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
+        execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
+
+    def stats_file(self, a, b, name="stats.json", inputs=("out.json",), run_id="run-s", comparison="c1", scope=True,
+                   p_holm="exact", plan=None, **target):
+        data = {"family": "Example", "planned_count": 1, "inference": "fisher_two_sided_holm",
+                "comparisons": [{"id": comparison, "basis": "independent_samples", "a": a, "b": b}]}
+        if p_holm == "exact":
+            data["comparisons"][0]["p_holm"] = float(builder.fisher_two_sided(a, b))
+        elif p_holm is not None:
+            data["comparisons"][0]["p_holm"] = p_holm
+        if scope:
+            data["scope"] = {"comparisons": [comparison]}
+        (self.run/name).write_text(json.dumps(data), encoding="utf-8")
+        plan = plan or self.plan_file("plan-" + name, comparisons=[dict(
+            {"id": comparison, "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
+             "dataset": "example-set", "split": "test"}, **target)])
+        execution_record.register(self.run, run_id, "stats_check v2.2", [name], list(inputs) + [plan])
+        return {"id": "E2", "kind": "inference", "run_id": run_id, "output": name, "comparison": comparison,
+                "plan": plan}
+
+    def comparison(self, inference):
+        slots = {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1},
+                 "inference": {"evidence": "E2"}}
+        return self.render([self.RUN_EVIDENCE, inference], [self.claim("done.comparison", slots)])
+
+
+    def cite(self, **kw):
+        self.counts_case()
+        result = self.comparison(self.stats_file([60, 100], [44, 100], **kw))
+        report, written = self.exported()
+        return result, report, written
+
+
+
+class AuditB(AuditBase):
     # B-1: which number belongs to which entity comes from the registered results file.
     def test_b1_selection_cannot_swap_values(self):
         """Counterexample: the old pointers could be swapped; now the file's own rows decide."""
@@ -557,36 +599,6 @@ class AuditB(Builder):
         self.assertEqual(result["refusals"][0]["reason"], "invalid_location_label")
 
     # B-3: a test result is cited only for the comparison it was computed on.
-    def counts_case(self):
-        self.count = getattr(self, "count", 0) + 1
-        rows = [{"entity": "ours", "value": 60, "count": [60, 100], "precision": "1"},
-                {"entity": "baseline", "value": 44, "count": [44, 100], "precision": "1"}]
-        (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
-        execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
-
-    def stats_file(self, a, b, name="stats.json", inputs=("out.json",), run_id="run-s", comparison="c1", scope=True,
-                   p_holm="exact", plan=None, **target):
-        data = {"family": "Example", "planned_count": 1, "inference": "fisher_two_sided_holm",
-                "comparisons": [{"id": comparison, "basis": "independent_samples", "a": a, "b": b}]}
-        if p_holm == "exact":
-            data["comparisons"][0]["p_holm"] = float(builder.fisher_two_sided(a, b))
-        elif p_holm is not None:
-            data["comparisons"][0]["p_holm"] = p_holm
-        if scope:
-            data["scope"] = {"comparisons": [comparison]}
-        (self.run/name).write_text(json.dumps(data), encoding="utf-8")
-        plan = plan or self.plan_file("plan-" + name, comparisons=[dict(
-            {"id": comparison, "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
-             "dataset": "example-set", "split": "test"}, **target)])
-        execution_record.register(self.run, run_id, "stats_check v2.2", [name], list(inputs) + [plan])
-        return {"id": "E2", "kind": "inference", "run_id": run_id, "output": name, "comparison": comparison,
-                "plan": plan}
-
-    def comparison(self, inference):
-        slots = {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1},
-                 "inference": {"evidence": "E2"}}
-        return self.render([self.RUN_EVIDENCE, inference], [self.claim("done.comparison", slots)])
-
     def test_b3_an_unrelated_test_is_refused(self):
         """Counterexample: a 1/20 vs 18/20 test from another dataset attached to 74.84 vs 71.2."""
         self.run_output()
@@ -733,13 +745,7 @@ class SignedContradiction(Builder):
 # PR #3 independent audit (afc0752): B-5 to B-7. A digest only says a file has not changed since it
 # was registered; these tests check what the file says at registration.
 
-class AuditB5to7(AuditB):
-    def cite(self, **kw):
-        self.counts_case()
-        result = self.comparison(self.stats_file([60, 100], [44, 100], **kw))
-        report, written = self.exported()
-        return result, report, written
-
+class AuditB5to7(AuditBase):
     # B-5: the p-value is recomputed from the counts and the whole family.
     def test_b5_a_changed_p_value_is_refused(self):
         for label, value in (("too large", 0.99), ("out of range", 1.4), ("negative", -0.1), ("not finite", "NaN")):
@@ -894,7 +900,7 @@ class AuditB5to7(AuditB):
         self.assertEqual(result["rendered"], [])
 
 
-class SignedRefusedInference(AuditB5to7):
+class SignedRefusedInference(AuditBase):
     """Signed route: a refused inference cannot be brought back by writing the sentence by hand and
     signing (the hand-written sentence is free text and waits; the signature clears only its step)."""
 
