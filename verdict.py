@@ -49,7 +49,7 @@ TABLE = {
     # r4: a "supported" decision must match a registered run whose files are unchanged.
     "completion_run_unregistered": ("completion", REVIEW), "completion_run_changed": ("completion", REVIEW),
     "completion_record_stale": ("completion", REVIEW), "completion_record_mismatch": ("completion", REVIEW),
-    "completion_manual_basis": ("completion", REVIEW),
+    "completion_manual_basis": ("completion", REVIEW), "completion_stage_mismatch": ("completion", REVIEW),
     "revision_not_rendered": ("completion", FAIL), "revision_render_unverified": ("completion", REVIEW),
     "revision_hidden_text": ("completion", FAIL),
     "original_change_not_found": ("completion", FAIL), "revised_change_not_found": ("completion", FAIL),

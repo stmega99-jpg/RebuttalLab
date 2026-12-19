@@ -264,7 +264,75 @@ def _mentions(text, names):
     return False
 
 
+# --- what the sentence claims, read from the text (r4 fix 2) ---------------------------------
+#
+# The stage a person writes in a decision is a label, not evidence. A sentence that reports work
+# or a result needs a registered run whatever its label says. Only a sentence that clearly is an
+# edit of the manuscript or a hedged interpretation may rest on a written basis alone, and only
+# when it contains no word of executed work, no observed outcome and no number. Anything the
+# rules cannot place clearly is treated as work: it waits for a run record. Heuristic wording
+# lists cannot be complete; the safe direction on a miss is "needs a record".
+_STRUCTURE = re.compile(
+    r"(?:section|sec\.|table|figure|fig\.|appendix|eq\.|equation|line|page|theorem|lemma|algorithm|step|"
+    r"節|章|表|図|付録|式|行|ページ)\s*[A-Za-z]?\d+(?:[.\-]\d+)*", re.I)
+_WORK_EN = re.compile(
+    r"\b(?:ran|run|runs|rerun|re-?ran|repeated|conducted?|performed?|executed?|carried out|trained|retrained|"
+    r"replicat\w*|reproduc\w*|simulat\w*|comput\w*|calculat\w*|measur\w*|collect\w*|tested|testing|"
+    r"evaluat\w*|analy[sz]\w*|bootstrap\w*|ablat\w*|experiment\w*|obtained|observ\w*|found|showed|shown|"
+    r"shows?|demonstrat\w*|confirm\w*|reveal\w*|yield\w*|improv\w*|reduc\w*|increas\w*|decreas\w*|"
+    r"outperform\w*|significan\w*|statistic\w*|p\s*[<=>]|n\s*=)\b"
+    r"|\b(?:new|additional|further|extra|follow-?up|supplementary|updated|extended|latest|recent)\b[^.!?\n]{0,40}"
+    r"\b(?:results?|experiments?|analys[ie]s|ablations?|runs?|evaluations?|tests?|data|findings?)\b", re.I)
+_WORK_JA = re.compile(
+    r"実施|実験|行った|行いました|おこなっ|確認した|確認でき|確認され|得られ|示された|示した|見られ|観察|測定|検定|"
+    r"評価し|分析し|解析し|再現し|検証し|集計|計算し|追加(?:の)?(?:実験|解析|分析|検証|評価|試験)|有意|向上|低下|"
+    r"改善|増加|減少|上回|下回|結果(?:は|が|、)(?:同様|変わ|一致|得)")
+_EDIT_EN = re.compile(
+    r"\b(?:revised|updated|clarified|corrected|reworded|rephrased|changed|edited|modified|rewrote|rewritten|"
+    r"expanded|reorgani[sz]ed|moved|inserted|added|amended)\b", re.I)
+_PART_EN = re.compile(
+    r"\b(?:manuscript|text|wording|sentences?|paragraphs?|sections?|abstract|introduction|discussion|"
+    r"limitations?|captions?|references?|citations?|footnotes?|related work|notation|definitions?|"
+    r"descriptions?|explanations?|appendix|statements?|terminology|title)\b", re.I)
+_EDIT_JA = re.compile(r"(?:修正|追記|加筆|改訂|書き換|書き直|明確化|訂正|差し替|変更|削除|追加)(?:し|いた|済)")
+_PART_JA = re.compile(r"本文|原稿|節|章|記述|説明|表現|文章|段落|定義|脚注|参考文献|謝辞|キャプション|凡例|付録|用語|タイトル")
+_INTERP_EN = re.compile(
+    r"\b(?:suggest\w*|indicat\w*|may|might|could|would|likely|plausibl\w+|possibl\w+|probabl\w+|"
+    r"consistent with|one (?:explanation|interpretation|reading)|interpret\w*|"
+    r"we (?:believe|think|argue|read|understand|expect|speculate)|can be (?:explained|understood|seen|read)|"
+    r"appears? to|seems? to|reflects?)\b", re.I)
+_INTERP_JA = re.compile(r"示唆|考えられる|解釈|可能性|思われる|考える|読める|ではないか|かもしれない|だろう|推測|説明できる|捉え")
+
+
+def classify_sentence(sentence):
+    """"work", "edit", "interpretation" or None for one sentence, from its wording alone."""
+    text = unicodedata.normalize("NFKC", _STRUCTURE.sub(" ", sentence))
+    if _WORK_EN.search(text) or _WORK_JA.search(text) or re.search(r"\d", text):
+        return "work"
+    if (_EDIT_EN.search(text) and _PART_EN.search(text)) or (_EDIT_JA.search(text) and _PART_JA.search(text)):
+        return "edit"
+    if _INTERP_EN.search(text) or _INTERP_JA.search(text):
+        return "interpretation"
+    return None
+
+
+def requires_run(sentences, is_claim):
+    """True when a paragraph needs evidence of executed work whatever stage a decision names.
+
+    sentences: the paragraph's sentences. is_claim(sentence): whether the sentence reports
+    something as done or observed (the rules' own test). A claim sentence that is not clearly an
+    edit or an interpretation counts as work."""
+    for sentence in sentences:
+        kind = classify_sentence(sentence)
+        if kind == "work":
+            return True
+        if kind is None and is_claim(sentence):
+            return True
+    return False
+
+
 PROBLEM_TEXT = {
+    "completion_stage_mismatch": "文は作業の実施や結果を述べていますが、段階が interpretation/edit になっています。段階の自己申告では記録の要件は外れません（登録済みの実行記録を指定する）",
     "completion_run_unregistered": "run_id が登録済みの実行記録にありません（先に execution_record.py register で登録する）",
     "completion_run_changed": "登録した入力・出力ファイルが変更または削除されています（元に戻すか、別の実行IDで登録し直す）",
     "completion_record_stale": "record_sha256 欄が現在の記録と一致しません（prepare が示す値を確認して書き直す）",
@@ -284,12 +352,13 @@ def fields_state(fields):
     return None
 
 
-def decision_problem(fields, assessed):
+def decision_problem(fields, assessed, needs_run=False):
     """Reason code if a completion decision's run fields do not match a registered run, else None.
 
-    Execution and result stages need a registered run. Other stages (interpretation, edit) do not
-    describe an execution; they pass here when they name no registered run, and are matched when
-    they do."""
+    A registered run is needed when the stage is execution or result, or when the sentence itself
+    reports work (`needs_run`, read from the text): the stage label never lifts the requirement.
+    A sentence that is clearly an edit or an interpretation passes without a registered run, and
+    is matched against the record when it names one."""
     fields = fields if isinstance(fields, dict) else {}
     stage = str(fields.get("stage", "")).strip()
     route = fields_state(fields)
@@ -298,7 +367,9 @@ def decision_problem(fields, assessed):
     run_id = fields["run_id"].strip()
     record = (assessed or {}).get(run_id)
     if record is None:
-        return "completion_run_unregistered" if stage in EXECUTION_STAGES else None
+        if stage in EXECUTION_STAGES:
+            return "completion_run_unregistered"
+        return "completion_stage_mismatch" if needs_run else None
     if record["status"] != "registered":
         return "completion_run_changed"
     given = str(fields.get("record_sha256", "")).strip()

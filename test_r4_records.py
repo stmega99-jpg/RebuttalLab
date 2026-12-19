@@ -18,13 +18,20 @@ from test_v22_p1a import Case
 
 HERE = Path(__file__).resolve().parent
 CLAIM = "Additional ablations confirm the effect."
+EDIT = "We have revised the limitations section."
+CLAIM_JA = "追加実験を実施し、効果を確認した。"
 GOOD = dict(stage="result", run_id="run-1", inputs="in.csv", outputs="out.csv", version="code v1.2")
 
 
 class Records(Case):
+    SENTENCE = CLAIM
+
     def setUp(self):
         super().setUp()
-        self.put("response.md", f"## R1.Q1\n{CLAIM}\n\n## AC.1\nExample answer.\n")
+        self.say(self.SENTENCE)
+
+    def say(self, text):
+        self.put("response.md", f"## R1.Q1\n{text}\n\n## AC.1\nExample answer.\n")
 
     def hold(self):
         report = self.check()
@@ -88,11 +95,111 @@ class Records(Case):
         self.assertEqual(report["axes"]["completion"]["status"], "review_required")
         self.assertNotEqual(report["verdict"], "submission_ready")
 
-    def test_interpretation_stage_needs_no_run(self):
-        """Normal case: a sentence that interprets, not executes, is not forced to name a run."""
+    def test_a_stage_label_does_not_lift_the_requirement(self):
+        """Counterexample (independent audit): the same sentence and an unregistered run, with the
+        stage changed to interpretation or edit, used to reach submission_ready."""
+        for text in (CLAIM, CLAIM_JA, "We reran the analysis and the result held."):
+            for stage in ("interpretation", "edit"):
+                with self.subTest(text=text[:20], stage=stage):
+                    self.say(text)
+                    self.decide(register=False, stage=stage, run_id="run-9", inputs="notes.txt",
+                                outputs="notes-2.txt", version="draft 2")
+                    report = self.check()
+                    self.assertIn("R1.Q1:completion_stage_mismatch", report["review_required"])
+                    self.assertEqual(report["axes"]["completion"]["status"], "review_required")
+                    self.assertNotEqual(report["verdict"], "submission_ready")
+
+    def exported(self):
+        """(verdict, was response.md written) for a strict submission export on a copy of the case."""
+        import confirmation_gates
+        report, result, written = confirmation_gates.outcome(self.run)
+        return report["verdict"], written
+
+    def test_no_submission_file_for_a_work_claim_under_a_soft_label(self):
+        """The audit's reproduction, end to end: no response.md is written, for either label."""
+        self.gate([("AC.1", "Example answer.")])
+        for stage in ("interpretation", "edit"):
+            with self.subTest(stage=stage):
+                self.decide(register=False, stage=stage, run_id="run-9", inputs="notes.txt",
+                            outputs="notes-2.txt", version="draft 2")
+                verdict, written = self.exported()
+                self.assertNotEqual(verdict, "submission_ready")
+                self.assertFalse(written)
+
+    def test_the_same_sentence_with_a_registered_run_is_exported(self):
+        """Normal case for the pair above."""
+        self.gate([("AC.1", "Example answer.")])
+        fields = testkit_r4.with_record(self.run, "supported", dict(GOOD))
+        self.decide(register=False, stage="interpretation", run_id=fields["run_id"],
+                    record_sha256=fields["record_sha256"])
+        verdict, written = self.exported()
+        self.assertEqual(verdict, "submission_ready")
+        self.assertTrue(written)
+
+    def test_a_stage_label_does_not_lift_it_for_a_written_basis_either(self):
+        for stage in ("interpretation", "edit"):
+            with self.subTest(stage=stage):
+                self.manual("Re-read the dated lab notebook entry", "Second ablation table only", stage=stage)
+                report = self.check()
+                self.assertIn("R1.Q1:completion_manual_basis", report["review_required"])
+                self.assertTrue(report["independence_required"])
+                self.assertNotEqual(report["verdict"], "submission_ready")
+
+    def test_a_registered_run_satisfies_any_stage_label(self):
+        """Normal case: the label does not matter when the record is there."""
+        for stage in ("interpretation", "edit", "execution", "result"):
+            with self.subTest(stage=stage):
+                fields = testkit_r4.with_record(self.run, "supported", dict(GOOD, run_id="run-" + stage))
+                self.decide(register=False, stage=stage, run_id=fields["run_id"],
+                            record_sha256=fields["record_sha256"])
+                self.assertEqual(self.check()["axes"]["completion"]["status"], "pass")
+
+    def test_a_clear_edit_needs_no_run(self):
+        """Normal case: a sentence that only reports an edit is not forced to name a run."""
+        self.say(EDIT)
+        self.decide(register=False, stage="edit", run_id="run-9", inputs="notes.txt",
+                    outputs="notes-2.txt", version="draft 2")
+        report = self.check()
+        self.assertEqual(report["axes"]["completion"]["status"], "pass", report["review_required"])
+        self.assertEqual(report["assurance"]["kind"], "self")
+
+    def test_a_clear_edit_with_a_written_basis_is_not_escalated(self):
+        for text, stage in ((EDIT, "edit"), ("本文の説明を修正した。", "edit")):
+            with self.subTest(text=text):
+                self.say(text)
+                self.manual("Compared the revised paragraph with the previous draft", "Section 5 only", stage=stage)
+                report = self.check()
+                self.assertNotIn("R1.Q1:completion_manual_basis", report["review_required"])
+                self.assertEqual(report["axes"]["completion"]["status"], "pass")
+
+    def test_an_edit_that_also_reports_a_result_needs_a_run(self):
+        """Counterexample: an edit statement carrying a result is read as work."""
+        for text in ("We revised the discussion, and the added ablation confirms the gain.",
+                     "We have revised the limitations section; accuracy rose by 3 points.",
+                     "本文を修正し、追加実験で効果を確認した。"):
+            with self.subTest(text=text):
+                self.say(text)
+                self.decide(register=False, stage="edit", run_id="run-9", inputs="notes.txt",
+                            outputs="notes-2.txt", version="draft 2")
+                self.assertIn("R1.Q1:completion_stage_mismatch", self.check()["review_required"])
+
+    def test_an_unclear_sentence_waits_for_a_run(self):
+        """A completion-like sentence that no rule can place as an edit or an interpretation."""
+        self.say("The requested robustness check is complete.")
         self.decide(register=False, stage="interpretation", run_id="run-9", inputs="notes.txt",
                     outputs="notes-2.txt", version="draft 2")
-        self.assertEqual(self.check()["axes"]["completion"]["status"], "pass")
+        self.assertIn("R1.Q1:completion_stage_mismatch", self.check()["review_required"])
+
+    def test_wording_classes(self):
+        for text, expected in ((CLAIM, "work"), (CLAIM_JA, "work"), (EDIT, "edit"), ("本文の説明を修正した。", "edit"),
+                               ("These findings suggest that the effect may depend on sample size.", "interpretation"),
+                               ("この差は注釈者の違いによる可能性がある。", "interpretation"),
+                               ("We revised Section 3 of the manuscript.", "edit"),   # a section number is not a figure
+                               ("We revised the text and accuracy rose to 74.8%.", "work"),
+                               ("We found a typo and corrected the wording.", "work"),  # uncertain: waits for a run
+                               ("Thank you.", None)):
+            with self.subTest(text=text):
+                self.assertEqual(er.classify_sentence(text), expected)
 
     def test_input_output_and_version_must_match_the_record(self):
         self.decide()
@@ -188,14 +295,6 @@ class Records(Case):
         self.assertTrue(report["independence_required"])
         self.assertNotEqual(report["verdict"], "submission_ready")
         self.assertTrue(any("代替根拠" in line for line in report["assurance"]["covered"]))
-
-    def test_manual_basis_for_a_non_execution_stage_is_not_escalated(self):
-        """Normal case: an edit or interpretation claim is not an execution claim."""
-        self.manual("Compared the revised paragraph with the previous draft",
-                    "Section 4 only", stage="interpretation")
-        report = self.check()
-        self.assertNotIn("R1.Q1:completion_manual_basis", report["review_required"])
-        self.assertEqual(report["axes"]["completion"]["status"], "pass")
 
     # --- assurance statement --------------------------------------------------------------
 

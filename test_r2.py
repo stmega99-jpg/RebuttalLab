@@ -349,6 +349,9 @@ class SignedRoute(Exported):
         record = json.loads((folder/att.RECORD22).read_text(encoding="utf-8"))
         for item in record["issues"].values():
             item.update(approved=True, reason="Each answer matches its comment")
+        # r4: the record also lists execution and result claims; the reviewer checks each one.
+        for item in record["completions"].values():
+            item.update(checked=True, reason="Sentence compared with the run record shown")
         (folder/att.RECORD22).write_bytes(att._json(record))
         att.sign22(folder, self.keys.private, self.keys.password)
         for name in (att.RECORD22, att.SIG22):
@@ -361,7 +364,7 @@ class SignedRoute(Exported):
         report = self.report(self.keys)
         record = dict(format=att.FORMAT22, **att.binding(report))
         record["issues"] = {k: {"approved": True, "reason": "Approved"} for k in ("R1.Q1", "AC.1")}
-        record["sources"], record["claims"] = {}, {}
+        record["sources"], record["claims"], record["completions"] = {}, {}, {}
         data = att._json(record)
         key = ser.load_pem_private_key(self.keys.private.read_bytes(), password=self.keys.password)
         (self.run/att.RECORD22).write_bytes(data)

@@ -286,7 +286,7 @@ def completion_items(mapping):
     found = {}
     for issue, rows in (mapping.get("completions") or {}).items():
         for row in rows:
-            if (row.get("state") == "cleared" and row.get("stage") in EXECUTION_STAGES
+            if (row.get("state") == "cleared" and row.get("needs_run")
                     and row.get("completion_id") and row.get("reply_span")):
                 found[row["completion_id"]] = dict(row, issue=issue)
     return found
@@ -305,6 +305,7 @@ def completion_view(run, draft, mapping):
         fields = (decisions.get(cid) or {}).get("fields") or {}
         item = {"completion_id": cid, "issue": row["issue"], "reply_span": row["reply_span"],
                 "sentence": _sentence(draft, *row["reply_span"]), "stage": row["stage"],
+                "reads_as_work": True,
                 "basis": row["evidence"]}
         if row["evidence"] == "registered":
             record = registry[row["record_id"]]

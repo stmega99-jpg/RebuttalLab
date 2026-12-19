@@ -1286,22 +1286,29 @@ def claim_checks(key, comment, answer, entry, rows, sources, local, audit, hosts
                                  start=offset, end=offset + len(paragraph))
             fields = item.get("fields") or {}
             kind = None
+            # r4 (fix 2): what the sentence claims is read from its wording. The stage a person
+            # writes cannot lift the need for a run; an unclear sentence counts as work.
+            needs_run = execution_record.requires_run(
+                claims.sentences(REF.sub(" ", paragraph)),
+                lambda sentence: _completion_rule(sentence) or claims.screen(sentence) == "completion")
             if state == "cleared":
                 # r4: a cleared decision must still match a registered run (execution and result
                 # stages) and the run's files must be unchanged. Otherwise it no longer applies.
-                problem = execution_record.decision_problem(fields, records)
+                problem = execution_record.decision_problem(fields, records, needs_run)
                 if problem:
                     state = decide.last["state"] = "invalid"
                     decide.last["problem"] = problem
                     add(problem)
                 else:
                     kind = execution_record.evidence_kind(fields, records)
-                    if kind in ("manual", "declared") and fields.get("stage") in execution_record.EXECUTION_STAGES:
+                    if kind in ("manual", "declared") and (
+                            needs_run or fields.get("stage") in execution_record.EXECUTION_STAGES):
                         add("completion_manual_basis")
             table["completions"].append(dict(
                 paragraph=offset, state=state, basis=basis,
                 stage=fields.get("stage", "") if state == "cleared" else "",
                 start=offset, end=offset + len(paragraph), completion_id=decide.last["id"],
+                needs_run=bool(needs_run or fields.get("stage") in execution_record.EXECUTION_STAGES),
                 evidence=kind or "none",
                 record_id=str(fields.get("run_id", "")).strip() if kind == "registered" else "",
                 record_sha256=(records or {}).get(str(fields.get("run_id", "")).strip(), {}).get(
@@ -1648,7 +1655,7 @@ def check(run, mandatory=False, *, ignore_record=False, reviewer_key=None, stric
     tally = {"registered": 0, "manual": 0}
     for rows in mapping["completions"].values():
         for row in rows:
-            if row.get("state") == "cleared" and row.get("stage") in execution_record.EXECUTION_STAGES:
+            if row.get("state") == "cleared" and row.get("needs_run"):
                 tally["registered" if row.get("evidence") == "registered" else "manual"] += 1
     report = {"verdict": result, "axes": axes, "display": verdict.display(result, axes, kind, attested),
               "assurance": verdict.assurance(kind, tally, attested),

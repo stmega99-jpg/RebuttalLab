@@ -21,7 +21,7 @@ import execution_record as er
 import ledger
 import review
 import testkit_r4
-from test_r4_records import CLAIM, GOOD
+from test_r4_records import CLAIM, EDIT, GOOD
 from test_v22_p1a import Case
 
 SECRETS = {}
@@ -97,8 +97,8 @@ class IndependentBase(Case):
 
     # --- helpers ------------------------------------------------------------------------
 
-    def claim_case(self, registered=True, stage="result", manual=None):
-        self.put("response.md", f"## R1.Q1\n{CLAIM}\n\n## AC.1\nExample answer.\n")
+    def claim_case(self, registered=True, stage="result", manual=None, text=CLAIM):
+        self.put("response.md", f"## R1.Q1\n{text}\n\n## AC.1\nExample answer.\n")
         report = self.check()
         [item] = [c for c in report["claim_holds"] if c["kind"] == "completion"]
         review.prepare(self.run)
@@ -157,11 +157,41 @@ class Independent(IndependentBase):
         self.assertEqual(record["scope"], att.SCOPE22)
         self.assertIn("that the work took place is not verified", record["scope"])
 
-    def test_interpretation_claims_are_not_listed(self):
-        """Normal case: only execution and result claims are added to the reviewer's work."""
-        self.claim_case(registered=False, stage="interpretation")
+    def test_a_clear_edit_is_not_listed(self):
+        """Normal case: only claims that read as work are added to the reviewer's work."""
+        self.claim_case(registered=False, stage="edit", text=EDIT)
         record = att.packet22(self.run, self.packet)
         self.assertEqual(record["completions"], {})
+
+    def test_a_work_claim_labelled_as_interpretation_is_still_listed(self):
+        """Counterexample: a written basis under an interpretation label is shown to the reviewer."""
+        self.claim_case(manual=("Re-read the dated lab notebook entry", "Second ablation table only"),
+                        stage="interpretation")
+        att.packet22(self.run, self.packet)
+        [view] = json.loads((self.packet/"completions.json").read_text(encoding="utf-8"))
+        self.assertEqual((view["stage"], view["basis"], view["reads_as_work"]), ("interpretation", "manual", True))
+
+    def test_a_signature_cannot_launder_an_unregistered_run_under_a_soft_label(self):
+        """Counterexample: no packet is made while the decision names a run that is not registered."""
+        self.put("response.md", f"## R1.Q1\n{CLAIM}\n\n## AC.1\nExample answer.\n")
+        report = self.check()
+        [item] = [c for c in report["claim_holds"] if c["kind"] == "completion"]
+        review.prepare(self.run)
+        data = json.loads(review.read(self.run/ledger.FILE))
+        data["items"][item["id"]].update(decision="supported", reason="Checked by hand")
+        data["items"][item["id"]].setdefault("fields", {}).update(
+            stage="interpretation", run_id="run-9", inputs="notes.txt", outputs="notes-2.txt", version="draft 2")
+        self.put(ledger.FILE, data)
+        with self.assertRaisesRegex(ValueError, "case_not_ready"):
+            att.packet22(self.run, self.packet)
+        self.assertNotEqual(self.report()["verdict"], "submission_ready")
+
+    def test_a_written_basis_under_a_soft_label_needs_and_gets_the_signature(self):
+        self.claim_case(manual=("Re-read the dated lab notebook entry", "Second ablation table only"),
+                        stage="edit")
+        self.assertNotEqual(self.report()["verdict"], "submission_ready")
+        self.sign()
+        self.assertEqual(self.report()["verdict"], "submission_ready")
 
     def test_manual_basis_is_shown_in_full(self):
         self.claim_case(manual=("Re-read the dated lab notebook entry", "Second ablation table only"))
