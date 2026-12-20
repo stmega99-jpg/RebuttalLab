@@ -945,6 +945,10 @@ PRE_METRIC = frozenset(
     "data overall final average mean reported measured observed report reports measure measures obtained obtains "
     "obtain achieved achieves achieve attained reach reached reaches only and or of on in at was is were are we they "
     "example".split())
+LEAD_OK = PRE_METRIC | frozenset(
+    "model models method methods system systems approach classifier network baseline baselines proposed ours it results result "
+    "performance score scores evaluation evaluated experiment experiments paper study reaches reached obtains obtained "
+    "gets got yields gives gave shows showed show reports reported achieving obtaining gaining table figure our their".split())
 # Words that make a bare number a quantity of something else (time, size, rate), by exact word.
 OTHER_UNIT = re.compile(r"\s*(?:ms|milliseconds?|s|secs?|seconds?|mins?|minutes?|h|hours?|us|\u00b5s|\u03bcs|ns|"
                         r"kb|mb|gb|tb|bytes?|percent|points?|pp|x|fps)\b")
@@ -998,12 +1002,22 @@ def _group_ok(content, wanted=None):
     value 74.8 again); letters that are not plain English cannot be read and are not accepted."""
     if any(c.isalpha() and not c.isascii() for c in content):
         return False
-    if any(c in "\u2260\u2248~\u2264\u2265" for c in content) or "!=" in content:
-        return False                      # a not-equal, approximate or bound sign says something about a value (B-54)
-    if re.search(r"[<>]", re.sub(r"\b(?:p|n|df|r)\s*[<>]=?\s*[-+]?\d[\d.]*", " ", content.lower())):
-        return False                      # only a statistic may be compared with a sign ("p < 0.05")
+    # Comparison signs: "<=" and "\u2264", ">=" and "\u2265" are one sign each (B-61). Only a named statistic
+    # may be compared with a number ("p < 0.05", "p \u2264 0.05"); a not-equal or approximate sign, or a
+    # comparison of anything else, says something about a value and is left to a person (B-54).
+    signs = content.replace("\u2264", "<=").replace("\u2265", ">=")
+    if any(c in "\u2260\u2248~" for c in signs) or "!=" in signs:
+        return False
+    if re.search(r"[<>]", re.sub(r"\b(?:p|n|df|r)\s*[<>]=?\s*[-+]?\d[\d.]*", " ", signs.lower())):
+        return False
     text = content.lower()
     if not all(w in GROUP_OK for w in re.findall(r"[a-z][a-z'-]*", text.replace(".", " "))):
+        return False
+    # A range of values in the remark is a statistic only when it is introduced as one ("95% CI 70 to 80",
+    # "IQR 70-80", "SD 1.2"); a bare range ("74.8% to 81.2%", "74.8%-81.2%") may be the value's own range
+    # and is left to a person (B-59).
+    has_range = re.search(r"\d[\d.,]*\s*%?\s*(?:to|through|-|\u2013|\u2014)\s*[-+\u2212]?\d", text)
+    if has_range and not re.search(r"\b(?:ci|confidence interval|iqr|range of the ci)\b", text):
         return False
     for m in re.finditer(r"\bnot\b", text):
         rest = text[m.end():]
@@ -1028,9 +1042,36 @@ def _denies(span, own_number=True):
 
 
 # A word that takes a value back in the sentence that follows it ("This value was later corrected ...").
-CORRECTION = re.compile(r"\b(?:correct(?:ed|ion|ions)?|revis(?:ed|ion|ions)|updat(?:ed|e|es)|amend(?:ed|ment)?|fix(?:ed|es)?|"
-                        r"supersed(?:ed|es)|replac(?:ed|es|ement)|retract(?:ed|ion)?|erratum|errata|erroneous|mistak(?:e|en)|"
-                        r"wrong|incorrect|invalid|recomput(?:ed|ation)|re-?evaluat(?:ed|ion)|rerun|re-run)\b")
+# Only forms that say a value was changed, withdrawn or wrong. The adjective "correct" ("correct
+# predictions"), "incorrect" or "wrong" as a label of predictions, and "updates" of a model are not
+# corrections of a value (B-60); a sentence that refers back to the value is read by _comment_ok.
+CORRECTION = re.compile(r"\b(?:corrected|correction|corrections|corrigendum|corrigenda|erratum|errata|revised|revision|"
+                        r"revisions|amended|amendment|superseded|replaced|retracted|retraction|erroneous|erroneously|"
+                        r"mistake|mistaken|typo|typos|typographical|should read|recomputed|recomputation|re-?evaluated|"
+                        r"re-?run|updated (?:value|result|results|figure|figures|number|numbers|accuracy|to)|"
+                        r"fix(?:ed|es|ing)? (?:a |the )?(?:bug|leak|error|mistake))\b")
+# A sentence that begins by pointing at the value ("This result ...", "The value ...") is a comment on it.
+REFERRING = re.compile(r"\s*(?:this|that|these|those|it|such|the (?:above|value|values|result|results|figure|figures|number|"
+                       r"numbers|score|scores|accuracy|measurement|measurements))\b")
+COMMENT_OK = frozenset("this that these those it such the above value values result results figure figures number numbers "
+                       "score scores accuracy measurement measurements was is were are also correct right valid confirmed "
+                       "reproducible reproduced consistent stable robust reliable significant statistically measured "
+                       "observed obtained reported and again verified a an real true accurate".split())
+
+
+def _following_ok(following):
+    """True when the sentence after the value's sentence does not take the value back, or comment on it
+    beyond a plain confirmation (B-54, B-59, B-60). A correction word, or a sentence that points at the
+    value ("This was a target", "The value was not 74.8%", "The value is an error") with anything but
+    plain confirming words or any number, is left to a person; a sentence about something else is not
+    read further."""
+    stop = SENTENCE_END.search(following)
+    nxt = (following[:stop.end()] if stop else following).lower()
+    if CORRECTION.search(nxt):
+        return False
+    if REFERRING.match(nxt):
+        return not number_tokens(nxt) and all(w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", nxt))
+    return True
 
 
 def _competes(visible, row, wanted):
@@ -1039,7 +1080,7 @@ def _competes(visible, row, wanted):
     where the metric word is followed, through plain connecting words only, by a number is read; the
     conclusion does not depend on which of the values is the one being confirmed (B-54)."""
     for m in _word(METRICS[row["metric"]][0].lower()).finditer(visible):
-        rest = visible[m.end():m.end() + 80]
+        rest = visible[m.end():]
         numbers = number_tokens(rest)
         if not numbers:
             continue
@@ -1156,7 +1197,7 @@ def confirming_tokens(text, row):
     for value, percent, start, end in number_tokens(text):
         if value != wanted or percent != (row["unit"] == "%"):
             continue
-        after = text[end:end + 24].lower()
+        after = text[end:end + 200].lower()
         if row["unit"] == "ms":
             unit = MS_UNIT.match(after)
             if not unit:
@@ -1172,37 +1213,36 @@ def confirming_tokens(text, row):
             continue                                # the structure is read in English only; others go to a person
         if "?" in text[sentence_start:sentence_end]:
             continue                                # a question states no result (B-54)
-        following = text[sentence_end:]
-        stop = SENTENCE_END.search(following)
-        if CORRECTION.search((following[:stop.end()] if stop else following).lower()):
-            continue                                # the next sentence takes a value back: whose is not known (B-54)
+        if not _following_ok(text[sentence_end:]):
+            continue                                # the next sentence takes a value back or qualifies it (B-54, B-59)
         # Where the unit ends (for "ms" the number token stops before the unit).
-        number_end = end + (MS_UNIT.match(text[end:end + 24].lower()).end() if row["unit"] == "ms" else 0)
+        number_end = end + (MS_UNIT.match(text[end:end + 200].lower()).end() if row["unit"] == "ms" else 0)
         visible, groups = _visible(text[sentence_start:sentence_end], start - sentence_start, number_end - sentence_start)
         visible = visible.lower()
         if _competes(visible, row, wanted):
             continue
         at, to = start - sentence_start, number_end - sentence_start
         prefix = visible[:at]
-        before = prefix[-40:]
-        positions = list(_word(metric_words[row["metric"]]).finditer(before))
+        positions = list(_word(metric_words[row["metric"]]).finditer(prefix))      # the nearest one, at any distance
         if not positions:
             continue
-        metric_at = len(prefix) - len(before) + positions[-1].start()
-        between = prefix[len(prefix) - len(before) + positions[-1].end():]
+        metric_at = positions[-1].start()
+        between = prefix[positions[-1].end():]
         words = re.findall(r"[a-z][a-z'-]*", between)
         others = [w for k, w in metric_words.items() if k != row["metric"] and _word(w).search(between)]
         residue = re.sub(r"[a-z][a-z'-]*", " ", between)
         if (others or number_tokens(between) or BOUND.search(between) or any(w not in CONNECTORS for w in words)
                 or re.search(r"[^\s=:,]", residue)):
             continue
-        boundaries = [m.end() for m in CLAUSE_END.finditer(prefix[:metric_at])]
+        # (the metric word is part of the text searched, so an "and" that introduces it is a boundary)
+        boundaries = [m.end() for m in CLAUSE_END.finditer(prefix[:positions[-1].end()]) if m.end() <= metric_at]
         clause_start = boundaries[-1] if boundaries else 0
-        lead = prefix[clause_start:metric_at].split()
-        if lead:
-            word = re.sub(r"[^a-z0-9'-]", "", lead[-1])
-            if word and not (word in PRE_METRIC or re.search(r"\d", word)):
-                continue
+        # Everything before the metric word in its clause must be a plain way of introducing a reported
+        # value (articles, split words, "we report", ...); "it is incorrect that", "we assumed that",
+        # "the hypothesis was that", "the target" are not (B-59).
+        lead = [re.sub(r"[^a-z0-9'-]", "", w) for w in prefix[clause_start:metric_at].split()]
+        if any(w and not (w in LEAD_OK or re.search(r"\d", w)) for w in lead):
+            continue
         tail = visible[to:]
         cut = CLAUSE_END.search(tail)
         own_tail = tail[:cut.start()] if cut else tail
@@ -1249,21 +1289,67 @@ PROCEDURAL = frozenset("after before when once since following during by using h
 SPLIT_TOKENS = frozenset(("train", "training", "dev", "development", "validation", "val", "test", "held-out"))
 
 
-def direct_split(text, start, row):
-    """The evaluation split a value is directly attached to: the split word right before the metric word
-    that stands before the number ("validation accuracy was 74.8%", "test accuracy was 74.8%"), as a
-    set of one, or the empty set when the metric word has no such word (B-53). A split named elsewhere in
-    the sentence ("After tuning on the test set, ...") describes another clause and is not this value's
-    condition when the value has its own."""
-    ends = [m.end() for m in re.finditer(r"[.!?](?=\s)", text)]
-    prefix = text[max([0] + [e for e in ends if e <= start]):start].lower()
-    before = prefix[-40:]
-    found = list(_word(METRICS[row["metric"]][0].lower()).finditer(before))
+SPLIT_PHRASE = re.compile(r"\b(?:on|in|for|over)\s+(?:the\s+)?(train|training|dev|development|validation|val|test|held-out)\b"
+                          r"(?:\s+(?:split|set|data))?")
+
+
+def _clause_of(text, start, row):
+    """(sentence, clause start, metric position, number position, clause end) for the value at `start`,
+    in the sentence with parentheses that do not hold the number blanked, lower case; or None. The metric
+    word is the nearest one before the number at any distance (spaces and notes do not move it, B-58)."""
+    ends = [m.end() for m in SENTENCE_END.finditer(text)]
+    sentence_start = max([0] + [e for e in ends if e <= start])
+    sentence_end = min([e for e in ends if e > start] + [len(text)])
+    at = start - sentence_start
+    visible, _ = _visible(text[sentence_start:sentence_end], at, at + 1)
+    visible = visible.lower()
+    found = list(_word(METRICS[row["metric"]][0].lower()).finditer(visible[:at]))
     if not found:
+        return None
+    metric = found[-1]
+    bounds = [m.end() for m in CLAUSE_END.finditer(visible[:metric.end()]) if m.end() <= metric.start()]
+    clause_start = bounds[-1] if bounds else 0
+    cut = CLAUSE_END.search(visible, at)
+    return visible, clause_start, metric, at, cut.start() if cut else len(visible)
+
+
+def direct_split(text, start, row):
+    """The evaluation splits a value is attached to (B-53, B-58): split words among the words that modify
+    the metric in its clause ("validation top-1 accuracy"), and a split phrase between the metric and
+    the number or after the number in the same clause ("accuracy on validation was", "accuracy was 74.8%
+    on validation"). Empty when the value has none of its own. Spaces, notes in parentheses and the
+    distance between the words do not change it."""
+    found = _clause_of(unicodedata.normalize("NFKC", text), start, row)
+    if found is None:
         return set()
-    lead = before[:found[-1].start()].split()
-    word = re.sub(r"[^a-z0-9'-]", "", lead[-1]) if lead else ""
-    return {split_alias(word)} if word in SPLIT_TOKENS else set()
+    visible, clause_start, metric, at, clause_end = found
+    lead = [re.sub(r"[^a-z0-9'-]", "", w) for w in visible[clause_start:metric.start()].split()]
+    names = {split_alias(w) for w in lead if w in SPLIT_TOKENS}
+    for span in (visible[metric.end():at], visible[at:clause_end]):
+        names |= {split_alias(m.group(1)) for m in SPLIT_PHRASE.finditer(span)}
+    names |= split_names(visible[clause_start:clause_end])
+    return names
+
+
+def stated_splits(text, start, row):
+    """(splits named in the value's sentence outside procedural clauses, whether any split is named only in
+    a procedural clause such as "After tuning on the test set,"). A split that only a procedural clause
+    names describes how the work was done, not the value's condition (B-58)."""
+    found = _clause_of(unicodedata.normalize("NFKC", text), start, row)
+    sentence = found[0] if found else ""
+    pieces = re.split("(" + CLAUSE_END.pattern + ")", sentence)
+    stated, procedural, boundary = set(), set(), ""
+    for i, piece in enumerate(pieces):
+        if i % 2 == 1:
+            boundary = piece
+            continue
+        names = split_names(piece) | {split_alias(m.group(1)) for m in SPLIT_PHRASE.finditer(piece)}
+        lead = (piece.split() or [""])[0]
+        if lead in PROCEDURAL or boundary in ("while", "although", "though", "whereas"):
+            procedural |= names
+        else:
+            stated |= names
+    return stated, bool(procedural - stated)
 
 
 def quote_verdict(quote, texts, row):
@@ -1305,22 +1391,16 @@ def quote_verdict(quote, texts, row):
                     verdicts.append("unlocated")
                     continue
                 direct = direct_split(text, s, row)
-                if direct:                      # the value's own split decides (B-53)
-                    if direct != {want}:
+                if direct:                      # the value's own split decides (B-53, B-58)
+                    if want not in direct:
                         verdicts.append("contradictory")
                         continue
-                    # another split named in a clause that is not a procedural aside ("After tuning on the
-                    # train set, ...") competes with the value's own: a person decides
-                    pieces = re.split("(" + CLAUSE_END.pattern + ")", text[own[0]:own[1]])
-                    other, boundary = set(), ""
-                    for i, piece in enumerate(pieces):
-                        if i % 2 == 1:
-                            boundary = piece
-                            continue
-                        lead = (piece.split() or [""])[0].lower()
-                        if lead not in PROCEDURAL and boundary not in ("while", "although", "though", "whereas"):
-                            other |= split_names(piece)
-                    verdicts.append("ambiguous" if other - {want} else "consistent")
+                    stated, _ = stated_splits(text, s, row)
+                    verdicts.append("ambiguous" if (direct | stated) - {want} else "consistent")
+                    continue
+                stated, procedural_only = stated_splits(text, s, row)
+                if procedural_only and not stated:
+                    verdicts.append("ambiguous")    # a split only in a procedural clause is not the value's
                     continue
                 named = split_names(text[own[0]:own[1]])
                 others = set().union(*[split_names(text[x:y]) for x, y in covered if (x, y) != own])
@@ -1382,17 +1462,9 @@ def link_identifier(url):
 
 
 def record_schemes(record):
-    """The identifier schemes the cited source's record states (its own identifier fields and the one
-    its link names)."""
-    import metadata_check
-    found = {key for key in metadata_check.FORMATS if record.get(key)}
-    try:
-        kind, _ = metadata_check._url_id(record["url"])
-    except (ValueError, TypeError, KeyError, AttributeError):
-        kind = None
-    if kind in metadata_check.FORMATS:
-        found.add(kind)
-    return found
+    """The identifier schemes the cited source's record states, read as metadata_check reads them."""
+    found = record_identifiers(record)
+    return set(found or {})
 
 
 def version_relation(kind, a, b):
@@ -1409,16 +1481,22 @@ def version_relation(kind, a, b):
     return "version_mismatch" if ver_a and ver_b and ver_a != ver_b else "match"
 
 
-def record_identifier(record, kind):
-    """The cited source record's identifier of one scheme (its own field, else the one its link names)."""
+def record_identifiers(record):
+    """The cited source record's identifiers, normalised by metadata_check.identifiers, the rule the
+    bibliographic check uses (B-57): "2301.12345v2", "arxiv:2301.12345v2", an arXiv abs or pdf link and
+    the same text with spaces around it are one identifier. None when the record cannot be read that way
+    (then no identifier of the record is used to excuse a difference)."""
     import metadata_check
-    if record.get(kind):
-        return str(record[kind]).casefold().removeprefix(kind + ":")
     try:
-        found, target = metadata_check._url_id(record["url"])
+        return metadata_check.identifiers(record)
     except (ValueError, TypeError, KeyError, AttributeError):
         return None
-    return target.casefold() if found == kind else None
+
+
+def record_identifier(record, kind):
+    """The cited source record's identifier of one scheme, normalised (see record_identifiers)."""
+    found = record_identifiers(record)
+    return None if found is None else found.get(kind)
 
 
 def classify_candidate(row, record):
@@ -1459,11 +1537,8 @@ def classify_candidate(row, record):
                  version_relation("arxiv", value, link_value) if scheme == "arxiv" and link_value else None]
     if "version_mismatch" in relations and "mismatch" not in relations:
         return "version", cid
-    if verdict is not None:
-        if verdict["id"] == "version_mismatch":
-            verdict = dict(verdict, id="match" if relations[0] != "version_mismatch" else "version_mismatch")
-        if verdict["url"] == "version_mismatch":
-            verdict = dict(verdict, url="match" if relations[1] != "version_mismatch" else "version_mismatch")
+    # scholar.compare and this function read the record's identifiers by one rule now (B-50, B-57), so a
+    # version mismatch it reports is kept; it is never turned into a match here.
     if verdict is not None and verdict["id"] == "match":
         if verdict["url"] == "mismatch":
             return "clash", cid
@@ -1516,10 +1591,19 @@ def scholar_outcome(run, line, limit):
 
 
 def _registered_output(run, run_id, output):
+    """The record of a registered run that outputs this file. The file is found by its identity in
+    the case (B-62: "./out.json", and "OUT.JSON" where the file system folds case, are out.json), with
+    the name checked first as a safe case file name (no parent steps, links or files outside the case)."""
     import execution_record
     record = execution_record.assess(run).get(run_id)
-    _require(record is not None and record["status"] == "registered" and output in record["outputs"],
-             "no_registered_run")
+    _require(record is not None and record["status"] == "registered", "no_registered_run")
+    _require(isinstance(output, str) and execution_record.safe_name(output), "no_registered_run")
+    try:
+        execution_record.hash_file(run, output)
+    except execution_record.RecordError:
+        raise Refusal("no_registered_run") from None
+    key = _keyer(run)
+    _require(any(key(n) == key(output) for n in record["outputs"]), "no_registered_run")
     return record
 
 

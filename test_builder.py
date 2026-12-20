@@ -3886,3 +3886,193 @@ class AuditB51to56(AuditBase):
             with self.subTest(text=text):
                 result = self.cited(text, text)
                 self.assertEqual(result["rendered"], [])
+
+
+class AuditB57to62(AuditBase):
+    """Audit round 13. One normalisation of the cited source's identifiers (B-57); the split attached to
+    the value, whatever the spacing, notes or word order (B-58); what introduces a value and what the
+    next sentence says about it (B-59, B-60); one comparison sign in two spellings (B-61); a registered
+    output under another spelling (B-62)."""
+
+    fresh = AuditB8to11.fresh
+    rendered_text = AuditB8to11.rendered_text
+    assert_refused = AuditB8to11.assert_refused
+    paired_case = StatsAudit.paired_case
+    lit = LiteratureAudit.lit
+    stored = AuditB17to22.stored
+    cited = AuditB17to22.cited
+    candidate = AuditB28to31.candidate
+    inference = AuditB32to36.inference
+    ATOM = AuditB42to46.ATOM
+    with_arxiv = AuditB42to46.with_arxiv
+    split_case = AuditB51to56.split_case
+
+    # B-57 --------------------------------------------------------------------------------
+    FORMS = {"A": "{v}", "B": "arxiv:{v}", "C": "https://arxiv.org/abs/{v}", "D": "https://arxiv.org/pdf/{v}.pdf",
+             "E": " {v} "}
+    VERSIONS = ("", "v1", "v2")
+
+    def test_b57_every_spelling_of_the_sources_arxiv_identifier_gives_one_classification(self):
+        """5 spellings x source version x candidate id version x candidate link version = 135 cases."""
+        wrong = []
+        for (form, spelling), rv, iv, uv in itertools.product(self.FORMS.items(), *[self.VERSIONS] * 3):
+            record = dict(title="Example study", url="https://doi.org/10.0000/example", doi="10.0000/example",
+                          arxiv=spelling.format(v="2301.12345" + rv))
+            row = dict(id="arxiv:2301.12345" + iv, title="Example study", url="https://arxiv.org/abs/2301.12345" + uv)
+            expected = "version" if len({x for x in (rv, iv, uv) if x}) >= 2 else "own"
+            if builder.classify_candidate(row, record)[0] != expected:
+                wrong.append((form, rv, iv, uv))
+        self.assertEqual(wrong, [])
+        self.assertEqual(len(self.FORMS) * 27, 135)
+
+    def respelled(self, spelling):
+        def extra(case, spec):
+            self.with_arxiv("2301.12345v2")(case, spec)
+            record = json.loads((case.run/"S1.source.json").read_text())
+            record["arxiv"] = spelling
+            case.ev["sources"]["S1"]["record_sha256"] = case.put("S1.source.json", record)
+            case.save()
+        return extra
+
+    def test_b57_the_version_difference_survives_through_the_pipeline(self):
+        row = dict(id="arxiv:2301.12345v1", title="Example study", url="https://arxiv.org/abs/2301.12345v1")
+        for form in ("C", "D", "E"):
+            for status in (None, "not_relevant", "contradicts"):
+                with self.subTest(form=form, status=status):
+                    reviews = None if status is None else [{"id": row["id"], "status": status,
+                                                            "reason": "Judged from the original text of the paper"}]
+                    spelling = self.FORMS[form].format(v="2301.12345v2")
+                    result = self.candidate(row, extra=self.respelled(spelling), reviews=reviews)
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                    text = self.stored()["text"]
+                    self.assertIn("different versions of one paper", text)
+                    self.assertNotIn("the cited source itself", text)
+                    self.assertIn("R1.Q1:generated_challenge_version_conflict", self.report()["review_required"])
+                    self.assertFalse(self.exported()[1])
+
+    # B-58 --------------------------------------------------------------------------------
+    def test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order(self):
+        texts = ["After tuning on the test set, validation accuracy" + " " * n + "was 74.8%." for n in (1, 17, 18, 25, 29)]
+        texts += ["After tuning on the test set, validation top-1 accuracy was 74.8%.",
+                  "After tuning on the test set, validation accuracy (95% CI 70 to 80) was 74.8%.",
+                  "After tuning on the test set, accuracy on validation was 74.8%.",
+                  "After tuning on the test set, accuracy was 74.8% on validation."]
+        for text in texts:
+            short = re.search(r"accuracy.*?74\.8%", text).group(0)
+            self.assertIn(short, text)
+            for quote in (text, short):
+                with self.subTest(text=text, quote=quote):
+                    result = self.split_case(text, quote, split="test")
+                    self.assertEqual(result["rendered"], [])
+                    self.assertEqual(result["refusals"][0]["reason"], "source_condition_mismatch")
+                    self.assertFalse(self.exported()[1])
+                    result = self.split_case(text, quote, split="validation")       # the value's own split
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+
+    def test_b58_a_split_only_in_a_procedural_clause_is_not_the_values(self):
+        text = "After tuning on the test set, accuracy was 74.8%."
+        for quote in (text, "accuracy was 74.8%"):
+            with self.subTest(quote=quote):
+                result = self.split_case(text, quote, split="test")
+                self.assertEqual(result["rendered"], [])
+                self.assertEqual(result["refusals"][0]["reason"], "source_not_primary_verified")
+
+    def test_b58_controls(self):
+        for text, split in (("On the test split, accuracy was 74.8%.", "test"),
+                            ("After tuning on the validation set, test accuracy was 74.8%.", "test"),
+                            ("After training on the train set, test accuracy was 74.8%.", "test"),
+                            ("On the validation split, accuracy was 74.8%.", "validation"),
+                            ("On the test split, accuracy" + " " * 30 + "was 74.8%.", "test")):
+            for quote in (text, re.search(r"accuracy.*?74\.8%", text).group(0)):
+                with self.subTest(text=text, quote=quote):
+                    result = self.split_case(text, quote, split=split)
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                    number = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["numbers"][0]
+                    self.assertIn("split", number["confirmed"]["machine"])
+
+    # B-59 --------------------------------------------------------------------------------
+    def test_b59_errors_negations_assumptions_corrections_and_ranges_are_not_measurements(self):
+        cases = ("On the test split, it is incorrect that accuracy was 74.8%.",
+                 "On the test split, we incorrectly reported that accuracy was 74.8%.",
+                 "On the test split, we assumed that accuracy was 74.8%.",
+                 "On the test split, the hypothesis was that accuracy was 74.8%.",
+                 "On the test split, accuracy was 74.8%. The value is an error and should read 61.0%.",
+                 "On the test split, accuracy was 74.8%. This was a target, not a measurement.",
+                 "On the test split, accuracy was 74.8%. The value was not 74.8%.",
+                 "On the test split, accuracy was 74.8%. This was a typo for 61.0%.",
+                 "On the test split, accuracy was 74.8% (74.8% to 81.2%).",
+                 "On the test split, accuracy was 74.8% (74.8%\u201381.2%).")
+        for text in cases:
+            short = "accuracy was 74.8%"
+            self.assertIn(short, text)
+            for quote in (text, short):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertEqual(result["refusals"][0]["reason"], "source_not_primary_verified")
+                    self.assertFalse(self.exported()[1])
+
+    # B-60 --------------------------------------------------------------------------------
+    def test_b60_an_unrelated_next_sentence_does_not_refuse(self):
+        for following in ("All correct predictions were counted.", "Of 1000 predictions, 748 were correct.",
+                          "This result is correct.", "The model was trained for 50 updates.",
+                          "The classifier predicts the correct label.", "Of 1000 predictions, 748 were right.",
+                          "The model was trained for 50 iterations."):
+            text = "On the test split, accuracy was 74.8%. " + following
+            for quote in (text, "accuracy was 74.8%"):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+
+    def test_b60_explicit_corrections_still_hold(self):
+        row = dict(value="74.8", unit="%", metric="accuracy")
+        for following in ("This value was later corrected to 61.0%.", "The result was revised to 61.0%.",
+                          "An erratum replaced this number.", "The updated value is 61.0%.",
+                          "This was a typo for 61.0%."):
+            with self.subTest(following=following):
+                self.assertFalse(builder.confirming_tokens("On the test split, accuracy was 74.8%. " + following, row))
+
+    # B-61 --------------------------------------------------------------------------------
+    def test_b61_ascii_and_unicode_comparison_signs_are_one_sign(self):
+        for note, accepted in (("p <= 0.05", True), ("p \u2264 0.05", True), ("p >= 0.05", True), ("p \u2265 0.05", True),
+                               ("p < 0.05", True), ("\u2264 74.8%", False), ("<= 74.8%", False), ("\u2260 74.8%", False),
+                               ("\u2248 74.8%", False), ("not statistically significant", True)):
+            text = f"On the test split, accuracy was 74.8% ({note})."
+            with self.subTest(note=note):
+                result = self.cited(text, "accuracy was 74.8%")
+                self.assertEqual(result["rendered"] == ["C1"], accepted, result["refusals"])
+
+    # B-62 --------------------------------------------------------------------------------
+    def test_b62_a_registered_output_under_another_spelling(self):
+        cases = (("E1", "./out.json", {}), ("E1", "OUT.JSON", {"OUT.JSON": "out.json"}),
+                 ("E2", "./stats.json", {}), ("E2", "STATS.JSON", {"STATS.JSON": "stats.json"}),
+                 ("E1", "out.json", {}), ("E2", "stats.json", {}))
+        for which, spelling, aliases in cases:
+            with self.subTest(evidence=which, output=spelling):
+                self.RUN_EVIDENCE = dict(Builder.RUN_EVIDENCE, output=spelling) if which == "E1" else Builder.RUN_EVIDENCE
+                result = self.paired_case(late_aliases=aliases,
+                                          spec_overrides={"output": spelling} if which == "E2" else None)
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                self.assertIn("p = 0.0569", self.rendered_text())
+        self.RUN_EVIDENCE = Builder.RUN_EVIDENCE
+
+    def test_b62_an_unregistered_copy_or_an_unsafe_name_is_refused(self):
+        for output in ("copy.json", "../out.json", "/tmp/out.json"):
+            with self.subTest(output=output):
+                self.RUN_EVIDENCE = dict(Builder.RUN_EVIDENCE, output=output)
+                result = self.paired_case(extra_files={"copy.json": "{}"})
+                if output == "copy.json":       # the same bytes as the registered table, but another file
+                    (self.run/"copy.json").write_bytes((self.run/"out.json").read_bytes())
+                    result = builder.render(self.run, insert=False)
+                self.assertEqual(result["rendered"], [])
+                self.assertEqual(result["refusals"][0]["reason"], "no_registered_run")
+        self.RUN_EVIDENCE = Builder.RUN_EVIDENCE
+
+    def test_b62_files_that_differ_only_in_case_stay_two_files(self):
+        self.RUN_EVIDENCE = dict(Builder.RUN_EVIDENCE, output="OUT.JSON")
+        result = self.paired_case(extra_files={"OUT.JSON": "{}"})
+        if os.path.samefile(self.run/"out.json", self.run/"OUT.JSON"):
+            self.RUN_EVIDENCE = Builder.RUN_EVIDENCE
+            self.skipTest("this file system folds case")
+        self.assertEqual(result["rendered"], [])
+        self.RUN_EVIDENCE = Builder.RUN_EVIDENCE

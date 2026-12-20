@@ -312,6 +312,32 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 
 既存テストの変更: なし。テスト補助 `paired_case` に省略可能な引数を追加。
 
+## 第13回独立再監査（ec95178）への対応 B-57〜B-62
+
+| 所見 | 対応 | 回帰テスト |
+|---|---|---|
+| B-57 Critical arXiv 識別子の表記 | 引用元の識別子は `metadata_check.identifiers`（書誌確認と同じ規則）で読む（`record_identifiers`）。`2301.12345v2`、`arxiv:2301.12345v2`、abs と pdf の URL、前後の空白は1つの識別子。`scholar.compare` が報告する `version_mismatch` を、ビルダーが `match` に書き換える処理は削除した（両者は同じ規則で読むので、補正は不要）。読めない記録の識別子で違いを許すことはしない。表記5通り × 引用元の版3通り × 候補IDの版3通り × 候補URLの版3通り = 135条件を分類関数で検査し（同じ番号で明示的な版が2種類以上なら `version`、それ以外は同一）、代表例（C、D、E と判断なし、not_relevant、contradicts）は生成と確認ゲートまで検査する。 | `test_b57_*` |
+| B-58 Critical 評価分割の帰属 | 固定長の切り出しをやめ、数字の前で最も近い指標語を距離によらず使う。値に付く split（`direct_split`）は、(1) 指標語を修飾する語の中の split 語（`validation top-1 accuracy`）、(2) 指標語と数字の間の split の句（`accuracy on validation was`）、(3) 数字の後の同じ節の split の句（`accuracy was 74.8% on validation`）、(4) その節の split 名。括弧は隠してから読むので、統計注記の挿入でも変わらない。値に付く split が行の split と違えば拒否、同じなら他の節の split と競合しなければ機械確認済み。手続きの節（`After tuning on the test set,`）にしか split がない場合は、値の条件として機械確認せず確認待ち。 | `test_b58_*` |
+| B-59 Critical 誤記、否定、仮定、訂正 | 値を導く部分の全体を調べる: 指標語の前の節の語がすべて、報告を導く平易な語（冠詞、split の語、`we report`、`the model reached` など、`LEAD_OK`）でなければ確認しない（`it is incorrect that`、`we assumed that`、`the hypothesis was that`）。次の文が値を指す（`This`、`The value`、`The result` などで始まる）なら、平易な確認の語だけ（`This result is correct.`）を許し、数字や他の語（`This was a target, not a measurement.`、`The value was not 74.8%.`、`The value is an error and should read 61.0%.`）は確認待ち。括弧の中の値の範囲（`74.8% to 81.2%`、`74.8%–81.2%`）は、`CI` や `IQR` と明示されない限り人の確認。 | `test_b59_*` |
+| B-60 High 訂正語の過剰拒否 | 訂正の語を、値が変えられた、撤回された、誤りだったことを表す形だけにした（corrected、revised、erratum、typo、should read、recomputed、`updated value` など）。形容詞の `correct`、予測ラベルの `incorrect`、学習の `updates` は訂正としない。 | `test_b60_*` |
+| B-61 Medium 不等号の表記 | `≤` を `<=`、`≥` を `>=` として扱い、名前のある統計量（p、n、df、r）にだけ不等号を許す規則を共通にした。値そのものの境界、`≠`、`≈`、`~` は不可のまま。 | `test_b61_*` |
+| B-62 Medium 登録済み出力の別表記 | `_registered_output` は、名前が案件内の安全なファイル名であること（`safe_name`、`hash_file`: 親ディレクトリ、シンボリックリンク、案件外の拒否）を確かめてから、実ファイルの同一性で実行記録の出力と照合する。`./out.json`、大文字小文字を区別しない環境の `OUT.JSON` は同じファイル。区別する環境の別ファイル、未登録の独立コピーは拒否。 | `test_b62_*` |
+
+### 機械が受理する値の主張の構造（B-39、B-45、B-49、B-54、B-58、B-59 のまとめ）
+- 節の頭から指標語までの語は、報告を導く平易な語（`LEAD_OK`）だけ。
+- 指標語から数字まで（距離は問わない）は、接続語、split の句、`= : ,` だけ。
+- 数字の後ろは、単位、平易な後置、split の句、位置（Table 2 など）、統計の注記、`not <別の数字>`、別の指標の文だけ。
+- 括弧の中は、統計か位置の注記だけ（範囲は `CI` などの明示があるときだけ）。不等号は名前のある統計量だけ。
+- 同じ指標の別の値が同じ文にない。疑問文でない。次の文が値を訂正したり、値を指して確認以外のことを言ったりしない。
+- 値に付く split が行の split と一致する。手続きの節だけの split は値の条件としない。
+- それ以外は人の確認（`source_not_primary_verified`）か、明示的に違う条件の拒否（`source_condition_mismatch`）。英語だけ。意味の解析はしない。
+
+### 互換性
+- `classify_candidate` は `scholar.compare` の版の判定を変えない。
+- `_registered_output` は、名前の文字列ではなく実ファイルで照合する（別表記が通るようになった）。
+
+既存テストの変更: なし。
+
 ## 失効と矛盾
 
 - 生成後に段落を1文字でも変えると `generated_text_edited`、根拠（実行記録、出力ファイル、原稿の範囲、出典記録、検索記録）か主張の指定か文型が変わると `generated_evidence_changed`。どちらも確認待ちで、段落は自由記述として検査される。
