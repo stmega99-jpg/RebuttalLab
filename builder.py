@@ -445,7 +445,7 @@ def _table_header(run, name, limit=1 << 20):
         return None
     for delimiter in (",", "\t", ";"):
         columns = next(csv.reader([lines[0]], delimiter=delimiter), [])
-        if "unit_id" in columns and len(columns) >= 3:
+        if "unit_id" in columns and len(columns) >= 2:
             return delimiter, columns
     return None
 
@@ -455,6 +455,36 @@ def holds_both_entities(run, name, subject, object_):
     measured twice). The one reader behind paired_cells and the independent-design check."""
     header = _table_header(run, name)
     return header is not None and {subject, object_} <= set(header[1])
+
+
+def holds_entity(run, name, entity):
+    """True when the file is a per-unit table with a column for this entity."""
+    header = _table_header(run, name)
+    return header is not None and entity in header[1]
+
+
+def read_entity_units(run, name, entity):
+    """{unit_id: outcome} from a per-unit file with one entity column (B-28). The same strictness as
+    read_units: `unit_id` and the entity column appear once, every row has the header's width,
+    identifiers are unique, outcomes are exactly 0, 1, 0.0 or 1.0."""
+    import csv
+    import io
+    header = _table_header(run, name)
+    _require(header is not None, "inference_mismatch")
+    delimiter, columns = header
+    _require(columns.count("unit_id") == 1 and columns.count(entity) == 1, "inference_mismatch")
+    at_id, at_value = columns.index("unit_id"), columns.index(entity)
+    rows = csv.reader(io.StringIO((Path(run)/name).read_bytes().decode("utf-8-sig")), delimiter=delimiter)
+    next(rows)
+    units = {}
+    for row in rows:
+        if not row:
+            continue
+        _require(len(row) == len(columns), "inference_mismatch")
+        _require(row[at_id] and row[at_id] not in units and row[at_value] in OUTCOMES, "inference_mismatch")
+        units[row[at_id]] = OUTCOMES[row[at_value]]
+    _require(units, "inference_mismatch")
+    return units
 
 
 OUTCOMES = {"0": False, "1": True, "0.0": False, "1.0": True}
@@ -637,16 +667,18 @@ def verify_family(run, data, plan, plan_name, stats_id, results_names):
             _require(next(f["sha256"] for f in maker["outputs"] if f["name"] == name) == inputs[name]["sha256"],
                      "inference_mismatch")
         checks, observations, listed_untraced = {}, set(), set(declared)
-        outcome_files, sources = set(), []
+        outcome_files, sources, entity_sources = {}, [], []
         for r in data["comparisons"]:
             t = plan[r["id"]]
             (name_a, row_a), (name_b, row_b) = matched[r["id"]]
             ca, cb = row_a["count"], row_b["count"]
             obs = t["observations"]
+            subject, object_ = t["subject"], t["object"]
             from_tables = [(n, inputs[n]["sha256"], index[stats_id]) for n in sorted({name_a, name_b})]
+            counted_outcomes, notes, compared, entity_rows = set(), [], [], []
             if t["design"] == "paired":
                 _require(isinstance(obs, str) and obs in inputs, "inference_mismatch")
-                units = read_units(run, obs, t["subject"], t["object"])
+                units = read_units(run, obs, subject, object_)
                 cells = [0, 0, 0, 0]
                 for a, b in units.values():
                     cells[0 if a and b else 1 if a else 2 if b else 3] += 1
@@ -655,76 +687,128 @@ def verify_family(run, data, plan, plan_name, stats_id, results_names):
                 _require(r.get("a") == [cells[0] + cells[1], total] and r.get("b") == [cells[0] + cells[2], total],
                          "inference_mismatch")
                 _require(r["a"] == ca and r["b"] == cb, "inference_mismatch")
-                # B-17/B-23: the per-unit files behind the results tables are compared with the test's
-                # file. Each one ends in exactly one state, and only the first two are machine-checked:
-                #   identical_ids / subset_ids / partial_overlap / disjoint_ids  (margins are the results
-                #     counts: it is the source of the counts; cells must be equal and every shared
-                #     identifier must have the same outcomes, else inference_observation_conflict)
-                #   other_sample   (margins differ: not the source of these counts, left alone)
-                #   unreadable     (holds both entities but cannot be read strictly, for example a
-                #     repeated column, a repeated identifier or another outcome form: it may be the
-                #     source, so the inference is refused, inference_observation_unverified)
-                files, untraced = _trace(run, records, state, index, from_tables)
-                compared = []
-                for name in sorted(set(files) - {obs}):
-                    if not holds_both_entities(run, name, t["subject"], t["object"]):
-                        continue
-                    try:
-                        source = read_units(run, name, t["subject"], t["object"])
-                    except Refusal:
-                        raise Refusal("inference_observation_unverified") from None
-                    cells_source = [0, 0, 0, 0]
-                    for x, y in source.values():
-                        cells_source[0 if x and y else 1 if x else 2 if y else 3] += 1
-                    total_source = sum(cells_source)
-                    common = len(set(source) & set(units))
-                    entry = dict(name=name, sha256=_file_sha(run, name), source_units=len(source),
-                                 test_units=len(units), common_units=common)
-                    if not ([cells_source[0] + cells_source[1], total_source] == ca
-                            and [cells_source[0] + cells_source[2], total_source] == cb):
-                        entry["state"] = "other_sample"
-                    else:
-                        if cells_source != cells or any(units[u] != v for u, v in source.items() if u in units):
-                            raise Refusal("inference_observation_conflict")
-                        entry["state"] = ("identical_ids" if set(source) == set(units) else
-                                          "disjoint_ids" if common == 0 else
-                                          "subset_ids" if set(source) < set(units) or set(units) < set(source)
-                                          else "partial_overlap")
-                    compared.append(entry)
+                counted_outcomes.add(obs)
                 observations.add(obs)
-                outcome_files.add(obs)
-                outcome_files |= {n for n in files if _table_header(run, n) and {"unit_id"} <= set(_table_header(run, n)[1])
-                                  and ({t["subject"], t["object"]} & set(_table_header(run, n)[1]))}
-                listed_untraced |= set(untraced)
-                sources.extend(c for c in compared if c not in sources)
-                full = [c["name"] for c in compared if c["state"] == "identical_ids"]
-                partial = [c["name"] + " (" + c["state"] + ")" for c in compared
-                           if c["state"] in ("subset_ids", "partial_overlap", "disjoint_ids")]
-                checks[r["id"]] = dict(
-                    machine=["counts", "order", "conditions", "pair counts from the per-unit file"]
-                    + (["unit-by-unit agreement with " + ", ".join(full)] if full else [])
-                    + (["pair counts equal to " + ", ".join(c["name"] for c in compared if c["state"] != "other_sample")]
-                       if any(c["state"] != "other_sample" for c in compared) else []),
-                    person=["that the unit identifiers are the same experimental units"]
-                    + ([f"unit identifiers only partly or not shared with: {', '.join(partial)}"] if partial else []))
+                files, untraced = _trace(run, records, state, index, from_tables)
             else:
                 _require(r.get("basis") in INDEPENDENT_BASES, "inference_mismatch")
                 _require(r.get("a") == ca and r.get("b") == cb, "inference_mismatch")
                 _require(obs is None or obs in inputs, "inference_design_unknown")
+                units = None
                 roots = [(n, f["sha256"], index[stats_id]) for n, f in inputs.items()] + from_tables
                 files, untraced = _trace(run, records, state, index, roots)
                 for name in sorted(set(files) | ({obs} if obs else set())):
-                    if holds_both_entities(run, name, t["subject"], t["object"]):
+                    if holds_both_entities(run, name, subject, object_):
                         raise Refusal("inference_design_conflict")
-                listed_untraced |= set(untraced)
-                for name in files:
-                    header = _table_header(run, name)
-                    if header and ({t["subject"], t["object"]} & set(header[1])):
-                        outcome_files.add(name)
-                checks[r["id"]] = dict(
-                    machine=["counts", "order", "conditions", "registered provenance of the results tables",
-                             "no per-unit file holding both entities among the traced inputs"],
-                    person=["that the two samples are independent"])
+                files_of_tables = _trace(run, records, state, index, from_tables)[0]
+                files = files_of_tables
+            listed_untraced |= set(untraced)
+            # Per-unit files behind the results tables (B-17, B-23, B-28). Each ends in exactly one
+            # state per comparison. A file that holds an entity but cannot be read strictly could be
+            # where the counts came from and is refused (inference_observation_unverified).
+            both = [n for n in sorted(set(files) - {obs}) if holds_both_entities(run, n, subject, object_)]
+            for name in both:
+                try:
+                    source = read_units(run, name, subject, object_)
+                except Refusal:
+                    raise Refusal("inference_observation_unverified") from None
+                cells_source = [0, 0, 0, 0]
+                for x, y in source.values():
+                    cells_source[0 if x and y else 1 if x else 2 if y else 3] += 1
+                total_source = sum(cells_source)
+                entry = dict(comparison=r["id"], name=name, sha256=_file_sha(run, name), source_units=len(source),
+                             test_units=None if units is None else len(units),
+                             common_units=None if units is None else len(set(source) & set(units)))
+                from_counts = ([cells_source[0] + cells_source[1], total_source] == ca
+                               and [cells_source[0] + cells_source[2], total_source] == cb)
+                if not from_counts:
+                    entry["state"] = "other_sample"
+                elif units is None:
+                    entry["state"] = "count_source"          # holds both entities: refused above for independence
+                else:
+                    if cells_source != cells or any(units[u] != v for u, v in source.items() if u in units):
+                        raise Refusal("inference_observation_conflict")
+                    entry["state"] = ("identical_ids" if set(source) == set(units) else
+                                      "disjoint_ids" if entry["common_units"] == 0 else "partial_overlap")
+                    counted_outcomes.add(name)
+                compared.append(entry)
+            singles = {}
+            for entity, count in ((subject, ca), (object_, cb)):
+                for name in sorted(set(files) - {obs}):
+                    if name in both or not holds_entity(run, name, entity):
+                        continue
+                    try:
+                        one = read_entity_units(run, name, entity)
+                    except Refusal:
+                        raise Refusal("inference_observation_unverified") from None
+                    made = [sum(one.values()), len(one)] == count
+                    row = dict(comparison=r["id"], name=name, sha256=_file_sha(run, name), entity=entity, units=len(one),
+                               successes=sum(one.values()), state="count_source" if made else "other_sample")
+                    entity_rows.append(row)
+                    if made:
+                        singles.setdefault(entity, []).append((name, one))
+                        counted_outcomes.add(name)
+            # What the entity files say about each other and about the test's observations.
+            relations = []
+            if units is not None:
+                for entity, at in ((subject, 0), (object_, 1)):
+                    for name, one in singles.get(entity, []):
+                        if any(units[u][at] != v for u, v in one.items() if u in units):
+                            raise Refusal("inference_observation_conflict")
+            for (na, one_a) in singles.get(subject, []):
+                for (nb, one_b) in singles.get(object_, []):
+                    same, common = set(one_a) == set(one_b), set(one_a) & set(one_b)
+                    relation = "identical_ids" if same else "disjoint_ids" if not common else "partial_overlap"
+                    relations.append(dict(subject_file=na, object_file=nb, relation=relation, common_units=len(common)))
+                    if units is not None and same:
+                        joint = [0, 0, 0, 0]
+                        for u in one_a:
+                            x, y = one_a[u], one_b[u]
+                            joint[0 if x and y else 1 if x else 2 if y else 3] += 1
+                        if joint != cells:
+                            raise Refusal("inference_observation_conflict")
+            # B-28: separate files of the same identifiers do not show that the samples are one population
+            # (or two); the machine reports the relation and leaves the claim to the authors.
+            if t["design"] == "paired":
+                unlinked = [x for x in relations if x["relation"] != "identical_ids"]
+                if unlinked:
+                    notes.append("pairing_unconfirmed")
+            else:
+                if any(x["relation"] != "disjoint_ids" for x in relations):
+                    notes.append("independence_unconfirmed")
+            sources.extend(compared)
+            entity_sources.extend(entity_rows)
+            outcome_files[r["id"]] = sorted(counted_outcomes)
+            full = [c["name"] for c in compared if c["state"] == "identical_ids"]
+            partial = [c["name"] + " (" + c["state"] + ")" for c in compared
+                       if c["state"] in ("partial_overlap", "disjoint_ids")]
+            machine = ["counts", "order", "conditions"]
+            person = []
+            if t["design"] == "paired":
+                machine.append("pair counts from the per-unit file")
+                if full:
+                    machine.append("unit-by-unit agreement with " + ", ".join(full))
+                if any(c["state"] in ("identical_ids", "partial_overlap", "disjoint_ids") for c in compared):
+                    machine.append("pair counts equal to " + ", ".join(
+                        c["name"] for c in compared if c["state"] in ("identical_ids", "partial_overlap", "disjoint_ids")))
+                if units is not None and singles:
+                    machine.append("outcomes of the separate subject and object files agree with the test's file on "
+                                   "every shared unit identifier")
+                person.append("that the unit identifiers are the same experimental units")
+                if partial:
+                    person.append(f"unit identifiers only partly or not shared with: {', '.join(partial)}")
+                if "pairing_unconfirmed" in notes:
+                    person.append("that the separate subject and object files, which do not share all unit "
+                                  "identifiers, observe the same units")
+            else:
+                machine += ["registered provenance of the results tables",
+                            "no per-unit file holding both entities among the traced inputs"]
+                person.append("that the two samples are independent")
+                if "independence_unconfirmed" in notes:
+                    person.append("independence: the separate subject and object files use the same unit identifiers "
+                                  "(wholly or partly); identifiers alone neither show a common population nor "
+                                  "exclude one")
+            checks[r["id"]] = dict(machine=machine, person=person, notes=notes, entity_files=relations)
         # Inputs that could not be read are one list for the whole check, direct inputs included (B-19).
         for check in checks.values():
             if listed_untraced:
@@ -732,8 +816,8 @@ def verify_family(run, data, plan, plan_name, stats_id, results_names):
                     f"inputs not traced (registered by digest only): {', '.join(sorted(listed_untraced))}"]
         used = dict(tables=[dict(name=n, sha256=inputs[n]["sha256"],
                                  run_id=_makers(records, n)[0]["run_id"]) for n in sorted(relevant)],
-                    plan=plan_name, observations=sorted(observations),
-                    outcome_files=sorted(outcome_files), sources=sources)
+                    plan=plan_name, observations=sorted(observations), outcome_files=outcome_files,
+                    sources=sources, entity_sources=entity_sources)
         return checks, used
     except Refusal:
         raise
@@ -769,15 +853,25 @@ def split_alias(word):
 
 NEGATION = re.compile(r"\b(?:not|no|never|without|neither|nor|cannot|isn't|wasn't|weren't|didn't|doesn't|don't|hasn't|haven't)\b"
                       r"|n't\b")
-# Words after a number that deny, exclude or fail to reach it.
-DENIAL = re.compile(r"\b(?:ruled out|rule out|excluded|rejected|refuted|disproved|failed|fails|unachieved|unattained|"
-                    r"impossible|falls? short)\b")
-# Words and signs that make a number a bound or an approximation, not a measured value.
+# Verbs and phrases that deny, exclude or fail to reach a result.
+DENIAL = re.compile(r"\b(?:ruled out|rule out|rules out|ruling out|excluded|exclude|rejected|reject|refuted|refute|disproved|"
+                    r"failed|fail|fails|failing|unable|unachieved|unattained|impossible|lacked|lack|missed|miss|"
+                    r"falls? short|fell short|short of)\b")
+# Signs and words that make a number a bound or an approximation, not a measured value.
 BOUND = re.compile(r"[<>\u2264\u2265\u2248~]|\b(?:below|above|under|over|less than|greater than|more than|fewer than|"
                    r"lower than|higher than|at least|at most|up to|no more than|no less than|exceeds?|exceeded|"
-                   r"surpass(?:es|ed)?|approximately|about|around|roughly|nearly|almost)\b")
+                   r"surpass(?:es|ed)?|approximately|about|around|roughly|nearly|almost|between)\b")
 BOUND_AFTER = re.compile(r"\s*(?:\+|or\s+(?:more|less|higher|lower|greater|fewer|above|below|better|worse)\b)")
-CLAUSE_END = re.compile(r"[,;:()]|\b(?:but|while|whereas|although|though|however|which)\b")
+# A second number straight after this one: a range ("74.8% to 81.2%", "74.8-81.2", "74.8% and 81.2%").
+RANGE_AFTER = re.compile(r"\s*(?:to|through|and|or|[-\u2013\u2014])\s*[-+\u2212]?\d")
+CLAUSE_END = re.compile(r"[,;:]|\b(?:but|while|whereas|although|though|however|which)\b")
+# The only words that may stand between the metric word and its number (B-30). Anything else, such as
+# "failed to achieve", "target", "ruled out" or "below", is not a plain statement of a measured value
+# and goes to a person.
+CONNECTORS = frozenset(
+    "of was is were are at on in the a an our its this that these those reached reaches reach achieved achieves achieve "
+    "obtained obtains attained attains gives gave yields yielded overall final average mean only test dev development "
+    "validation val train training held-out split set data".split())
 # Words that make a bare number a quantity of something else (time, size, rate), by exact word.
 OTHER_UNIT = re.compile(r"\s*(?:ms|milliseconds?|s|secs?|seconds?|mins?|minutes?|h|hours?|us|\u00b5s|\u03bcs|ns|"
                         r"kb|mb|gb|tb|bytes?|percent|points?|pp|x|fps)\b")
@@ -790,78 +884,87 @@ def _word(word):
     return re.compile(r"(?<![A-Za-z0-9])" + re.escape(word) + r"(?![A-Za-z0-9])", re.I)
 
 
-def _negated(span, at, text_numbers, own_start):
-    """True when `span` holds a negation that applies to the value at `own_start`. A negation that is
-    followed at once by a different number ("..., not 70.1%") contrasts two numbers and does not deny
-    this one. `at` is the offset of `span` in the sentence text, `text_numbers` the (start, end) of
-    its numbers."""
+def _visible(segment, start, end):
+    """The sentence with every parenthesis group that does not hold the number blanked out (same
+    length, so offsets stay valid), and the parentheses of the group that does hold it blanked too.
+    A negation inside "(not significant)" does not reach the value, while a main clause is not cut
+    in two by "(the target)" or "(accuracy of 74.8%)" (B-30)."""
+    chars, stack, groups = list(segment), [], []
+    for i, c in enumerate(segment):
+        if c == "(":
+            stack.append(i)
+        elif c == ")" and stack:
+            groups.append((stack.pop(), i))
+    for open_, close in groups:
+        if open_ < start and end <= close:
+            chars[open_] = chars[close] = " "
+        elif not (start <= open_ and close < end):
+            for i in range(open_, close + 1):
+                chars[i] = " "
+    return "".join(chars)
+
+
+def _denies(span, own_number=True):
+    """True when the span denies or excludes the value. A negation followed at once by a different
+    number ("..., not 70.1%") contrasts two numbers and does not deny this one."""
+    if DENIAL.search(span):
+        return True
     for m in NEGATION.finditer(span):
-        after = at + m.end()
-        follows = [s for s, e in text_numbers if s >= after and not span_gap(span, m.end(), s - at)]
-        if follows and follows[0] != own_start:
+        if own_number and re.match(r"\s*[-+\u2212]?\d", span[m.end():]):
             continue
         return True
     return False
 
 
-def span_gap(span, start, end):
-    """True when the stretch between two offsets holds anything but spaces and a currency or sign."""
-    return bool(re.search(r"[A-Za-z0-9]", span[start:end])) if 0 <= start <= end <= len(span) else True
-
-
 def confirming_tokens(text, row):
-    """[(start, end)] of the numbers in `text` that state this row's value as a measured result
-    (fixes B-7, B-20, B-25): whole, with the row's unit, next to this row's metric word in the same
-    sentence, with no other metric word or number between them, and in a clause with no negation, no
-    denial ("was ruled out"), no bound or approximation ("below", "<", "at least", "about") and no
-    "or more" after the number. A negation followed at once by another number ("74.8%, not 70.1%")
-    contrasts the numbers and is not held against this one. The metric word is matched as a whole
-    word; the unit after the number must be the row's (a percent sign for "%", "ms" or "milliseconds"
-    for "ms") and no time, size or rate unit may follow a unitless number. Offsets are in the
-    NFKC-normalised text. Where this cannot tell, it does not confirm."""
+    """[(start, end)] of the numbers in `text` that state this row's value as a plain measured result
+    (fixes B-7, B-20, B-25, B-30): whole, with the row's unit; the row's metric word as a whole word
+    in the same sentence before it with only plain connecting words between (see CONNECTORS), no other
+    metric word or number, no bound or approximation; no negation or denial in the clause, before the
+    metric word or after the number, wherever the quotation starts; no second number straight after
+    it (a range) and no "or more". A parenthesis group does not cut the clause in two; a negation
+    inside a group that does not hold the number does not count. A negation followed at once by
+    another number ("74.8%, not 70.1%") contrasts the numbers. The unit after the number must be the
+    row's (a percent sign for "%", "ms" or "milliseconds" for "ms") and no time, size or rate unit
+    may follow a unitless number. Offsets are in the NFKC-normalised text. Where this cannot tell, it
+    does not confirm."""
     text = unicodedata.normalize("NFKC", text)
     metric_words = {k: v[0].lower() for k, v in METRICS.items()}
     wanted = Decimal(row["value"])
     ends = [m.end() for m in SENTENCE_END.finditer(text)]
-    tokens = number_tokens(text)
-    spans = [(t[2], t[3]) for t in tokens]
     found = []
-    for value, percent, start, end in tokens:
+    for value, percent, start, end in number_tokens(text):
         if value != wanted or percent != (row["unit"] == "%"):
             continue
-        rest = text[end:end + 24].lower()
+        after = text[end:end + 24].lower()
         if row["unit"] == "ms":
-            if not MS_UNIT.match(rest):
+            if not MS_UNIT.match(after):
                 continue
-        elif OTHER_UNIT.match(rest):
+        elif OTHER_UNIT.match(after):
             continue
-        if BOUND_AFTER.match(text[end:end + 24].lower()):
+        if BOUND_AFTER.match(after) or RANGE_AFTER.match(after):
             continue
         sentence_start = max([0] + [e for e in ends if e <= start])
         sentence_end = min([e for e in ends if e > start] + [len(text)])
-        prefix = text[sentence_start:start].lower()
+        visible = _visible(text[sentence_start:sentence_end], start - sentence_start, end - sentence_start).lower()
+        at, to = start - sentence_start, end - sentence_start
+        prefix = visible[:at]
         before = prefix[-40:]
         positions = list(_word(metric_words[row["metric"]]).finditer(before))
         if not positions:
             continue
         metric_at = len(prefix) - len(before) + positions[-1].start()
-        between = prefix[metric_at + len(metric_words[row["metric"]]):]
+        between = prefix[len(prefix) - len(before) + positions[-1].end():]
+        words = re.findall(r"[a-z][a-z'-]*", between)
         others = [w for k, w in metric_words.items() if k != row["metric"] and _word(w).search(between)]
-        if others or number_tokens(between) or BOUND.search(between):
+        if others or number_tokens(between) or BOUND.search(between) or any(w not in CONNECTORS for w in words):
             continue
-        # The clause that holds the metric word and the number: from the last clause boundary before
-        # the metric word to the first one after the number. Negation, denial and bounds anywhere in it
-        # count against the value; other clauses of the sentence do not.
         boundaries = [m.end() for m in CLAUSE_END.finditer(prefix[:metric_at])]
-        clause_start = sentence_start + (boundaries[-1] if boundaries else 0)
-        tail = text[end:sentence_end]
+        clause_start = boundaries[-1] if boundaries else 0
+        tail = visible[to:]
         cut = CLAUSE_END.search(tail)
-        clause_end = end + (cut.start() if cut else len(tail))
-        clause = text[clause_start:clause_end].lower()
-        if DENIAL.search(text[end:clause_end].lower()) or BOUND.search(text[start - 1:start].lower() if start else ""):
-            continue
-        inside = [(s - clause_start, e - clause_start) for s, e in spans if clause_start <= s and e <= clause_end]
-        if _negated(clause, 0, inside, start - clause_start):
+        tail = tail[:cut.start()] if cut else tail
+        if _denies(prefix[clause_start:metric_at], own_number=False) or _denies(tail):
             continue
         found.append((start, end))
     return found
@@ -948,18 +1051,54 @@ def canonical_candidate_id(value):
     return f"{scheme}:{rest}"
 
 
-def url_identifier(url):
-    """The canonical public identifier a result link names (doi.org, arXiv, PubMed, OpenAlex), or
-    None when the link names none (a publisher page) or is not a valid link."""
+def link_identifier(url):
+    """The canonical public identifier a result link names, by the rules scholar.compare uses: doi.org,
+    arXiv, PubMed and OpenAlex links (metadata_check._url_id) and a DOI in a publisher path, with the
+    percent-encoding undone ("10.0000%2Ffail1"). None when the link names no identifier or is not a
+    valid link."""
     import metadata_check
+    import scholar
+    from urllib.parse import unquote, urlsplit
     try:
         kind, target = metadata_check._url_id(url)
-    except (ValueError, TypeError):
+        if kind is None:
+            found = scholar.DOI_IN_PATH.findall(unquote(urlsplit(url).path))
+            kind, target = ("doi", found[-1]) if found else (None, None)
+    except (ValueError, TypeError, AttributeError):
         return None
     if not kind or kind not in metadata_check.FORMATS:
         return None
-    target = target.casefold()
+    target = target.casefold().rstrip("/")
     return f"{kind}:{target}" if re.fullmatch(metadata_check.FORMATS[kind], target) else None
+
+
+def classify_candidate(row, record):
+    """(class, canonical id) of a challenge-search result against the cited source (B-27, B-31). The
+    comparison of identifiers is scholar.compare's, which also knows every identifier the source
+    record carries (a DOI and a PubMed id of one paper are both "the cited source").
+      "unlisted"  the identifier is not a supported one: counted, held;
+      "own"       the identifier is one of the cited source's and its link does not name another paper;
+      "clash"     the identifier and the link name different papers: counted, held, never a duplicate;
+      "other"     any other candidate (different identifier schemes alone do not make papers different
+                  or the same: nothing is concluded from them).
+    A link that names no identifier (a publisher page) is not a contradiction."""
+    import scholar
+    cid = canonical_candidate_id(row.get("id"))
+    if cid is None:
+        return "unlisted", None
+    try:
+        verdict = scholar.compare(row, record)
+    except Exception:
+        verdict = None
+    if verdict is not None and verdict["id"] == "match":
+        return ("clash" if verdict["url"] in ("mismatch", "version_mismatch") else "own"), cid
+    if verdict is not None and verdict["url"] == "match":
+        return "clash", cid                    # the link is the cited paper; the identifier is not
+    linked = link_identifier(row.get("url"))
+    if linked and linked.split(":", 1)[0] == cid.split(":", 1)[0] \
+            and scholar._same_id(cid.split(":", 1)[0], cid.split(":", 1)[1], linked.split(":", 1)[1]) == "mismatch":
+        return "clash", cid
+    return "other", cid
 
 
 def scholar_outcome(run, line, limit):
@@ -1105,10 +1244,6 @@ def resolve(run, spec, case_evidence):
                  if isinstance(x, dict)]
         _require(len(asked) == len(set(asked)), "search_record_mismatch")
         _require({(l["line"], l["limit"], l["purpose"]) for l in links} <= set(asked), "search_record_mismatch")
-        try:
-            own = canonical_candidate_id(public_identifier(str(record.get("url", ""))))
-        except Refusal:
-            own = None
         searches, requests = [], set()
         for s in spec.get("searches", []):
             _require(isinstance(s, dict) and type(s.get("line")) is int and type(s.get("limit")) is int
@@ -1121,20 +1256,15 @@ def resolve(run, spec, case_evidence):
                 _require(dict(line=s["line"], limit=s["limit"], purpose=s["purpose"], sha256=scholar.digest(saved))
                          in links, "search_record_mismatch")
             rows = (saved or {}).get("result", {}).get("data", [])
-            ids = [p.get("id") for p in rows]
-            # B-11/B-15: an identifier is listed once, in its canonical form; every other candidate is
-            # counted, never dropped, and holds the summary (it cannot be reviewed by id).
-            # B-27: a candidate whose link names another public identifier than its own id is
-            # inconsistent: it is counted and held, and is never treated as a duplicate of a paper that
-            # has that id. A link that names no identifier (a publisher page) is not a contradiction.
-            known = [canonical_candidate_id(i) for i in ids]
-            linked = [url_identifier(p.get("url")) for p in rows]
-            clash = [k is not None and u is not None and k != u for k, u in zip(known, linked)]
+            # B-11/B-15/B-27/B-31: every result is classified once (see classify_candidate). Listed
+            # identifiers are canonical; everything that cannot be listed is counted and holds the summary.
+            classes = [classify_candidate(p, record) for p in rows]
             searches.append(dict(line=s["line"], limit=s["limit"], purpose=s["purpose"], outcome=state,
-                                 candidates=sorted({k for k, c in zip(known, clash) if k and not c}),
-                                 unlisted=known.count(None), inconsistent=sum(clash),
-                                 includes_source=own is not None and any(
-                                     k == own and not c for k, c in zip(known, clash))))
+                                 candidates=sorted({cid for kind, cid in classes if kind in ("own", "other")}),
+                                 cited=sorted({cid for kind, cid in classes if kind == "own"}),
+                                 unlisted=sum(kind == "unlisted" for kind, _ in classes),
+                                 inconsistent=sum(kind == "clash" for kind, _ in classes),
+                                 includes_source=any(kind == "own" for kind, _ in classes)))
         # F7: what a person recorded about each candidate of a challenge search. A candidate alone
         # never refutes or withdraws anything; it is reported and holds the summary until reviewed.
         reviews = {}
@@ -1196,7 +1326,7 @@ def resolve(run, spec, case_evidence):
         # already recorded, even only as the input of another run, is earlier than the plan if that
         # record is. Raw inputs that hold no results and unrelated runs do not count. The order is the
         # authors' own record, not an outside time stamp.
-        material = {t["name"] for t in used["tables"]} | set(used["outcome_files"])
+        material = {t["name"] for t in used["tables"]} | set(used["outcome_files"][row["id"]])
         first_results = next((i for i, r in enumerate(records) if any(
             f["name"] in material for f in r["outputs"] + r["inputs"])), None)
         _require(first_results is not None, "inference_mismatch")
@@ -1380,7 +1510,7 @@ def t_done_comparison(claim, ev, request):
                          design=e["target"]["design"], preregistered=e["preregistered"], caveats=e["caveats"],
                          design_check=e["design_check"], evidence_set=e["evidence_set"], registration=e["registration"])
         notes = ["plan_self_recorded"] + ([] if e["preregistered"] else ["inference_exploratory"]) + \
-            (["methods_disagree"] if "methods_disagree" in e["caveats"] else [])
+            (["methods_disagree"] if "methods_disagree" in e["caveats"] else []) + list(e["design_check"]["notes"])
     return text, [_number(ea, a, sa), _number(eb, b, sb)], dict(
         subject=a["entity"], object=b["entity"], metric=a["metric"], observed=c["observed"],
         display=c["display"], inference=inference, notes=notes if inference else [])
@@ -1424,15 +1554,13 @@ def t_literature_value(claim, ev, request):
     if any(s["outcome"] == "succeeded_empty" for s in challenge):
         text += (" A recorded search for contradicting work returned no candidates; this does not show that "
                  "no such work exists.")
-    try:
-        own = canonical_candidate_id(public_identifier(e["public_id"]))
-    except Refusal:
-        own = None
-    # B-22: the cited source returning in a challenge search is an ordinary duplicate and is not
-    # listed, unless a person judged it contradicting or unclear; those judgements stand.
+    # B-22/B-31: the cited source returning in a challenge search is an ordinary duplicate and is not
+    # listed, under any identifier the source record carries, unless a person judged it contradicting
+    # or unclear; those judgements stand.
+    own = {c for s in challenge for c in s["cited"]}
     found = sorted({c for s in challenge for c in s["candidates"]
-                    if c != own or e["challenge_review"].get(c) in ("contradicts", "unclear")})
-    name = lambda c: c + (" (the cited source itself)" if c == own else "")
+                    if c not in own or e["challenge_review"].get(c) in ("contradicts", "unclear")})
+    name = lambda c: c + (" (the cited source itself)" if c in own else "")
     unreviewed = [c for c in found if e["challenge_review"].get(c) in (None, "unclear")]
     contradicting = [c for c in found if e["challenge_review"].get(c) == "contradicts"]
     unlisted = sum(s["unlisted"] for s in challenge)

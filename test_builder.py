@@ -1043,11 +1043,14 @@ class StatsAudit(AuditBase):
     # F3 ------------------------------------------------------------------------------------
     def paired_case(self, design="paired", basis="paired", with_observations=True, obs_name="obs.csv", stats_inputs=None,
                     units=None, source_units=None, header="unit_id,ours,baseline", pairs=None, source_header=None,
-                    unrelated_units=None, obs_first=False):
+                    unrelated_units=None, obs_first=False, split_source=None, extra_column=False,
+                    register_first=()):
         """`units` are the rows of the test's per-unit file (default: 60 units ours only, 40 baseline only);
         `source_units` are the rows of a separate file that the run making the results table read;
-        `unrelated_units` is another per-unit file that run read as well; `obs_first` records the
-        observation file in a run of its own before the plan."""
+        `split_source` is a pair of (unit_id, outcome) lists for one file per entity (ours.csv and
+        baseline.csv, with an unrelated third column if `extra_column`) read by that run instead;
+        `unrelated_units` is another per-unit file that run read as well; `register_first` names files
+        recorded in a run of their own before the plan (`obs_first` is that for the observation file)."""
         self.fresh()
         units = units if units is not None else (
             [(f"item-{i}", 1, 0) for i in range(60)] + [(f"item-{i}", 0, 1) for i in range(60, 100)])
@@ -1060,14 +1063,23 @@ class StatsAudit(AuditBase):
             write("source.csv", source_units, source_header or "unit_id,ours,baseline")
         if unrelated_units is not None:
             write("other.csv", unrelated_units, "unit_id,ours,baseline")
-        if obs_first:
-            execution_record.register(self.run, "run-obs", "code v1.0", [obs_name])
+        if split_source is not None:
+            for name, entity, rows in (("ours.csv", "ours", split_source[0]), ("baseline.csv", "baseline", split_source[1])):
+                write(name, [(u, v, "g1") if extra_column else (u, v) for u, v in rows],
+                      "unit_id," + entity + (",group" if extra_column else ""))
+        first = list(register_first) + ([obs_name] if obs_first else [])
+        if first:
+            execution_record.register(self.run, "run-obs", "code v1.0", first)
         counted = source_units if source_units is not None else units
         cells = [0, 0, 0, 0]
         for _, a, b, *rest in counted:
             a, b = float(a) != 0, float(b) != 0
             cells[0 if a and b else 1 if a else 2 if b else 3] += 1
         total = sum(cells)
+        a_count, b_count = cells[0] + cells[1], cells[0] + cells[2]
+        a_total = b_total = total
+        if split_source is not None:
+            (a_count, a_total), (b_count, b_total) = ((sum(int(float(v)) for _, v in rows), len(rows)) for rows in split_source)
         row = {"id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
                "dataset": "example-set", "split": "test", "design": design, "observation_unit": "item",
                "samples": {"subject": "test-items", "object": "test-items" if design == "paired" else "other-items"}}
@@ -1076,20 +1088,22 @@ class StatsAudit(AuditBase):
         (self.run/"plan.json").write_text(json.dumps({"format": builder.PLAN_FORMAT, "comparisons": [row]}),
                                           encoding="utf-8")
         execution_record.register(self.run, "plan-1", "plan v1", ["plan.json"])
-        a_count, b_count = cells[0] + cells[1], cells[0] + cells[2]
-        rows = [{"entity": "ours", "value": 100 * a_count // total, "count": [a_count, total], "precision": "1"},
-                {"entity": "baseline", "value": 100 * b_count // total, "count": [b_count, total], "precision": "1"}]
+        rows = [{"entity": "ours", "value": 100 * a_count // a_total, "count": [a_count, a_total], "precision": "1"},
+                {"entity": "baseline", "value": 100 * b_count // b_total, "count": [b_count, b_total], "precision": "1"}]
         (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
         run_inputs = ["source.csv" if source_units is not None else obs_name]
+        if split_source is not None:
+            run_inputs = ["ours.csv", "baseline.csv"]
         if unrelated_units is not None:
             run_inputs.append("other.csv")
         execution_record.register(self.run, "run-1", "code v1.2", ["out.json"], run_inputs)
         stated = list(pairs) if pairs is not None else cells
         stated_total = sum(stated)
-        comparison = {"id": "c1", "basis": basis, "a": [stated[0] + stated[1], stated_total],
-                      "b": [stated[0] + stated[2], stated_total]}
         if basis == "paired":
-            comparison["pairs"] = stated
+            comparison = {"id": "c1", "basis": basis, "a": [stated[0] + stated[1], stated_total],
+                          "b": [stated[0] + stated[2], stated_total], "pairs": stated}
+        else:
+            comparison = {"id": "c1", "basis": basis, "a": [a_count, a_total], "b": [b_count, b_total]}
         data = {"family": "F", "planned_count": 1, "inference": "exact_two_sided_holm", "scope": {"comparisons": ["c1"]},
                 "comparisons": [comparison]}
         (self.run/"stats.json").write_text(json.dumps(data), encoding="utf-8")
@@ -2406,3 +2420,229 @@ class AuditB23to27(AuditBase):
                 body, _, _ = scholar.prepare(self.run, 1, 2)
                 scholar.cache(self.run, 1, 2, body | dict(response=dict(data=[], has_more=has_more)), "import")
                 self.assertEqual(builder.scholar_outcome(self.run, 1, 2)[0], outcome)
+
+
+class AuditB28to31(AuditBase):
+    """Audit round 7: one file per compared entity (B-28), what counts as a result before the plan
+    (B-29), what stands around a number (B-30), one rule for public identifiers (B-31)."""
+
+    fresh = AuditB8to11.fresh
+    rendered_text = AuditB8to11.rendered_text
+    assert_refused = AuditB8to11.assert_refused
+    paired_case = StatsAudit.paired_case
+    lit = LiteratureAudit.lit
+    FAIL = AuditB8to11.FAIL
+    OWN = AuditB17to22.OWN
+    SOURCE = AuditB17to22.SOURCE
+    CHANGED = AuditB17to22.CHANGED
+    stored = AuditB17to22.stored
+    cited = AuditB17to22.cited
+
+    OURS = [(f"item-{i}", int(i < 60)) for i in range(60 + 40)]
+    BASELINE = [(f"item-{i}", int(i >= 60)) for i in range(100)]
+
+    def inference(self):
+        return self.stored()["comparison"]["inference"]
+
+    # B-28 --------------------------------------------------------------------------------
+    def test_b28_separate_files_that_contradict_a_paired_test_file_are_refused(self):
+        for extra_column in (False, True):
+            with self.subTest(extra_column=extra_column):
+                result = self.paired_case(units=self.CHANGED, split_source=(self.OURS, self.BASELINE),
+                                          extra_column=extra_column, pairs=[40, 20, 0, 40])
+                self.assert_refused(result, "inference_observation_conflict")
+                self.assertNotRegex(review.read(self.run/"response.md"), r"0\.0000019")
+
+    def test_b28_one_entity_file_that_disagrees_is_enough(self):
+        """Only the baseline file differs from the test's file; the shared units are compared one by one."""
+        rows = [(u, a, b) for (u, a, b) in self.SOURCE]
+        flipped = [(u, 1 - b if u in ("item-0", "item-99") else b) for u, b in self.BASELINE]
+        cells_ok = [(u, a, b) for (u, a, _), (_, b) in zip(rows, flipped)]
+        result = self.paired_case(units=cells_ok, split_source=(self.OURS, flipped))
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])           # test file = files: agrees
+        result = self.paired_case(units=self.SOURCE, split_source=(self.OURS, flipped))
+        self.assertEqual(result["rendered"], [])                                      # it does not agree
+        self.assertEqual(result["refusals"][0]["reason"], "inference_observation_conflict")
+
+    def test_b28_the_same_identifiers_in_two_files_do_not_prove_independence(self):
+        for extra_column in (False, True):
+            with self.subTest(extra_column=extra_column):
+                result = self.paired_case(design="independent", basis="independent_samples", with_observations=False,
+                                          split_source=(self.OURS, self.BASELINE), extra_column=extra_column,
+                                          stats_inputs=("out.json", "plan.json"))
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])    # not refused on the identifiers alone
+                check = self.inference()["design_check"]
+                self.assertTrue(any("same unit identifiers" in x for x in check["person"]), check)
+                self.assertIn("R1.Q1:generated_independence_unconfirmed", self.report()["review_required"])
+                self.assertFalse(self.exported()[1])
+
+    def test_b28_separate_files_with_unrelated_identifiers_are_independent_samples(self):
+        ours = [(f"a{i}", int(i < 60)) for i in range(100)]
+        baseline = [(f"b{i}", int(i < 44)) for i in range(100)]
+        for extra_column in (False, True):
+            with self.subTest(extra_column=extra_column):
+                result = self.paired_case(design="independent", basis="independent_samples", with_observations=False,
+                                          split_source=(ours, baseline), extra_column=extra_column,
+                                          stats_inputs=("out.json", "plan.json"))
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                self.assertEqual(self.inference()["design_check"]["notes"], [])
+                self.assertNotIn("R1.Q1:generated_independence_unconfirmed", self.report()["review_required"])
+                self.assertTrue(self.exported()[1])
+                relations = self.inference()["design_check"]["entity_files"]
+                self.assertEqual([x["relation"] for x in relations], ["disjoint_ids"])
+
+    def test_b28_separate_files_that_agree_with_a_paired_test_file_are_confirmed(self):
+        shuffled = list(reversed(self.SOURCE))
+        result = self.paired_case(units=shuffled, split_source=(self.OURS, self.BASELINE), extra_column=True)
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("p = 0.0569", self.rendered_text())
+        check = self.inference()["design_check"]
+        self.assertEqual(check["notes"], [])
+        self.assertTrue(any("separate subject and object files agree" in x for x in check["machine"]), check)
+        self.assertEqual([x["state"] for x in self.inference()["evidence_set"]["entity_sources"]], ["count_source"] * 2)
+        self.assertTrue(self.exported()[1])
+
+    def test_b28_separate_files_of_different_identifier_systems_cannot_confirm_a_pairing(self):
+        ours = [(f"a{i}", int(i < 60)) for i in range(100)]
+        baseline = [(f"b{i}", int(i < 40)) for i in range(100)]
+        result = self.paired_case(units=self.SOURCE, split_source=(ours, baseline))
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("R1.Q1:generated_pairing_unconfirmed", self.report()["review_required"])
+        self.assertFalse(any("unit-by-unit" in x for x in self.inference()["design_check"]["machine"]))
+        self.assertFalse(self.exported()[1])
+
+    # B-29 --------------------------------------------------------------------------------
+    def test_b29_the_number_of_columns_does_not_decide_the_registration_time(self):
+        ours = [(f"a{i}", int(i < 60)) for i in range(100)]
+        baseline = [(f"b{i}", int(i < 44)) for i in range(100)]
+        for extra_column in (False, True):
+            for before, expected in ((True, False), (False, True)):
+                with self.subTest(extra_column=extra_column, recorded_before_the_plan=before):
+                    result = self.paired_case(design="independent", basis="independent_samples", with_observations=False,
+                                              split_source=(ours, baseline), extra_column=extra_column,
+                                              stats_inputs=("out.json", "plan.json"),
+                                              register_first=("ours.csv", "baseline.csv") if before else ())
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                    self.assertEqual(self.inference()["preregistered"], expected)
+                    self.assertEqual(self.inference()["evidence_set"]["outcome_files"],
+                                     {"c1": ["baseline.csv", "ours.csv"]})
+
+    def test_b29_a_file_that_is_another_sample_is_not_a_result_of_this_comparison(self):
+        other = [(f"other-{i}", 1, 1) for i in range(30)] + [(f"other-{i}", 0, 0) for i in range(30, 50)]
+        result = self.paired_case(units=self.SOURCE, source_units=self.SOURCE, unrelated_units=other,
+                                  register_first=("other.csv",))
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        inference = self.inference()
+        self.assertTrue(inference["preregistered"])
+        self.assertEqual(inference["registration"]["results_run"], "run-1")
+        self.assertEqual({s["name"]: s["state"] for s in inference["evidence_set"]["sources"]},
+                         {"other.csv": "other_sample", "source.csv": "identical_ids"})
+        self.assertEqual(inference["evidence_set"]["outcome_files"], {"c1": ["obs.csv", "source.csv"]})
+        self.assertTrue(self.exported()[1])
+
+    def test_b29_a_file_that_is_the_source_of_the_counts_does_count(self):
+        result = self.paired_case(units=self.SOURCE, source_units=self.SOURCE, register_first=("source.csv",))
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertFalse(self.inference()["preregistered"])
+        self.assertEqual(self.inference()["registration"]["results_run"], "run-obs")
+
+    # B-30 --------------------------------------------------------------------------------
+    def test_b30_a_denied_excluded_or_ranged_value_is_not_a_measurement(self):
+        cases = (("We failed to achieve an accuracy of 74.8% on the test split.", "accuracy of 74.8%"),
+                 ("We ruled out an accuracy of 74.8% on the test split.", "accuracy of 74.8%"),
+                 ("An accuracy of 74.8% (the target) was not achieved on the test split.", "accuracy of 74.8%"),
+                 ("We did not achieve the target (accuracy of 74.8%) on the test split.", "accuracy of 74.8%"),
+                 ("On the test split, accuracy was 74.8% to 81.2% across runs.", "accuracy was 74.8%"),
+                 ("On the test split, accuracy ranged from 74.8% to 81.2%.", "accuracy ranged from 74.8%"),
+                 ("Accuracy on the test split was 74.8-81.2%.", "Accuracy on the test split was 74.8"),
+                 ("On the test split, accuracy was between 74.8% and 81.2%.", "accuracy was between 74.8%"))
+        for text, quote in cases:
+            with self.subTest(text=text):
+                result = self.cited(text, quote)
+                self.assertEqual(result["rendered"], [])
+                self.assertEqual(result["refusals"][0]["reason"], "source_not_primary_verified")
+                self.assertFalse(self.exported()[1])
+
+    def test_b30_plain_statements_stay_confirmed(self):
+        cases = (("On the test split, accuracy was 74.8% (95% CI 70 to 80).", "accuracy was 74.8%"),
+                 ("The test split accuracy was 74.8%, not 70.1%.", "accuracy was 74.8%"),
+                 ("On the test split, accuracy was 74.8% (not significant).", "accuracy was 74.8%"),
+                 ("On the test split, accuracy reached 74.8%.", "accuracy reached 74.8%"),
+                 ("Accuracy: 74.8% on the test split.", "Accuracy: 74.8%"),
+                 ("Example A report an accuracy of 74.8% on the test split.", "an accuracy of 74.8%"))
+        for text, quote in cases:
+            with self.subTest(text=text):
+                result = self.cited(text, quote)
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                self.assertIn("accuracy of 74.8%", self.stored()["text"])
+
+    # B-31 --------------------------------------------------------------------------------
+    def candidate(self, row, extra=None, reviews=None):
+        self.start(self.COMMENTS, self.RAW)
+        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+        return self.lit(challenge_rows=[row], extra=extra, reviews=reviews)[1]
+
+    def test_b31_a_publisher_link_with_another_doi_is_not_a_duplicate(self):
+        for url in ("https://publisher.example/article/10.0000/fail1",
+                    "https://publisher.example/article/10.0000%2Ffail1"):
+            with self.subTest(url=url):
+                result = self.candidate(dict(id="doi:10.0000/example", title="Replication failure", url=url))
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                self.assertIn("whose identifier and link name different papers", self.stored()["text"])
+                self.assertIn("R1.Q1:generated_challenge_candidates_unreviewed", self.report()["review_required"])
+        # the same link under the cited source's own DOI is the cited source
+        result = self.candidate(dict(id="doi:10.0000/example", title="Replication failure",
+                                     url="https://publisher.example/article/10.0000/example"))
+        self.assertNotIn("candidate", self.stored()["text"])
+
+    @staticmethod
+    def with_pubmed(case, spec):
+        meta = {"result": {"uids": ["123456"], "123456": {"uid": "123456", "title": "Example study", "pubdate": "2025",
+                                                          "authors": [{"name": "Example A"}],
+                                                          "articleids": [{"idtype": "doi", "value": "10.0000/example"}]}}}
+        sha = case.put("S1.metadata.json", meta)
+        record = json.loads((case.run/"S1.source.json").read_text())
+        record.update(doi="10.0000/example", pmid="123456", metadata_sha256=sha)
+        case.ev["sources"]["S1"]["record_sha256"] = case.put("S1.source.json", record)
+        case.save()
+
+    def test_b31_one_paper_under_several_confirmed_identifiers_is_one_paper(self):
+        row = dict(id="doi:10.0000/example", title="Example study", url="https://pubmed.ncbi.nlm.nih.gov/123456/")
+        result = self.candidate(row, extra=self.with_pubmed)
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertNotIn("candidate", self.stored()["text"])
+        self.assertNotIn("R1.Q1:generated_challenge_candidates_unreviewed", self.report()["review_required"])
+        # the same paper under its PubMed id, with a judgement that it contradicts: the judgement stands
+        row = dict(id="pmid:123456", title="Example study", url="https://pubmed.ncbi.nlm.nih.gov/123456/")
+        result = self.candidate(row, extra=self.with_pubmed, reviews=[
+            {"id": "pmid:123456", "status": "contradicts", "reason": "Table 2 reports the opposite result"}])
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("pmid:123456 (the cited source itself) to report a contradicting result", self.stored()["text"])
+        self.assertIn("R1.Q1:generated_contradicting_source_recorded", self.report()["review_required"])
+
+    def test_b31_other_identifier_systems_alone_make_nothing_of_a_candidate(self):
+        # no PubMed id is recorded for the cited source: a PubMed candidate is just another candidate
+        for row in (dict(id="pmid:999999", title="Another paper", url="https://pubmed.ncbi.nlm.nih.gov/999999/"),
+                    dict(id="doi:10.0000/fail1", title="Another paper", url="https://pubmed.ncbi.nlm.nih.gov/777/")):
+            with self.subTest(row=row["id"]):
+                result = self.candidate(row)
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                text = self.stored()["text"]
+                self.assertIn("found 1 candidate (" + row["id"] + ")", text)
+                self.assertNotIn("name different papers", text)
+
+    def test_b31_a_clashing_link_on_another_candidate_is_held(self):
+        row = dict(id="doi:10.0000/fail1", title="Another paper", url="https://publisher.example/a/10.0000/other")
+        result = self.candidate(row)
+        self.assertIn("name different papers", self.stored()["text"])
+
+    # supplement ---------------------------------------------------------------------------
+    def test_the_states_the_documentation_names_are_the_states_that_exist(self):
+        source = (Path(builder.__file__)).read_text(encoding="utf-8")
+        doc = (Path(builder.__file__).parent/"BUILDER.md").read_text(encoding="utf-8")
+        for state in ("identical_ids", "partial_overlap", "disjoint_ids"):
+            self.assertIn(state, source)
+            self.assertIn(state, doc)
+        # with equal totals on both sides a proper subset of identifiers cannot occur
+        self.assertNotIn("subset_ids", source)
+        self.assertNotIn("subset_ids", doc)

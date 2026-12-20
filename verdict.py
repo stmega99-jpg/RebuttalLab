@@ -56,6 +56,8 @@ TABLE = {
     # r5 (statistics audit): what a generated sentence carries forward from its calculation.
     "generated_methods_disagree": ("numbers", REVIEW), "generated_inference_exploratory": ("numbers", NOTE),
     "generated_plan_self_recorded": ("provenance", NOTE),
+    # r5 (audit B-28): separate per-entity files that share unit identifiers, or paired files that do not.
+    "generated_independence_unconfirmed": ("numbers", REVIEW), "generated_pairing_unconfirmed": ("numbers", REVIEW),
     "generated_challenge_candidates_unreviewed": ("provenance", REVIEW),
     "generated_contradicting_source_recorded": ("provenance", REVIEW),
     "revision_not_rendered": ("completion", FAIL), "revision_render_unverified": ("completion", REVIEW),

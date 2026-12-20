@@ -145,7 +145,7 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 
 | 所見 | 対応 | 回帰テスト |
 |---|---|---|
-| B-23 Critical 比較不能な生成元 | 結果表の生成元の実行記録のうち、両方の対象列を持つ単位別ファイルは、(1) 件数の生成元（周辺合計が結果表の件数と一致）: 対応表が同じで、共通の `unit_id` の値がすべて同じでなければ `inference_observation_conflict`、(2) 別の標本（周辺合計が違う）: 対象外、(3) 厳密に読めない（列名の重複、`unit_id` の重複、許容外の値）: 件数の生成元かもしれないので `inference_observation_unverified` で拒否、に分ける。許容する結果の表記は文字列の `0`、`1`、`0.0`、`1.0` のみ（`1.00`、`true`、空欄は不可）。(1) の状態は `identical_ids`（ID集合が一致）、`subset_ids`、`partial_overlap`、`disjoint_ids`（共通IDなし）で、`evidence_set.sources` にファイル名、ダイジェスト、`source_units`、`test_units`、`common_units`、`state` を残す。「unit-by-unit agreement」は `identical_ids` のときだけ機械確認済みに載せ、それ以外は人の判断に未共有のIDを明記する。 | `test_b23_*` |
+| B-23 Critical 比較不能な生成元 | 結果表の生成元の実行記録のうち、両方の対象列を持つ単位別ファイルは、(1) 件数の生成元（周辺合計が結果表の件数と一致）: 対応表が同じで、共通の `unit_id` の値がすべて同じでなければ `inference_observation_conflict`、(2) 別の標本（周辺合計が違う）: 対象外、(3) 厳密に読めない（列名の重複、`unit_id` の重複、許容外の値）: 件数の生成元かもしれないので `inference_observation_unverified` で拒否、に分ける。許容する結果の表記は文字列の `0`、`1`、`0.0`、`1.0` のみ（`1.00`、`true`、空欄は不可）。(1) の状態は `identical_ids`（ID集合が一致）、`partial_overlap`、`disjoint_ids`（共通IDなし）で、`evidence_set.sources` にファイル名、ダイジェスト、`source_units`、`test_units`、`common_units`、`state` を残す。「unit-by-unit agreement」は `identical_ids` のときだけ機械確認済みに載せ、それ以外は人の判断に未共有のIDを明記する。 | `test_b23_*` |
 | B-24 High 結果が計画より前 | 事前登録の判定に使う「結果」は、照合に使った結果表と、その結果表・比較に関わる対象列を持つ単位別の0/1ファイル（検定用の観測ファイルを含む）。各ファイルは、それを出力または入力として最初に記録した実行記録の位置から数える。結果を含まない原入力と無関係な実行記録は数えない。判定の根拠（計画の実行記録と位置、最初の結果の実行記録と位置、該当ファイル）を `registration` に残す。外部時刻証明がない旨の注意書きは維持。 | `test_b24_*` |
 | B-25 Critical 数値の後の否定・不等号 | 数字を含む節（, ; : ( ) と but、while、whereas、although、though、however、which で区切る）の全体を調べる。否定（not、no、n't など）、否定の動詞（ruled out、excluded、failed など）、境界や近似（<、>、≤、≥、≈、~、below、above、at least、about、approximately、「or higher」など）があれば確認しない。数字の直後に別の数字が続く否定（「74.8%, not 70.1%」）は対比で、この数字への否定ではない。原典の文書全体で調べるので、短い引用で隠せない。 | `test_b25_*` |
 | B-26 Critical IDの重複 | 根拠ID、主張IDを辞書にする前に一意性を検査する。重複は `duplicate_evidence_id`、`duplicate_claim_id` で、順序によらず生成を拒否する。`generate` と `validate` の両方で行い、既存の生成記録に重複が足されたときは `generated_evidence_changed` で束縛が失効する。 | `test_b26_*` |
@@ -160,6 +160,25 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 - `test_b17_a_repeated_column_name_is_ambiguous`: 2番目の baseline 列が全件0で、旧版でも件数不一致で拒否されていた。ours と最初の baseline 列を元の観測、最後の baseline 列を変更後の観測にして、3097279 の読み方なら通るデータに直した。
 - `test_b17_an_unrelated_per_unit_file_behind_the_results_is_not_refused`: 「inference_observation_conflict ではない」としか見ておらず、実際は `inference_mismatch` で拒否されていた。正常な100件の source.csv と無関係な50件の other.csv を両方の生成元の入力にし、描画、p=0.0569、提出成功、各ファイルの状態を明示的に検査する。
 - `test_b21_empty_partial_and_several_searches_keep_working`: 空結果しか見ていなかったため、2つのテストに置き換えた。複数の検証済み検索リンク、空結果、部分結果、空で続きのある結果、未確認候補、確認済み候補、検索リンクの省略を区別して検査する。
+
+## 第7回独立再監査（8992c59）への対応 B-28〜B-31
+
+| 所見 | 対応 | 回帰テスト |
+|---|---|---|
+| B-28 Critical 対象別の観測ファイル | 結果表の生成元の実行記録をたどって見つかる、`unit_id` と片方の対象列だけを持つファイルを、対象ごとに厳密に読む（列名の重複、IDの重複、許容外の値は `inference_observation_unverified`）。成功数と総数が結果表の件数と一致するものを「件数の生成元」とし、(1) 対応ありでは、検定用の観測ファイルと共通のIDの値が一つでも違えば `inference_observation_conflict`。対象別の2つの件数の生成元のIDの集合が同一なら、その結合した対応表も検定用と一致しなければ拒否する。(2) 2つのIDの集合が同一でない（別のID体系、一部だけ共通）場合は、同じ単位を観測したと機械では確認できないので、確認待ち `generated_pairing_unconfirmed`。(3) 独立設計では、2つのファイルのIDの集合が同一または一部共通なら、ID一致だけでは同一の標本とも別の標本とも断定できないので、拒否せず確認待ち `generated_independence_unconfirmed`。共通のIDがなければ機械の確認事項に「共有なし」とだけ記録する。件数が違うファイルは別標本として対象外。各ファイル、ダイジェスト、単位数、成功数、状態は `evidence_set.entity_sources`、比較ごとの関係は `design_check.entity_files` に残る。列数は見ない（unit_id と1列の2列でも読む）。 | `test_b28_*` |
+| B-29 High 事前登録の対象 | 事前登録の判定に使う結果を、列名ではなく実際の中身で決める: 比較ごとに、(a) 照合に使った結果表、(b) 検定用の観測ファイル、(c) 件数の生成元と確認できた単位別ファイル（両方の対象列、または1つの対象列）だけを数える。件数が違う別標本（`other_sample`）は数えない。比較ごとの一覧を `evidence_set.outcome_files` に比較IDで残す。見出しが2列でも3列でも判定は同じ。 | `test_b29_*` |
+| B-30 Critical 肯定的な実測の範囲 | 数値の前後を構造で調べる。指標語から数字までの間に置けるのは、of、was、is、at、reached、achieved などの接続語と、評価分割の語（test、split、set など）だけ（`CONNECTORS`）。それ以外の語（failed to achieve、target、ruled out、below など）が間にあれば確認しない。数字を含む節の中で、指標語より前と数字より後の両方の否定と否定の動詞（failed、ruled out、excluded、lacked など）を調べる。括弧は節を切らず、数字を含まない括弧の中の否定（「(not significant)」）は数えない。数字の直後に別の数字が続く範囲（to、through、and、or、ダッシュ、between）は単一の達成値にしない。 | `test_b30_*` |
+| B-31 High 公開識別子 | `scholar.compare`（出典記録が持つ全識別子、DOIとPubMed IDなど）と `metadata_check._url_id`、出版社のパスにあるDOI（`%2F` を戻す）を、ビルダーの候補分類（`classify_candidate`）で共通に使う。`own`（引用元と同一）、`clash`（識別子とリンクが別の論文を指す: 保留）、`other`（それ以外）、`unlisted`。異なる識別子の体系だけでは別論文とも同一とも結論しない。タイトルは使わない。リンクが識別子を示さない場合は矛盾にしない。引用元に別の体系の識別子で付けた判断も保持される。 | `test_b31_*` |
+
+補足（状態の定義）: 件数の生成元で、両側の総数が同じなら、一意なIDの一方が他方の真部分集合になることはない。そのため、状態は `identical_ids`、`partial_overlap`、`disjoint_ids` の3つとし、真部分集合の状態は実装からも文書からも除いた（第6回の説明を訂正）。
+
+機械確認の限界:
+- B-28: 件数の生成元と検定用の観測が同じIDで値が一致することと、IDが同じ集合かどうかを確認する。2つの対象のIDが同じでも、同じ単位か別の標本かは確認できず、人が確認する（独立設計では確認待ち）。IDの体系が違う場合に、同じ単位かどうかも人の確認。
+- B-29: 時点の順序は著者の記録で、外部の時刻証明ではない。長い形式の観測ファイルは見つけられない。
+- B-30: 英語の語に限る。肯定的な実測として確認できる範囲は、「指標語 + 接続語 + 数字 + 単位」の形に限り、それ以外（「increased to」「achieved a score of」など）は人の確認に回る。リスト（「74.8%, 81.2%」）は検出しない。
+- B-31: 識別子の同一性は、記録された識別子と明示的なリンクだけで判断する。書誌の内容（タイトル、著者）は照合に使わない。
+
+既存テストの変更: なし（`paired_case` に省略可能な引数 `split_source`、`extra_column`、`register_first` を追加。既定値の動作は同じ）。`evidence_set.outcome_files` を比較IDごとの辞書にした（実装の形式変更）。
 
 ## 失効と矛盾
 
