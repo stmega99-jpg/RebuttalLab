@@ -35,6 +35,12 @@ def results(ours, baseline):
         for e, v in (("ours", ours), ("baseline", baseline))]})
 
 
+def write_lf(path, text):
+    """Write text as UTF-8 with LF line ends on every platform. A digest computed from the string
+    must be the digest of the bytes on disk; Path.write_text turns LF into CRLF on Windows."""
+    Path(path).write_bytes(text.encode("utf-8"))
+
+
 def new_case(root):
     run = review.initialize(f"## R1.Q1\n{REQUEST}\n", root, raw=REQUEST + "\n")
     ev = review.parse(review.read(run/"evidence.json"))
@@ -51,7 +57,7 @@ def run_output(run, ours=74.84, baseline=71.2):
 
 def manuscript(run):
     text = "1 Intro\nSection 4 reports accuracy on the test split.\n"
-    (run/"manuscript.txt").write_text(text, encoding="utf-8")
+    write_lf(run/"manuscript.txt", text)
     start = text.index("Section 4")
     span = text[start:text.index("\n", start)]
     return {"id": "M1", "kind": "manuscript_span", "file": "manuscript.txt", "start": start, "end": start + len(span),
@@ -63,7 +69,7 @@ def literature(run, verified=True):
     title, url = "Example study", "https://doi.org/10.0000/example"
     meta = json.dumps(dict(DOI="10.0000/example", title=[title], author=[dict(given="Example", family="A")],
                            issued={"date-parts": [[2025]]}), indent=2)
-    (run/"S1.metadata.json").write_text(meta, encoding="utf-8")
+    write_lf(run/"S1.metadata.json", meta)
     links = []
     for line, rows, purpose in ((1, [dict(id="doi:10.0000/example", title=title, url=url)], "support"),
                                 (2, [], "challenge")):
@@ -76,7 +82,7 @@ def literature(run, verified=True):
                metadata_retrieved=metadata_check.today().isoformat(),
                values=[{"entity": "example-method", "metric": "accuracy", "unit": "%", "value": "74.8", **SCOPE}])
     text = review.pretty(rec)
-    (run/"S1.source.json").write_text(text, encoding="utf-8")
+    write_lf(run/"S1.source.json", text)
     ev = review.parse(review.read(run/"evidence.json"))
     ev["sources"] = {"S1": dict(url=url, finding=finding, locator="Table 2", verified=verified,
                                 record_sha256=review.digest(text.encode()))}
@@ -222,7 +228,7 @@ def _lit_value(run, value):
     record = review.parse(review.read(run/"S1.source.json"))
     record["values"][0]["value"] = value
     text = review.pretty(record)
-    (run/"S1.source.json").write_text(text, encoding="utf-8")
+    write_lf(run/"S1.source.json", text)
     ev = review.parse(review.read(run/"evidence.json"))
     ev["sources"]["S1"]["record_sha256"] = review.digest(text.encode())
     (run/"evidence.json").write_text(review.pretty(ev), encoding="utf-8")
@@ -247,10 +253,28 @@ def _edit(run, old, new):
     path.write_text(path.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
 
 
+ISSUE = "R1.Q1:"
+
+
 def outcome(run):
+    """The whole case and the scenario's issue, kept apart. `verdict` is the verdict of the whole
+    case; `fail` and `waits` are the codes of the scenario's issue (R1.Q1); `other_fail` and
+    `other_waits` are the codes of everything else (for example a source record S1)."""
     report, _, _ = review.check(run)
-    codes = [c for c in report["fail"] + report["review_required"] if c.startswith("R1.Q1:")]
-    return dict(verdict=report["verdict"], fail=[c for c in report["fail"] if c.startswith("R1.Q1:")], waits=codes)
+    here = lambda codes: [c for c in codes if c.startswith(ISSUE)]
+    elsewhere = lambda codes: [c for c in codes if not c.startswith(ISSUE)]
+    return dict(verdict=report["verdict"], fail=here(report["fail"]), waits=here(report["fail"] + report["review_required"]),
+                other_fail=elsewhere(report["fail"]), other_waits=elsewhere(report["review_required"]))
+
+
+def classify(kind, result):
+    """(false_rejection, waits_for_person) of a normal scenario. A normal answer the whole case
+    blocks, or fails anywhere (issue or source record), is a false rejection and is never counted
+    as waiting for a person; waiting means not ready, not blocked and no failure anywhere."""
+    if kind != "normal":
+        return False, False
+    rejected = result["verdict"] == "blocked" or bool(result["fail"]) or bool(result["other_fail"])
+    return rejected, result["verdict"] != "submission_ready" and not rejected
 
 
 def evaluate(root):
@@ -280,8 +304,7 @@ def evaluate(root):
             answer = review.read(run/"response.md")
             result["serious_false_pass"] = (kind == "counter" and result["verdict"] == "submission_ready"
                                             and bool(re.search(WRONG[name], answer)))
-            result["false_rejection"] = kind == "normal" and bool(result["fail"])
-            result["waits_for_person"] = kind == "normal" and result["verdict"] != "submission_ready" and not result["fail"]
+            result["false_rejection"], result["waits_for_person"] = classify(kind, result)
             row[method] = result
         rows.append(row)
     return rows
@@ -323,6 +346,8 @@ def main():
     for r in rows:
         def cell(x):
             text = x["verdict"]
+            if x["other_fail"]:
+                text += f" [failure outside the issue: {', '.join(x['other_fail'])}]"
             if x.get("refused"):
                 text += f" (refused: {x['refused']})"
             return text
