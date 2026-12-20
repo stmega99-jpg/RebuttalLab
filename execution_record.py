@@ -212,7 +212,11 @@ def register(run, run_id, version, outputs, inputs=(), input_digests=(), script=
         ins.append({"name": name, "sha256": sha, "size": None, "verifiable": False})
     outs = entries(outputs)
     names = [f["name"] for f in ins + outs]
-    _require(len(names) == len(set(names)) and len(ins) + len(outs) <= MAX_FILES, "duplicate_artifact")
+    # One file under two spellings ("x.txt" and "./x.txt", or names that differ only in case where the
+    # platform folds case) is one artifact, not two (audit B-37).
+    spelled = [os.path.normcase(os.path.normpath(n)) for n in names]
+    _require(len(names) == len(set(names)) and len(spelled) == len(set(spelled))
+             and len(ins) + len(outs) <= MAX_FILES, "duplicate_artifact")
     entry = {"run_id": run_id, "version": version.strip(),
              "registered_utc": (now or dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ"),
              "prev_sha256": records[-1]["record_sha256"] if records else GENESIS,

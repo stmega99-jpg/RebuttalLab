@@ -60,6 +60,7 @@ TABLE = {
     "generated_independence_unconfirmed": ("numbers", REVIEW), "generated_pairing_unconfirmed": ("numbers", REVIEW),
     "generated_challenge_candidates_unreviewed": ("provenance", REVIEW),
     "generated_contradicting_source_recorded": ("provenance", REVIEW),
+    "generated_challenge_version_conflict": ("provenance", REVIEW),
     "revision_not_rendered": ("completion", FAIL), "revision_render_unverified": ("completion", REVIEW),
     "revision_hidden_text": ("completion", FAIL),
     "original_change_not_found": ("completion", FAIL), "revised_change_not_found": ("completion", FAIL),
