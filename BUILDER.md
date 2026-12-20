@@ -139,6 +139,28 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 
 既存テストの期待値の変更: なし。テストの補助（`paired_case`、`family`、`lit`）に省略可能な引数を追加し、`paired_case` は列の数、行順、別の生成元ファイルを指定できるようにした。既定値の動作は従来どおり。
 
+## 第6回独立再監査（e8075e4）への対応 B-23〜B-27
+
+同じ根拠を別の経路や順序で読んでも同じ結論になることを方針とし、結果を「機械確認済み」「機械照合不能」「人の判断待ち」「明確な矛盾」に分けて記録する。
+
+| 所見 | 対応 | 回帰テスト |
+|---|---|---|
+| B-23 Critical 比較不能な生成元 | 結果表の生成元の実行記録のうち、両方の対象列を持つ単位別ファイルは、(1) 件数の生成元（周辺合計が結果表の件数と一致）: 対応表が同じで、共通の `unit_id` の値がすべて同じでなければ `inference_observation_conflict`、(2) 別の標本（周辺合計が違う）: 対象外、(3) 厳密に読めない（列名の重複、`unit_id` の重複、許容外の値）: 件数の生成元かもしれないので `inference_observation_unverified` で拒否、に分ける。許容する結果の表記は文字列の `0`、`1`、`0.0`、`1.0` のみ（`1.00`、`true`、空欄は不可）。(1) の状態は `identical_ids`（ID集合が一致）、`subset_ids`、`partial_overlap`、`disjoint_ids`（共通IDなし）で、`evidence_set.sources` にファイル名、ダイジェスト、`source_units`、`test_units`、`common_units`、`state` を残す。「unit-by-unit agreement」は `identical_ids` のときだけ機械確認済みに載せ、それ以外は人の判断に未共有のIDを明記する。 | `test_b23_*` |
+| B-24 High 結果が計画より前 | 事前登録の判定に使う「結果」は、照合に使った結果表と、その結果表・比較に関わる対象列を持つ単位別の0/1ファイル（検定用の観測ファイルを含む）。各ファイルは、それを出力または入力として最初に記録した実行記録の位置から数える。結果を含まない原入力と無関係な実行記録は数えない。判定の根拠（計画の実行記録と位置、最初の結果の実行記録と位置、該当ファイル）を `registration` に残す。外部時刻証明がない旨の注意書きは維持。 | `test_b24_*` |
+| B-25 Critical 数値の後の否定・不等号 | 数字を含む節（, ; : ( ) と but、while、whereas、although、though、however、which で区切る）の全体を調べる。否定（not、no、n't など）、否定の動詞（ruled out、excluded、failed など）、境界や近似（<、>、≤、≥、≈、~、below、above、at least、about、approximately、「or higher」など）があれば確認しない。数字の直後に別の数字が続く否定（「74.8%, not 70.1%」）は対比で、この数字への否定ではない。原典の文書全体で調べるので、短い引用で隠せない。 | `test_b25_*` |
+| B-26 Critical IDの重複 | 根拠ID、主張IDを辞書にする前に一意性を検査する。重複は `duplicate_evidence_id`、`duplicate_claim_id` で、順序によらず生成を拒否する。`generate` と `validate` の両方で行い、既存の生成記録に重複が足されたときは `generated_evidence_changed` で束縛が失効する。 | `test_b26_*` |
+| B-27 High 候補IDとリンクの矛盾 | 候補のリンクが別の公開識別子（doi.org、arXiv、PubMed、OpenAlex）を指す場合は、IDが引用元と同じでも重複扱いにせず、件数を数えて確認待ちにする。リンクが識別子を示さない場合（出版社ページ）は矛盾としない。タイトルは使わない。結果が空で `has_more` が真の検索は `partial` として扱う。 | `test_b27_*` |
+
+機械確認の限界:
+- B-23: 結果表の生成元ファイルがこの観測と同じ列名・同じ単位の識別子を使っていることまでを確認する。生成元が実際に読んだファイルかどうか、識別子が同じ実験単位を指すかどうかは、実行記録の登録内容を含めて著者の申告に依存する。共通のIDがない場合は、対応表が同じことだけを確認し、単位ごとの一致は主張しない。
+- B-24: 順序は著者自身の記録で、外部の時刻証明ではない。結果として数える範囲は、名前で特定できる結果表と、対象列を持つ単位別ファイルに限る。形式の違う観測ファイル（長い形式など）は、計画より前に記録されていても検出できない。
+- B-25: 英語の語に限る。節の区切りは書式による近似で、意味の解析ではない。判断できない場合は確認しない（人が確認する）。
+
+既存テストの修正（検査を強める修正のみ）:
+- `test_b17_a_repeated_column_name_is_ambiguous`: 2番目の baseline 列が全件0で、旧版でも件数不一致で拒否されていた。ours と最初の baseline 列を元の観測、最後の baseline 列を変更後の観測にして、3097279 の読み方なら通るデータに直した。
+- `test_b17_an_unrelated_per_unit_file_behind_the_results_is_not_refused`: 「inference_observation_conflict ではない」としか見ておらず、実際は `inference_mismatch` で拒否されていた。正常な100件の source.csv と無関係な50件の other.csv を両方の生成元の入力にし、描画、p=0.0569、提出成功、各ファイルの状態を明示的に検査する。
+- `test_b21_empty_partial_and_several_searches_keep_working`: 空結果しか見ていなかったため、2つのテストに置き換えた。複数の検証済み検索リンク、空結果、部分結果、空で続きのある結果、未確認候補、確認済み候補、検索リンクの省略を区別して検査する。
+
 ## 失効と矛盾
 
 - 生成後に段落を1文字でも変えると `generated_text_edited`、根拠（実行記録、出力ファイル、原稿の範囲、出典記録、検索記録）か主張の指定か文型が変わると `generated_evidence_changed`。どちらも確認待ちで、段落は自由記述として検査される。
