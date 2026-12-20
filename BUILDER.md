@@ -356,6 +356,30 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 
 既存テストの変更: なし。
 
+## 第15回独立再監査（99dc76c）への対応 B-68〜B-72
+
+### 根拠の役割（B-68）
+| テキスト | 何か | ビルダーでの役割 |
+|---|---|---|
+| `finding`（evidence.json と S1.source.json） | 人が原典と照合して記録した、原典の結果の要旨 | 値を機械確認できる唯一のテキスト。確認記録の引用（`quote`）はここに含まれなければならない |
+| `passages`（S1.source.json） | 照合済みの回答段落（README: 原文の転載ではない） | 値の確認には使わない。矛盾を探すために読む |
+| `primary_check.values[].quote` | 人が原典から引いた確認の引用 | `finding` の中の位置で、値、単位、指標、split を機械が確認する |
+
+- 値ごとに、`finding` と各 `passage` のすべての文を読み（`source_conflict`）、訂正の語、値を肯定的な測定として述べない文（`accuracy was not 74.8%`、`the accuracy target was 74.8%`、`61.0%, not 74.8%`）、同じ指標の別の値（split が明示的に違うものを除く）、値への否定、値を指す文で確認以外のものがあれば、機械確認済みにしない。要素ごと、文ごとに読むので、訂正を別の要素に分けても、順序を入れ替えても結論は同じ。別の指標や別の対象の文は矛盾としない。
+- 判定記録の `confirmed` に `confirmed_from`（"finding"）、`read_for_conflicts`（読んだテキスト）、`conflict`（最初に見つけた矛盾とその場所、なければ null）を残す。
+- 互換性: 以前は passages に引用があれば確認できた。今は finding に引用がなければ確認しない（人の確認）。finding と passages に同じ文を入れている既存の記録は、そのまま確認できる。確認記録、finding、passages のどれかが変われば、従来どおりダイジェストで束縛が失効する。
+- 限界: 保存形式は、原典の転載と回答段落を構造上は区別していない（finding は人が書く要旨）。原典そのものの文言による機械確認は、原典の本文を案件に保存する形式（例えば `S1.source.json` に原典の抜粋とその位置を加える）が必要で、今回は変更していない。必要なら設計を先に相談する。
+
+| 所見 | 対応 | 回帰テスト |
+|---|---|---|
+| B-68 Critical | 上記 | `test_b68_*` |
+| B-69 Critical 手続きの前置語 | 手続きの節も、仮定、主張、誤記、推量の語（that、assumed、hypothesis、incorrectly、would など、`FRAMING`）があれば確認しない。節の最初の語で残りを免除しない。譲歩の節は、値やその指標や値の数字に触れる場合（`While this value was not measured`）は確認しない。無関係な譲歩、正常な手続きの節は維持。 | `test_b69_*`（32条件） |
+| B-70 Critical 空白と接続表現 | 次の文は、空白、改行、タブを1つの空白にまとめた写しで読み、接続表現の後の句読点（`, : ; — –`）も取り除く。値を指す文の形容詞に actual、correct、true などを加え、`The correct value is 61.0%.` を値を指す文として読む。原文の位置は判定に使わないので、引用の位置は変わらない。 | `test_b70_*`（7形式 × 否定7文 × 引用2 = 98条件） |
+| B-71 High 別指標 | 値を指す語は、一般的な値の語（value、result など）と、確認対象と同じ指標だけ。`The recall` は値を指さない。同じ指標の別の値は、split が明示的に違うとき（`On the validation split, accuracy was 61.0%.`）だけ別の結果とする。 | `test_b71_*`（280条件） |
+| B-72 High 括弧内の数値 | 括弧の中のカンマとセミコロンで区切った部分のうち数字を含むものは、名前のある統計（CI、IQR、SD、SE、p、n、df、r、t、z、F）、位置（Table 2）、試行数（over 3 runs）、`not <数字>` で始まらなければならない。説明のない追加の値は人の確認。数字の間のマイナス記号（U+2212）は範囲の記号として扱い、`=` の後の負数（`r = −0.3`）は壊さない。 | `test_b72_*` |
+
+既存テストの変更: なし。
+
 ## 失効と矛盾
 
 - 生成後に段落を1文字でも変えると `generated_text_edited`、根拠（実行記録、出力ファイル、原稿の範囲、出典記録、検索記録）か主張の指定か文型が変わると `generated_evidence_changed`。どちらも確認待ちで、段落は自由記述として検査される。

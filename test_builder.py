@@ -4263,3 +4263,180 @@ class AuditB63to67(AuditBase):
             {"id": row["id"], "status": "not_relevant", "reason": "Judged from the original text of the paper"}])
         self.assertEqual(result["refusals"][0]["reason"], "challenge_review_unmatched")
         self.assertFalse(self.exported()[1])
+
+
+class AuditB68to72(AuditBase):
+    """Audit round 15. The finding confirms, the passages are read for conflicts (B-68); a procedure does
+    not excuse a framing clause (B-69); spacing and punctuation of connectives change nothing (B-70);
+    another metric is another result (B-71); every number in a note says what it is (B-72)."""
+
+    fresh = AuditB8to11.fresh
+    lit = LiteratureAudit.lit
+    stored = AuditB17to22.stored
+    cited = AuditB17to22.cited
+
+    ROW = dict(value="74.8", unit="%", metric="accuracy", conditions={"split": "test"})
+    POSITIVE = "On the test split, accuracy was 74.8%."
+
+    def source(self, finding, passages, quote):
+        self.start(self.COMMENTS, self.RAW)
+        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+        return self.lit(passages=passages, finding=finding, quote=quote)[1]
+
+    # B-68 --------------------------------------------------------------------------------
+    def test_b68_the_passages_do_not_confirm_what_the_finding_does_not_say(self):
+        passage = "On the test split, accuracy was 74.8%. [S1] (doi:10.0000/example)."
+        findings = ("On the test split, accuracy was not 74.8%.", "On the test split, accuracy was 61.0%, not 74.8%.",
+                    "On the validation split, accuracy was 74.8%.", "On the test split, recall was 74.8%.",
+                    "On the test split, the accuracy target was 74.8%.",
+                    "On the test split, an accuracy of 74.8% was not achieved.")
+        for finding in findings:
+            for quote in (self.POSITIVE, "accuracy was 74.8%"):
+                with self.subTest(finding=finding, quote=quote):
+                    result = self.source(finding, [passage], quote)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertIn(result["refusals"][0]["reason"], ("source_not_primary_verified",
+                                                                  "source_condition_mismatch"))
+                    self.assertFalse(self.exported()[1])
+        result = self.source(self.POSITIVE, [passage], self.POSITIVE)                # control
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        number = self.stored()["numbers"][0]
+        self.assertEqual(number["confirmed"]["confirmed_from"], "finding")
+        self.assertEqual(number["confirmed"]["read_for_conflicts"], ["finding", "passage 1"])
+        self.assertIsNone(number["confirmed"]["conflict"])
+
+    def test_b68_a_correction_in_any_passage_in_any_order_holds_the_value(self):
+        for correction in ("This value was later corrected to 61.0%.", "The test accuracy was 61.0%, not 74.8%."):
+            layouts = {"one passage": [self.POSITIVE + " " + correction], "two passages": [self.POSITIVE, correction],
+                       "two passages, reversed": [correction, self.POSITIVE]}
+            for name, passages in layouts.items():
+                with self.subTest(correction=correction, layout=name):
+                    result = self.source(self.POSITIVE, passages, self.POSITIVE)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertEqual(result["refusals"][0]["reason"], "source_not_primary_verified")
+                    self.assertFalse(self.exported()[1])
+
+    def test_b68_another_metric_in_any_passage_is_not_a_conflict(self):
+        other = "In contrast, recall was 61.0%."
+        for name, passages in {"one passage": [self.POSITIVE + " " + other], "two passages": [self.POSITIVE, other],
+                               "two passages, reversed": [other, self.POSITIVE]}.items():
+            with self.subTest(layout=name):
+                result = self.source(self.POSITIVE, passages, self.POSITIVE)
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+
+    def test_b68_the_conflict_reason_is_recorded(self):
+        named = [("finding", self.POSITIVE), ("passage 1", "This value was later corrected to 61.0%.")]
+        self.assertEqual(builder.source_conflict(named, self.ROW), "passage 1: a correction")
+        named = [("finding", self.POSITIVE), ("passage 1", "On the validation split, accuracy was 61.0%.")]
+        self.assertIsNone(builder.source_conflict(named, self.ROW))
+
+    # B-69 --------------------------------------------------------------------------------
+    def test_b69_a_procedure_does_not_excuse_a_framing_clause(self):
+        procedures = ("After tuning", "After training the model", "After tuning on validation",
+                      "After training on the training set")
+        frames = ("we assumed that", "we incorrectly reported that")
+        texts = [p + sep + f + ", on the test split, accuracy was 74.8%."
+                 for p, f, sep in itertools.product(procedures, frames, (", ", " "))]
+        self.assertEqual(len(texts) * 2, 32)
+        for text in texts:
+            with self.subTest(text=text):
+                self.assertFalse(builder.confirming_tokens(text, self.ROW))
+        for text in texts[:4]:
+            for quote in (text, "accuracy was 74.8%"):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertFalse(self.exported()[1])
+
+    def test_b69_a_concession_about_the_value_is_not_a_concession(self):
+        row = self.ROW
+        self.assertFalse(builder.confirming_tokens(
+            "While this value was not measured, on the test split, accuracy was 74.8%.", row))
+        for text in ("Although Example B did not use pretraining, accuracy was 74.8% on the test split.",
+                     "While the baseline was not tuned, on the test split, accuracy was 74.8%.",
+                     "After tuning on the dev set, on the test split, accuracy was 74.8%.",
+                     "After training on the training set, on the test split, accuracy was 74.8%."):
+            with self.subTest(text=text):
+                self.assertTrue(builder.confirming_tokens(text, row))
+        text = "While this value was not measured, on the test split, accuracy was 74.8%."
+        for quote in (text, "accuracy was 74.8%"):
+            with self.subTest(quote=quote):
+                self.assertEqual(self.cited(text, quote)["rendered"], [])
+
+    # B-70 --------------------------------------------------------------------------------
+    OPENINGS = ("In fact, ", "In  fact, ", "In\nfact, ", "In\tfact, ", "However, ", "However: ", "However \u2014 ")
+    DENIALS = ("this value was incorrect.", "the value was not 74.8%.", "this was a target, not a measurement.",
+               "the reported value was incorrect.", "the reported accuracy was not 74.8%.",
+               "the test accuracy was 61.0%, not 74.8%.", "accuracy was not 74.8%.")
+
+    def test_b70_spacing_and_punctuation_of_an_opening_change_nothing(self):
+        for opening, denial in itertools.product(self.OPENINGS, self.DENIALS):
+            with self.subTest(opening=opening, denial=denial):
+                self.assertFalse(builder.confirming_tokens(self.POSITIVE + " " + opening + denial, self.ROW))
+        self.assertEqual(len(self.OPENINGS) * len(self.DENIALS) * 2, 98)
+
+    def test_b70_a_different_correct_value_is_seen(self):
+        for sentence in ("The actual value was not 74.8%.", "The correct value was 61.0%.", "The correct value is 61.0%.",
+                         "In fact, the correct value is 61.0%.", "The correct result was 61.0%."):
+            text = self.POSITIVE + " " + sentence
+            for quote in (text, "accuracy was 74.8%"):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertFalse(self.exported()[1])
+        for sentence in ("This result is correct.", "The value is correct.", "All correct predictions were counted.",
+                         "This model made 748 correct predictions."):
+            with self.subTest(sentence=sentence):
+                self.assertTrue(builder.confirming_tokens(self.POSITIVE + " " + sentence, self.ROW))
+
+    # B-71 --------------------------------------------------------------------------------
+    METRIC_VALUES = (("accuracy", "74.8", "%", "74.8%"), ("precision", "81.2", "%", "81.2%"),
+                     ("recall", "61.0", "%", "61.0%"), ("error_rate", "25.2", "%", "25.2%"),
+                     ("f1", "0.75", "", "0.75"), ("auc", "0.85", "", "0.85"), ("bleu", "31.8", "", "31.8"),
+                     ("latency_ms", "42", "ms", "42 ms"))
+    FOLLOWING = ("{M} was {v}.", "The {m} was {v}.", "The test {m} was {v}.", "In contrast, {m} was {v}.",
+                 "In contrast, the {m} was {v}.")
+
+    def test_b71_another_metric_is_another_result_with_or_without_an_article(self):
+        wrong, count = [], 0
+        for (key, value, unit, shown), (key2, _, _, shown2) in itertools.permutations(self.METRIC_VALUES, 2):
+            word, word2 = builder.METRICS[key][0], builder.METRICS[key2][0]
+            first = f"On the test split, {word} was {shown}."
+            row = dict(value=value, unit=unit, metric=key, conditions={"split": "test"})
+            for form in self.FOLLOWING:
+                count += 1
+                second = form.format(M=word2[0].upper() + word2[1:], m=word2, v=shown2)
+                if not builder.confirming_tokens(first + " " + second, row):
+                    wrong.append((key, key2, form))
+        self.assertEqual(count, 280)
+        self.assertEqual(wrong, [])
+
+    def test_b71_representative_cases_through_the_pipeline(self):
+        for sentence in ("The recall was 61.0%.", "The test recall was 61.0%.",
+                         "On the validation split, accuracy was 61.0%."):
+            text = self.POSITIVE + " " + sentence
+            for quote in (text, "accuracy was 74.8%"):
+                with self.subTest(text=text, quote=quote):
+                    self.assertEqual(self.cited(text, quote)["rendered"], ["C1"])
+        for sentence in ("The test accuracy was 61.0%.", "Accuracy was not 74.8%."):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(self.cited(self.POSITIVE + " " + sentence, "accuracy was 74.8%")["rendered"], [])
+
+    # B-72 --------------------------------------------------------------------------------
+    def test_b72_every_number_in_a_note_says_what_it_is(self):
+        refused = ("61.0%", "95% CI 70\u201380, 61.0%", "74.8%\u221281.2%", "95% CI: 70\u201380, 74.8%\u221281.2%",
+                   "95% CI: 70\u201380, 74.8% and 81.2%", "74.8%\u201381.2%", "74.8%-81.2%", "74.8% to 81.2%")
+        accepted = ("95% CI 70 to 80", "95% CI 70\u201380", "95% CI 70\u221280", "95% CI 70-80, p < 0.05",
+                    "p \u2264 0.05", "n = 100", "r = \u22120.3", "Table 2", "not 74.7%", "mean over 3 runs",
+                    "IQR 70-80", "not statistically significant")
+        for note in refused:
+            with self.subTest(note=note):
+                self.assertFalse(builder.confirming_tokens(f"On the test split, accuracy was 74.8% ({note}).", self.ROW))
+        for note in accepted:
+            with self.subTest(note=note):
+                self.assertTrue(builder.confirming_tokens(f"On the test split, accuracy was 74.8% ({note}).", self.ROW))
+        for note in ("95% CI 70\u201380, 61.0%", "95% CI: 70\u201380, 74.8%\u221281.2%"):
+            text = f"On the test split, accuracy was 74.8% ({note})."
+            for quote in (text, "accuracy was 74.8%"):
+                with self.subTest(text=text, quote=quote):
+                    self.assertEqual(self.cited(text, quote)["rendered"], [])

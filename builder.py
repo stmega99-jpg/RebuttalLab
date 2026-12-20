@@ -995,6 +995,13 @@ GROUP_OK = frozenset(
     "trial not significant significantly statistically different ns table tables figure fig section appendix see".split())
 
 
+PART_LABEL = re.compile(r"\s*(?:(?:\d+(?:\.\d+)?\s*%\s*)?(?:ci|confidence interval|iqr|interquartile range)\b"
+                        r"|(?:sd|se|sem|std|p|n|df|r|t|z|f)\s*(?:[<>=:]|\u2264|\u2265)"
+                        r"|(?:table|tables|figure|fig|section|appendix)\s+[a-z]?\d"
+                        r"|(?:mean |median )?(?:over|across)\s+\d+\s+(?:runs|seeds|trials)\b"
+                        r"|not\s+[-+\u2212]?\d)")
+
+
 def _group_ok(content, wanted=None):
     """True when a parenthetical remark is only a statistical or locating note (B-39, B-45, B-49): the
     words are all on GROUP_OK; a "not" is followed by "significant"/"different" (with "statistically")
@@ -1016,11 +1023,22 @@ def _group_ok(content, wanted=None):
     # A range of values in the remark is a statistic only when it is introduced as one ("95% CI 70 to 80",
     # "IQR 70-80", "SD 1.2"); a bare range ("74.8% to 81.2%", "74.8%-81.2%") may be the value's own range
     # and is left to a person (B-59).
+    # B-72: a minus sign between two numbers is a range like a dash ("74.8%\u221281.2%"); a minus after "="
+    # or a space before a number stays a negative sign ("r = \u22120.3").
+    text = re.sub(r"(?<=[\d%])\s*\u2212\s*(?=\d)", "\u2013", text)
+    # Every part of the remark that holds a number must say what the number is: a named statistic (CI,
+    # IQR, SD, SE, p, n, df, r, t, z, F), a location (Table 2), a count of runs, or "not <number>". A bare
+    # extra value ("(61.0%)", "95% CI 70-80, 61.0%") is not explained and goes to a person.
+    for part in re.split(r"[,;]", text):
+        if not number_tokens(part):
+            continue
+        if not PART_LABEL.match(part):
+            return False
     # B-66: each range belongs to the statistic that introduces it in the same part of the remark (parts
     # are separated by commas and semicolons): "95% CI 70 to 80" is a confidence interval, while a range
     # in another part ("74.8% to 81.2%, 95% CI 70 to 80") is not covered by it and goes to a person.
     for part in re.split(r"[,;]", text):
-        for m in re.finditer(r"[-+\u2212]?\d[\d.]*\s*%?\s*(?:to|through|-|\u2013|\u2014)\s*[-+\u2212]?\d", part):
+        for m in re.finditer(r"[-+\u2212]?\d[\d.]*\s*%?\s*(?:to|through|-|\u2013|\u2014|\u2212)\s*[-+\u2212]?\d", part):
             if not re.search(r"\b(?:ci|confidence interval|iqr|interquartile range)\s*[:=]?\s*$", part[:m.start()]):
                 return False
     for m in re.finditer(r"\bnot\b", text):
@@ -1054,44 +1072,92 @@ CORRECTION = re.compile(r"\b(?:corrected|correction|corrections|corrigendum|corr
                         r"mistake|mistaken|typo|typos|typographical|should read|recomputed|recomputation|re-?evaluated|"
                         r"re-?run|updated (?:value|result|results|figure|figures|number|numbers|accuracy|to)|"
                         r"fix(?:ed|es|ing)? (?:a |the )?(?:bug|leak|error|mistake))\b")
-# Words that open a sentence without changing what it is about ("However, ...", "In fact, ...").
-CONNECTIVE = re.compile(r"\s*(?:(?:however|moreover|furthermore|indeed|actually|in fact|in practice|in particular|note that|"
+# Words that open a sentence without changing what it is about ("However, ...", "In fact, ..."), with any
+# spacing and any of the punctuation that may follow them (B-70).
+CONNECTIVE = re.compile(r"(?:(?:however|moreover|furthermore|indeed|actually|in fact|in practice|in particular|note that|"
                         r"notably|unfortunately|nevertheless|nonetheless|still|yet|but|and|also|thus|therefore|hence|"
-                        r"importantly|crucially|instead|rather|in addition|additionally)\s*,?\s*)+")
-VALUE_NOUNS = ("value|values|result|results|figure|figures|number|numbers|score|scores|measurement|measurements|"
-               "estimate|estimates|accuracy|error rate|precision|recall|f1 score|auc|bleu|latency")
-# A sentence about the value: a determiner, plain adjectives and a word for the value ("this value", "the
-# reported accuracy"), or a bare "this was" / "it is". "This model", "These experiments" are not (B-65).
-REFERRING = re.compile(r"(?:this|that|these|those|it|such|the)\s+(?:(?:above|reported|measured|observed|obtained|stated|"
-                       r"given|same|final|test|dev|validation|training|overall|mean|average)\s+)*(?:" + VALUE_NOUNS + r")\b"
-                       r"|(?:this|that|it)\s+(?:was|is|were|are)\b")
+                        r"importantly|crucially|instead|rather|in addition|additionally|in contrast|by contrast)"
+                        r"\s*[,:;\u2014\u2013-]?\s*)+")
+VALUE_NOUNS = "value|values|result|results|figure|figures|number|numbers|score|scores|measurement|measurements|estimate|estimates"
+VALUE_ADJECTIVES = ("above|reported|measured|observed|obtained|stated|given|same|final|test|dev|validation|training|overall|"
+                    "mean|average|actual|correct|true|real|right|proper|corrected|revised|updated|new|original|earlier|"
+                    "previous|initial")
+
+
+def _referring(body, row):
+    """True when a sentence is about the value: a determiner, plain adjectives and a word for a value or
+    the row's own metric ("this value", "the reported value", "the correct value", "the test accuracy"),
+    or a bare "this was" / "it is". Another metric ("the recall") or another object ("this model") is not
+    (B-65, B-71)."""
+    own = re.escape(METRICS[row["metric"]][0].lower()) if row else "accuracy"
+    pattern = (r"(?:this|that|these|those|it|such|the)\s+(?:(?:" + VALUE_ADJECTIVES + r")\s+)*(?:" + VALUE_NOUNS + "|" + own +
+               r")\b|(?:this|that|it)\s+(?:was|is|were|are)\b")
+    return re.match(pattern, body) is not None
+
+
 COMMENT_OK = frozenset("this that these those it such the above value values result results figure figures number numbers "
                        "score scores accuracy measurement measurements was is were are also correct right valid confirmed "
                        "reproducible reproduced consistent stable robust reliable significant statistically measured "
                        "observed obtained reported and again verified a an real true accurate".split())
 
 
+def _metric_numbers(body, row):
+    """(start, value) of the numbers that the row's metric word introduces in a sentence (through plain
+    connecting words and split phrases only)."""
+    found = []
+    for m in _word(METRICS[row["metric"]][0].lower()).finditer(body):
+        rest = body[m.end():]
+        numbers = number_tokens(rest)
+        if numbers:
+            value, _, begin, _ = numbers[0]
+            between = rest[:begin]
+            if (all(w in CONNECTORS for w in re.findall(r"[a-z][a-z'-]*", between))
+                    and not re.search(r"[^\s=:,]", re.sub(r"[a-z][a-z'-]*", " ", between))):
+                found.append((m.end() + begin, value))
+    return found
+
+
+def _other_split(body, at, row):
+    """True when the sentence states the value at `at` for a split that is explicitly not the row's."""
+    want = (row.get("conditions") or {}).get("split") if row else None
+    if not want:
+        return False
+    names = direct_split(body, at, row) | stated_splits(body, at, row)[0]
+    return bool(names) and split_alias(want) not in names
+
+
 def _following_ok(following, row=None):
     """True when the sentence after the value's sentence does not take the value back (B-54, B-59, B-60,
-    B-65). Opening connectives ("However,", "In fact,") are set aside first, so they change nothing.
+    B-65, B-70, B-71). Spacing is collapsed and opening connectives ("However,", "In  fact:", "However
+    \u2014") are set aside on a copy, so they change nothing; offsets in the source are not used here.
       * a correction word anywhere: left to a person;
-      * a sentence about the value ("This value ...", "The reported value ...", "This was ...") may only
+      * a sentence about the value ("This value ...", "The correct value ...", "This was ...") may only
         confirm it in plain words, with no number;
-      * a sentence that names the same metric with a negation, a correction or any number (another
-        value, or the same value denied: "Accuracy was not 74.8%", "The test accuracy was 61.0%, not
-        74.8%") is left to a person;
-      * anything else ("This model was trained for 50 updates.", "These experiments used 1000
-        examples.") is about something else and is not read further."""
+      * a sentence that gives the row's metric a value: the same value, a negation or "incorrect" are left
+        to a person; another value is a separate result only when the sentence names another split
+        explicitly ("On the validation split, accuracy was 61.0%."), else a person decides;
+      * anything else ("This model was trained for 50 updates.", "The recall was 61.0%.") is about
+        something else and is not read further."""
     stop = SENTENCE_END.search(following)
-    nxt = (following[:stop.end()] if stop else following).lower()
+    nxt = " ".join((following[:stop.end()] if stop else following).lower().split())
     if CORRECTION.search(nxt):
         return False
-    body = CONNECTIVE.sub("", nxt, count=1) if CONNECTIVE.match(nxt) else nxt.lstrip()
-    if REFERRING.match(body):
-        return not number_tokens(body) and all(w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body))
+    body = CONNECTIVE.sub("", nxt, count=1) if CONNECTIVE.match(nxt) else nxt
     if row is not None and _word(METRICS[row["metric"]][0].lower()).search(body):
-        if number_tokens(body) or NEGATION.search(body) or DENIAL.search(body) or re.search(r"\bincorrect|wrong|error\b", body):
+        wanted = Decimal(row["value"])
+        values = _metric_numbers(body, row)
+        if (NEGATION.search(body) and not STATISTICAL_REMARK.search(body)) or DENIAL.search(body) \
+                or re.search(r"\b(?:incorrect|wrong|error|erroneous)\b", body):
             return False
+        if any(v == wanted for _, v in values) or any(v == wanted for v, _, _, _ in number_tokens(body)):
+            return False
+        if values:
+            return all(_other_split(body, at, row) for at, _ in values)
+        if number_tokens(body) and _referring(body, row):
+            return False
+        return not _referring(body, row) or all(w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body))
+    if _referring(body, row):
+        return not number_tokens(body) and all(w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body))
     return True
 
 
@@ -1191,6 +1257,11 @@ def _later_ok(later, row):
     return True
 
 
+FRAMING = re.compile(r"\b(?:that|whether|if|assum\w*|hypothes\w*|suppos\w*|believ\w*|expect\w*|predict\w*|"
+                     r"estimat\w*|guess\w*|claim\w*|speculat\w*|conjectur\w*|imagin\w*|hop(?:e|ed|es|ing)|"
+                     r"incorrect\w*|erroneous\w*|wrong\w*|mistak\w*|would|could|might|should|may|unmeasured)\b")
+
+
 def _earlier_ok(earlier, row, wanted):
     """True when every clause before the value's clause is one that cannot turn the value into
     something other than a reported measurement (see confirming_tokens, step 3)."""
@@ -1207,8 +1278,15 @@ def _earlier_ok(earlier, row, wanted):
         if not words:
             continue
         if boundary in CONCESSIVE or words[0] in CONCESSIVE:
+            # a concession about something else is fine; one about this value or its metric is not (B-69)
+            rest = " ".join(words[1:] if words[0] in CONCESSIVE else words)
+            if (_referring(rest, row) or _word(own_metric).search(piece)
+                    or any(v == wanted for v, _, _, _ in number_tokens(piece))):
+                return False
             continue
-        if _flagged(piece, wanted):
+        if _flagged(piece, wanted) or FRAMING.search(piece):
+            # B-69: a procedure does not excuse what follows it in the same clause ("After tuning we
+            # assumed that"); an assumption, a claim of error or a hedge stops confirmation
             return False
         if words[0] in PROCEDURAL:
             continue
@@ -1408,6 +1486,47 @@ def stated_splits(text, start, row):
         else:
             stated |= names
     return stated, bool(procedural - stated)
+
+
+def source_conflict(named_texts, row):
+    """The first statement in any of the texts that takes the row's value back, as "<text>: <reason>", or
+    None (B-68). Each sentence of each text is read on its own, so splitting a correction into another
+    passage, or putting it first, changes nothing:
+      * a correction word ("corrected", "erratum", "should read", ...);
+      * a sentence that states the row's metric with the row's value but not as a plain measurement
+        ("accuracy was not 74.8%", "the accuracy target was 74.8%", "61.0%, not 74.8%");
+      * the row's metric with another value and no explicitly different split;
+      * the row's metric denied without a value ("accuracy was not measured");
+      * a sentence about the value ("This value ...", "The correct value ...") that is not a plain
+        confirmation.
+    Sentences about other metrics or other things are not read further."""
+    wanted = Decimal(row["value"])
+    own = METRICS[row["metric"]][0].lower()
+    for name, raw in named_texts:
+        text = unicodedata.normalize("NFKC", raw)
+        affirmed = {start for start, _ in confirming_tokens(text, row)}
+        bounds = [0] + [m.end() for m in SENTENCE_END.finditer(text)] + [len(text)]
+        for x, y in zip(bounds, bounds[1:]):
+            sentence = text[x:y]
+            low = " ".join(sentence.lower().split())
+            if not low.strip(" ."):
+                continue
+            if CORRECTION.search(low):
+                return f"{name}: a correction"
+            body = CONNECTIVE.sub("", low, count=1) if CONNECTIVE.match(low) else low
+            if _word(own).search(body):
+                at_value = [x + begin for value, _, begin, _ in number_tokens(sentence) if value == wanted]
+                if at_value and not any(p in affirmed for p in at_value):
+                    return f"{name}: the value is not stated as a measurement"
+                if not at_value and (DENIAL.search(body) or (NEGATION.search(body) and not STATISTICAL_REMARK.search(body))):
+                    return f"{name}: the metric is denied"
+                for at, value in _metric_numbers(body, row):
+                    if value != wanted and not _other_split(body, at, row):
+                        return f"{name}: another value of the same metric"
+            elif _referring(body, row) and (number_tokens(body) or not all(
+                    w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body))):
+                return f"{name}: a statement about the value"
+    return None
 
 
 def quote_verdict(quote, texts, row):
@@ -1718,17 +1837,25 @@ def resolve(run, spec, case_evidence):
         # The source record (hashed in evidence.json, covered by the primary-source signature)
         # holds the value table; the finding or a passage must state each value (fix B-1/B-2).
         rows = results_table({"format": RESULTS_FORMAT, "results": record.get("values", [])})
-        texts = [str(source.get("finding", ""))] + [str(p) for p in record.get("passages", [])]
+        # B-68: the roles of the texts. The finding is the person's verified summary of what the source says
+        # (README: 要旨); it is the only text a value can be confirmed from. The passages are the answer's own
+        # paragraphs that were checked against the source (README: 照合済みの回答段落, not a transcription);
+        # they never confirm a source value by themselves, but every sentence of the finding and of each
+        # passage is read for a statement that takes the value back (a correction, a denial, another value
+        # of the same metric under the same conditions). A conflict anywhere holds the value for a person.
+        finding = str(source.get("finding", ""))
+        passages = [str(p) for p in record.get("passages", [])]
+        source_texts = [finding]
         # Fix B-7: each value needs a person's confirmation that quotes the verified text. The quote
-        # must be in the finding or a checked passage and must state the value, whole, with its unit,
-        # next to the metric word. Entity, conditions and location are what the person confirms.
+        # must be in the finding and must state the value, whole, with its unit, next to the metric word.
+        # Entity, conditions and location are what the person confirms.
         confirmations = (spec.get("primary_check") or {}).get("values", [])
         values = []
         for row, item in zip(_select(rows, spec.get("select", [])), spec.get("select", [])):
             locator = item.get("locator", "")
             _require(isinstance(locator, str) and LOCATION.fullmatch(locator), "invalid_location_label")
-            _require(any(value == Decimal(row["value"]) for t in texts for value, _, _, _ in number_tokens(t)),
-                     "value_not_in_source")
+            _require(any(value == Decimal(row["value"]) for t in source_texts + passages
+                         for value, _, _, _ in number_tokens(t)), "value_not_in_source")
             # B-10/B-14: the evaluation split is read from the sentence that states the confirmed
             # value, never from words elsewhere in the source (see quote_verdict).
             match, verdicts = [], []
@@ -1737,23 +1864,29 @@ def resolve(run, spec, case_evidence):
                         and c.get("value") == row["value"] and c.get("locator") == locator
                         and isinstance(c.get("quote"), str)
                         and all(c.get(k) == row["conditions"].get(k) for k in CONDITION_KEYS)
-                        and any(c["quote"] in t for t in texts) and quote_confirms(c["quote"], row)):
+                        and c["quote"] in finding and quote_confirms(c["quote"], row)):
                     continue
                 # B-14: the split is read from the sentence that states the value, wherever the
                 # quotation begins and however many sentences it spans.
-                verdict = quote_verdict(c["quote"], texts, row)
+                verdict = quote_verdict(c["quote"], source_texts, row)
                 if verdict == "contradictory":
                     raise Refusal("source_condition_mismatch")
                 if verdict in ("ambiguous", "unlocated"):
                     continue                       # not machine-confirmed: waits for a person
                 match.append(c)
                 verdicts.append(verdict)
+            conflict = source_conflict([("finding", finding)] + [(f"passage {i + 1}", p) for i, p in enumerate(passages)],
+                                       row)
+            if conflict:
+                match, verdicts = [], []
             stated = bool(verdicts) and all(v == "consistent" for v in verdicts)
             if verification == "primary_verified" and not match:
                 verification = "metadata_matched"   # not confirmed value by value: not a verified claim
             values.append(dict(row, locator=locator, confirmed=dict(
                 machine=["value", "unit", "metric word next to the value"] + (["split"] if stated and match else []),
-                person=["entity", "dataset", "location"] + ([] if stated and match else ["split"]) + ["setting"])))
+                person=["entity", "dataset", "location"] + ([] if stated and match else ["split"]) + ["setting"],
+                confirmed_from="finding", read_for_conflicts=["finding"] + [f"passage {i + 1}" for i in range(len(passages))],
+                conflict=conflict)))
         out["values"] = values
         # B-21: the searches this builder uses are the searches the source record verified. Each link
         # of the record (line, limit, purpose and the digest of the saved result) must still be what
