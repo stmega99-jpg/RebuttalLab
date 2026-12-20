@@ -552,20 +552,10 @@ def _maybe_results(run, name):
 
 
 def file_key(run, name):
-    """What a registered file name stands for (B-37). Two spellings of one file ("summary.txt",
-    "./summary.txt", and on a case-insensitive file system "SUMMARY.TXT") give one key: the file
-    system's own identity (device and file index) when the file exists, which also tells apart two
-    files that differ only in case on a case-sensitive system, and otherwise the normalised path
-    (case-folded only where the platform's own rule, os.path.normcase, folds). Names are already
-    confined to the case folder by execution_record; this adds no access."""
-    import posixpath
-    try:
-        found = os.stat(Path(run)/name)
-        if found.st_ino:
-            return ("file", found.st_dev, found.st_ino)
-    except OSError:
-        pass
-    return ("name", os.path.normcase(posixpath.normpath(name)))
+    """What a registered file name stands for (B-37, B-42): execution_record.file_identity, the one rule
+    shared by registration and by the builder."""
+    import execution_record
+    return execution_record.file_identity(run, name)
 
 
 def _keyer(run):
@@ -588,7 +578,7 @@ def _makers(records, name, sha=None, key=None):
 TRACE_LIMIT = 100000       # states visited by one trace; more is refused, not truncated
 
 
-def _trace_full(run, records, state, index, roots):
+def _trace_detail(run, records, state, index, roots):
     """(files, untraced inputs, run ids) behind `roots`, found by following registered runs
     backwards. `roots` is [(name, sha256 as the consumer registered it, index of the consumer)]. A
     file is followed to the runs that output the same file (B-37) with the same digest and were
@@ -602,8 +592,9 @@ def _trace_full(run, records, state, index, roots):
         who reads the file (B-38): reaching one file from two readers at different positions checks
         both, whatever the order of the inputs; a state is visited once, so a cycle cannot loop, and
         more than TRACE_LIMIT states are refused.
-    Runs unrelated to the roots are never visited. Files are returned once per file, by first
-    spelling, sorted by name; run ids sorted."""
+    Runs unrelated to the roots are never visited. Files are returned once per file under one
+    representative name, the plainest of the names it was reached by (a normalised path before one with "./", then alphabetical), so the record does not depend on
+    the order of the inputs (B-43); every spelling is kept in `spellings`. Run ids are sorted."""
     key = _keyer(run)
     files, untraced, runs, seen, stack = {}, set(), set(), set(), list(roots)
     while stack:
@@ -613,7 +604,7 @@ def _trace_full(run, records, state, index, roots):
             continue
         seen.add(state_key)
         _require(len(seen) <= TRACE_LIMIT, "inference_design_unknown")
-        files.setdefault(key(name), name)
+        files.setdefault(key(name), set()).add(name)
         makers = _makers(records, name, sha, key)
         earlier = [m for m in makers if index[m["run_id"]] < bound]
         _require(earlier or not makers, "inference_design_unknown")
@@ -625,7 +616,14 @@ def _trace_full(run, records, state, index, roots):
                     stack.append((f["name"], f["sha256"], index[m["run_id"]]))
                 else:
                     untraced.add(f["name"])
-    return sorted(files.values()), sorted(untraced), sorted(runs)
+    import posixpath
+    spellings = {min(names, key=lambda n: (n != posixpath.normpath(n), n)): sorted(names) for names in files.values()}
+    return sorted(spellings), sorted(untraced), sorted(runs), spellings
+
+
+def _trace_full(run, records, state, index, roots):
+    """(files, untraced inputs, run ids) behind `roots`; see _trace_detail."""
+    return _trace_detail(run, records, state, index, roots)[:3]
 
 
 def _trace(run, records, state, index, roots):
@@ -733,7 +731,7 @@ def verify_family(run, data, plan, plan_name, stats_id, results_names):
             # B-34: the files behind a comparison are the same whichever way they were registered: the
             # inputs of the runs that made the results tables and the stats run's own inputs.
             roots = [(n, f["sha256"], index[stats_id]) for n, f in inputs.items()] + from_tables
-            files, untraced, traced_runs = _trace_full(run, records, state, index, roots)
+            files, untraced, traced_runs, spellings = _trace_detail(run, records, state, index, roots)
             own_keys = set()
             if t["design"] == "paired":
                 _require(isinstance(obs, str) and key(obs) in spelled, "inference_mismatch")
@@ -836,7 +834,8 @@ def verify_family(run, data, plan, plan_name, stats_id, results_names):
             sources.extend(compared)
             entity_sources.extend(entity_rows)
             outcome_files[r["id"]] = sorted(counted_outcomes)
-            traced[r["id"]] = dict(files=sorted(files), runs=traced_runs)
+            traced[r["id"]] = dict(files=sorted(files), runs=traced_runs,
+                                   spellings={n: sorted(set(spellings.get(n, [n]))) for n in sorted(files)})
             full = [c["name"] for c in compared if c["state"] == "identical_ids"]
             partial = [c["name"] + " (" + c["state"] + ")" for c in compared
                        if c["state"] in ("partial_overlap", "disjoint_ids")]
@@ -926,6 +925,8 @@ BOUND = re.compile(r"[<>\u2264\u2265\u2248~]|\b(?:below|above|under|over|less th
                    r"surpass(?:es|ed)?|approximately|about|around|roughly|nearly|almost|between)\b")
 BOUND_AFTER = re.compile(r"\s*(?:\+|or\s+(?:more|less|higher|lower|greater|fewer|above|below|better|worse)\b)")
 # A second number straight after this one: a range ("74.8% to 81.2%", "74.8-81.2", "74.8% and 81.2%").
+# A comma or slash and then another number: a list of values ("74.8%, 81.2% and 89.5% ... respectively").
+LIST_AFTER = re.compile(r"\s*[,/]\s*(?:and\s+)?[-+\u2212]?\d")
 RANGE_AFTER = re.compile(r"\s*(?:to|through|and|or|[-\u2013\u2014])\s*[-+\u2212]?\d")
 # A clause ends at a comma, semicolon or colon, at a contrast word, and at an "and" that starts another
 # statement about a metric ("... an accuracy of 74.8% and a recall of 70.1% ...").
@@ -991,7 +992,10 @@ GROUP_OK = frozenset(
 
 
 def _group_ok(content):
-    """True when a parenthetical remark is only a statistical or locating note."""
+    """True when a parenthetical remark is only a statistical or locating note. A remark with letters
+    that are not plain English letters cannot be read here and is not accepted (B-45)."""
+    if any(c.isalpha() and not c.isascii() for c in content):
+        return False
     return all(w in GROUP_OK for w in re.findall(r"[a-z][a-z'.-]*", content.lower().replace(".", " ")))
 
 
@@ -1013,16 +1017,58 @@ CONCESSIVE = frozenset(("although", "though", "while", "whilst", "whereas"))
 STATISTICAL_REMARK = re.compile(r"\bnot\s+(?:statistically\s+)?(?:significant|significantly|different)\b")
 
 
-def _flagged(span, contrast=True):
+def _different_number(rest, wanted):
+    """True when the text starts with a number that is not the value being confirmed ("not 70.1%"
+    contrasts two values; "not 74.8%" denies this one)."""
+    m = re.match(r"\s*([-+\u2212]?\d[\d.,]*)", rest)
+    if not m:
+        return False
+    try:
+        return Decimal(m.group(1).replace(",", "").replace("\u2212", "-").rstrip(".")) != wanted
+    except InvalidOperation:
+        return False
+
+
+def _flagged(span, wanted=None):
     """True when the span holds a negation, a denial or a qualifier (target, required, ...). A negation
-    followed at once by a number ("not 70.1%") contrasts two numbers and is not held against either."""
+    followed at once by a number that is not `wanted` ("not 70.1%") contrasts two values."""
     if DENIAL.search(span) or QUALIFIERS.search(span):
         return True
     for m in NEGATION.finditer(span):
-        if contrast and re.match(r"\s*[-+\u2212]?\d", span[m.end():]):
+        if wanted is not None and _different_number(span[m.end():], wanted):
             continue
         return True
     return False
+
+
+METRIC_START = re.compile(r"\s*(?:an?\s+|the\s+)?(?:accuracy|error rate|precision|recall|f1 score|auc|bleu|latency)\b")
+
+
+def _later_ok(later, wanted):
+    """True when everything after the number's clause is one of the few structures that cannot change
+    what the number means (B-45); anything else, such as a correction, a bound or another value, is
+    left to a person:
+      ", which was/is not (statistically) significant/different"
+      ", not <another number>"
+      "and <another metric statement>" (no negation, denial or qualifier in it).
+    `later` starts at the first boundary."""
+    pieces = re.split("(" + CLAUSE_END.pattern + ")", later)
+    if pieces[0].strip(" .!?"):
+        return False
+    for i in range(1, len(pieces), 2):
+        boundary, piece = pieces[i], (pieces[i + 1] if i + 1 < len(pieces) else "")
+        body = piece.strip(" .!?")
+        if not body:
+            continue
+        if boundary == "which" and re.fullmatch(r"(?:was|is|were|are)\s+not\s+(?:statistically\s+)?"
+                                               r"(?:significant|different)", body):
+            continue
+        if boundary == "," and re.fullmatch(r"not\s+[-+\u2212]?\d[\d.,]*\s*%?", body) and _different_number(body[3:], wanted):
+            continue
+        if boundary == "and" and METRIC_START.match(piece) and not _flagged(body):
+            continue
+        return False
+    return True
 
 
 def confirming_tokens(text, row):
@@ -1060,10 +1106,12 @@ def confirming_tokens(text, row):
             after = after[unit.end():]              # what follows the unit decides ranges and bounds (B-35)
         elif OTHER_UNIT.match(after):
             continue
-        if BOUND_AFTER.match(after) or RANGE_AFTER.match(after):
+        if BOUND_AFTER.match(after) or RANGE_AFTER.match(after) or LIST_AFTER.match(after):
             continue
         sentence_start = max([0] + [e for e in ends if e <= start])
         sentence_end = min([e for e in ends if e > start] + [len(text)])
+        if any(c.isalpha() and not c.isascii() for c in text[sentence_start:sentence_end]):
+            continue                                # the structure is read in English only; others go to a person
         # Where the unit ends (for "ms" the number token stops before the unit).
         number_end = end + (MS_UNIT.match(text[end:end + 24].lower()).end() if row["unit"] == "ms" else 0)
         visible, groups = _visible(text[sentence_start:sentence_end], start - sentence_start, number_end - sentence_start)
@@ -1095,12 +1143,13 @@ def confirming_tokens(text, row):
         clause_end = to + len(own_tail)
         later = tail[len(own_tail):]
         # (1) the clause itself: before the metric word, and the trailer after the number
-        if _flagged(prefix[clause_start:metric_at], contrast=False):
+        if _flagged(prefix[clause_start:metric_at]) or BOUND.search(prefix[clause_start:metric_at]):
             continue
-        trailer = re.sub(r"\bnot\s+[-+\u2212]?\d[\d.,]*\s*%?", " ", own_tail)       # "74.8% not 70.1%"
+        trailer = re.sub(r"\bnot\s+([-+\u2212]?\d[\d.,]*)\s*%?",
+                         lambda m: " " if _different_number(m.group(1), wanted) else m.group(0), own_tail)   # "74.8% not 70.1%"
         trailer = re.sub(r"\b(?:table|figure|fig|section|appendix)\s+[a-z]?\d+(?:\.\d+)*", " ", trailer)  # a location
         if (number_tokens(trailer) or any(w not in TAIL_OK for w in re.findall(r"[a-z][a-z'-]*", trailer))
-                or _flagged(trailer)):
+                or _flagged(trailer, wanted)):
             continue
         # (2) parenthetical remarks inside this clause must be statistical or locating notes
         if any(not _group_ok(content) for o, c, content in groups if clause_start <= o and c < clause_end + 1):
@@ -1112,12 +1161,13 @@ def confirming_tokens(text, row):
         for i, piece in enumerate(pieces):
             if i % 2 == 1:
                 lead_word = piece
-            elif _flagged(piece) and lead_word not in CONCESSIVE:
+            elif _flagged(piece, wanted) and lead_word not in CONCESSIVE:
                 bad = True
         if bad:
             continue
-        # (4) later clauses: only a statistical remark or "not <number>" may deny anything
-        if _flagged(STATISTICAL_REMARK.sub(" ", later)):
+        # (4) later clauses: only the structures of _later_ok; a correction, a bound, another value or any
+        # unknown statement after the number is left to a person
+        if not _later_ok(later, wanted):
             continue
         found.append((start, end))
     return found
@@ -1290,12 +1340,24 @@ def classify_candidate(row, record):
         verdict = scholar.compare(row, record)
     except Exception:
         verdict = None
-    if verdict is not None and verdict["id"] == "version_mismatch":
-        # scholar.compare calls an unversioned record against a versioned candidate a mismatch; a
-        # missing version claims nothing, so only two explicit versions differ.
-        mine = record_identifier(record, scheme)
-        verdict = dict(verdict, id="version_mismatch" if mine and version_relation(scheme, mine, value) ==
-                       "version_mismatch" else "match")
+    # arXiv versions (B-41, B-46). scholar.compare reads a missing version on the record as a mismatch
+    # against a versioned candidate; here a missing version claims nothing. The explicit arXiv
+    # identifiers are compared pair by pair: the candidate's id and the cited record, the candidate's
+    # link and the cited record, and the candidate's id and its own link. Another identifier scheme
+    # on the candidate does not hide a version difference that its link or id shows.
+    mine = record_identifier(record, "arxiv")
+    linked = link_identifier(row.get("url"))
+    link_value = linked.split(":", 1)[1] if linked and linked.startswith("arxiv:") else None
+    relations = [version_relation("arxiv", mine, value) if mine and scheme == "arxiv" else None,
+                 version_relation("arxiv", mine, link_value) if mine and link_value else None,
+                 version_relation("arxiv", value, link_value) if scheme == "arxiv" and link_value else None]
+    if "version_mismatch" in relations and "mismatch" not in relations:
+        return "version", cid
+    if verdict is not None:
+        if verdict["id"] == "version_mismatch":
+            verdict = dict(verdict, id="match" if relations[0] != "version_mismatch" else "version_mismatch")
+        if verdict["url"] == "version_mismatch":
+            verdict = dict(verdict, url="match" if relations[1] != "version_mismatch" else "version_mismatch")
     if verdict is not None and verdict["id"] == "match":
         if verdict["url"] == "mismatch":
             return "clash", cid
@@ -1304,7 +1366,6 @@ def classify_candidate(row, record):
         return "version", cid                  # the cited paper's identifier at another version
     if verdict is not None and verdict["url"] == "match" and scheme in record_schemes(record):
         return "clash", cid                    # same scheme, another value, on the cited paper's own link
-    linked = link_identifier(row.get("url"))
     if linked and linked.split(":", 1)[0] == scheme:
         same = version_relation(scheme, value, linked.split(":", 1)[1])
         if same == "mismatch":
@@ -1511,7 +1572,9 @@ def resolve(run, spec, case_evidence):
         # Fix B-6: the stats run must have read a registered comparison plan that names what each
         # comparison is about. Fix B-5: every p-value is recomputed from the counts.
         plan_name = spec.get("plan")
-        _require(isinstance(plan_name, str) and plan_name in record["inputs"], "inference_mismatch")
+        key = _keyer(run)
+        _require(isinstance(plan_name, str) and any(key(n) == key(plan_name) for n in record["inputs"]),
+                 "inference_mismatch")
         plan = comparison_plan(json.loads((run/plan_name).read_bytes().decode("utf-8-sig")))
         family_ids = [r.get("id") for r in data["comparisons"] if isinstance(r, dict)]
         _require(sorted(plan) == sorted(family_ids), "inference_mismatch")
@@ -1533,26 +1596,45 @@ def resolve(run, spec, case_evidence):
         records = execution_record.load(run)
         plan_sha = _file_sha(run, plan_name)
         key = _keyer(run)
+        # B-44: a file registered by digest only is a declaration, not a file the case can check. It never
+        # moves the plan earlier (a declared plan is not a registered plan). It counts as results only
+        # when its name is a results file AND its declared digest is that file's current digest, which is
+        # the conservative direction: such a declaration can only make the analysis exploratory.
+        material = {t["name"] for t in used["tables"]} | {n for names in used["outcome_files"].values() for n in names}
+        material_sha = {key(n): _file_sha(run, n) for n in material}
+
+        def names_plan(f):
+            return f["verifiable"] and key(f["name"]) == key(plan_name) and f["sha256"] == plan_sha
+
+        def names_results(f):
+            k = key(f["name"])
+            return k in material_sha and (f["verifiable"] or f["sha256"] == material_sha[k])
         first_plan = next((i for i, r in enumerate(records) if any(
-            key(f["name"]) == key(plan_name) and f["sha256"] == plan_sha for f in r["outputs"] + r["inputs"])), None)
+            names_plan(f) for f in [dict(x, verifiable=True) for x in r["outputs"]] + r["inputs"])), None)
         # B-18/B-24/B-33/B-37: "results" are the tables the check used and the per-unit outcome files
         # of every comparison of the family, by file (any spelling of a file is the file). A file counts
         # from the first record that names it, as an output or as an input, so a table or observation
         # file already recorded, even only as the input of another run, is earlier than the plan if that
         # record is. Raw inputs without results and unrelated runs do not count. The order is the
         # authors' own record, not an outside time stamp.
-        material = {t["name"] for t in used["tables"]} | {n for names in used["outcome_files"].values() for n in names}
-        material_keys = {key(n) for n in material}
         first_results = next((i for i, r in enumerate(records) if any(
-            key(f["name"]) in material_keys for f in r["outputs"] + r["inputs"])), None)
+            names_results(f) for f in [dict(x, verifiable=True) for x in r["outputs"]] + r["inputs"])), None)
         _require(first_results is not None, "inference_mismatch")
         preregistered = first_plan is not None and first_plan < first_results
+        # Declarations by digest that name the plan or a results file, kept apart and never used above for
+        # the plan: who declared what, and whether the declared digest is the file's own.
+        declared = [dict(run=r["run_id"], position=i, name=f["name"],
+                         role="plan" if key(f["name"]) == key(plan_name) else "results",
+                         same_digest=f["sha256"] == (plan_sha if key(f["name"]) == key(plan_name)
+                                                     else material_sha[key(f["name"])]))
+                    for i, r in enumerate(records) for f in r["inputs"] if not f["verifiable"]
+                    and (key(f["name"]) == key(plan_name) or key(f["name"]) in material_sha)]
         registration = dict(
             plan_run=None if first_plan is None else records[first_plan]["run_id"], plan_position=first_plan,
             results_run=records[first_results]["run_id"], results_position=first_results,
-            results_files=sorted(f["name"] for f in records[first_results]["outputs"] + records[first_results]["inputs"]
-                                 if key(f["name"]) in material_keys),
-            material=sorted(material))
+            results_files=sorted(f["name"] for f in [dict(x, verifiable=True) for x in records[first_results]["outputs"]]
+                                 + records[first_results]["inputs"] if names_results(f)),
+            material=sorted(material), declared_by_digest=declared)
         caveats = sorted(set(str(w) for w in data.get("warnings", []) if isinstance(w, str))
                          | ({"methods_disagree"} if row.get("methods_disagree") or disagree else set()))
         out.update(sha256=digest([record["record_sha256"], _file_sha(run, spec["output"]), plan_sha, used, registration,
@@ -1664,14 +1746,15 @@ def _inference_matches(info, e_inf, ea, a, eb, b):
     _require({k: target[k] for k in ("subject", "object", "metric", "unit", "conditions")} == dict(
         subject=a["entity"], object=b["entity"], metric=a["metric"], unit=a["unit"], conditions=a["conditions"])
              and b["metric"] == a["metric"] and b["conditions"] == a["conditions"], "inference_mismatch")
-    _require(ea["output"] in (e_inf.get("results") or []), "inference_mismatch")
+    key = _keyer(Path(e_inf["_run"]))
+    _require(any(key(n) == key(ea["output"]) for n in (e_inf.get("results") or [])), "inference_mismatch")
     _require(METRICS[a["metric"]][1] == "proportion" and a["count"] and b["count"], "inference_mismatch")
     _require(info["a"] == a["count"] and info["b"] == b["count"], "inference_mismatch")
-    _require(ea["id"] == eb["id"] or (ea["output"] == eb["output"] and ea["output_sha256"] == eb["output_sha256"]),
+    _require(ea["id"] == eb["id"] or (key(ea["output"]) == key(eb["output"]) and ea["output_sha256"] == eb["output_sha256"]),
              "inference_mismatch")
     import execution_record
     records = {r["run_id"]: r for r in execution_record.load(Path(e_inf["_run"]))}
-    artifact = [f for f in records[e_inf["run_id"]]["inputs"] if f["name"] == ea["output"]]
+    artifact = [f for f in records[e_inf["run_id"]]["inputs"] if key(f["name"]) == key(ea["output"])]
     _require(artifact and artifact[0]["sha256"] == ea["output_sha256"], "inference_mismatch")
 
 

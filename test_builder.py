@@ -1044,7 +1044,8 @@ class StatsAudit(AuditBase):
     def paired_case(self, design="paired", basis="paired", with_observations=True, obs_name="obs.csv", stats_inputs=None,
                     units=None, source_units=None, header="unit_id,ours,baseline", pairs=None, source_header=None,
                     unrelated_units=None, obs_first=False, split_source=None, extra_column=False,
-                    register_first=(), run_input_names=None, extra_files=None, aliases=None):
+                    register_first=(), run_input_names=None, extra_files=None, aliases=None,
+                    declare_first=(), late_aliases=None, spec_overrides=None):
         """`units` are the rows of the test's per-unit file (default: 60 units ours only, 40 baseline only);
         `source_units` are the rows of a separate file that the run making the results table read;
         `split_source` is a pair of (unit_id, outcome) lists for one file per entity (ours.csv and
@@ -1069,9 +1070,22 @@ class StatsAudit(AuditBase):
             for name, entity, rows in (("ours.csv", "ours", split_source[0]), ("baseline.csv", "baseline", split_source[1])):
                 write(name, [(u, v, "g1") if extra_column else (u, v) for u, v in rows],
                       "unit_id," + entity + (",group" if extra_column else ""))
+        row = {"id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
+               "dataset": "example-set", "split": "test", "design": design, "observation_unit": "item",
+               "samples": {"subject": "test-items", "object": "test-items" if design == "paired" else "other-items"}}
+        if with_observations:
+            row["observations"] = obs_name
+        (self.run/"plan.json").write_text(json.dumps({"format": builder.PLAN_FORMAT, "comparisons": [row]}),
+                                          encoding="utf-8")
         for alias, target in (aliases or {}).items():      # one file under another name (as on Windows)
             if not (self.run/alias).exists():
                 os.link(self.run/target, self.run/alias)
+        if declare_first:       # a run that only declares inputs by digest, recorded before everything else
+            declared = [(name, execution_record.hash_file(self.run, "plan.json")[0] if sha == "plan" else
+                         execution_record.hash_file(self.run, obs_name)[0] if sha == "obs" else sha)
+                        for name, sha in declare_first]
+            (self.run/"other.txt").write_text("other", encoding="utf-8")
+            execution_record.register(self.run, "other-1", "code v1.0", ["other.txt"], input_digests=declared)
         first = list(register_first) + ([obs_name] if obs_first else [])
         if first:
             execution_record.register(self.run, "run-obs", "code v1.0", first)
@@ -1085,13 +1099,6 @@ class StatsAudit(AuditBase):
         a_total = b_total = total
         if split_source is not None:
             (a_count, a_total), (b_count, b_total) = ((sum(int(float(v)) for _, v in rows), len(rows)) for rows in split_source)
-        row = {"id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
-               "dataset": "example-set", "split": "test", "design": design, "observation_unit": "item",
-               "samples": {"subject": "test-items", "object": "test-items" if design == "paired" else "other-items"}}
-        if with_observations:
-            row["observations"] = obs_name
-        (self.run/"plan.json").write_text(json.dumps({"format": builder.PLAN_FORMAT, "comparisons": [row]}),
-                                          encoding="utf-8")
         execution_record.register(self.run, "plan-1", "plan v1", ["plan.json"])
         rows = [{"entity": "ours", "value": 100 * a_count // a_total, "count": [a_count, a_total], "precision": "1"},
                 {"entity": "baseline", "value": 100 * b_count // b_total, "count": [b_count, b_total], "precision": "1"}]
@@ -1114,9 +1121,14 @@ class StatsAudit(AuditBase):
         data = {"family": "F", "planned_count": 1, "inference": "exact_two_sided_holm", "scope": {"comparisons": ["c1"]},
                 "comparisons": [comparison]}
         (self.run/"stats.json").write_text(json.dumps(data), encoding="utf-8")
+        for alias, target in (late_aliases or {}).items():
+            if not (self.run/alias).exists():
+                os.link(self.run/target, self.run/alias)
         execution_record.register(self.run, "run-s", "stats_check v2.2", ["stats.json"], list(stats_inputs or ["out.json", "plan.json", obs_name]))
-        return self.comparison({"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json",
-                                "comparison": "c1", "plan": "plan.json", "results": ["out.json"]})
+        evidence = {"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json",
+                    "comparison": "c1", "plan": "plan.json", "results": ["out.json"]}
+        evidence.update(spec_overrides or {})
+        return self.comparison(evidence)
 
     def test_f3_reference_values(self):
         self.assertAlmostEqual(float(builder.fisher_two_sided([60, 100], [40, 100])), 0.00706, places=5)
@@ -3026,7 +3038,7 @@ class AuditB37to41(AuditBase):
             execution_record.register(self.run, "run-dup", "code v1.0", ["z.txt"], ["y.txt", "./y.txt"])
 
     # B-38 --------------------------------------------------------------------------------
-    def x_chain(self, order, with_x1=True, with_x2=True, source="obs.csv", mid_input_x2=True):
+    def x_chain(self, order, with_x1=True, with_x2=True, source="obs.csv", mid_input_x2=True, read2="x.txt"):
         """make-x1 (x.txt) -> read-x1 (early.txt); make-x2 (x.txt, from `source`) -> read-x2 (late.txt);
         run-1 reads early.txt and late.txt in `order` and makes out.json."""
         self.fresh()
@@ -3042,7 +3054,7 @@ class AuditB37to41(AuditBase):
         if with_x2:
             execution_record.register(self.run, "make-x2", "code v1.0", ["x.txt"], [source] if mid_input_x2 else [])
         (self.run/"late.txt").write_text("l", encoding="utf-8")
-        execution_record.register(self.run, "read-x2", "code v1.0", ["late.txt"], ["x.txt"])
+        execution_record.register(self.run, "read-x2", "code v1.0", ["late.txt"], [read2])
         self.counts()
         execution_record.register(self.run, "run-1", "code v1.2", ["out.json"], list(order))
         return self.finish()
@@ -3179,3 +3191,226 @@ class AuditB37to41(AuditBase):
         self.assertIn("name different papers", self.stored()["text"])
         self.assertNotIn("different versions", self.stored()["text"])
         self.assertNotIn("R1.Q1:generated_challenge_version_conflict", self.report()["review_required"])
+
+
+class AuditB42to46(AuditBase):
+    """Audit round 10. Files: one rule for what is one file at registration and in the builder (B-42,
+    B-43). What is only declared by digest never strengthens a check (B-44). B-45: a measured value is
+    not a corrected, bounded, listed or unreadable one. B-46: an explicit arXiv version difference
+    survives the other identifiers of the candidate."""
+
+    fresh = AuditB8to11.fresh
+    rendered_text = AuditB8to11.rendered_text
+    assert_refused = AuditB8to11.assert_refused
+    paired_case = StatsAudit.paired_case
+    lit = LiteratureAudit.lit
+    FAIL = AuditB8to11.FAIL
+    SOURCE = AuditB17to22.SOURCE
+    stored = AuditB17to22.stored
+    cited = AuditB17to22.cited
+    candidate = AuditB28to31.candidate
+    inference = AuditB32to36.inference
+    x_chain = AuditB37to41.x_chain
+    pairs_file = AuditB37to41.pairs_file
+    counts = AuditB37to41.counts
+    evidence = AuditB37to41.evidence
+    finish = AuditB37to41.finish
+
+    # B-42 --------------------------------------------------------------------------------
+    def test_b42_one_file_under_two_names_is_one_artifact(self):
+        self.fresh()
+        (self.run/"first.txt").write_text("same content", encoding="utf-8")
+        os.link(self.run/"first.txt", self.run/"second.txt")
+        (self.run/"third.txt").write_text("same content", encoding="utf-8")        # a copy, not a link
+        (self.run/"result.txt").write_text("result", encoding="utf-8")
+        self.assertEqual(builder.file_key(self.run, "first.txt"), builder.file_key(self.run, "second.txt"))
+        self.assertNotEqual(builder.file_key(self.run, "first.txt"), builder.file_key(self.run, "third.txt"))
+        cases = ((["result.txt"], ["first.txt", "second.txt"]), (["first.txt"], ["second.txt"]),
+                 (["second.txt"], ["first.txt"]), (["result.txt"], ["first.txt", "./first.txt"]))
+        for number, (outputs, inputs) in enumerate(cases):
+            with self.subTest(outputs=outputs, inputs=inputs):
+                with self.assertRaisesRegex(execution_record.RecordError, "duplicate_artifact"):
+                    execution_record.register(self.run, f"run-dup-{number}", "code v1.0", outputs, inputs)
+        self.assertEqual(execution_record.load(self.run), [])           # nothing was recorded
+
+    def test_b42_independent_files_with_the_same_content_and_a_declared_digest_are_accepted(self):
+        self.fresh()
+        (self.run/"first.txt").write_text("same content", encoding="utf-8")
+        (self.run/"third.txt").write_text("same content", encoding="utf-8")
+        (self.run/"result.txt").write_text("result", encoding="utf-8")
+        execution_record.register(self.run, "run-ok", "code v1.0", ["result.txt"], ["first.txt", "third.txt"],
+                                  input_digests=[("elsewhere.bin", "a" * 64)])
+        self.assertEqual(execution_record.assess(self.run)["run-ok"]["status"], "registered")
+        (self.run/"x.txt").write_text("x", encoding="utf-8")
+        with self.assertRaisesRegex(execution_record.RecordError, "duplicate_artifact"):     # a digest for a file that is also an input
+            execution_record.register(self.run, "run-dup2", "code v1.0", ["x.txt"], ["first.txt"],
+                                      input_digests=[("first.txt", "b" * 64)])
+
+    # B-43 --------------------------------------------------------------------------------
+    def test_b43_every_spelling_of_the_plan_the_results_and_the_observations_gives_one_answer(self):
+        cases = {"results as an input": dict(stats_inputs=("./out.json", "plan.json", "obs.csv")),
+                 "plan as an input": dict(stats_inputs=("out.json", "./plan.json", "obs.csv")),
+                 "observations as an input": dict(stats_inputs=("out.json", "plan.json", "./obs.csv")),
+                 "case-folded results": dict(stats_inputs=("OUT.JSON", "plan.json", "obs.csv"),
+                                             late_aliases={"OUT.JSON": "out.json"}),
+                 "case-folded plan": dict(stats_inputs=("out.json", "PLAN.JSON", "obs.csv"),
+                                          late_aliases={"PLAN.JSON": "plan.json"}),
+                 "plan named in the specification": dict(spec_overrides={"plan": "./plan.json"}),
+                 "results named in the specification": dict(spec_overrides={"results": ["./out.json"]})}
+        for name, kwargs in cases.items():
+            with self.subTest(name):
+                result = self.paired_case(**kwargs)
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                self.assertIn("p = 0.0569", self.rendered_text())
+                self.assertTrue(self.inference()["preregistered"])
+                if "late_aliases" not in kwargs:        # (an export copies the folder and splits a stand-in link)
+                    self.assertTrue(self.exported()[1])
+
+    def test_b43_a_different_or_unregistered_file_is_still_refused(self):
+        self.paired_case()
+        (self.run/"other-plan.json").write_text((self.run/"plan.json").read_text() + " ", encoding="utf-8")
+        for overrides in ({"plan": "other-plan.json"}, {"results": ["other-results.json"]}):
+            with self.subTest(overrides=overrides):
+                result = self.paired_case(spec_overrides=overrides)
+                self.assertEqual(result["rendered"], [])
+                self.assertEqual(result["refusals"][0]["reason"], "inference_mismatch")
+
+    def test_b43_the_traced_record_does_not_depend_on_the_order_of_the_inputs(self):
+        records = []
+        for order in (("early.txt", "late.txt"), ("late.txt", "early.txt")):
+            result = self.x_chain(order, with_x2=False, read2="./x.txt")
+            self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+            records.append(self.inference()["evidence_set"]["traced"])
+        self.assertEqual(records[0], records[1])
+        self.assertEqual(records[0]["c1"]["spellings"]["x.txt"], ["./x.txt", "x.txt"])
+        self.assertIn("x.txt", records[0]["c1"]["files"])
+        self.assertNotIn("./x.txt", records[0]["c1"]["files"])
+
+    # B-44 --------------------------------------------------------------------------------
+    def test_b44_a_declared_digest_that_is_not_this_files_digest_is_not_this_result(self):
+        for name in ("different.csv", "obs.csv", "./obs.csv", "out.json", "./out.json"):
+            with self.subTest(declared=name):
+                result = self.paired_case(declare_first=[(name, "a" * 64)])
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                self.assertTrue(self.inference()["preregistered"])
+                declared = self.inference()["registration"]["declared_by_digest"]
+                self.assertEqual([d["same_digest"] for d in declared if d["role"] == "results"],
+                                 [False] if name != "different.csv" else [])
+
+    def test_b44_a_declared_digest_equal_to_the_results_file_makes_it_exploratory_only(self):
+        for name in ("obs.csv", "./obs.csv"):
+            with self.subTest(declared=name):
+                result = self.paired_case(declare_first=[(name, "obs")])
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                self.assertFalse(self.inference()["preregistered"])
+                declared = self.inference()["registration"]["declared_by_digest"]
+                self.assertEqual([(d["role"], d["same_digest"]) for d in declared], [("results", True)])
+
+    def test_b44_a_declared_plan_never_moves_the_plan_earlier(self):
+        for name in ("plan.json", "./plan.json"):
+            for sha, label in (("plan", "the plan's own digest"), ("c" * 64, "another digest")):
+                with self.subTest(declared=name, digest=label):
+                    result = self.paired_case(declare_first=[(name, sha)], register_first=("obs.csv",))
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                    inference = self.inference()
+                    self.assertFalse(inference["preregistered"])             # obs.csv came before plan-1
+                    self.assertEqual(inference["registration"]["plan_run"], "plan-1")
+                    self.assertEqual([(d["role"], d["same_digest"]) for d in inference["registration"]["declared_by_digest"]],
+                                     [("plan", sha == "plan")])
+
+    def test_b44_the_ordinary_order_stays_confirmatory(self):
+        result = self.paired_case()
+        self.assertTrue(self.inference()["preregistered"])
+        self.assertEqual(self.inference()["registration"]["declared_by_digest"], [])
+
+    # B-45 --------------------------------------------------------------------------------
+    def test_b45_corrected_bounded_listed_and_unreadable_statements_are_not_measurements(self):
+        cases = (("On the test split, accuracy was 74.8%, later corrected to 61.0%.", "accuracy was 74.8%"),
+                 ("On the test split, accuracy was 74.8% (95% CI 70 to 80), but the corrected value was 61.0%.",
+                  "accuracy was 74.8%"),
+                 ("On the test split, accuracy was 74.8%, which is a lower bound.", "accuracy was 74.8%"),
+                 ("On the test split, we achieved at most an accuracy of 74.8%.", "accuracy of 74.8%"),
+                 ("On the test split, we achieved less than an accuracy of 74.8%.", "accuracy of 74.8%"),
+                 ("On the test split, accuracy was 74.8%, 81.2% and 89.5% for the three models, respectively.",
+                  "accuracy was 74.8%"),
+                 ("On the test split, accuracy was 74.8%, not 74.8%.", "accuracy was 74.8%"),
+                 ("On the test split, accuracy was 74.8% (\u76ee\u6a19\u5024).", "accuracy was 74.8%"))
+        for text, short in cases:
+            self.assertIn(short, text)
+            for quote in (text, short):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertEqual(result["refusals"][0]["reason"], "source_not_primary_verified")
+                    self.assertFalse(self.exported()[1])
+
+    def test_b45_the_accepted_structure_stays_accepted(self):
+        cases = ("On the test split, accuracy was 74.8% (95% CI 70 to 80).",
+                 "On the test split, accuracy was 74.8% (not significant).",
+                 "On the test split, accuracy was 74.8% (Table 2).",
+                 "On the test split, accuracy was 74.8%, not 70.1%.",
+                 "On the test split, accuracy was 74.8%, which was not significant.",
+                 "On the test split, accuracy was 74.8% and recall was 81.2%.",
+                 "The test split accuracy was 74.8% not 70.1%.",
+                 "Example A report an accuracy of 74.8% and a recall of 70.1% on the test split.",
+                 "Although Example B did not use pretraining, accuracy was 74.8% on the test split.")
+        for text in cases:
+            short = "accuracy was 74.8%" if "accuracy was" in text else "accuracy of 74.8%"
+            self.assertIn(short, text)
+            for quote in (text, short):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+
+    # B-46 --------------------------------------------------------------------------------
+    ATOM = ('<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" '
+            'xmlns:arxiv="http://arxiv.org/schemas/atom"><entry><id>https://arxiv.org/abs/{ident}</id>'
+            '<arxiv:doi>10.0000/example</arxiv:doi><title>Example study</title><author><name>Example A</name></author>'
+            '<published>2025-01-01T00:00:00Z</published></entry></feed>\n')
+
+    def with_arxiv(self, ident):
+        def extra(case, spec):
+            sha = case.put("S1.metadata.xml", self.ATOM.format(ident=ident))
+            record = json.loads((case.run/"S1.source.json").read_text())
+            record.update(doi="10.0000/example", arxiv=ident, metadata_sha256=sha)
+            case.ev["sources"]["S1"]["record_sha256"] = case.put("S1.source.json", record)
+            case.save()
+        return extra
+
+    def versioned(self, row, record_ident="2301.12345v2", status="not_relevant"):
+        reviews = None if status is None else [{"id": "pmid:123456" if row["id"].startswith("pmid") else row["id"],
+                                                "status": status, "reason": "Judged from the original text of the paper"}]
+        return self.candidate(row, extra=self.with_arxiv(record_ident), reviews=reviews)
+
+    def test_b46_a_version_difference_survives_an_identifier_of_another_scheme(self):
+        link = "https://arxiv.org/abs/2301.12345v1"
+        for ident in ("pmid:123456", "doi:10.0000/fail1"):
+            for status in (None, "not_relevant", "supports", "unclear", "contradicts"):
+                with self.subTest(identifier=ident, status=status):
+                    result = self.versioned(dict(id=ident, title="Example study", url=link), status=status)
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                    text = self.stored()["text"]
+                    self.assertIn("different versions of one paper", text)
+                    self.assertNotIn("name different papers", text)
+                    self.assertIn("R1.Q1:generated_challenge_version_conflict", self.report()["review_required"])
+                    self.assertFalse(self.exported()[1])
+
+    def test_b46_the_same_version_or_no_version_is_not_a_version_difference(self):
+        cases = (("pmid:123456", "https://arxiv.org/abs/2301.12345v2", "2301.12345v2"),     # B-36: another scheme only
+                 ("pmid:123456", "https://arxiv.org/abs/2301.12345", "2301.12345v2"),
+                 ("arxiv:2301.12345v2", "https://arxiv.org/abs/2301.12345v2", "2301.12345"),   # the record names no version
+                 ("arxiv:2301.12345", "https://arxiv.org/abs/2301.12345v2", "2301.12345v2"),
+                 ("pmid:123456", "https://arxiv.org/abs/2301.12346v1", "2301.12345v2"))        # another paper
+        for ident, link, record_ident in cases:
+            with self.subTest(identifier=ident, link=link, source=record_ident):
+                row = dict(id=ident, title="Example study", url=link)
+                result = self.versioned(row, record_ident=record_ident)
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                self.assertNotIn("different versions", self.stored()["text"])
+                self.assertNotIn("R1.Q1:generated_challenge_version_conflict", self.report()["review_required"])
+
+    def test_b46_an_explicit_other_version_in_the_identifier_itself_is_held(self):
+        row = dict(id="arxiv:2301.12345v1", title="Example study", url="https://arxiv.org/abs/2301.12345v1")
+        result = self.versioned(row, status="not_relevant")
+        self.assertIn("arxiv:2301.12345v1 names different versions of one paper", self.stored()["text"])
+        self.assertIn("R1.Q1:generated_challenge_version_conflict", self.report()["review_required"])
