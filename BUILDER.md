@@ -287,6 +287,31 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 
 既存テストの変更: なし。テスト補助 `paired_case` に省略可能な引数を追加。
 
+## 第12回独立再監査（003fad3）への対応 B-51〜B-56
+
+| 所見 | 対応 | 回帰テスト |
+|---|---|---|
+| B-51 Critical ハードリンクの別名と申告 | 事前登録の根拠集合を作る処理と、代表名を選ぶ処理を分けた。ダイジェスト申告は、利用した実ファイル（結果表、観測ファイル、計画）が実行記録に**検証可能なファイルとして登録されたすべての名前**（`registered_names`）と照合する。同じ実ファイルを obs.csv で登録し alias.csv で使っても、申告 `obs.csv` は結び付き、代表名、入力の順序、ハードリンクが計画の前からあるか後からできたかで `preregistered` は変わらない。ファイルシステムを検索して任意の名前を結び付けることはしない（B-47 の維持）。実際のハードリンクと独立コピーは区別する。 | `test_b51_*` |
+| B-52 High 同一記録の順序 | 計画と結果が最初に現れる実行記録が同じ（位置が同じ）ときは、記録の中の順序はないので `uncertain` として探索的にする。理由は `registration.reason`（「同じ実行記録」）。入出力の別（計画を出力し観測を入力にする記録など）でも、記録が後だったとは断定しない。`plan_first` と `results_first`（位置が違う場合）、B-48 の同名別内容は従来どおり。 | `test_b52_*` |
+| B-53 Critical 指標に付いた split | 指標語の直前の split 語（`validation accuracy`、`training accuracy`、`test accuracy`、`dev accuracy`）を、その値の条件とする（`direct_split`）。その条件が行の split と違えば拒否（`source_condition_mismatch`）。同じなら、他の split が手続きの節（`After tuning on the test set,`、`After training on ...`、`while ...`）にあるときは無視し、手続きでない同じ文の別の節にあれば、競合として機械確認済みにしない（確認待ち）。直接の split がなければ従来どおり文の split 名で判断。`training` 等の語をすべて評価分割とみなすことはしない（指標語の直前にあるときだけ）。 | `test_b53_*` |
+| B-54 Critical 競合値、記号、疑問、訂正 | 文の中の同じ指標の他の値を、前後の両方向で調べる（`_competes`）。確認対象の値の選び方や語順で結論が変わらない。括弧の中は、許容語に加えて、記号を調べる: `≠ ≈ ~ ≤ ≥ !=` は常に不可、`< >` は統計（`p < 0.05`）だけ。疑問文（`?`）は確認しない。次の文が訂正の語（corrected、revised、updated、replaced、retracted、erroneous、incorrect、recomputed など）を含めば、どの値への訂正か分からないので確認しない。同じ原典の無関係な別の数字、別の指標、別の文は拒否しない。 | `test_b54_*` |
+| B-55 High arXiv の版（Scholar） | 候補の識別子とリンクが、どちらも明示的で違う版（v1 と v2）なら、版のない引用元を介しても `scholar.compare` は URL を `version_mismatch` とし、`same_paper` は偽、`url_conflict` は真、`audit` は監査上の一致に数えず `url_conflicts` に数える。ビルダーの `version` 分類と整合する。版のない 4 条件、異なる番号の矛盾、`arxiv_version_unpinned` の警告は維持。defusedxml がある環境では、Atom の解析と警告を挙動として検査する（この環境にはないのでスキップ）。 | `test_b55_*` |
+| B-56 Medium 統計注記 | `GROUP_OK` に `statistically` を加えた（1語だけ）。括弧内の `not` は、`significant`/`different`（`statistically` を含む）か、元の値と数値として違う数字のときだけ許す規則は変えない。 | `test_b56_*` |
+
+### 互換性
+- 事前登録の判定: 同一の実行記録に最初に現れる計画と結果は `uncertain`（以前は結果が先と断定）。
+- 申告の結び付き: 登録された名前の集合で照合する（以前は結果の代表名だけ）。
+- `scholar.compare`: 候補の識別子とリンクの版が明示的に違うときは URL を `version_mismatch` とする。
+
+### 機械確認の限界
+- B-51: 申告は名前の論理的な一致だけで、内容は見ない。
+- B-52: 同じ実行記録の中の入出力の順序は、記録からは分からない。
+- B-53: 指標語の直前の split 語だけを直接の条件とする。他の言い方（`the held-out score on test`）は人の確認。
+- B-54: 訂正の帰属（どの値への訂正か）は判断しない。訂正の語があれば確認待ち。英語だけ。
+- B-55: arXiv だけ。
+
+既存テストの変更: なし。テスト補助 `paired_case` に省略可能な引数を追加。
+
 ## 失効と矛盾
 
 - 生成後に段落を1文字でも変えると `generated_text_edited`、根拠（実行記録、出力ファイル、原稿の範囲、出典記録、検索記録）か主張の指定か文型が変わると `generated_evidence_changed`。どちらも確認待ちで、段落は自由記述として検査される。

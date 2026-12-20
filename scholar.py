@@ -449,6 +449,14 @@ def compare(row,record):
         found=DOI_IN_PATH.findall(unquote(split(row["url"]).path))
         if found:
             out["url"]=_same_id("doi",expected["doi"],found[-1])
+    if scheme=="arxiv" and provider=="arxiv" and out["id"]=="match" and out["url"]=="match":
+        # The candidate's own identifier and link name two explicit versions of one arXiv paper (audit B-55).
+        # Both match the record (a record without a version is compatible with every version), but
+        # together they contradict each other: the link is not the identifier's version. When the record
+        # pins a version, the pair that disagrees with it is already reported by id or url.
+        (base_id,version_id),(base_link,version_link)=_arxiv(supplied),_arxiv(actual.casefold().rstrip("/"))
+        if base_id==base_link and version_id and version_link and version_id!=version_link:
+            out["url"]="version_mismatch"
     return out
 
 

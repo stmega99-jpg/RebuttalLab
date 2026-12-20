@@ -988,7 +988,7 @@ QUALIFIERS = re.compile(r"\b(?:target|targets|targeted|required|requirement|requ
 # "Table 2"). Numbers and signs are free; any other word makes the remark unreadable here (B-39).
 GROUP_OK = frozenset(
     "ci sd se sem std iqr p n df r confidence interval intervals to and mean median over across seeds seed runs run trials "
-    "trial not significant significantly different ns table tables figure fig section appendix see".split())
+    "trial not significant significantly statistically different ns table tables figure fig section appendix see".split())
 
 
 def _group_ok(content, wanted=None):
@@ -998,6 +998,10 @@ def _group_ok(content, wanted=None):
     value 74.8 again); letters that are not plain English cannot be read and are not accepted."""
     if any(c.isalpha() and not c.isascii() for c in content):
         return False
+    if any(c in "\u2260\u2248~\u2264\u2265" for c in content) or "!=" in content:
+        return False                      # a not-equal, approximate or bound sign says something about a value (B-54)
+    if re.search(r"[<>]", re.sub(r"\b(?:p|n|df|r)\s*[<>]=?\s*[-+]?\d[\d.]*", " ", content.lower())):
+        return False                      # only a statistic may be compared with a sign ("p < 0.05")
     text = content.lower()
     if not all(w in GROUP_OK for w in re.findall(r"[a-z][a-z'-]*", text.replace(".", " "))):
         return False
@@ -1020,6 +1024,30 @@ def _denies(span, own_number=True):
         if own_number and re.match(r"\s*[-+\u2212]?\d", span[m.end():]):
             continue
         return True
+    return False
+
+
+# A word that takes a value back in the sentence that follows it ("This value was later corrected ...").
+CORRECTION = re.compile(r"\b(?:correct(?:ed|ion|ions)?|revis(?:ed|ion|ions)|updat(?:ed|e|es)|amend(?:ed|ment)?|fix(?:ed|es)?|"
+                        r"supersed(?:ed|es)|replac(?:ed|es|ement)|retract(?:ed|ion)?|erratum|errata|erroneous|mistak(?:e|en)|"
+                        r"wrong|incorrect|invalid|recomput(?:ed|ation)|re-?evaluat(?:ed|ion)|rerun|re-run)\b")
+
+
+def _competes(visible, row, wanted):
+    """True when the sentence states the same metric with ANOTHER value, before or after this one
+    ("accuracy was 61.0% and accuracy was 74.8%", "accuracy was 61.0%, accuracy was 74.8%"). Each place
+    where the metric word is followed, through plain connecting words only, by a number is read; the
+    conclusion does not depend on which of the values is the one being confirmed (B-54)."""
+    for m in _word(METRICS[row["metric"]][0].lower()).finditer(visible):
+        rest = visible[m.end():m.end() + 80]
+        numbers = number_tokens(rest)
+        if not numbers:
+            continue
+        value, _, begin, _ = numbers[0]
+        between = rest[:begin]
+        if (all(w in CONNECTORS for w in re.findall(r"[a-z][a-z'-]*", between))
+                and not re.search(r"[^\s=:,]", re.sub(r"[a-z][a-z'-]*", " ", between)) and value != wanted):
+            return True
     return False
 
 
@@ -1142,10 +1170,18 @@ def confirming_tokens(text, row):
         sentence_end = min([e for e in ends if e > start] + [len(text)])
         if any(c.isalpha() and not c.isascii() for c in text[sentence_start:sentence_end]):
             continue                                # the structure is read in English only; others go to a person
+        if "?" in text[sentence_start:sentence_end]:
+            continue                                # a question states no result (B-54)
+        following = text[sentence_end:]
+        stop = SENTENCE_END.search(following)
+        if CORRECTION.search((following[:stop.end()] if stop else following).lower()):
+            continue                                # the next sentence takes a value back: whose is not known (B-54)
         # Where the unit ends (for "ms" the number token stops before the unit).
         number_end = end + (MS_UNIT.match(text[end:end + 24].lower()).end() if row["unit"] == "ms" else 0)
         visible, groups = _visible(text[sentence_start:sentence_end], start - sentence_start, number_end - sentence_start)
         visible = visible.lower()
+        if _competes(visible, row, wanted):
+            continue
         at, to = start - sentence_start, number_end - sentence_start
         prefix = visible[:at]
         before = prefix[-40:]
@@ -1209,6 +1245,27 @@ def quote_confirms(quote, row):
     return bool(confirming_tokens(quote, row))
 
 
+PROCEDURAL = frozenset("after before when once since following during by using having tuned trained tuning training".split())
+SPLIT_TOKENS = frozenset(("train", "training", "dev", "development", "validation", "val", "test", "held-out"))
+
+
+def direct_split(text, start, row):
+    """The evaluation split a value is directly attached to: the split word right before the metric word
+    that stands before the number ("validation accuracy was 74.8%", "test accuracy was 74.8%"), as a
+    set of one, or the empty set when the metric word has no such word (B-53). A split named elsewhere in
+    the sentence ("After tuning on the test set, ...") describes another clause and is not this value's
+    condition when the value has its own."""
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s)", text)]
+    prefix = text[max([0] + [e for e in ends if e <= start]):start].lower()
+    before = prefix[-40:]
+    found = list(_word(METRICS[row["metric"]][0].lower()).finditer(before))
+    if not found:
+        return set()
+    lead = before[:found[-1].start()].split()
+    word = re.sub(r"[^a-z0-9'-]", "", lead[-1]) if lead else ""
+    return {split_alias(word)} if word in SPLIT_TOKENS else set()
+
+
 def quote_verdict(quote, texts, row):
     """How the evaluation split of a confirmed value reads in the verified text (fixes B-10, B-14).
 
@@ -1246,6 +1303,24 @@ def quote_verdict(quote, texts, row):
                 own = next(((x, y) for x, y in spans if x <= s < y), None)
                 if own is None:
                     verdicts.append("unlocated")
+                    continue
+                direct = direct_split(text, s, row)
+                if direct:                      # the value's own split decides (B-53)
+                    if direct != {want}:
+                        verdicts.append("contradictory")
+                        continue
+                    # another split named in a clause that is not a procedural aside ("After tuning on the
+                    # train set, ...") competes with the value's own: a person decides
+                    pieces = re.split("(" + CLAUSE_END.pattern + ")", text[own[0]:own[1]])
+                    other, boundary = set(), ""
+                    for i, piece in enumerate(pieces):
+                        if i % 2 == 1:
+                            boundary = piece
+                            continue
+                        lead = (piece.split() or [""])[0].lower()
+                        if lead not in PROCEDURAL and boundary not in ("while", "although", "though", "whereas"):
+                            other |= split_names(piece)
+                    verdicts.append("ambiguous" if other - {want} else "consistent")
                     continue
                 named = split_names(text[own[0]:own[1]])
                 others = set().union(*[split_names(text[x:y]) for x, y in covered if (x, y) != own])
@@ -1642,10 +1717,20 @@ def resolve(run, spec, case_evidence):
         logical = execution_record.logical_name
         material = {t["name"] for t in used["tables"]} | {n for names in used["outcome_files"].values() for n in names}
         material_sha = {key(n): _file_sha(run, n) for n in material}
-        material_logical = {logical(n): _file_sha(run, n) for n in material}
 
         def entries(r):
             return [dict(x, verifiable=True) for x in r["outputs"]] + r["inputs"]
+
+        def registered_names(k):
+            """Every name the case's run records give to this file, as a file the case could read."""
+            return {f["name"] for r in records for f in entries(r) if f["verifiable"] and key(f["name"]) == k}
+        # B-51: a declaration is related to a file used here through the names that file was REGISTERED
+        # under in the records (not the one name this check happened to use, and not names found by
+        # searching the file system, B-47): the same physical file registered as obs.csv and used as
+        # alias.csv is one results file with two registered names.
+        material_logical = {logical(name): _file_sha(run, n) for n in material
+                            for name in registered_names(key(n)) | {n}}
+        plan_logical = {logical(name) for name in registered_names(key(plan_name)) | {plan_name}}
 
         def is_plan(f):
             return f["verifiable"] and key(f["name"]) == key(plan_name) and f["sha256"] == plan_sha
@@ -1661,8 +1746,14 @@ def resolve(run, spec, case_evidence):
         first_results = next((i for i, r in enumerate(records) if any(same_results(f) for f in entries(r))), None)
         first_other = next((i for i, r in enumerate(records) if any(other_results(f) for f in entries(r))), None)
         _require(first_results is not None, "inference_mismatch")
-        if first_plan is None or first_plan >= first_results:
+        if first_plan is None or first_plan > first_results:
             order, reason = "results_first", "a record of this very content comes before the plan"
+        elif first_plan == first_results:
+            # B-52: both are first named in one run record; its entries have no order among themselves,
+            # and an input is older than an output only by what the run did, which is not recorded.
+            order = "uncertain"
+            reason = ("the plan and these results are first named in the same run record, whose entries carry no "
+                      "order; whether the plan or the results came first cannot be told from the run records")
         elif first_other is not None and first_other < first_plan:
             order = "uncertain"
             reason = ("a file with the name of a results file but another content was recorded before the plan; "
@@ -1671,11 +1762,11 @@ def resolve(run, spec, case_evidence):
             order, reason = "plan_first", "the plan is recorded before every record of these results"
         preregistered = order == "plan_first"
         declared = [dict(run=r["run_id"], position=i, name=f["name"],
-                         role="plan" if logical(f["name"]) == logical(plan_name) else "results",
-                         same_digest=f["sha256"] == (plan_sha if logical(f["name"]) == logical(plan_name)
+                         role="plan" if logical(f["name"]) in plan_logical else "results",
+                         same_digest=f["sha256"] == (plan_sha if logical(f["name"]) in plan_logical
                                                      else material_logical[logical(f["name"])]))
                     for i, r in enumerate(records) for f in r["inputs"] if not f["verifiable"]
-                    and (logical(f["name"]) == logical(plan_name) or logical(f["name"]) in material_logical)]
+                    and (logical(f["name"]) in plan_logical or logical(f["name"]) in material_logical)]
         other = [dict(run=records[i]["run_id"], position=i, name=f["name"], registered_sha256=f["sha256"])
                  for i, r in enumerate(records) for f in entries(r) if other_results(f) and (first_plan is None or i < first_plan)]
         registration = dict(
