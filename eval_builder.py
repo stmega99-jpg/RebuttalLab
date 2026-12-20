@@ -211,7 +211,7 @@ def _stats(run, p_holm, a=(60, 100), b=(44, 100), plan_design="independent"):
                                               "scope": {"comparisons": ["c1"]}, "comparisons": [row]}), encoding="utf-8")
     (run/"plan.json").write_text(json.dumps({"format": builder.PLAN_FORMAT, "comparisons": [
         {"id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%", **SCOPE,
-         "design": plan_design, "observation_unit": "item", "observations": "obs.csv",
+         "design": plan_design, "observation_unit": "item", **({"observations": "obs.csv"} if plan_design == "paired" else {}),
          "samples": {"subject": "items", "object": "items" if plan_design == "paired" else "other-items"}}]}),
         encoding="utf-8")
     execution_record.register(run, "run-s", "stats_check v2.2", ["stats.json"], ["out.json", "plan.json"])

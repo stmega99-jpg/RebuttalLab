@@ -213,9 +213,18 @@ class Comparison(Builder):
             name = f"stats-{self.count}.json"
             (self.run/name).write_text(json.dumps(data), encoding="utf-8")
             plan = f"plan-{self.count}.json"
-            execution_record.register(self.run, run_id + "-stats", "stats_check v2.2", [name], [results_name, plan])
+            # B-8: every member of the family needs its own registered result rows (here a second
+            # results file; the cited comparison is selected from the first).
+            family, listed = f"family-{self.count}.json", [results_name]
+            if planned > 1:
+                (self.run/family).write_text(json.dumps(self.results([
+                    {"entity": e, "value": 50, "count": [50, 100], "precision": "1", "split": f"other{i}"}
+                    for i in range(2, planned + 1) for e in ("ours", "baseline")])), encoding="utf-8")
+                execution_record.register(self.run, run_id + "-family", "code v1.2", [family])
+                listed.append(family)
+            execution_record.register(self.run, run_id + "-stats", "stats_check v2.2", [name], listed + [plan])
             return {"id": "E2", "kind": "inference", "run_id": run_id + "-stats", "output": name, "comparison": "c1",
-                    "plan": plan, "results": [results_name]}
+                    "plan": plan, "results": listed}
         def preregister():
             plan = self.plan_file(f"plan-{self.count}.json", comparisons=[
                 {"id": f"c{i}", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
@@ -802,16 +811,21 @@ class AuditB5to7(AuditBase):
                 {"entity": "baseline", "value": 44, "count": [44, 100], "precision": "1"}]
         (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
         execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
+        (self.run/"family.json").write_text(json.dumps(self.results(
+            [{"entity": e, "value": v, "count": [v, 100], "precision": "1", "split": sp}
+             for sp, pair in (("dev", (50, 50)), ("train", (51, 50))) for e, v in zip(("ours", "baseline"), pair)])),
+            encoding="utf-8")
+        execution_record.register(self.run, "run-family", "code v1.2", ["family.json"])
         (self.run/"stats.json").write_text(json.dumps(data), encoding="utf-8")
-        execution_record.register(self.run, "run-s", "stats_check v2.2", ["stats.json"], ["out.json", plan])
+        execution_record.register(self.run, "run-s", "stats_check v2.2", ["stats.json"], ["out.json", "family.json", plan])
         result = self.comparison({"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json",
-                                  "comparison": "c1", "plan": plan, "results": ["out.json"]})
+                                  "comparison": "c1", "plan": plan, "results": ["out.json", "family.json"]})
         self.assertEqual(result["refusals"][0]["reason"], "inference_mismatch")
         data["comparisons"][0]["p_holm"] = float(builder.fisher_two_sided([60, 100], [44, 100]) * 3)
         (self.run/"stats2.json").write_text(json.dumps(data), encoding="utf-8")
-        execution_record.register(self.run, "run-s2", "stats_check v2.2", ["stats2.json"], ["out.json", plan])
+        execution_record.register(self.run, "run-s2", "stats_check v2.2", ["stats2.json"], ["out.json", "family.json", plan])
         result = self.comparison({"id": "E2", "kind": "inference", "run_id": "run-s2", "output": "stats2.json",
-                                  "comparison": "c1", "plan": plan, "results": ["out.json"]})
+                                  "comparison": "c1", "plan": plan, "results": ["out.json", "family.json"]})
         self.assertEqual(result["rendered"], ["C1"], result["refusals"])
         self.assertIn("p = 0.100; it did not reach significance",
                       json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"])
@@ -1197,21 +1211,36 @@ class StatsAudit(AuditBase):
 class LiteratureAudit(AuditBase):
     """F6 and F7 (literature)."""
 
-    def lit(self, challenge_rows=(), reviews=None, split="test", entity="example-method"):
+    def lit(self, challenge_rows=(), reviews=None, split="test", entity="example-method", passages=None,
+            finding=None, scope="default", drop_conditions=False, quote=None):
         lit = Literature("test_empty_challenge_search_is_not_absence")
         lit.root, lit.run, lit.ev = self.root, self.run, self.ev
         spec = lit.source(challenge_rows=challenge_rows)
         record = json.loads((self.run/"S1.source.json").read_text())
         record["values"][0].update(split=split, entity=entity)
+        if passages is not None:
+            record["passages"] = passages
+        if finding is not None:
+            record["finding"] = finding
+            self.ev["sources"]["S1"]["finding"] = finding
+        if drop_conditions:
+            for key in ("dataset", "split"):
+                record["values"][0].pop(key)
         self.ev["sources"]["S1"]["record_sha256"] = self.put("S1.source.json", record)
         self.ev["issues"]["R1.Q1"]["sources"] = ["S1"]
         self.save()
         spec["select"][0]["entity"] = entity
         spec["primary_check"]["values"][0].update(split=split, entity=entity)
+        if quote:
+            spec["primary_check"]["values"][0]["quote"] = quote
+        if drop_conditions:
+            for key in ("dataset", "split"):
+                spec["primary_check"]["values"][0].pop(key)
         if reviews is not None:
             spec["challenge_review"] = reviews
-        return lit, self.render([spec], [self.claim("literature.value", {"value": {"evidence": "L1"}},
-                                                    scope={"dataset": "example-set", "split": split})])
+        if scope == "default":
+            scope = {"dataset": "example-set", "split": split}
+        return lit, self.render([spec], [self.claim("literature.value", {"value": {"evidence": "L1"}}, scope=scope)])
 
     def test_f6_a_value_registered_for_another_split_is_refused(self):
         _, result = self.lit(split="dev")
@@ -1247,3 +1276,187 @@ class LiteratureAudit(AuditBase):
         text = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"]
         self.assertIn("The authors judged doi:10.0000/fail1 to report a contradicting result", text)
         self.assertIn("R1.Q1:generated_contradicting_source_recorded", self.report()["review_required"])
+
+
+class AuditB8to11(AuditBase):
+    """Audit round 3: B-8 (every comparison of a family), B-9 (declared independence against a
+    per-unit file), B-10 (sentence-level conditions of a literature value), B-11 (challenge
+    candidates are never dropped)."""
+
+    def fresh(self):
+        self.start(self.COMMENTS, self.RAW)
+        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+        self.gate([("AC.1", "Example answer.")])
+
+    # B-8 ---------------------------------------------------------------------------------
+    def family(self, stats_a=(50, 100), stats_b=(50, 100), table=((50, 100), (50, 100)), plan2=None,
+               basis2="independent_samples", drop_table=False, table_split="dev", swap=False):
+        """c1: ours vs baseline on test (60/100 vs 44/100). c2: third vs fourth on dev."""
+        self.fresh()
+        c2 = dict({"id": "c2", "subject": "third", "object": "fourth", "metric": "accuracy", "unit": "%",
+                   "dataset": "example-set", "split": "dev"}, **(plan2 or {}))
+        plan = self.plan_file("plan2.json", comparisons=[
+            {"id": "c1", "subject": "ours", "object": "baseline", "metric": "accuracy", "unit": "%",
+             "dataset": "example-set", "split": "test"}, c2])
+        execution_record.register(self.run, "plan-1", "plan v1", [plan])
+        rows = [{"entity": "ours", "value": 60, "count": [60, 100], "precision": "1"},
+                {"entity": "baseline", "value": 44, "count": [44, 100], "precision": "1"}]
+        (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
+        execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
+        listed = ["out.json"]
+        if not drop_table:
+            fam = [{"entity": e, "value": v[0], "count": list(v), "precision": "1", "split": table_split}
+                   for e, v in zip(("third", "fourth"), table)]
+            (self.run/"family.json").write_text(json.dumps(self.results(fam)), encoding="utf-8")
+            execution_record.register(self.run, "run-f", "code v1.2", ["family.json"])
+            listed.append("family.json")
+        data = {"family": "F", "planned_count": 2, "inference": "fisher_two_sided_holm",
+                "scope": {"comparisons": ["c1", "c2"]},
+                "comparisons": [{"id": "c1", "basis": "independent_samples", "a": [60, 100], "b": [44, 100]},
+                                {"id": "c2", "basis": basis2, "a": list(stats_a), "b": list(stats_b)}]}
+        (self.run/"stats.json").write_text(json.dumps(data), encoding="utf-8")
+        execution_record.register(self.run, "run-s", "stats_check v2.2", ["stats.json"], listed + [plan])
+        return self.comparison({"id": "E2", "kind": "inference", "run_id": "run-s", "output": "stats.json",
+                                "comparison": "c1", "plan": plan, "results": listed})
+
+    def rendered_text(self):
+        return json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"]
+
+    def assert_refused(self, result, reason):
+        self.assertEqual(result["rendered"], [], result)
+        self.assertEqual(result["refusals"][0]["reason"], reason)
+        report, written = self.exported()
+        self.assertFalse(written)
+        self.assertNotRegex(review.read(self.run/"response.md"), r"p = ")
+
+    def test_b8_a_family_that_matches_its_registered_tables_is_cited(self):
+        result = self.family()
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("p = 0.0670", self.rendered_text())      # 0.0334918... x 2, recomputed
+        report, written = self.exported()
+        self.assertTrue(written, report["errors"])
+
+    def test_b8_another_members_counts_cannot_move_the_cited_adjusted_p(self):
+        """Counterexample: c2 is changed to 100/0 vs 0/100 in the stats file only; the registered
+        table still says 50/100 vs 50/100. The old code then showed p = 0.0335."""
+        self.assert_refused(self.family(stats_a=(100, 100), stats_b=(0, 100)), "inference_mismatch")
+
+    def test_b8_another_members_design_cannot_be_swapped(self):
+        """c2 planned as paired with an observations file that is not registered, tested as independent."""
+        self.assert_refused(self.family(plan2={"design": "paired", "observations": "missing.csv",
+                                               "samples": {"subject": "same-items", "object": "same-items"}}),
+                            "inference_mismatch")
+
+    def test_b8_a_member_without_registered_result_rows_is_unchecked(self):
+        self.assert_refused(self.family(drop_table=True), "inference_mismatch")
+
+    def test_b8_a_member_with_other_conditions_is_unchecked(self):
+        self.assert_refused(self.family(table_split="train"), "inference_mismatch")
+
+    def test_b8_the_plan_order_of_a_member_is_kept(self):
+        """A member whose table lists the pair in the opposite order has other counts for subject and object."""
+        self.assert_refused(self.family(stats_a=(55, 100), stats_b=(45, 100), table=((45, 100), (55, 100))),
+                            "inference_mismatch")
+
+    # B-9 ---------------------------------------------------------------------------------
+    def test_b9_declared_independence_does_not_override_a_per_unit_pairing(self):
+        result = self.paired_case(design="independent", basis="independent_samples", with_observations=True)
+        self.assert_refused(result, "inference_design_conflict")
+        self.assertNotIn("0.00706", review.read(self.run/"response.md"))
+
+    def test_b9_the_pairing_file_counts_even_when_the_plan_does_not_name_it(self):
+        result = self.paired_case(design="independent", basis="independent_samples", with_observations=False)
+        self.assert_refused(result, "inference_design_conflict")
+
+    def test_b9_genuine_paired_and_independent_samples_both_work(self):
+        result = self.paired_case()
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("exact McNemar test", self.rendered_text())
+        design = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["comparison"]["inference"]["design_check"]
+        self.assertIn("that the unit identifiers are the same experimental units", design["person"])
+        self.fresh()
+        result, report, written = self.cite()          # separate samples, no per-unit pairing file
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        design = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["comparison"]["inference"]["design_check"]
+        self.assertEqual(design["person"], ["that the two samples are independent"])
+        self.assertTrue(written, report["errors"])
+
+    def test_b9_per_sample_files_are_not_a_pairing(self):
+        """Two files, one per sample, each with one entity column, are independent samples."""
+        self.counts_case()
+        (self.run/"ours.csv").write_text("unit_id,ours\n" + "".join(f"a{i},{int(i < 60)}\n" for i in range(100)),
+                                         encoding="utf-8")
+        (self.run/"baseline.csv").write_text("unit_id,baseline\n" + "".join(f"b{i},{int(i < 44)}\n" for i in range(100)),
+                                             encoding="utf-8")
+        execution_record.register(self.run, "run-obs", "code v1.2", ["ours.csv", "baseline.csv"])
+        result = self.comparison(self.stats_file([60, 100], [44, 100], inputs=("out.json", "ours.csv", "baseline.csv")))
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+
+    paired_case = StatsAudit.paired_case
+    lit = LiteratureAudit.lit
+
+    # B-10 --------------------------------------------------------------------------------
+    TEST_SENTENCE = "Example A report an accuracy of 74.8% on the test split."
+
+    def test_b10_a_split_named_elsewhere_in_the_source_is_not_a_match(self):
+        _, result = self.lit(split="dev", passages=[self.TEST_SENTENCE, "The dev split is used for other analyses."],
+                             finding=self.TEST_SENTENCE)
+        self.assertEqual(result["rendered"], [])
+        self.assertEqual(result["refusals"][0]["reason"], "source_condition_mismatch")
+        self.assertFalse(self.exported()[1])
+
+    def test_b10_a_source_with_several_splits_in_separate_sentences_is_checked_per_sentence(self):
+        both = [self.TEST_SENTENCE, "The dev split is used for other analyses."]
+        _, result = self.lit(passages=both, finding=self.TEST_SENTENCE)
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        number = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["numbers"][0]
+        self.assertIn("split", number["confirmed"]["machine"])
+
+    def test_b10_two_splits_in_the_quoted_sentence_are_ambiguous(self):
+        sentence = "Example A report an accuracy of 74.8% on the test split and 70.1% on the dev split."
+        _, result = self.lit(passages=[sentence], finding=sentence)
+        self.assertEqual(result["rendered"], [])
+        self.assertEqual(result["refusals"][0]["reason"], "source_not_primary_verified")
+
+    def test_b10_missing_conditions_on_both_sides_are_not_a_match(self):
+        _, result = self.lit(drop_conditions=True, scope={})
+        self.assertEqual(result["rendered"], [])
+        self.assertEqual(result["refusals"][0]["reason"], "source_condition_missing")
+        self.assertFalse(self.exported()[1])
+
+    # B-11 --------------------------------------------------------------------------------
+    FAIL = dict(id="doi:10.0000/fail1", title="Replication failure", url="https://doi.org/10.0000/fail1")
+
+    def test_b11_two_judgements_for_one_candidate_are_refused(self):
+        _, result = self.lit(challenge_rows=[self.FAIL], reviews=[
+            {"id": "doi:10.0000/fail1", "status": "contradicts", "reason": "Reports a failed replication on Table 2"},
+            {"id": "doi:10.0000/fail1", "status": "not_relevant", "reason": "Different task and metric"}])
+        self.assertEqual(result["rendered"], [])
+        self.assertEqual(result["refusals"][0]["reason"], "challenge_review_duplicate")
+        self.assertFalse(self.exported()[1])
+
+    def test_b11_a_candidate_with_an_unsupported_identifier_holds_the_summary(self):
+        for ident in ("123456", "foo:bar", "doi:10.0000/x<script>", "arXiv:not-an-id"):
+            with self.subTest(identifier=ident):
+                self.start(self.COMMENTS, self.RAW)
+                self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+                _, result = self.lit(challenge_rows=[dict(id=ident, title="Example replication",
+                                                          url="https://doi.org/10.0000/fail1")])
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                text = self.rendered_text()
+                self.assertIn("1 further candidate whose identifier is not in a supported format", text)
+                self.assertNotIn(ident, text)
+                self.assertIn("R1.Q1:generated_challenge_candidates_unreviewed", self.report()["review_required"])
+
+    def test_b11_normal_candidates_keep_their_behaviour(self):
+        unclear = [{"id": "doi:10.0000/fail1", "status": "unclear", "reason": "Cannot tell from the abstract"}]
+        for reviews, held in ((None, True), (unclear, True), ([{"id": "doi:10.0000/fail1", "status": "not_relevant",
+                                                               "reason": "Different task and metric"}], False)):
+            with self.subTest(reviews=reviews):
+                self.start(self.COMMENTS, self.RAW)
+                self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+                _, result = self.lit(challenge_rows=[self.FAIL], reviews=reviews)
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                self.assertNotIn("further candidate", self.rendered_text())
+                codes = self.report()["review_required"]
+                self.assertEqual("R1.Q1:generated_challenge_candidates_unreviewed" in codes, held)

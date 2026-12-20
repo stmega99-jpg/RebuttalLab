@@ -450,6 +450,75 @@ def paired_cells(run, name, subject, object_):
     return cells
 
 
+def _csv_header(run, name):
+    """The column names of a registered CSV file (first line only), or None when it is not CSV."""
+    if not name.lower().endswith(".csv"):
+        return None
+    import csv
+    import io
+    with open(Path(run)/name, "rb") as handle:
+        line = handle.readline(1 << 20).decode("utf-8-sig", errors="replace")
+    return next(csv.reader(io.StringIO(line)), [])
+
+
+def verify_family(run, data, plan, record, results_names):
+    """{comparison id: design_check} after checking every comparison of the family (fixes B-8, B-9).
+
+    For each comparison the plan names the entities, metric, unit and conditions. Their counts must
+    be the rows of a registered results table, in the order the plan gives; the stated counts must
+    equal them; a paired design needs its registered per-unit file, whose recomputed cells must equal
+    the stated cells and whose marginals must equal the results counts; an independent design is
+    refused when a registered per-unit file holds both entities for the same unit identifiers.
+    Machine-checkable: counts, order, conditions, registered files, per-unit columns. Not
+    machine-checkable (left to the authors, and said so): that two samples are really independent
+    and that unit identifiers mean the same experimental units. A comparison that cannot be checked
+    stops the whole family: no confirmatory inference from a family with an unchecked member."""
+    try:
+        inputs = set(record["inputs"]) - set(record.get("declared_inputs", []))
+        _require(results_names <= inputs, "inference_mismatch")
+        tables = []
+        for name in sorted(results_names):
+            tables += results_table(json.loads((Path(run)/name).read_bytes().decode("utf-8-sig")))
+        checks = {}
+        for r in data["comparisons"]:
+            t = plan[r["id"]]
+
+            def counts(entity):
+                found = [x for x in tables if x["entity"] == entity and x["metric"] == t["metric"]
+                         and x["unit"] == t["unit"] and x["conditions"] == t["conditions"]]
+                _require(len(found) == 1 and found[0]["count"], "inference_mismatch")
+                return found[0]["count"]
+            ca, cb = counts(t["subject"]), counts(t["object"])
+            obs = t["observations"]
+            if t["design"] == "paired":
+                _require(isinstance(obs, str) and obs in inputs, "inference_mismatch")
+                cells = paired_cells(run, obs, t["subject"], t["object"])
+                total = sum(cells)
+                _require(r.get("basis") == "paired" and r.get("pairs") == cells, "inference_mismatch")
+                _require(r.get("a") == [cells[0] + cells[1], total] and r.get("b") == [cells[0] + cells[2], total],
+                         "inference_mismatch")
+                _require(r["a"] == ca and r["b"] == cb, "inference_mismatch")
+                checks[r["id"]] = dict(machine=["counts", "order", "conditions", "pair counts from the per-unit file"],
+                                       person=["that the unit identifiers are the same experimental units"])
+            else:
+                _require(r.get("basis") in INDEPENDENT_BASES, "inference_mismatch")
+                _require(r.get("a") == ca and r.get("b") == cb, "inference_mismatch")
+                files = sorted(inputs | ({obs} if obs else set()))
+                _require(obs is None or obs in inputs, "inference_design_unknown")
+                for name in files:
+                    header = _csv_header(run, name)
+                    if header and "unit_id" in header and t["subject"] in header and t["object"] in header:
+                        raise Refusal("inference_design_conflict")
+                checks[r["id"]] = dict(machine=["counts", "order", "conditions",
+                                                "no registered per-unit file holds both entities"],
+                                       person=["that the two samples are independent"])
+        return checks
+    except Refusal:
+        raise
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        raise Refusal("inference_mismatch") from None
+
+
 # A number written in a text: sign, thousands separators, decimals and a percent sign, whole.
 NUMBER_TOKEN = re.compile(r"(?<![\w.,])([-+\u2212]?\d{1,3}(?:,\d{3})+(?:\.\d+)?|[-+\u2212]?\d+(?:\.\d+)?)(\s?%)?(?![\w.,]\d|\d)")
 
@@ -464,6 +533,26 @@ def number_tokens(text):
 
 
 SPLIT_WORDS = re.compile(r"\b(train|training|dev|development|validation|val|test|held-out)\b(?=\s+(?:split|set|data))")
+
+
+def split_names(sentence):
+    """The evaluation splits a sentence names (normalised so "development" and "dev" agree)."""
+    return {split_alias(w) for w in SPLIT_WORDS.findall(unicodedata.normalize("NFKC", sentence).lower())}
+
+
+def split_alias(word):
+    word = word.lower()
+    return {"development": "dev", "validation": "val", "training": "train", "held-out": "test"}.get(word, word)
+
+
+def quote_sentences(quote, texts):
+    """Every sentence of the texts that contains the quotation (a sentence ends at . ! ? and a space)."""
+    found = []
+    for t in texts:
+        for sentence in re.split(r"(?<=[.!?])\s+", unicodedata.normalize("NFKC", t)):
+            if unicodedata.normalize("NFKC", quote) in sentence:
+                found.append(sentence)
+    return found
 
 
 def quote_confirms(quote, row):
@@ -488,6 +577,16 @@ def quote_confirms(quote, row):
 
 # ---------------------------------------------------------------------------------------------
 # Evidence (section 2.1). Values always come from the case's files, never from the person's text.
+
+def candidate_id(value):
+    """True for a Scholar identifier of a known scheme (doi, arxiv, pmid, openalex) in its own format
+    and safe to print: nothing else from a search result is put into a sentence."""
+    import metadata_check
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z]+:[A-Za-z0-9._/:-]{1,120}", value):
+        return False
+    scheme, _, rest = value.casefold().partition(":")
+    return scheme in metadata_check.FORMATS and re.fullmatch(metadata_check.FORMATS[scheme], rest) is not None
+
 
 def scholar_outcome(run, line, limit):
     """One of SEARCH_STATES for a saved or attempted search (section 4.4). Read only."""
@@ -586,32 +685,49 @@ def resolve(run, spec, case_evidence):
             _require(isinstance(locator, str) and LOCATION.fullmatch(locator), "invalid_location_label")
             _require(any(value == Decimal(row["value"]) for t in texts for value, _, _, _ in number_tokens(t)),
                      "value_not_in_source")
-            match = [c for c in confirmations if isinstance(c, dict) and c.get("entity") == row["entity"]
-                     and c.get("metric") == row["metric"] and c.get("value") == row["value"]
-                     and c.get("locator") == locator and isinstance(c.get("quote"), str)
-                     and all(c.get(k) == row["conditions"].get(k) for k in CONDITION_KEYS)
-                     and any(c["quote"] in t for t in texts) and quote_confirms(c["quote"], row)]
-            # F6: an evaluation split named in the verified text must be the row's split.
-            stated = {w for t in texts for w in SPLIT_WORDS.findall(t.lower())}
-            if stated and row["conditions"].get("split") and row["conditions"]["split"].lower() not in stated:
-                raise Refusal("source_condition_mismatch")
+            # B-10: the evaluation split is read from the sentence that holds the confirmed quotation,
+            # never from words elsewhere in the source. A sentence naming one split must name the
+            # row's split (else refusal); one naming several is ambiguous and confirms nothing.
+            match, stated, ambiguous = [], set(), False
+            for c in confirmations:
+                if not (isinstance(c, dict) and c.get("entity") == row["entity"] and c.get("metric") == row["metric"]
+                        and c.get("value") == row["value"] and c.get("locator") == locator
+                        and isinstance(c.get("quote"), str)
+                        and all(c.get(k) == row["conditions"].get(k) for k in CONDITION_KEYS)
+                        and any(c["quote"] in t for t in texts) and quote_confirms(c["quote"], row)):
+                    continue
+                sentences = quote_sentences(c["quote"], texts)
+                here = {w for sentence in sentences for w in split_names(sentence)}
+                if here and row["conditions"].get("split") and (
+                        split_alias(row["conditions"]["split"]) not in here):
+                    raise Refusal("source_condition_mismatch")
+                if len(here) > 1:
+                    ambiguous = True
+                    continue
+                match.append(c)
+                stated = here
+            if ambiguous and not match:
+                stated = set()
             if verification == "primary_verified" and not match:
                 verification = "metadata_matched"   # not confirmed value by value: not a verified claim
             values.append(dict(row, locator=locator, confirmed=dict(
-                machine=["value", "unit", "metric word next to the value"] + (["split"] if stated else []),
-                person=["entity", "dataset", "location"] + ([] if stated else ["split"]) + ["setting"])))
+                machine=["value", "unit", "metric word next to the value"] + (["split"] if stated and match else []),
+                person=["entity", "dataset", "location"] + ([] if stated and match else ["split"]) + ["setting"])))
         out["values"] = values
         searches = []
         for s in spec.get("searches", []):
             _require(isinstance(s, dict) and type(s.get("line")) is int and type(s.get("limit")) is int
                      and s.get("purpose") in ("support", "challenge"), "invalid_evidence")
             state, saved = scholar_outcome(run, s["line"], s["limit"])
-            ids = [p["id"] for p in (saved or {}).get("result", {}).get("data", [])]
+            ids = [p.get("id") for p in (saved or {}).get("result", {}).get("data", [])]
+            # B-11: an identifier is listed only when it is a known scheme in its own format; every other
+            # candidate is counted, never dropped, and holds the summary (it cannot be reviewed by id).
+            listed = sorted({i for i in ids if candidate_id(i)})
             searches.append(dict(line=s["line"], limit=s["limit"], purpose=s["purpose"], outcome=state,
-                                 candidates=sorted(i for i in ids if isinstance(i, str) and re.fullmatch(
-                                     r"[A-Za-z]+:[A-Za-z0-9._/:-]{1,120}", i)),
+                                 candidates=listed, unlisted=len(ids) - len([i for i in ids if candidate_id(i)]),
                                  includes_source=bool(record.get("url")) and any(
-                                     str(record.get("url", "")).endswith(i.split(":", 1)[-1]) for i in ids)))
+                                     isinstance(i, str) and str(record.get("url", "")).endswith(i.split(":", 1)[-1])
+                                     for i in ids)))
         # F7: what a person recorded about each candidate of a challenge search. A candidate alone
         # never refutes or withdraws anything; it is reported and holds the summary until reviewed.
         reviews = {}
@@ -619,7 +735,10 @@ def resolve(run, spec, case_evidence):
             _require(isinstance(item, dict) and item.get("status") in ("not_relevant", "supports", "unclear",
                                                                       "contradicts")
                      and isinstance(item.get("reason"), str) and len(item["reason"].strip()) >= 8, "invalid_evidence")
-            reviews[item.get("id")] = item["status"]
+            # B-11: one judgement per candidate. A second one (even a different status) is refused;
+            # changing a judgement means editing the record in the open, then re-confirming.
+            _require(isinstance(item.get("id"), str) and item["id"] not in reviews, "challenge_review_duplicate")
+            reviews[item["id"]] = item["status"]
         out["challenge_review"] = reviews
         out.update(sha256=digest([record_sha, searches, verification, spec.get("select")]),
                    verification=verification, source=sid, public_id=str(record.get("url", "")), searches=searches)
@@ -639,15 +758,12 @@ def resolve(run, spec, case_evidence):
         family_ids = [r.get("id") for r in data["comparisons"] if isinstance(r, dict)]
         _require(sorted(plan) == sorted(family_ids), "inference_mismatch")
         target = plan[row["id"]]
-        if target["design"] == "paired":
-            _require(target["observations"] in record["inputs"], "inference_mismatch")
-            cells = paired_cells(run, target["observations"], target["subject"], target["object"])
-            _require(row.get("basis") == "paired" and row.get("pairs") == cells, "inference_mismatch")
-            total = sum(cells)
-            _require(row.get("a") == [cells[0] + cells[1], total] and row.get("b") == [cells[0] + cells[2], total],
-                     "inference_mismatch")
-        else:
-            _require(row.get("basis") in INDEPENDENT_BASES, "inference_mismatch")
+        results_names = set(spec.get("results") or [])
+        _require(results_names, "inference_mismatch")
+        # B-8/B-9: every comparison of the family is checked against its registered results, its
+        # conditions, its design and its observation file, not only the one that is cited.
+        checks = verify_family(run, data, plan, record, results_names)
+        design_check = checks[row["id"]]
         withheld = data.get("inference") in (None, "withheld")
         recomputed = {} if withheld else recompute(data)
         p, q, disagree = recomputed.get(row["id"], (None, None, False))
@@ -659,10 +775,9 @@ def resolve(run, spec, case_evidence):
         plan_sha = _file_sha(run, plan_name)
         first_plan = next((i for i, r in enumerate(records) if any(
             f["name"] == plan_name and f["sha256"] == plan_sha for f in r["outputs"] + r["inputs"])), None)
-        results_names = set(spec.get("results") or [])
         first_results = next((i for i, r in enumerate(records) if any(
             f["name"] in results_names for f in r["outputs"])), None)
-        _require(results_names and first_results is not None, "inference_mismatch")
+        _require(first_results is not None, "inference_mismatch")
         preregistered = first_plan is not None and first_plan < first_results
         caveats = sorted(set(str(w) for w in data.get("warnings", []) if isinstance(w, str))
                          | ({"methods_disagree"} if row.get("methods_disagree") or disagree else set()))
@@ -670,6 +785,7 @@ def resolve(run, spec, case_evidence):
                                   [r["record_sha256"] for r in records]]),
                    verification="registered", run_id=spec["run_id"], inputs=record["inputs"], comparison=row["id"],
                    results=sorted(results_names), plan=plan_name, target=target, preregistered=preregistered,
+                   design_check=design_check,
                    caveats=caveats,
                    inference=dict(tested=not withheld, planned=data.get("planned_count"), a=row.get("a"),
                                   b=row.get("b"), basis=row.get("basis"),
@@ -833,7 +949,8 @@ def t_done_comparison(claim, ev, request):
                          " claimed from the test.")
         inference = dict(evidence=e["id"], comparison=e["comparison"], tested=info["tested"],
                          p_holm=info["p_holm"], planned=info["planned"], a=info["a"], b=info["b"],
-                         design=e["target"]["design"], preregistered=e["preregistered"], caveats=e["caveats"])
+                         design=e["target"]["design"], preregistered=e["preregistered"], caveats=e["caveats"],
+                         design_check=e["design_check"])
         notes = ["plan_self_recorded"] + ([] if e["preregistered"] else ["inference_exploratory"]) + \
             (["methods_disagree"] if "methods_disagree" in e["caveats"] else [])
     return text, [_number(ea, a, sa), _number(eb, b, sb)], dict(
@@ -868,6 +985,10 @@ def t_literature_value(claim, ev, request):
     for s in support + challenge:
         _require(s["outcome"] not in ("not_run", "budget_exhausted", "transport_failed"), "search_not_usable")
     _require(any(s["includes_source"] for s in support), "search_not_usable")
+    # B-10: a value without its dataset and split is not a match for a claim without them.
+    scope = claim.get("scope") or {}
+    for key in ("dataset", "split"):
+        _require(v["conditions"].get(key) and scope.get(key), "source_condition_missing")
     _scope_check(claim, v)
     shown = _shown(v)
     text = (f"Regarding {_quote(request)}, [{e['source']}] ({public_identifier(e['public_id'])}) reports "
@@ -877,14 +998,19 @@ def t_literature_value(claim, ev, request):
                  "no such work exists.")
     found = sorted({c for s in challenge for c in s["candidates"] if c != "doi:" + e["public_id"].split("doi.org/")[-1]})
     unreviewed = [c for c in found if e["challenge_review"].get(c) in (None, "unclear")]
+    unlisted = sum(s["unlisted"] for s in challenge)
     contradicting = [c for c in found if e["challenge_review"].get(c) == "contradicts"]
     if unreviewed:
         text += (f" A recorded search for contradicting work found {len(unreviewed)} candidate"
                  f"{'s' if len(unreviewed) != 1 else ''} ({', '.join(unreviewed)}) not yet checked against the "
                  "original text.")
+    if unlisted:
+        text += (f" The same search returned {unlisted} further candidate{'s' if unlisted != 1 else ''} whose "
+                 "identifier is not in a supported format; not listed here and not yet checked against the "
+                 "original text.")
     if contradicting:
         text += (f" The authors judged {', '.join(contradicting)} to report a contradicting result.")
-    notes = (["challenge_candidates_unreviewed"] if unreviewed else []) + \
+    notes = (["challenge_candidates_unreviewed"] if unreviewed or unlisted else []) + \
             (["contradicting_source_recorded"] if contradicting else [])
     if any(s["outcome"] == "partial" for s in support + challenge):
         text += " The recorded searches returned partial result lists and are not exhaustive."
