@@ -946,7 +946,7 @@ PRE_METRIC = frozenset(
     "obtain achieved achieves achieve attained reach reached reaches only and or of on in at was is were are we they "
     "example".split())
 LEAD_OK = PRE_METRIC | frozenset(
-    "model models method methods system systems approach classifier network baseline baselines proposed ours it results result "
+    "for model models method methods system systems approach classifier network baseline baselines proposed ours it results result "
     "performance score scores evaluation evaluated experiment experiments paper study reaches reached obtains obtained "
     "gets got yields gives gave shows showed show reports reported achieving obtaining gaining table figure our their".split())
 # Words that make a bare number a quantity of something else (time, size, rate), by exact word.
@@ -1016,9 +1016,13 @@ def _group_ok(content, wanted=None):
     # A range of values in the remark is a statistic only when it is introduced as one ("95% CI 70 to 80",
     # "IQR 70-80", "SD 1.2"); a bare range ("74.8% to 81.2%", "74.8%-81.2%") may be the value's own range
     # and is left to a person (B-59).
-    has_range = re.search(r"\d[\d.,]*\s*%?\s*(?:to|through|-|\u2013|\u2014)\s*[-+\u2212]?\d", text)
-    if has_range and not re.search(r"\b(?:ci|confidence interval|iqr|range of the ci)\b", text):
-        return False
+    # B-66: each range belongs to the statistic that introduces it in the same part of the remark (parts
+    # are separated by commas and semicolons): "95% CI 70 to 80" is a confidence interval, while a range
+    # in another part ("74.8% to 81.2%, 95% CI 70 to 80") is not covered by it and goes to a person.
+    for part in re.split(r"[,;]", text):
+        for m in re.finditer(r"[-+\u2212]?\d[\d.]*\s*%?\s*(?:to|through|-|\u2013|\u2014)\s*[-+\u2212]?\d", part):
+            if not re.search(r"\b(?:ci|confidence interval|iqr|interquartile range)\s*[:=]?\s*$", part[:m.start()]):
+                return False
     for m in re.finditer(r"\bnot\b", text):
         rest = text[m.end():]
         if re.match(r"\s+(?:statistically\s+)?(?:significant|significantly|different)\b", rest):
@@ -1050,27 +1054,44 @@ CORRECTION = re.compile(r"\b(?:corrected|correction|corrections|corrigendum|corr
                         r"mistake|mistaken|typo|typos|typographical|should read|recomputed|recomputation|re-?evaluated|"
                         r"re-?run|updated (?:value|result|results|figure|figures|number|numbers|accuracy|to)|"
                         r"fix(?:ed|es|ing)? (?:a |the )?(?:bug|leak|error|mistake))\b")
-# A sentence that begins by pointing at the value ("This result ...", "The value ...") is a comment on it.
-REFERRING = re.compile(r"\s*(?:this|that|these|those|it|such|the (?:above|value|values|result|results|figure|figures|number|"
-                       r"numbers|score|scores|accuracy|measurement|measurements))\b")
+# Words that open a sentence without changing what it is about ("However, ...", "In fact, ...").
+CONNECTIVE = re.compile(r"\s*(?:(?:however|moreover|furthermore|indeed|actually|in fact|in practice|in particular|note that|"
+                        r"notably|unfortunately|nevertheless|nonetheless|still|yet|but|and|also|thus|therefore|hence|"
+                        r"importantly|crucially|instead|rather|in addition|additionally)\s*,?\s*)+")
+VALUE_NOUNS = ("value|values|result|results|figure|figures|number|numbers|score|scores|measurement|measurements|"
+               "estimate|estimates|accuracy|error rate|precision|recall|f1 score|auc|bleu|latency")
+# A sentence about the value: a determiner, plain adjectives and a word for the value ("this value", "the
+# reported accuracy"), or a bare "this was" / "it is". "This model", "These experiments" are not (B-65).
+REFERRING = re.compile(r"(?:this|that|these|those|it|such|the)\s+(?:(?:above|reported|measured|observed|obtained|stated|"
+                       r"given|same|final|test|dev|validation|training|overall|mean|average)\s+)*(?:" + VALUE_NOUNS + r")\b"
+                       r"|(?:this|that|it)\s+(?:was|is|were|are)\b")
 COMMENT_OK = frozenset("this that these those it such the above value values result results figure figures number numbers "
                        "score scores accuracy measurement measurements was is were are also correct right valid confirmed "
                        "reproducible reproduced consistent stable robust reliable significant statistically measured "
                        "observed obtained reported and again verified a an real true accurate".split())
 
 
-def _following_ok(following):
-    """True when the sentence after the value's sentence does not take the value back, or comment on it
-    beyond a plain confirmation (B-54, B-59, B-60). A correction word, or a sentence that points at the
-    value ("This was a target", "The value was not 74.8%", "The value is an error") with anything but
-    plain confirming words or any number, is left to a person; a sentence about something else is not
-    read further."""
+def _following_ok(following, row=None):
+    """True when the sentence after the value's sentence does not take the value back (B-54, B-59, B-60,
+    B-65). Opening connectives ("However,", "In fact,") are set aside first, so they change nothing.
+      * a correction word anywhere: left to a person;
+      * a sentence about the value ("This value ...", "The reported value ...", "This was ...") may only
+        confirm it in plain words, with no number;
+      * a sentence that names the same metric with a negation, a correction or any number (another
+        value, or the same value denied: "Accuracy was not 74.8%", "The test accuracy was 61.0%, not
+        74.8%") is left to a person;
+      * anything else ("This model was trained for 50 updates.", "These experiments used 1000
+        examples.") is about something else and is not read further."""
     stop = SENTENCE_END.search(following)
     nxt = (following[:stop.end()] if stop else following).lower()
     if CORRECTION.search(nxt):
         return False
-    if REFERRING.match(nxt):
-        return not number_tokens(nxt) and all(w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", nxt))
+    body = CONNECTIVE.sub("", nxt, count=1) if CONNECTIVE.match(nxt) else nxt.lstrip()
+    if REFERRING.match(body):
+        return not number_tokens(body) and all(w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body))
+    if row is not None and _word(METRICS[row["metric"]][0].lower()).search(body):
+        if number_tokens(body) or NEGATION.search(body) or DENIAL.search(body) or re.search(r"\bincorrect|wrong|error\b", body):
+            return False
     return True
 
 
@@ -1170,6 +1191,44 @@ def _later_ok(later, row):
     return True
 
 
+def _earlier_ok(earlier, row, wanted):
+    """True when every clause before the value's clause is one that cannot turn the value into
+    something other than a reported measurement (see confirming_tokens, step 3)."""
+    pieces = re.split("(" + CLAUSE_END.pattern + ")", earlier)
+    boundary = ""
+    own_metric = METRICS[row["metric"]][0].lower()
+    for i, piece in enumerate(pieces):
+        if i % 2 == 1:
+            boundary = piece
+            continue
+        piece = re.sub(r"\band\s*$", " ", piece)          # the "and" that joins the value's clause
+        words = [re.sub(r"[^a-z0-9'-]", "", w) for w in piece.split()]
+        words = [w for w in words if w]
+        if not words:
+            continue
+        if boundary in CONCESSIVE or words[0] in CONCESSIVE:
+            continue
+        if _flagged(piece, wanted):
+            return False
+        if words[0] in PROCEDURAL:
+            continue
+        if all(w in LEAD_OK or re.search(r"\d", w) for w in words):
+            continue
+        # a plain statement of ANOTHER metric, possibly after a plain introduction ("Example A report an
+        # accuracy of 74.8%" before "a recall of 70.1%")
+        metric = re.search(r"\b(?:accuracy|error rate|precision|recall|f1 score|auc|bleu|latency)\b", piece)
+        if metric and metric.group(0) != own_metric and not BOUND.search(piece):
+            lead = [re.sub(r"[^a-z0-9'-]", "", w) for w in piece[:metric.start()].split()]
+            m = M_PIECE.match(piece[metric.start():])
+            if (m and all(not w or w in LEAD_OK or re.search(r"\d", w) for w in lead)
+                    and all(w in CONNECTORS for w in re.findall(r"[a-z][a-z'-]*", m.group("mid")))
+                    and not number_tokens(m.group("rest"))
+                    and all(w in TAIL_OK for w in re.findall(r"[a-z][a-z'-]*", m.group("rest")))):
+                continue
+        return False
+    return True
+
+
 def confirming_tokens(text, row):
     """[(start, end)] of the numbers in `text` that state this row's value as a plain measured result
     (fixes B-7, B-20, B-25, B-30, B-35, B-39). The accepted structure, in one sentence:
@@ -1213,7 +1272,7 @@ def confirming_tokens(text, row):
             continue                                # the structure is read in English only; others go to a person
         if "?" in text[sentence_start:sentence_end]:
             continue                                # a question states no result (B-54)
-        if not _following_ok(text[sentence_end:]):
+        if not _following_ok(text[sentence_end:], row):
             continue                                # the next sentence takes a value back or qualifies it (B-54, B-59)
         # Where the unit ends (for "ms" the number token stops before the unit).
         number_end = end + (MS_UNIT.match(text[end:end + 200].lower()).end() if row["unit"] == "ms" else 0)
@@ -1263,14 +1322,13 @@ def confirming_tokens(text, row):
             continue
         # (3) earlier clauses of the sentence: a negation, denial or qualifier is accepted only in a clause
         # that a concessive word introduces ("Although B did not use pretraining, ...")
-        pieces = re.split(r"([,;:]|\b(?:but|while|whereas|although|though|however|which)\b)", prefix[:clause_start])
-        lead_word, bad = "", False
-        for i, piece in enumerate(pieces):
-            if i % 2 == 1:
-                lead_word = piece
-            elif _flagged(piece, wanted) and lead_word not in CONCESSIVE:
-                bad = True
-        if bad:
+        # B-64: every earlier clause of the sentence is read, not only the metric's own: each must be a
+        # condition or a plain introduction (LEAD_OK words: "On the test split", "For validation", "In
+        # Table 2"), a procedural clause ("After tuning on the dev set"), a concessive clause ("Although
+        # B did not use pretraining"), or a plain statement of another metric. A clause such as "We
+        # assumed that", "The hypothesis was that", "It is incorrect that" or "The following statement is
+        # incorrect:" keeps the value from being confirmed however the clauses are punctuated.
+        if not _earlier_ok(prefix[:clause_start], row, wanted):
             continue
         # (4) later clauses: only the structures of _later_ok; a correction, a bound, another value or any
         # unknown statement after the number is left to a person
@@ -1289,8 +1347,8 @@ PROCEDURAL = frozenset("after before when once since following during by using h
 SPLIT_TOKENS = frozenset(("train", "training", "dev", "development", "validation", "val", "test", "held-out"))
 
 
-SPLIT_PHRASE = re.compile(r"\b(?:on|in|for|over)\s+(?:the\s+)?(train|training|dev|development|validation|val|test|held-out)\b"
-                          r"(?:\s+(?:split|set|data))?")
+SPLIT_PHRASE = re.compile(r"\b(?:on|in|for|over)\s+(?:the\s+)?(train|training|dev|development|validation|val|test|held-out)"
+                          r"(?![\w-])(?:\s+(?:split|set|data))?")
 
 
 def _clause_of(text, start, row):
@@ -1398,15 +1456,17 @@ def quote_verdict(quote, texts, row):
                     stated, _ = stated_splits(text, s, row)
                     verdicts.append("ambiguous" if (direct | stated) - {want} else "consistent")
                     continue
+                # B-63: the conditions of the value are the splits its sentence names OUTSIDE procedural
+                # clauses, with or without "split/set/data" ("On validation," "For test,"). A split that a
+                # procedural clause names is left out here and is not brought back later.
                 stated, procedural_only = stated_splits(text, s, row)
-                if procedural_only and not stated:
-                    verdicts.append("ambiguous")    # a split only in a procedural clause is not the value's
-                    continue
-                named = split_names(text[own[0]:own[1]])
-                others = set().union(*[split_names(text[x:y]) for x, y in covered if (x, y) != own])
-                if named:
-                    verdicts.append("consistent" if named == {want} else "ambiguous" if want in named
+                others = set().union(*[split_names(text[x:y]) | {split_alias(m.group(1)) for m in
+                                       SPLIT_PHRASE.finditer(text[x:y].lower())} for x, y in covered if (x, y) != own])
+                if stated:
+                    verdicts.append("consistent" if stated == {want} else "ambiguous" if want in stated
                                     else "contradictory")
+                elif procedural_only:
+                    verdicts.append("ambiguous")    # a split only in a procedural clause is not the value's
                 else:
                     verdicts.append("ambiguous" if others else "unstated")
             position = text.find(needle, position + 1)
@@ -1535,6 +1595,12 @@ def classify_candidate(row, record):
     relations = [version_relation("arxiv", mine, value) if mine and scheme == "arxiv" else None,
                  version_relation("arxiv", mine, link_value) if mine and link_value else None,
                  version_relation("arxiv", value, link_value) if scheme == "arxiv" and link_value else None]
+    # B-67: when the candidate's own identifier and its link name two different papers, that is the
+    # finding, whatever their versions say about the cited source; it is never reduced to a version
+    # difference.
+    if relations[2] == "mismatch" or (verdict is not None and verdict["id"] in ("match", "version_mismatch")
+                                       and verdict["url"] == "mismatch"):
+        return "clash", cid
     if "version_mismatch" in relations and "mismatch" not in relations:
         return "version", cid
     # scholar.compare and this function read the record's identifiers by one rule now (B-50, B-57), so a

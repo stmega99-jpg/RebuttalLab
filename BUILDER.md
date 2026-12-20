@@ -338,6 +338,24 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 
 既存テストの変更: なし。
 
+## 第14回独立再監査（8d3f3b8）への対応 B-63〜B-67
+
+| 所見 | 対応 | 回帰テスト |
+|---|---|---|
+| B-63 Critical 評価分割の集合 | 値の条件を、1つの集合から一貫して決める: (1) 値に付く split（`direct_split`）、なければ (2) 値の文で手続きの節以外が述べる split（`stated_splits`。`On validation,`、`For test,` のように split/set/data を伴わない形も含む）。手続きの節（`After tuning on the test set,`）で除いた split は、後段で文全体から読み直して復活させない（以前は `split_names` を文全体に掛けていた）。条件が行の split と同じなら機械確認、違えば拒否、両方あれば確認待ち、手続きの節にしかなければ確認待ち。120条件（基底文5 × 付加3 × split 2 × 引用2 × 一致・不一致）を判定関数で検査し、代表例を生成と確認ゲートで検査する。 | `test_b63_*` |
+| B-64 Critical 前置節 | 値の節より前のすべての節を読む（`_earlier_ok`）。各節は、条件または平易な導入（`LEAD_OK` の語だけ: `On the test split`、`For validation`、`In Table 2`）、手続きの節、譲歩の節、別の指標の平易な文（導入の語の後でもよい）のどれかでなければならない。`We assumed that`、`The hypothesis was that`、`It is incorrect that`、`The following statement is incorrect:` は、カンマ、コロン、区切りなしのどれでも確認しない。 | `test_b64_*` |
+| B-65 Critical 後続文 | 次の文の冒頭の接続表現（However、In fact、Indeed など）を取り除いてから読む。値を指す文は、限定詞と値を表す語（`this value`、`the reported value`、`the test accuracy`）、または `this was` / `it is` で始まるものに限り、`This model`、`These experiments` は値を指さない。値を指す文は平易な確認の語だけ。同じ指標を述べる文は、数字、否定、否定の動詞、`incorrect` / `wrong` / `error` があれば確認待ち（`Accuracy was not 74.8%.`、`The test accuracy was 61.0%, not 74.8%.`）。それ以外の文は読まない。 | `test_b65_*` |
+| B-66 High CI と範囲 | 括弧の中をカンマとセミコロンで区切った部分ごとに、範囲が統計（CI、IQR）の直後にあることを求める。別の部分の範囲は、同じ括弧に CI があっても許さない。同じ括弧への統合、分割、順序の入れ替えで判定は変わらない。 | `test_b66_*` |
+| B-67 Medium 別論文と版違い | 候補の識別子とリンクが別の番号を指す場合、または `scholar.compare` が識別子は一致または版違いでリンクは別論文と報告する場合は、版違いより先に `clash`（別論文）とする。540条件（表記5 × 引用元の版3 × 候補IDの版3 × 候補URLの版3 × 番号2 × 番号2）を分類関数で検査する。clash の候補は一覧に載らないので、判断を付けると `challenge_review_unmatched` で停止する（B-27 と同じ）。 | `test_b67_*` |
+
+### 機械確認の範囲と限界
+- 値の条件は、値に付く split の語と句、および手続きでない節の split の句から決める。手続きかどうかは節の最初の語（after、before、when、using、tuning など）で判断する。
+- 前置節と後続文は語の一覧で判断し、意味は解析しない。値を指す文の判断は冒頭の形による。
+- 括弧の中の範囲は、CI と IQR の直後のものだけを統計とみなす。
+- 英語だけ。上記以外は人の確認。
+
+既存テストの変更: なし。
+
 ## 失効と矛盾
 
 - 生成後に段落を1文字でも変えると `generated_text_edited`、根拠（実行記録、出力ファイル、原稿の範囲、出典記録、検索記録）か主張の指定か文型が変わると `generated_evidence_changed`。どちらも確認待ちで、段落は自由記述として検査される。

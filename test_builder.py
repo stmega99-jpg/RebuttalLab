@@ -4076,3 +4076,190 @@ class AuditB57to62(AuditBase):
             self.skipTest("this file system folds case")
         self.assertEqual(result["rendered"], [])
         self.RUN_EVIDENCE = Builder.RUN_EVIDENCE
+
+
+class AuditB63to67(AuditBase):
+    """Audit round 14: the conditions of a value come from one set that later steps do not change
+    (B-63); every earlier clause is read (B-64); a sentence about the value is recognised with or
+    without an opening connective, and a sentence about something else is left alone (B-65); a range
+    belongs to the statistic that introduces it (B-66); a candidate whose id and link name two papers
+    is a clash, not a version difference (B-67)."""
+
+    fresh = AuditB8to11.fresh
+    lit = LiteratureAudit.lit
+    stored = AuditB17to22.stored
+    cited = AuditB17to22.cited
+    candidate = AuditB28to31.candidate
+    ATOM = AuditB42to46.ATOM
+    with_arxiv = AuditB42to46.with_arxiv
+    split_case = AuditB51to56.split_case
+    FORMS = AuditB57to62.FORMS
+    VERSIONS = AuditB57to62.VERSIONS
+
+    # B-63 --------------------------------------------------------------------------------
+    BASES = ("On {x}, accuracy was 74.8%.", "On the {x} set, accuracy was 74.8%.", "{x} accuracy was 74.8%.",
+             "Accuracy was 74.8% on {x}.", "Accuracy on {x} was 74.8%.")
+    PREFIXES = ("", "After tuning on the {y} set, ", "After training on the {y} set, ")
+
+    def split_texts(self):
+        """(base, prefix, x, quote kind, match, text, quote, the split the claim names) for 120 cases."""
+        for (b, base), (p, prefix), x, kind, match in itertools.product(
+                enumerate(self.BASES, 1), enumerate(self.PREFIXES, 1), ("test", "validation"), ("full", "short"),
+                (True, False)):
+            y = "validation" if x == "test" else "test"
+            text = prefix.format(y=y) + base.format(x=x)
+            text = text[0].upper() + text[1:]
+            quote = text if kind == "full" else text[text.lower().index("accuracy"):text.index("74.8%") + 5]
+            yield b, p, x, kind, match, text, quote, x if match else y
+
+    def test_b63_every_combination_of_condition_procedure_split_and_quote(self):
+        """The split a value is stated for decides: the same split is confirmed by the machine, the other
+        is a contradiction. A procedural clause naming the other split changes nothing."""
+        wrong, count = [], 0
+        for b, p, x, kind, match, text, quote, split in self.split_texts():
+            count += 1
+            self.assertIn(quote, text)
+            row = dict(entity="example-method", metric="accuracy", unit="%", value="74.8",
+                       conditions={"dataset": "example-set", "split": split})
+            got = builder.quote_verdict(quote, [text], row)
+            if got != ("consistent" if match else "contradictory"):
+                wrong.append((b, p, x, kind, match, got))
+        self.assertEqual(count, 120)
+        self.assertEqual(wrong, [])
+
+    def test_b63_representative_cases_through_the_pipeline(self):
+        cases = (("After tuning on the test set, on validation, accuracy was 74.8%.", "validation", "test"),
+                 ("On validation, after tuning on the test set, accuracy was 74.8%.", "validation", "test"),
+                 ("After tuning on the validation set, on test, accuracy was 74.8%.", "test", "validation"),
+                 ("On validation, accuracy was 74.8%.", "validation", "test"),
+                 ("For validation, accuracy was 74.8%.", "validation", "test"))
+        for text, right, wrong in cases:
+            for quote in (text, "accuracy was 74.8%"):
+                with self.subTest(text=text, quote=quote):
+                    result = self.split_case(text, quote, split=right)
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                    number = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["numbers"][0]
+                    self.assertIn("split", number["confirmed"]["machine"])
+                    result = self.split_case(text, quote, split=wrong)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertEqual(result["refusals"][0]["reason"], "source_condition_mismatch")
+                    self.assertFalse(self.exported()[1])
+
+    # B-64 --------------------------------------------------------------------------------
+    def test_b64_a_framing_clause_is_read_however_it_is_punctuated(self):
+        frames = ("We assumed that", "The hypothesis was that", "It is incorrect that", "The following statement is incorrect")
+        joins = (", on the test split, accuracy was 74.8%.", " on the test split, accuracy was 74.8%.",
+                 ": on the test split, accuracy was 74.8%.", " on the test split accuracy was 74.8%.")
+        row = dict(value="74.8", unit="%", metric="accuracy")
+        for frame, join in itertools.product(frames, joins):
+            with self.subTest(frame=frame, join=join):
+                self.assertFalse(builder.confirming_tokens(frame + join, row))
+        for frame in frames:
+            text = frame + ", on the test split, accuracy was 74.8%."
+            for quote in (text, "accuracy was 74.8%"):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertEqual(result["refusals"][0]["reason"], "source_not_primary_verified")
+                    self.assertFalse(self.exported()[1])
+
+    def test_b64_plain_introductions_concessions_and_procedures_are_kept(self):
+        row = dict(value="74.8", unit="%", metric="accuracy")
+        for text in ("On the test split, accuracy was 74.8%.",
+                     "Although Example B did not use pretraining, accuracy was 74.8% on the test split.",
+                     "After tuning on the dev set, on the test split, accuracy was 74.8%.",
+                     "In Table 2, on the test split, accuracy was 74.8%.",
+                     "On the test split, recall was 61.0% and accuracy was 74.8%.",
+                     "Example A report a recall of 61.0% and an accuracy of 74.8% on the test split."):
+            with self.subTest(text=text):
+                self.assertTrue(builder.confirming_tokens(text, row))
+
+    # B-65 --------------------------------------------------------------------------------
+    FIRST = "On the test split, accuracy was 74.8%. "
+
+    def test_b65_a_sentence_about_the_value_is_read_with_or_without_a_connective(self):
+        denials = ("this value was incorrect.", "the value was not 74.8%.", "this was a target, not a measurement.",
+                   "the reported value was incorrect.", "the reported accuracy was not 74.8%.",
+                   "the test accuracy was 61.0%, not 74.8%.", "accuracy was not 74.8%.")
+        row = dict(value="74.8", unit="%", metric="accuracy")
+        for denial, opening in itertools.product(denials, ("", "However, ", "In fact, ", "Indeed, ")):
+            sentence = opening + denial
+            sentence = sentence[0].upper() + sentence[1:]
+            with self.subTest(sentence=sentence):
+                self.assertFalse(builder.confirming_tokens(self.FIRST + sentence, row))
+        for sentence in ("However, this value was incorrect.", "However, the value was not 74.8%.",
+                         "However, this was a target, not a measurement.", "The test accuracy was 61.0%, not 74.8%.",
+                         "Accuracy was not 74.8%.", "The reported value was incorrect.", "The reported accuracy was not 74.8%."):
+            text = self.FIRST + sentence
+            for quote in (text, "accuracy was 74.8%"):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertFalse(self.exported()[1])
+
+    def test_b65_a_sentence_about_something_else_is_left_alone(self):
+        for sentence in ("This model was trained for 50 updates.", "These experiments used 1000 examples.",
+                         "This model made 748 correct predictions.", "The model was trained for 50 updates.",
+                         "The experiments used 1000 examples.", "This result is correct.", "In contrast, recall was 61.0%.",
+                         "All correct predictions were counted.", "However, the model was trained for 50 updates."):
+            text = self.FIRST + sentence
+            for quote in (text, "accuracy was 74.8%"):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+
+    # B-66 --------------------------------------------------------------------------------
+    def test_b66_a_range_belongs_to_the_statistic_that_introduces_it(self):
+        row = dict(value="74.8", unit="%", metric="accuracy")
+        remarks = {("74.8% to 81.2%", "95% CI 70 to 80"): False, ("CI 70 to 80", "74.8% to 81.2%"): False,
+                   ("95% CI 70 to 80", "p < 0.05"): True, ("IQR 70-80", "p < 0.05"): True,
+                   ("95% CI: 70 to 80", "n = 100"): True}
+        for (first, second), accepted in remarks.items():
+            for layout in ("{a}, {b}", "{b}, {a}", "{a}; {b}", "{a}) ({b}"):
+                text = "On the test split, accuracy was 74.8% (" + layout.format(a=first, b=second) + ")."
+                with self.subTest(text=text):
+                    self.assertEqual(bool(builder.confirming_tokens(text, row)), accepted)
+        for text in ("On the test split, accuracy was 74.8% (74.8% to 81.2%, 95% CI 70 to 80).",
+                     "On the test split, accuracy was 74.8% (CI 70 to 80, 74.8% to 81.2%)."):
+            for quote in (text, "accuracy was 74.8%"):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertFalse(self.exported()[1])
+
+    # B-67 --------------------------------------------------------------------------------
+    def test_b67_every_combination_of_numbers_and_versions(self):
+        """5 spellings x 3 source versions x 3 id versions x 3 link versions x 2 id numbers x 2 link numbers."""
+        numbers = ("2301.12345", "2301.99999")
+        wrong, count = [], 0
+        for (form, spelling), rv, iv, uv, i_number, u_number in itertools.product(
+                self.FORMS.items(), *[self.VERSIONS] * 3, numbers, numbers):
+            count += 1
+            record = dict(title="Example study", url="https://doi.org/10.0000/example", doi="10.0000/example",
+                          arxiv=spelling.format(v="2301.12345" + rv))
+            row = dict(id="arxiv:" + i_number + iv, title="Example study", url="https://arxiv.org/abs/" + u_number + uv)
+            if i_number != u_number:
+                expected = "clash"
+            elif i_number == "2301.12345":
+                expected = "version" if len({x for x in (rv, iv, uv) if x}) >= 2 else "own"
+            else:                   # another paper: only its own id and link can disagree in version
+                expected = "version" if iv and uv and iv != uv else "other"
+            if builder.classify_candidate(row, record)[0] != expected:
+                wrong.append((form, rv, iv, uv, i_number, u_number))
+        self.assertEqual(count, 540)
+        self.assertEqual(wrong, [])
+
+    def test_b67_the_clash_is_what_the_sentence_says(self):
+        row = dict(id="arxiv:2301.12345v1", title="Example study", url="https://arxiv.org/abs/2301.99999v1")
+        result = self.candidate(row, extra=self.with_arxiv("2301.12345v2"))
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        text = self.stored()["text"]
+        self.assertIn("identifier and link name different papers", text)
+        self.assertNotIn("different versions of one paper", text)
+        self.assertIn("R1.Q1:generated_challenge_candidates_unreviewed", self.report()["review_required"])
+        self.assertFalse(self.exported()[1])
+        # a judgement cannot dissolve the clash: the candidate is not listed under its identifier (B-27)
+        result = self.candidate(row, extra=self.with_arxiv("2301.12345v2"), reviews=[
+            {"id": row["id"], "status": "not_relevant", "reason": "Judged from the original text of the paper"}])
+        self.assertEqual(result["refusals"][0]["reason"], "challenge_review_unmatched")
+        self.assertFalse(self.exported()[1])
