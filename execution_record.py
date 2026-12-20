@@ -187,21 +187,28 @@ def _write(run, records):
     os.replace(tmp, path)
 
 
-def file_identity(run, name):
-    """What a registered name stands for. The file system's own identity (device and file index) when
-    the file exists, so "x.txt", "./x.txt", a hard link to it and, on a case-insensitive file system,
-    "X.TXT" are one file while two files that differ only in case on a case-sensitive system, or two
-    independent copies of the same content, are two. Otherwise (a name with no file: an input given by
-    digest only, or a missing artifact) the normalised path, case-folded only where the platform folds
-    case."""
+def logical_name(name):
+    """The logical name of a registered name: the normalised path, case-folded only where the platform
+    folds case. This is what an input registered by digest only is known by."""
     import posixpath
+    return ("name", os.path.normcase(posixpath.normpath(name)))
+
+
+def file_identity(run, name):
+    """What a registered name stands for. For a file that can be read: the file system's own identity
+    (device and file index), so "x.txt", "./x.txt", a hard link to it and, on a case-insensitive file
+    system, "X.TXT" are one file while two files that differ only in case on a case-sensitive system,
+    or two independent copies of the same content, are two. Otherwise (a name with no file: a missing
+    artifact) the logical name. An input registered by digest only is NOT looked up here: it has no
+    file in the case, and a file that later appears under the same name does not change what the
+    declaration means (B-47). Use logical_name for it."""
     try:
         found = os.stat(Path(run)/name)
         if found.st_ino:
             return ("file", found.st_dev, found.st_ino)
     except OSError:
         pass
-    return ("name", os.path.normcase(posixpath.normpath(name)))
+    return logical_name(name)
 
 
 def register(run, run_id, version, outputs, inputs=(), input_digests=(), script=None, now=None):
@@ -234,9 +241,12 @@ def register(run, run_id, version, outputs, inputs=(), input_digests=(), script=
     # that can be read is compared by its identity on the file system, the same rule the builder uses
     # to follow a file through the records (file_identity); an input registered by digest only has no
     # file to compare and is compared by its normalised name.
-    identities = [file_identity(run, f["name"]) for f in ins + outs]
-    _require(len(names) == len(set(names)) and len(identities) == len(set(identities))
-             and len(ins) + len(outs) <= MAX_FILES, "duplicate_artifact")
+    # Files are compared by identity; a digest-only input only by its logical name (B-47), and every
+    # name, declared or not, is compared by logical name so that "x.txt" and "./x.txt" cannot both appear.
+    identities = [file_identity(run, f["name"]) for f in ins + outs if f["verifiable"]]
+    logical = [logical_name(f["name"]) for f in ins + outs]
+    _require(len(names) == len(set(names)) and len(logical) == len(set(logical))
+             and len(identities) == len(set(identities)) and len(ins) + len(outs) <= MAX_FILES, "duplicate_artifact")
     entry = {"run_id": run_id, "version": version.strip(),
              "registered_utc": (now or dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ"),
              "prev_sha256": records[-1]["record_sha256"] if records else GENESIS,

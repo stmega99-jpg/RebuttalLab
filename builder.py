@@ -991,12 +991,24 @@ GROUP_OK = frozenset(
     "trial not significant significantly different ns table tables figure fig section appendix see".split())
 
 
-def _group_ok(content):
-    """True when a parenthetical remark is only a statistical or locating note. A remark with letters
-    that are not plain English letters cannot be read here and is not accepted (B-45)."""
+def _group_ok(content, wanted=None):
+    """True when a parenthetical remark is only a statistical or locating note (B-39, B-45, B-49): the
+    words are all on GROUP_OK; a "not" is followed by "significant"/"different" (with "statistically")
+    or by a number that is not the value being confirmed, compared as numbers ("not 74.80%" is the
+    value 74.8 again); letters that are not plain English cannot be read and are not accepted."""
     if any(c.isalpha() and not c.isascii() for c in content):
         return False
-    return all(w in GROUP_OK for w in re.findall(r"[a-z][a-z'.-]*", content.lower().replace(".", " ")))
+    text = content.lower()
+    if not all(w in GROUP_OK for w in re.findall(r"[a-z][a-z'-]*", text.replace(".", " "))):
+        return False
+    for m in re.finditer(r"\bnot\b", text):
+        rest = text[m.end():]
+        if re.match(r"\s+(?:statistically\s+)?(?:significant|significantly|different)\b", rest):
+            continue
+        if re.match(r"\s*[-+\u2212]?\d", rest) and wanted is not None and _different_number(rest, wanted):
+            continue
+        return False
+    return True
 
 
 def _denies(span, own_number=True):
@@ -1044,14 +1056,24 @@ def _flagged(span, wanted=None):
 METRIC_START = re.compile(r"\s*(?:an?\s+|the\s+)?(?:accuracy|error rate|precision|recall|f1 score|auc|bleu|latency)\b")
 
 
-def _later_ok(later, wanted):
-    """True when everything after the number's clause is one of the few structures that cannot change
-    what the number means (B-45); anything else, such as a correction, a bound or another value, is
-    left to a person:
+M_PIECE = re.compile(r"\s*(?:an?\s+|the\s+)?(?P<metric>accuracy|error rate|precision|recall|f1 score|auc|bleu|latency)\b"
+                     r"(?P<mid>[^0-9+\-\u2212]*?)\s*(?P<number>[-+\u2212]?\d[\d.,]*)\s*(?P<unit>%|ms\b|milliseconds?\b)?"
+                     r"(?P<rest>.*)$", re.S)
+
+
+def _later_ok(later, row):
+    """True when everything after the number's clause is one of the few whole structures that cannot
+    change what the number means (B-45, B-49). Each later clause is read as a whole; anything else, such
+    as a correction, a bound, the same metric again or an unreadable statement, is left to a person.
       ", which was/is not (statistically) significant/different"
-      ", not <another number>"
-      "and <another metric statement>" (no negation, denial or qualifier in it).
-    `later` starts at the first boundary."""
+      ", not <a number other than the value>"
+      "and <a statement of ANOTHER metric>": the metric word, plain connecting words, one number with its
+          unit, and a plain trailer (TAIL_OK words only, no further number); no negation, denial,
+          qualifier or bound anywhere in it.
+    `later` starts at the first boundary. Parentheses were dealt with by the caller, for the whole
+    sentence."""
+    wanted = Decimal(row["value"])
+    own_metric = METRICS[row["metric"]][0].lower()
     pieces = re.split("(" + CLAUSE_END.pattern + ")", later)
     if pieces[0].strip(" .!?"):
         return False
@@ -1065,8 +1087,16 @@ def _later_ok(later, wanted):
             continue
         if boundary == "," and re.fullmatch(r"not\s+[-+\u2212]?\d[\d.,]*\s*%?", body) and _different_number(body[3:], wanted):
             continue
-        if boundary == "and" and METRIC_START.match(piece) and not _flagged(body):
-            continue
+        if boundary == "and":
+            m = M_PIECE.match(piece.rstrip(" .!?"))
+            if m and m.group("metric") != own_metric:
+                mid = re.findall(r"[a-z][a-z'-]*", m.group("mid"))
+                trailer = m.group("rest")
+                if (all(w in CONNECTORS for w in mid) and not re.search(r"[^\s=:,]", re.sub(r"[a-z][a-z'-]*", " ", m.group("mid")))
+                        and not number_tokens(trailer) and all(w in TAIL_OK for w in re.findall(r"[a-z][a-z'-]*", trailer))
+                        and not _flagged(piece) and not BOUND.search(m.group("mid"))
+                        and not RANGE_AFTER.match(piece[m.end("number"):]) and not LIST_AFTER.match(piece[m.end("number"):])):
+                    continue
         return False
     return True
 
@@ -1151,8 +1181,9 @@ def confirming_tokens(text, row):
         if (number_tokens(trailer) or any(w not in TAIL_OK for w in re.findall(r"[a-z][a-z'-]*", trailer))
                 or _flagged(trailer, wanted)):
             continue
-        # (2) parenthetical remarks inside this clause must be statistical or locating notes
-        if any(not _group_ok(content) for o, c, content in groups if clause_start <= o and c < clause_end + 1):
+        # (2) every parenthetical remark of the sentence must be a statistical or locating note: a
+        # remark in a later clause can take back a number as well as one next to it
+        if any(not _group_ok(content, wanted) for o, c, content in groups):       # every group of the sentence
             continue
         # (3) earlier clauses of the sentence: a negation, denial or qualifier is accepted only in a clause
         # that a concessive word introduces ("Although B did not use pretraining, ...")
@@ -1167,7 +1198,7 @@ def confirming_tokens(text, row):
             continue
         # (4) later clauses: only the structures of _later_ok; a correction, a bound, another value or any
         # unknown statement after the number is left to a person
-        if not _later_ok(later, wanted):
+        if not _later_ok(later, row):
             continue
         found.append((start, end))
     return found
@@ -1596,45 +1627,62 @@ def resolve(run, spec, case_evidence):
         records = execution_record.load(run)
         plan_sha = _file_sha(run, plan_name)
         key = _keyer(run)
-        # B-44: a file registered by digest only is a declaration, not a file the case can check. It never
-        # moves the plan earlier (a declared plan is not a registered plan). It counts as results only
-        # when its name is a results file AND its declared digest is that file's current digest, which is
-        # the conservative direction: such a declaration can only make the analysis exploratory.
+        # B-44/B-47/B-48. What counts as "the results existed before the plan":
+        #  * a registered file (an output, or an input the case could read) is the same file by its
+        #    identity on the file system (any spelling, any hard link);
+        #  * a file that is only DECLARED by digest has no file in the case. It is known by its logical
+        #    name (the normalised path) alone, whatever file may later appear under that name or another
+        #    (B-47), and it counts only when that name is a results file and its declared digest is that
+        #    file's current digest (it can only make the analysis exploratory, never confirmatory);
+        #  * the plan is the plan only through a registered file (B-44), never through a declaration;
+        #  * an earlier registration of a results file with ANOTHER digest than the current one is not
+        #    evidence that these results existed: the order of plan and results is then uncertain (B-48),
+        #    which is treated as exploratory with its own wording and is recorded with its reason.
+        import execution_record
+        logical = execution_record.logical_name
         material = {t["name"] for t in used["tables"]} | {n for names in used["outcome_files"].values() for n in names}
         material_sha = {key(n): _file_sha(run, n) for n in material}
+        material_logical = {logical(n): _file_sha(run, n) for n in material}
 
-        def names_plan(f):
+        def entries(r):
+            return [dict(x, verifiable=True) for x in r["outputs"]] + r["inputs"]
+
+        def is_plan(f):
             return f["verifiable"] and key(f["name"]) == key(plan_name) and f["sha256"] == plan_sha
 
-        def names_results(f):
-            k = key(f["name"])
-            return k in material_sha and (f["verifiable"] or f["sha256"] == material_sha[k])
-        first_plan = next((i for i, r in enumerate(records) if any(
-            names_plan(f) for f in [dict(x, verifiable=True) for x in r["outputs"]] + r["inputs"])), None)
-        # B-18/B-24/B-33/B-37: "results" are the tables the check used and the per-unit outcome files
-        # of every comparison of the family, by file (any spelling of a file is the file). A file counts
-        # from the first record that names it, as an output or as an input, so a table or observation
-        # file already recorded, even only as the input of another run, is earlier than the plan if that
-        # record is. Raw inputs without results and unrelated runs do not count. The order is the
-        # authors' own record, not an outside time stamp.
-        first_results = next((i for i, r in enumerate(records) if any(
-            names_results(f) for f in [dict(x, verifiable=True) for x in r["outputs"]] + r["inputs"])), None)
+        def same_results(f):
+            if f["verifiable"]:
+                return key(f["name"]) in material_sha and f["sha256"] == material_sha[key(f["name"])]
+            return logical(f["name"]) in material_logical and f["sha256"] == material_logical[logical(f["name"])]
+
+        def other_results(f):       # the same file by identity, registered with another content
+            return f["verifiable"] and key(f["name"]) in material_sha and f["sha256"] != material_sha[key(f["name"])]
+        first_plan = next((i for i, r in enumerate(records) if any(is_plan(f) for f in entries(r))), None)
+        first_results = next((i for i, r in enumerate(records) if any(same_results(f) for f in entries(r))), None)
+        first_other = next((i for i, r in enumerate(records) if any(other_results(f) for f in entries(r))), None)
         _require(first_results is not None, "inference_mismatch")
-        preregistered = first_plan is not None and first_plan < first_results
-        # Declarations by digest that name the plan or a results file, kept apart and never used above for
-        # the plan: who declared what, and whether the declared digest is the file's own.
+        if first_plan is None or first_plan >= first_results:
+            order, reason = "results_first", "a record of this very content comes before the plan"
+        elif first_other is not None and first_other < first_plan:
+            order = "uncertain"
+            reason = ("a file with the name of a results file but another content was recorded before the plan; "
+                      "whether these results existed then cannot be told from the run records")
+        else:
+            order, reason = "plan_first", "the plan is recorded before every record of these results"
+        preregistered = order == "plan_first"
         declared = [dict(run=r["run_id"], position=i, name=f["name"],
-                         role="plan" if key(f["name"]) == key(plan_name) else "results",
-                         same_digest=f["sha256"] == (plan_sha if key(f["name"]) == key(plan_name)
-                                                     else material_sha[key(f["name"])]))
+                         role="plan" if logical(f["name"]) == logical(plan_name) else "results",
+                         same_digest=f["sha256"] == (plan_sha if logical(f["name"]) == logical(plan_name)
+                                                     else material_logical[logical(f["name"])]))
                     for i, r in enumerate(records) for f in r["inputs"] if not f["verifiable"]
-                    and (key(f["name"]) == key(plan_name) or key(f["name"]) in material_sha)]
+                    and (logical(f["name"]) == logical(plan_name) or logical(f["name"]) in material_logical)]
+        other = [dict(run=records[i]["run_id"], position=i, name=f["name"], registered_sha256=f["sha256"])
+                 for i, r in enumerate(records) for f in entries(r) if other_results(f) and (first_plan is None or i < first_plan)]
         registration = dict(
-            plan_run=None if first_plan is None else records[first_plan]["run_id"], plan_position=first_plan,
-            results_run=records[first_results]["run_id"], results_position=first_results,
-            results_files=sorted(f["name"] for f in [dict(x, verifiable=True) for x in records[first_results]["outputs"]]
-                                 + records[first_results]["inputs"] if names_results(f)),
-            material=sorted(material), declared_by_digest=declared)
+            order=order, reason=reason, plan_run=None if first_plan is None else records[first_plan]["run_id"],
+            plan_position=first_plan, results_run=records[first_results]["run_id"], results_position=first_results,
+            results_files=sorted(f["name"] for f in entries(records[first_results]) if same_results(f)),
+            material=sorted(material), declared_by_digest=declared, other_content_before_plan=other)
         caveats = sorted(set(str(w) for w in data.get("warnings", []) if isinstance(w, str))
                          | ({"methods_disagree"} if row.get("methods_disagree") or disagree else set()))
         out.update(sha256=digest([record["record_sha256"], _file_sha(run, spec["output"]), plan_sha, used, registration,
@@ -1797,7 +1845,10 @@ def t_done_comparison(claim, ev, request):
             else:
                 # F2: a plan recorded after the results is exploratory; no significance is stated.
                 # B-40: the shown p is Holm-adjusted here too, and the text says so and over how many.
-                text += (f" As an exploratory analysis (the comparison plan was recorded after the results), the "
+                when = ("the order of the comparison plan and the results could not be established from the run "
+                        "records" if e["registration"]["order"] == "uncertain" else
+                        "the comparison plan was recorded after the results")
+                text += (f" As an exploratory analysis ({when}), the "
                          f"{test}, Holm-adjusted over the {planned} comparison{'s' if planned != 1 else ''} of the "
                          f"plan, gave p = {show_p(adjusted)}; no confirmatory conclusion is drawn.")
             text += (" The comparison plan, its family and the design are recorded by the authors; the timing"
@@ -1811,6 +1862,7 @@ def t_done_comparison(claim, ev, request):
                          design=e["target"]["design"], preregistered=e["preregistered"], caveats=e["caveats"],
                          design_check=e["design_check"], evidence_set=e["evidence_set"], registration=e["registration"])
         notes = ["plan_self_recorded"] + ([] if e["preregistered"] else ["inference_exploratory"]) + \
+            (["inference_order_uncertain"] if e["registration"]["order"] == "uncertain" else []) + \
             (["methods_disagree"] if "methods_disagree" in e["caveats"] else []) + sorted({n for f in e["design_check"]["family"].values() for n in f["notes"]})
     return text, [_number(ea, a, sa), _number(eb, b, sb)], dict(
         subject=a["entity"], object=b["entity"], metric=a["metric"], observed=c["observed"],

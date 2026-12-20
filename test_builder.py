@@ -1045,7 +1045,7 @@ class StatsAudit(AuditBase):
                     units=None, source_units=None, header="unit_id,ours,baseline", pairs=None, source_header=None,
                     unrelated_units=None, obs_first=False, split_source=None, extra_column=False,
                     register_first=(), run_input_names=None, extra_files=None, aliases=None,
-                    declare_first=(), late_aliases=None, spec_overrides=None):
+                    declare_first=(), late_aliases=None, spec_overrides=None, after_declare=None, prior_obs=False):
         """`units` are the rows of the test's per-unit file (default: 60 units ours only, 40 baseline only);
         `source_units` are the rows of a separate file that the run making the results table read;
         `split_source` is a pair of (unit_id, outcome) lists for one file per entity (ours.csv and
@@ -1086,6 +1086,8 @@ class StatsAudit(AuditBase):
                         for name, sha in declare_first]
             (self.run/"other.txt").write_text("other", encoding="utf-8")
             execution_record.register(self.run, "other-1", "code v1.0", ["other.txt"], input_digests=declared)
+            if after_declare:
+                after_declare(self)
         first = list(register_first) + ([obs_name] if obs_first else [])
         if first:
             execution_record.register(self.run, "run-obs", "code v1.0", first)
@@ -1099,7 +1101,13 @@ class StatsAudit(AuditBase):
         a_total = b_total = total
         if split_source is not None:
             (a_count, a_total), (b_count, b_total) = ((sum(int(float(v)) for _, v in rows), len(rows)) for rows in split_source)
+        if prior_obs:           # a file with the observation file's name but another content, recorded first
+            (self.run/obs_name).write_text("unit_id,group\nprior,example\n", encoding="utf-8")
+            (self.run/"other-prior.txt").write_text("other", encoding="utf-8")
+            execution_record.register(self.run, "other-1p", "code v1.0", ["other-prior.txt"], [obs_name])
         execution_record.register(self.run, "plan-1", "plan v1", ["plan.json"])
+        if prior_obs:
+            write(obs_name, units)
         rows = [{"entity": "ours", "value": 100 * a_count // a_total, "count": [a_count, a_total], "precision": "1"},
                 {"entity": "baseline", "value": 100 * b_count // b_total, "count": [b_count, b_total], "precision": "1"}]
         (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
@@ -3370,6 +3378,7 @@ class AuditB42to46(AuditBase):
 
     def with_arxiv(self, ident):
         def extra(case, spec):
+            (case.run/"S1.metadata.json").unlink()                       # one bibliographic file: the Atom entry
             sha = case.put("S1.metadata.xml", self.ATOM.format(ident=ident))
             record = json.loads((case.run/"S1.source.json").read_text())
             record.update(doi="10.0000/example", arxiv=ident, metadata_sha256=sha)
@@ -3414,3 +3423,231 @@ class AuditB42to46(AuditBase):
         result = self.versioned(row, status="not_relevant")
         self.assertIn("arxiv:2301.12345v1 names different versions of one paper", self.stored()["text"])
         self.assertIn("R1.Q1:generated_challenge_version_conflict", self.report()["review_required"])
+
+
+class AuditB47to50(AuditBase):
+    """Audit round 11. A declaration by digest is a logical name, not a file (B-47). A registration of
+    another content under a results name does not show that these results existed (B-48). A later
+    clause or a parenthesis can take a number back whatever else is allowed (B-49). One rule for a
+    missing arXiv version across the builder, scholar and review (B-50)."""
+
+    fresh = AuditB8to11.fresh
+    rendered_text = AuditB8to11.rendered_text
+    assert_refused = AuditB8to11.assert_refused
+    paired_case = StatsAudit.paired_case
+    lit = LiteratureAudit.lit
+    FAIL = AuditB8to11.FAIL
+    stored = AuditB17to22.stored
+    cited = AuditB17to22.cited
+    candidate = AuditB28to31.candidate
+    inference = AuditB32to36.inference
+    ATOM = AuditB42to46.ATOM
+    with_arxiv = AuditB42to46.with_arxiv
+
+    # B-47 --------------------------------------------------------------------------------
+    def test_b47_a_declared_input_does_not_depend_on_a_file_of_the_same_name(self):
+        self.fresh()
+        (self.run/"first.txt").write_text("same content", encoding="utf-8")
+        for number, state in enumerate(("absent", "copy", "hard link")):
+            with self.subTest(external=state):
+                (self.run/"external.txt").unlink(missing_ok=True)
+                if state == "copy":
+                    (self.run/"external.txt").write_text("same content", encoding="utf-8")
+                elif state == "hard link":
+                    os.link(self.run/"first.txt", self.run/"external.txt")
+                (self.run/f"result-{number}.txt").write_text("result", encoding="utf-8")
+                execution_record.register(self.run, f"run-{number}", "code v1.0", [f"result-{number}.txt"],
+                                          ["first.txt"], input_digests=[("external.txt", "a" * 64)])
+                self.assertEqual(execution_record.assess(self.run)[f"run-{number}"]["status"], "registered")
+
+    def test_b47_the_same_name_as_a_real_input_is_still_a_duplicate(self):
+        self.fresh()
+        (self.run/"first.txt").write_text("x", encoding="utf-8")
+        (self.run/"second.txt").write_text("x", encoding="utf-8")
+        os.link(self.run/"first.txt", self.run/"linked.txt")
+        for number, (outputs, inputs, digests) in enumerate((
+                (["result.txt"], ["first.txt"], [("first.txt", "a" * 64)]),
+                (["result.txt"], ["first.txt"], [("./first.txt", "a" * 64)]),
+                (["result.txt"], ["first.txt", "linked.txt"], []),
+                (["first.txt"], ["linked.txt"], []))):
+            with self.subTest(outputs=outputs, inputs=inputs, digests=digests):
+                (self.run/"result.txt").write_text("r", encoding="utf-8")
+                with self.assertRaisesRegex(execution_record.RecordError, "duplicate_artifact"):
+                    execution_record.register(self.run, f"run-d{number}", "code v1.0", outputs, inputs, digests)
+        (self.run/"result.txt").write_text("r", encoding="utf-8")        # two independent files with one content
+        execution_record.register(self.run, "run-ok", "code v1.0", ["result.txt"], ["first.txt", "second.txt"])
+
+    def test_b47_a_later_file_under_a_declared_name_does_not_change_the_registration(self):
+        for state in ("absent", "copy", "hard link"):
+            with self.subTest(external=state):
+                def appear(case, state=state):
+                    if state == "copy":
+                        (case.run/"external.txt").write_bytes((case.run/"obs.csv").read_bytes())
+                    elif state == "hard link":
+                        os.link(case.run/"obs.csv", case.run/"external.txt")
+                result = self.paired_case(declare_first=[("external.txt", "obs")], after_declare=appear)
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                registration = self.inference()["registration"]
+                self.assertTrue(self.inference()["preregistered"])
+                self.assertNotIn("external.txt", registration["results_files"])
+                self.assertEqual(registration["declared_by_digest"], [])        # the name is not a results file
+                if state != "hard link":
+                    self.assertTrue(self.exported()[1])
+                if state == "absent":                       # a file appears under the declared name after signing
+                    os.link(self.run/"obs.csv", self.run/"external.txt")
+                self.assertNotIn("R1.Q1:generated_evidence_changed", self.report()["review_required"])
+
+    def test_b47_a_declaration_relates_to_a_results_file_by_its_name_only(self):
+        for name in ("obs.csv", "./obs.csv"):
+            with self.subTest(declared=name):
+                result = self.paired_case(declare_first=[(name, "obs")])
+                registration = self.inference()["registration"]
+                self.assertFalse(self.inference()["preregistered"])             # same name and same digest
+                self.assertEqual([(d["role"], d["same_digest"]) for d in registration["declared_by_digest"]],
+                                 [("results", True)])
+
+    # B-48 --------------------------------------------------------------------------------
+    def test_b48_another_content_under_a_results_name_is_not_these_results(self):
+        result = self.paired_case(prior_obs=True)
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertEqual(execution_record.assess(self.run)["other-1p"]["status"], "artifact_changed")
+        registration = self.inference()["registration"]
+        self.assertEqual(registration["order"], "uncertain")
+        self.assertFalse(self.inference()["preregistered"])
+        self.assertIn("other-1p", [x["run"] for x in registration["other_content_before_plan"]])
+        self.assertIn("another content", registration["reason"])
+        text = self.stored()["text"]
+        self.assertIn("the order of the comparison plan and the results could not be established from the run records",
+                      text)
+        self.assertNotIn("recorded after the results", text)
+        self.assertIn("As an exploratory analysis", text)
+        self.assertIn("no confirmatory conclusion is drawn", text)
+        self.assertIn("R1.Q1:generated_inference_order_uncertain", self.report()["warnings"])
+
+    def test_b48_the_same_content_before_the_plan_is_results_first_and_an_unrelated_name_is_ignored(self):
+        result = self.paired_case(register_first=("obs.csv",))
+        self.assertEqual(self.inference()["registration"]["order"], "results_first")
+        self.assertIn("recorded after the results", self.stored()["text"])
+        result = self.paired_case()
+        self.assertEqual(self.inference()["registration"]["order"], "plan_first")
+        self.assertTrue(self.inference()["preregistered"])
+        # (a raw input of another name before the plan is covered by test_b24_raw_inputs_and_unrelated_runs_*)
+
+    def test_b48_a_needed_upstream_file_that_changed_still_stops_the_sentence(self):
+        result = self.paired_case()
+        self.assertNotIn("R1.Q1:generated_evidence_changed", self.report()["review_required"])
+        (self.run/"obs.csv").write_text("unit_id,ours,baseline\nu1,1,0\n", encoding="utf-8")
+        self.assertIn("R1.Q1:generated_evidence_changed", self.report()["review_required"])
+
+    # B-49 --------------------------------------------------------------------------------
+    BASE = "On the test split, accuracy was 74.8%"
+    LATER = {"A": "", "B": ", not 70.1%", "C": ", which was not significant", "D": " and recall was 81.2%"}
+    NOTES = {1: "", 2: " (Table 2)", 3: " (95% CI 70 to 80)", 4: " (later corrected to 61.0%)", 5: " (a lower bound)",
+             6: " (target only, not achieved)", 7: " (not 74.8%)", 8: " (not 74.80%)"}
+
+    def combinations(self):
+        for later, note in itertools.product(self.LATER, self.NOTES):
+            yield later, note, self.BASE + self.LATER[later] + self.NOTES[note] + "."
+
+    def test_b49_every_combination_of_a_later_clause_and_a_closing_note(self):
+        """12 combinations are plain measurements. In the other 20 the note is a correction, a bound, a
+        target, or a negation of a number that is the value itself (74.8 and 74.80 are one value); a
+        note placed after another clause might apply to that clause's value or to this one, which cannot
+        be told, so it is left to a person in every position."""
+        row = dict(value="74.8", unit="%", metric="accuracy")
+        accepted = [(later, note) for later, note, text in self.combinations() if builder.confirming_tokens(text, row)]
+        self.assertEqual(accepted, [(l, n) for l in self.LATER for n in (1, 2, 3)])
+        self.assertEqual(len(list(self.combinations())), 32)
+
+    def test_b49_the_combinations_through_the_whole_pipeline(self):
+        for later, note, text in self.combinations():
+            with self.subTest(later=later, note=note):
+                result = self.cited(text, text)
+                if note <= 3:
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                else:
+                    self.assertEqual(result["rendered"], [])
+                    self.assertEqual(result["refusals"][0]["reason"], "source_not_primary_verified")
+
+    def test_b49_a_clause_that_takes_the_number_back_is_not_accepted(self):
+        cases = ("On the test split, accuracy was 74.8% and the accuracy after correction was 61.0%.",
+                 "On the test split, accuracy was 74.8% and recall was 81.2% (both values later corrected to 61.0%).",
+                 "On the test split, accuracy was 74.8%, which was not significant (later corrected to 61.0%).",
+                 "On the test split, accuracy was 74.8%, not 70.1% (later corrected to 61.0%).",
+                 "On the test split, accuracy was 74.8% (not 74.8%).",
+                 "On the test split, accuracy was 74.8% (not 74.80%).",
+                 "On the test split, accuracy was 74.8%, which was not significant (target only, not achieved).",
+                 "On the test split, accuracy was 74.8% and the accuracy after fixing a data leak was 61.0%.")
+        for text in cases:
+            short = "accuracy was 74.8%"
+            self.assertIn(short, text)
+            for quote in (text, short):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertEqual(result["refusals"][0]["reason"], "source_not_primary_verified")
+                    self.assertFalse(self.exported()[1])
+
+    def test_b49_the_plain_statements_stay_accepted(self):
+        cases = ("On the test split, accuracy was 74.8% and recall was 81.2%.",
+                 "On the test split, accuracy was 74.8% (95% CI 70 to 80).",
+                 "On the test split, accuracy was 74.8%, not 70.1%.",
+                 "On the test split, accuracy was 74.8%, which was not significant.",
+                 "On the test split, accuracy was 74.8%, which was not significant (95% CI 70 to 80).")
+        for text in cases:
+            for quote in (text, "accuracy was 74.8%"):
+                with self.subTest(text=text, quote=quote):
+                    result = self.cited(text, quote)
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+
+    def test_b49_the_same_metric_again_and_values_equal_as_numbers(self):
+        row = dict(value="74.8", unit="%", metric="accuracy")
+        for text, expected in (("On the test split, accuracy was 74.8% and accuracy was 61.0%.", False),
+                               ("On the test split, accuracy was 74.8% and recall was 81.2%.", True),
+                               ("On the test split, accuracy was 74.8%, not 74.80%.", False),
+                               ("On the test split, accuracy was 74.8%, not 74.7%.", True),
+                               ("On the test split, accuracy was 74.8% (not 74.7%).", True),
+                               ("On the test split, accuracy was 74.8% (not 74.800%).", False)):
+            with self.subTest(text=text):
+                self.assertEqual(bool(builder.confirming_tokens(text, row)), expected)
+
+    # B-50 --------------------------------------------------------------------------------
+    def test_b50_a_missing_arxiv_version_is_compatible_everywhere(self):
+        for ident, link in (("arxiv:2301.12345", "https://arxiv.org/abs/2301.12345"),
+                            ("arxiv:2301.12345", "https://arxiv.org/abs/2301.12345v2"),
+                            ("arxiv:2301.12345v2", "https://arxiv.org/abs/2301.12345"),
+                            ("arxiv:2301.12345v2", "https://arxiv.org/abs/2301.12345v2")):
+            with self.subTest(identifier=ident, link=link):
+                row = dict(id=ident, title="Example study", url=link)
+                result = self.candidate(row, extra=self.with_arxiv("2301.12345"))
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                self.assertNotIn("candidate", self.stored()["text"])
+                report = self.report()
+                self.assertNotIn("S1:url_identifier_mismatch", report["fail"])
+                import scholar as sch
+                record = json.loads((self.run/"S1.source.json").read_text())
+                self.assertEqual(sch.compare(row, record)["url"], "match")
+                self.assertEqual(sch.compare(row, record)["id"], "match")
+
+    def test_b50_true_version_differences_and_other_papers_are_kept(self):
+        # the source pins v1: a link at v2 is a real version difference, in scholar, the builder and review
+        row = dict(id="arxiv:2301.12345v1", title="Example study", url="https://arxiv.org/abs/2301.12345v2")
+        result = self.candidate(row, extra=self.with_arxiv("2301.12345v1"))
+        self.assertIn("different versions of one paper", self.stored()["text"])
+        self.assertIn("S1:url_identifier_mismatch", self.report()["fail"])
+        self.assertIn("R1.Q1:generated_challenge_version_conflict", self.report()["review_required"])
+        # another paper number
+        row = dict(id="arxiv:2301.12345", title="Example study", url="https://arxiv.org/abs/2301.99999v1")
+        result = self.candidate(row, extra=self.with_arxiv("2301.12345"))
+        self.assertIn("name different papers", self.stored()["text"])
+        self.assertIn("S1:url_identifier_mismatch", self.report()["fail"])
+        import scholar as sch
+        for pinned, value, expected in (("2301.12345", "2301.12345v2", "match"), ("2301.12345v2", "2301.12345", "match"),
+                                        ("2301.12345v1", "2301.12345v2", "version_mismatch"),
+                                        ("2301.12345v2", "2301.12345v2", "match"), ("2301.12345", "2301.99999", "mismatch")):
+            self.assertEqual(sch._same_id("arxiv", pinned, value), expected, (pinned, value))
+
+    def test_b50_the_unpinned_warning_is_kept(self):
+        import metadata_check
+        with open(Path(metadata_check.__file__), encoding="utf-8") as handle:
+            self.assertIn("arxiv_version_unpinned", handle.read())

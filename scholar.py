@@ -406,7 +406,10 @@ def _same_id(kind,expected,value):
         (base,version),(want,pinned)=_arxiv(value),_arxiv(expected)
         if base!=want:
             return "mismatch"
-        return "match" if version in (None,pinned) else "version_mismatch"
+        # A missing version on either side claims nothing (audit B-50): a record that does not pin a
+        # version (the warning arxiv_version_unpinned stays) is compatible with any version; two
+        # different explicit versions are a version mismatch.
+        return "match" if version is None or pinned is None or version==pinned else "version_mismatch"
     return "match" if value==expected else "mismatch"
 
 
