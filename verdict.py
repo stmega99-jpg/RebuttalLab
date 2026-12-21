@@ -50,6 +50,19 @@ TABLE = {
     "completion_run_unregistered": ("completion", REVIEW), "completion_run_changed": ("completion", REVIEW),
     "completion_record_stale": ("completion", REVIEW), "completion_record_mismatch": ("completion", REVIEW),
     "completion_manual_basis": ("completion", REVIEW), "completion_stage_mismatch": ("completion", REVIEW),
+    # r5: structured answer builder. A broken binding means the paragraph is free text again.
+    "generated_evidence_changed": ("completion", REVIEW), "generated_text_edited": ("completion", REVIEW),
+    "generated_contradiction": ("numbers", FAIL),
+    # r5 (statistics audit): what a generated sentence carries forward from its calculation.
+    "generated_methods_disagree": ("numbers", REVIEW), "generated_inference_exploratory": ("numbers", NOTE),
+    "generated_inference_order_uncertain": ("numbers", NOTE),
+    "generated_plan_self_recorded": ("provenance", NOTE),
+    # r5 (audit B-28): separate per-entity files that share unit identifiers, or paired files that do not.
+    "generated_independence_unconfirmed": ("numbers", REVIEW), "generated_pairing_unconfirmed": ("numbers", REVIEW),
+    "generated_challenge_candidates_unreviewed": ("provenance", REVIEW),
+    "generated_contradicting_source_recorded": ("provenance", REVIEW),
+    "generated_challenge_version_conflict": ("provenance", REVIEW),
+    "generated_request_fit_unconfirmed": ("completion", REVIEW),
     "revision_not_rendered": ("completion", FAIL), "revision_render_unverified": ("completion", REVIEW),
     "revision_hidden_text": ("completion", FAIL),
     "original_change_not_found": ("completion", FAIL), "revised_change_not_found": ("completion", FAIL),

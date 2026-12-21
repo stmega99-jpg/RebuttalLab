@@ -135,4 +135,10 @@
 !test_r4_pdf.py
 !test_r4_frames.py
 !test_r4_monotone.py
+!EVAL-RESULTS-builder.md
+!eval-results-builder.json
+!eval_builder.py
+!test_builder.py
+!builder.py
+!BUILDER.md
 !assertion.py
