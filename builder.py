@@ -2900,60 +2900,393 @@ def request_text(run, reviews, claim):
     return text
 
 
-REQUEST_DATASET = (re.compile(r"\bdataset\s+([A-Za-z0-9][A-Za-z0-9._-]{0,63})", re.I),
-                   re.compile(r"\b([A-Za-z0-9][A-Za-z0-9._-]{0,63})\s+dataset\b", re.I))
-REQUEST_SPLIT_WORD = re.compile(r"\b(" + SPLIT_ALTERNATION + r")(?:\s+(?:split|set|data))?\b", re.I)
+# --- What the reviewer's request asks for (B-96, B-104 to B-107) ---------------------------------------
+# The request text is untrusted. It is read in a judging copy (NFKC, format characters removed, white space
+# collapsed) whose characters are never shown or stored; the original text keeps its offsets, so the read
+# range and its digest refer to what the reviewer wrote. Only closed values leave this reader: metric keys
+# from METRICS, split names from SPLIT_ALTERNATION and dataset names that fit CONDITION.
+ASPECTS = ("metric", "split", "dataset")
+ABBREVIATION = re.compile(r"\b(?:e\.g|i\.e|etc|vs|cf|fig|figs|sec|eq|approx)\.(?=\s)", re.I)
+LIST_LINE = re.compile(r"\s{0,3}(?:#{1,6}\s|[-*+\u2022>]\s|\d{1,3}[.)]\s|[A-Za-z][.)]\s)")
+OPENER = re.compile(r"(?:(?:and|also|but|so|then|ok|okay|thanks|thank you)\b[\s,]*)*(?:please|kindly|could you|can you|"
+                    r"would you|will you|we (?:would like|ask|request|suggest|recommend|encourage)|"
+                    r"i (?:would like|ask|request|suggest|recommend)|(?:the )?authors (?:should|must|need|are asked)|"
+                    r"you should|it would be)\b", re.I)
+CONTINUATION = re.compile(r"(?:also|additionally|in addition|furthermore|moreover|besides|plus|and|likewise|similarly|"
+                          r"specifically|in particular|more precisely|namely|that is)\b", re.I)
+REQUEST_METRICS = {"accuracy": r"accuracy", "error_rate": r"error[ _-]?rates?", "precision": r"precision",
+                   "recall": r"recall", "f1": r"f[ -]?1(?:[ -]?scores?)?", "auc": r"(?:roc[ -]?)?auc|auroc",
+                   "bleu": r"bleu(?:[ -]?scores?)?", "latency_ms": r"latency"}
+# Metrics the closed table does not know: named in a request they cannot be matched, and are not "no request".
+OTHER_METRICS = re.compile(r"\b(?:perplexity|exact match|f-?measure|f-?score|f2|rouge|meteor|bertscore|specificity|sensitivity|"
+                           r"kappa|throughput|flops|calibration)\b")
+OTHER_METRICS_CASE = re.compile(r"\b(?:WER|CER|MRR|NDCG|MSE|RMSE|MAE|MCC|AUPRC|ECE|mAP)\b")
+CLAUSE_CUT = re.compile(r";|,(?!\d{3}\b)|\s(?:but|however|while|whereas|although|though|yet)\s|\s[\u2014-]\s|\u2014", re.I)
+NEGATION_CUE = re.compile(r"(?<![\w-])(?:not(?!\s+only\b)|never|no|nor|neither|without|except|excepting|excluding|exclude|excluded|"
+                          r"avoid|avoiding|skip|skipping|omit|omitting|ignore|ignoring|cannot|\w+n't|other than|rather than|"
+                          r"instead of|apart from|aside from)(?![\w-])", re.I)
+EXAMPLE_CUE = re.compile(r"(?<![\w])(?:e\.g[.\u2024]?|for example|for instance|such as)(?![\w])", re.I)
+CORRECTION_CUE = re.compile(r"(?<![\w-])(?:actually|sorry|apologi[sz]e|apologies|correction|corrected|i meant|i mean|"
+                            r"scratch that|never ?mind|on second thought|disregard|ignore (?:that|this|the above|the previous|"
+                            r"my previous|what i)|instead(?! of)|rather(?! than)|should (?:be|read)|to clarify|clarif\w+)"
+                            r"(?![\w-])", re.I)
+PROCEDURE_CUE = re.compile(r"(?<![\w-])(?:after|before|following|during|having|tun\w*|train\w*|fit\w*|optimi[sz]\w*|select\w*|"
+                           r"calibrat\w*|pretrain\w*|fine-?tun\w*|prun\w*|distill\w*)(?![\w-])(?:\s+[a-z-]+){0,2}\s*$", re.I)
+SPLIT_MENTION = re.compile(r"(?<![\w-])(test|dev|validation|val|held-out|development(?=\s+(?:split|set|data|partition))|"
+                           r"train(?:ing)?(?=\s+(?:split|set|data|partition|portion)))(?![\w-])"
+                           r"(?:\s+(?:split|set|data|partition|portion)\b)?", re.I)
+SPLIT_VERB_BEFORE = re.compile(r"(?:please|to|should|could|can|would|will|we|you|i|do|don't|must|may|let's)\s+$", re.I)
+SPLIT_VERB_AFTER = re.compile(r"\s+(?:the|a|an|this|that|these|those|it|them|whether|if|our|your|their|its|how|why|which|what)\b", re.I)
+DATASET_WORD = re.compile(r"(?<![\w-])datasets?(?![\w-])", re.I)
+DATASET_FILLER = re.compile(r"\s*(?:(?:named|called|labell?ed|titled|known as|namely|id|name)\b\s*[:=]?|[:=])\s*", re.I)
+# Words that sit next to "dataset" without naming it. A lower-case word from this list is never a name; a
+# single capital letter ("dataset A") is.
+DATASET_STOP = frozenset((
+    "the a an this that these those each every our your their its any same whole entire full other another others "
+    "of on in for from with by and or to at as new public standard benchmark main original only please using use used "
+    "uses also too again instead rather than then so if when where which who what while whereas although though "
+    "is are was were be been being has have had do does did not no nor never but yet via per versus vs like such "
+    "report reports reported reporting show shows shown give gives given provide provides provided include includes "
+    "included evaluate evaluated evaluating describe described mention mentioned list listed state stated see "
+    "split splits set sets data partition portion section table figure appendix paper manuscript study studies "
+    "experiment experiments results result score scores accuracy "
+    "can could would should will may might must we you i it they he she them us me my mine yours "
+    "train training dev development validation val test held-out".split()))
+NAME_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+QUOTES = "\"'`\u201c\u201d\u2018\u2019"
 
 
-DATASET_STOP = frozenset("the a an this that these those each every our your their its any same whole entire full other "
-                         "of on in for from with by and or to at as new public standard benchmark main original "
-                         "train training dev development validation val test held-out".split())
+def _judging(raw):
+    """The copy of a piece of request text that is read (never shown): NFKC, format characters removed,
+    apostrophes plain, every run of white space (spaces, tabs, line breaks, no-break spaces) one space, and the
+    full stop of an abbreviation ("e.g.") set aside so it does not end a sentence."""
+    text = unicodedata.normalize("NFKC", raw)
+    text = "".join(c for c in text if unicodedata.category(c) != "Cf").replace("\u2019", "'")
+    text = " ".join(text.split())
+    return ABBREVIATION.sub(lambda m: m.group(0)[:-1] + "\u2024", text)
+
+
+def _sentences(text):
+    """[(start, end, block)] of the sentences of a review text, in the offsets of the original. A blank line, a
+    heading or list marker, and a line that opens a new request start a new block; any other line break is a
+    wrap and joins its lines ("... of the proposed model" / "on the test split ...") (B-104). A sentence ends
+    at . ! ? followed by white space, inside a block."""
+    abbreviations = {m.end() - 1 for m in ABBREVIATION.finditer(text)}
+    lines, offset, cuts, previous_blank = text.splitlines(keepends=True), 0, [0], True
+    for line in lines:
+        plain = line.strip()
+        if offset and (previous_blank or not plain or LIST_LINE.match(line) or OPENER.match(plain)):
+            cuts.append(offset)
+        previous_blank = not plain
+        offset += len(line)
+    cuts = sorted(set(cuts)) + [len(text)]
+    out = []
+    for block, (x, y) in enumerate(zip(cuts, cuts[1:])):
+        start = x
+        for m in re.finditer(r"[.!?](?=\s|$)", text[x:y]):
+            end = x + m.end()
+            if end - 1 in abbreviations:
+                continue
+            out.append((start, end, block))
+            start = end
+        out.append((start, y, block))
+    kept = []
+    for s, e, block in out:
+        piece = text[s:e]
+        lead = len(piece) - len(piece.lstrip())
+        if piece.strip():
+            kept.append((s + lead, e, block))
+    return kept
+
+
+def _clauses(copy):
+    """[(start, end)] of the clauses of one sentence of the judging copy."""
+    spans, last = [], 0
+    for m in CLAUSE_CUT.finditer(copy):
+        spans.append((last, m.start()))
+        last = m.end()
+    spans.append((last, len(copy)))
+    return [(a, b) for a, b in spans if copy[a:b].strip()]
+
+
+def _dataset_names(copy):
+    """([(position, name)], [position of a dataset word that names something unreadable]) (B-106). Each
+    occurrence of the word "dataset" is read ONCE, either with the name before it ("the example-set dataset")
+    or with the name after it ("dataset example-set", "dataset: example-set", 'dataset "example-set"', "dataset
+    (example-set)", "the dataset named example-set", "datasets A, B and C"), never both, so a word next to it
+    ("only", "please", "using", "named") is not a name. A name that is cut off by a character a name does not
+    have ("alpha/beta"), too long, or quoted with spaces is unreadable, never a prefix match."""
+    names, unreadable = [], []
+    for m in DATASET_WORD.finditer(copy):
+        plural = m.group(0).lower().endswith("s")
+        before = None
+        tail = re.search(r"([\"'`\u201c\u2018(\[]?)([A-Za-z0-9][A-Za-z0-9._-]*)([\"'`\u201d\u2019)\]]?)\s*$", copy[:m.start()])
+        if tail:
+            word = tail.group(2).rstrip(".-_")
+            if word and not _stop(word) and CONDITION.fullmatch(word):
+                before = (tail.start(2), word)
+        after, bad = [], False
+        rest = copy[m.end():]
+        offset = m.end()
+        filler = DATASET_FILLER.match(rest)
+        if filler:
+            offset += filler.end()
+        first = True
+        while True:
+            lead = re.match(r"\s*([\"'`\u201c\u2018(\[]?)\s*", copy[offset:])
+            quote = lead.group(1)
+            start = offset + lead.end()
+            token = NAME_TOKEN.match(copy, start)
+            if not token:
+                shape = re.match(r"\S+", copy[start:])
+                if first and (quote or (shape and re.search(r"[/\\]|\.\.", shape.group(0)))):
+                    bad = True                       # a quoted or path-like name that is not an identifier
+                break
+            word, stop_at = token.group(0), token.end()
+            nxt = copy[stop_at:stop_at + 1]
+            if nxt and not (nxt.isspace() or nxt in ".,;:!?)]\"'`\u201d\u2019"):
+                bad = True                           # "alpha/beta": cut off by a character a name does not have
+                break
+            if quote and not re.match(r"[\"'`\u201d\u2019)\]]", copy[stop_at:]):
+                bad = True                           # a quoted name that goes on ("my set")
+                break
+            word = word.rstrip(".-_")
+            if first and not quote and _stop(word):
+                break
+            if not first and not quote and (_stop(word) or not (plural or re.search(r"[A-Z0-9._-]", word))):
+                bad = bad or not _stop(word)         # a plain word after "and": a name or something unknown
+                break
+            if not CONDITION.fullmatch(word):
+                bad = True
+                break
+            after.append((start, word))
+            offset = stop_at
+            if quote:
+                close = re.match(r"\s*[\"'`\u201d\u2019)\]]", copy[offset:])
+                offset += close.end() if close else 0
+            more = re.match(r"\s*(?:,\s*(?:and\s+|or\s+)?|\s+(?:and|or|&)\s+|\s*/\s+)", copy[offset:])
+            if not more:
+                break
+            offset += more.end()
+            first = False
+        if before and after:
+            bad = True                               # a name on each side of the word: which one is it?
+        if before and not after:
+            names.append(before)
+        elif after:
+            names.extend(after)
+        if bad:
+            unreadable.append(m.start())
+    return names, unreadable
+
+
+def _stop(word):
+    return word.lower() in DATASET_STOP and not (len(word) == 1 and word.isupper())
+
+
+def _read_sentence(raw):
+    """What one sentence names, as mentions (aspect, value, position, role) of the judging copy, the roles
+    being "request", "forbidden", "procedure" and "example", with the negative clauses (a clause that says
+    not to use or report something holds every condition it names together), and flags (B-105)."""
+    copy = _judging(raw)
+    low = copy.lower()
+    mentions, span_end = [], {}
+    for key, pattern in REQUEST_METRICS.items():
+        for m in re.finditer(r"(?<![A-Za-z0-9_])(?:" + pattern + r")(?![A-Za-z0-9_])", low):
+            mentions.append(("metric", key, m.start()))
+    for m in SPLIT_MENTION.finditer(low):
+        before = low[max(0, m.start() - 12):m.start()]
+        if m.group(1).lower() == "test" and SPLIT_VERB_BEFORE.search(before) and SPLIT_VERB_AFTER.match(low, m.end()):
+            continue
+        mentions.append(("split", split_alias(m.group(1)), m.start()))
+        span_end[mentions[-1]] = m.end()
+    names, unreadable_at = _dataset_names(copy)
+    mentions += [("dataset", name, at) for at, name in names]
+    span_end.update({("dataset", name, at): at + len(name) for at, name in names})
+    clauses = _clauses(copy)
+    unreadable = set()
+    if unreadable_at:
+        unreadable.add("dataset")
+    if OTHER_METRICS.search(low) or OTHER_METRICS_CASE.search(copy):
+        unreadable.add("metric")                   # a metric the closed table does not know
+    roles = {}
+    carried = {"negative": None, "example": None}
+    last_split, carry_procedure = {}, ()
+    ordered = sorted(mentions, key=lambda x: x[2])
+    negative_groups = {}
+    for index, (a, b) in enumerate(clauses):
+        text = copy[a:b]
+        cue = NEGATION_CUE.search(text)
+        example = EXAMPLE_CUE.search(text)
+        inside = [x for x in ordered if a <= x[2] < b]
+        cue_at = a + cue.start() if cue else None
+        example_at = a + example.start() if example else None
+        if cue and not any(x[2] > cue_at for x in inside):
+            carried["negative"] = index + 1          # "..., not, in this case, ..." the next clause is negative
+        if example and not any(x[2] > example_at for x in inside):
+            carried["example"] = index + 1
+        for x in inside:
+            aspect, value, pos = x
+            role = "request"
+            if carried["negative"] == index or (cue_at is not None and pos > cue_at):
+                role = "forbidden"
+            elif carried["example"] == index or (example_at is not None and pos > example_at):
+                role = "example"
+            if aspect in ("split", "dataset") and role != "example":
+                # a split or dataset a procedure names ("after tuning on the test set", "do not tune on test") is the
+                # procedure's, not the evaluation's; the procedure reaches the items of a list ("on dev and test")
+                window = copy[a:pos]
+                previous = [p for p in last_split.get(index, ()) if p[1] <= pos]
+                listed = False
+                if previous:
+                    gap = copy[previous[-1][1]:pos]
+                    listed = re.fullmatch(r"\s*(?:,|and|or|&|/|as well as)\s*(?:(?:on|in|for|over|from|with)\s+)?(?:the\s+)?",
+                                         gap, re.I) is not None
+                    window = gap
+                window = re.sub(r"(?:(?:on|in|for|over|from|with|of|the|a|an|its|our|your|their)\s+)+$", "", window, flags=re.I)
+                continued = (not previous and re.match(r"\s*(?:and\s+|or\s+)?(?:on|in|for|over|from|with)\b", text, re.I)
+                             and carry_procedure and index == carry_procedure[0] + 1)
+                if (listed and previous[-1][2] == "procedure") or continued or \
+                        (not listed and PROCEDURE_CUE.search(window.lower())):
+                    role = "procedure"
+            roles[(aspect, value, pos)] = (role, index)
+            if aspect in ("split", "dataset"):
+                last_split.setdefault(index, []).append((pos, span_end[x], role))
+                carry_procedure = (index,) if role == "procedure" else ()
+            if role == "forbidden":
+                negative_groups.setdefault(index, []).append(x)
+    for index, items in negative_groups.items():
+        items.sort(key=lambda x: x[2])
+        for first, second in zip(items, items[1:]):
+            if first[0] != second[0] and re.search(r"\b(?:and|or|as well as)\b|&", copy[first[2]:second[2]], re.I):
+                unreadable |= {first[0], second[0]}    # "do not use test and report accuracy": the reach of "not" is unclear
+    english = not any(c.isalpha() and not c.isascii() for c in copy)
+    return dict(copy=copy, roles=roles, negative=negative_groups, unreadable=unreadable,
+                correction=bool(CORRECTION_CUE.search(copy)), english=english,
+                metric=any(a == "metric" for a, _, _ in mentions),
+                cond=any(a != "metric" for a, _, _ in mentions),
+                opener=bool(OPENER.match(copy)), marker=bool(CONTINUATION.match(copy)))
 
 
 def request_conditions(reviews, claim):
-    """What the reviewer's request asks for, read from the WHOLE sentences of the review that the selected
-    span touches, so a shorter selection ("Please report") cannot drop a condition the sentence states
-    (B-96). The review text stays untrusted: only closed values are taken from it (metric keys from the
-    METRICS table, split names from SPLIT_ALTERNATION, dataset names that fit CONDITION). Returns
-    {"metric": [...], "split": [...], "dataset": [...]} with every value the sentences name."""
+    """What the reviewer's request asks for (B-96, B-104 to B-107). The sentences the selected span touches
+    are read WHOLE, with the sentences after them that add to the request, so a shorter quotation cannot drop
+    a condition (B-96) and a line break in the middle of a sentence does not end it (B-104). A sentence after
+    the selection joins it when it states a split or a dataset, or corrects, and the next request ("Please
+    report ...", with its own metric) does not. The read range and a digest of it are returned, so a change of
+    the request lapses the record even when its conditions stay the same (B-107).
+    Returns {"metric", "split", "dataset"} (values asked for), "forbidden" (the conditions of negative
+    clauses, each clause together), "procedure" and "example" (conditions that are not the evaluation's),
+    "unreadable" (aspects named in a way that cannot be read), "read" and "sha256"."""
     text = reviews[claim["issue"]]
     a, b = claim["request"]
-    starts = [0] + [m.end() for m in re.finditer(r"[.!?](?=\s)|\n", text)]
-    ends = [m.end() for m in re.finditer(r"[.!?](?=\s|$)|\n", text)] + [len(text)]
-    lo = max(x for x in starts if x <= a)
-    hi = min(y for y in ends if y >= b)
-    sentence = unicodedata.normalize("NFKC", text[lo:hi])
-    low = sentence.lower()
-    metrics = sorted({k for k, v in METRICS.items() if _word(v[0].lower()).search(low)})
-    splits = sorted({split_alias(m.group(1).lower()) for m in REQUEST_SPLIT_WORD.finditer(low)})
-    datasets = set()
-    for m in (m for pattern in REQUEST_DATASET for m in pattern.finditer(sentence)):
-        name = m.group(1).rstrip(".")
-        if CONDITION.fullmatch(name) and name.lower() not in DATASET_STOP:
-            datasets.add(name)
-    return {"metric": metrics, "split": splits, "dataset": sorted(datasets)}
+    sentences = _sentences(text)
+    chosen = [i for i, (s, e, _) in enumerate(sentences) if s < b and e > a]
+    empty = {"metric": [], "split": [], "dataset": [], "forbidden": [], "procedure": {}, "example": {},
+             "unreadable": list(ASPECTS), "read": [a, b], "sha256": digest(text[a:b].encode())}
+    if not chosen:
+        return empty
+    reads = {i: _read_sentence(text[sentences[i][0]:sentences[i][1]]) for i in chosen}
+    group, last = list(chosen), chosen[-1]
+    examined = last
+    for j in range(last + 1, len(sentences)):
+        if sentences[j][2] != sentences[last][2]:
+            examined = j
+            break
+        read = reads[j] = _read_sentence(text[sentences[j][0]:sentences[j][1]])
+        examined = j
+        if read["correction"]:
+            group.append(j)
+        elif read["metric"] and (read["opener"] and not read["marker"]):
+            break                                   # the next request, with its own metric: not merged
+        elif read["metric"] or read["cond"]:
+            group.append(j)
+    hi = sentences[min(examined + 1, len(sentences) - 1)][1] if examined + 1 < len(sentences) else sentences[examined][1]
+    lo = sentences[chosen[0]][0]
+    values = {x: set() for x in ASPECTS}
+    forbidden, procedure, example = [], {x: set() for x in ASPECTS}, {x: set() for x in ASPECTS}
+    unreadable = set()
+    corrected = False
+    for i in group:
+        read = reads[i]
+        unreadable |= read["unreadable"]
+        corrected = corrected or read["correction"]
+        for (aspect, value, pos), (role, clause) in read["roles"].items():
+            if role == "request":
+                values[aspect].add(value)
+            elif role == "procedure":
+                procedure[aspect].add(value)
+            elif role == "example":
+                example[aspect].add(value)
+        for items in read["negative"].values():
+            one = {}
+            for aspect, value, _ in items:
+                one.setdefault(aspect, set()).add(value)
+            forbidden.append({k: sorted(v) for k, v in sorted(one.items())})
+        if not read["english"]:
+            unreadable |= {x for x in ASPECTS if not values[x]}
+    named = {x for x in ASPECTS if values[x] or procedure[x] or example[x] or any(x in f for f in forbidden)}
+    if corrected:
+        unreadable |= named                         # a correction or an addition that changes the request
+    for aspect in ASPECTS:
+        if procedure[aspect] and not values[aspect] and not any(aspect in f for f in forbidden):
+            unreadable.add(aspect)                  # only a procedure names it: the evaluation's condition is not stated
+    return {"metric": sorted(values["metric"]), "split": sorted(values["split"]), "dataset": sorted(values["dataset"]),
+            "forbidden": sorted(forbidden, key=lambda f: json.dumps(f, sort_keys=True)),
+            "procedure": {k: sorted(v) for k, v in procedure.items() if v},
+            "example": {k: sorted(v) for k, v in example.items() if v},
+            "unreadable": sorted(unreadable), "read": [lo, hi], "sha256": digest(text[lo:hi].encode())}
 
 
 def request_fit(requested, numbers):
-    """How the values a sentence states fit the request (B-96), kept apart from the check of the evidence.
-    For each of metric, split and dataset: "matched" when the request names exactly one value and every
-    stated value has it; "person" when the request names several (a person decides which part is
-    answered); "not_requested" when it names none. A stated value outside what the request names is a
-    scope_mismatch, also when the value states no condition the request names (an omitted condition is
-    not a match)."""
-    fit = {"matched": [], "person": [], "not_requested": [], "requested": requested}
-    for aspect in ("metric", "split", "dataset"):
+    """How the values a sentence states fit the request (B-96, B-105, B-107), kept apart from the check of
+    the evidence. For each of metric, split and dataset:
+      matched        the request names exactly one value to ask for and every stated value has it;
+      person         it names several (a person decides which part is answered);
+      unreadable     it names the condition in a way that cannot be read: a correction, only a procedure
+                     ("after tuning on the test set"), a negation that cannot be placed, a name that is cut off;
+      not_requested  it names none;
+      not_applicable it is named but the sentence states no number, so nothing was compared.
+    A stated value outside what the request asks for, or a value that has every condition a negative clause
+    forbids, is a scope_mismatch; one that has only some of them waits for a person (`unreadable`); one that
+    avoids them is recorded in `avoided`. A condition that is only a procedure or an example is not an
+    evaluation condition and is not matched. An omitted condition is not a match."""
+    fit = {"matched": [], "person": [], "not_requested": [], "not_applicable": [], "unreadable": [], "avoided": [],
+           "requested": requested}
+    unreadable = set(requested.get("unreadable", ()))
+    forbidden = requested.get("forbidden", [])
+    partial = set()
+
+    def have(n, aspect):
+        got = n["metric"] if aspect == "metric" else (n.get("conditions") or {}).get(aspect)
+        return split_alias(got) if aspect == "split" and got else got
+    for group in forbidden:
+        if set(group) & unreadable:
+            continue                                # the reach of the negation is unclear: a person decides
+        for n in numbers:
+            hits = [have(n, aspect) in values for aspect, values in group.items()]
+            _require(not all(hits), "scope_mismatch")
+            if any(hits):
+                partial |= set(group)
+    for aspect in ASPECTS:
         wanted = set(requested[aspect])
+        named = bool(wanted) or any(aspect in f for f in forbidden) or aspect in unreadable
+        if not numbers:
+            fit["not_applicable" if named else "not_requested"].append(aspect)
+            continue
+        if aspect in unreadable or aspect in partial:
+            fit["unreadable"].append(aspect)
+            continue
         if not wanted:
             fit["not_requested"].append(aspect)
-            continue
-        for n in numbers:
-            have = n["metric"] if aspect == "metric" else (n.get("conditions") or {}).get(aspect)
-            if aspect == "split" and have:
-                have = split_alias(have)
-            _require(have is not None and have in wanted, "scope_mismatch")
-        (fit["matched"] if len(wanted) == 1 else fit["person"]).append(aspect)
-    fit["notes"] = ["request_fit_unconfirmed"] if fit["person"] and numbers else []
+        else:
+            for n in numbers:
+                got = have(n, aspect)
+                _require(got is not None and got in wanted, "scope_mismatch")
+            (fit["matched"] if len(wanted) == 1 else fit["person"]).append(aspect)
+        if any(aspect in f for f in forbidden):
+            fit["avoided"].append(aspect)
+    fit["notes"] = ["request_fit_unconfirmed"] if (fit["person"] or fit["unreadable"]) and numbers else []
     return fit
 
 

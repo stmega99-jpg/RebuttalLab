@@ -5395,3 +5395,348 @@ class AuditB97to103(AuditBase):
         normal = "On the test split, accuracy was 74.8% (95% CI 70 to 80)."
         result = self.source(normal, [normal + " [S1] (doi:10.0000/example)."], normal)
         self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+
+
+class AuditB104to107(AuditBase):
+    """Audit round 21, B-104 to B-107: a line break, a second space or a shorter quotation does not drop a
+    condition of the reviewer's request (B-104); negations, prohibitions and procedures are not requests
+    (B-105); a dataset is read in every notation, as a list, and not from the words next to it (B-106); a
+    changed request lapses the generated record, and a sentence with no number records no match (B-107)."""
+
+    lit = LiteratureAudit.lit
+    stored = AuditB17to22.stored
+    REQUEST = AuditB96.REQUEST
+    CASES = AuditB96.CASES
+    case = AuditB96.case
+    done = AuditB96.done
+    SHORT = [0, 13]                                        # "Please report"
+    BOTH = ("done.value", "done.comparison")
+
+    def asked(self, request, span=None):
+        return builder.request_conditions({"R1.Q1": request}, {"issue": "R1.Q1", "request": span or self.SHORT})
+
+    def answer(self, template, request, dataset="example-set", split="test", metric="accuracy", span=None):
+        return self.done(template, dataset, split, metric, request=request, span=span or self.SHORT)
+
+    def wraps(self, request=None, at=13):
+        """The request with each space after position `at` replaced, one at a time, by a line break."""
+        request = request or self.REQUEST
+        return [request[:i] + "\n" + request[i + 1:] for i, c in enumerate(request) if i > at and c == " "]
+
+    def held(self, result, code="generated_request_fit_unconfirmed"):
+        """A rendered answer that waits for a person: the fit is recorded and the gate does not pass."""
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("R1.Q1:" + code, self.report()["review_required"])
+        self.assertFalse(self.exported()[1])
+        return self.stored()["request_fit"]
+
+    # B-104 -------------------------------------------------------------------------------
+    def test_b104_a_line_break_inside_the_request_does_not_end_it(self):
+        variants = self.wraps()
+        self.assertEqual(len(variants), 12)
+        want = {"metric": ["accuracy"], "split": ["test"], "dataset": ["example-set"]}
+        for variant in variants:
+            found = self.asked(variant)
+            self.assertEqual({k: found[k] for k in want}, want, repr(variant))
+            self.assertEqual(found["unreadable"], [], repr(variant))
+        count = 0
+        for template in self.BOTH:
+            for variant in variants:
+                for name, (dataset, split, metric) in self.CASES.items():
+                    with self.subTest(template=template, case=name, request=variant):
+                        count += 1
+                        result = self.answer(template, variant, dataset, split, metric)
+                        if name == "A":
+                            self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                            self.assertEqual(sorted(self.stored()["request_fit"]["matched"]), ["dataset", "metric", "split"])
+                            self.assertTrue(self.exported()[1])
+                        else:
+                            self.assertEqual(result["rendered"], [])
+                            self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+                            self.assertFalse(self.exported()[1])
+        self.assertEqual(count, 2 * 12 * 4)
+
+    def test_b104_a_wrapped_request_in_a_literature_answer(self):
+        text = "On the test split, accuracy was 74.8%."
+        for variant in self.wraps("Please report the accuracy of the proposed model on the test split."):
+            for split in ("test", "validation"):
+                with self.subTest(request=variant, split=split):
+                    self.case(variant, self.SHORT)
+                    shown = text.replace("test", split)
+                    _, result = self.lit(passages=[shown + " [S1] (doi:10.0000/example)."], finding=shown, quote=shown,
+                                         split=split, align=False, build=lambda me, spec, claim: ([spec], [dict(claim, request=self.SHORT)]))
+                    if split == "test":
+                        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                    else:
+                        self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+                        self.assertFalse(self.exported()[1])
+
+    def test_b104_a_condition_in_the_next_sentence_belongs_to_the_request(self):
+        for request in ("Please report the accuracy of the proposed model. Use the test split of dataset example-set.",
+                        "Please report the accuracy of the proposed model. Use only the test split.",
+                        "Please report the accuracy of the proposed model.\nUse the test split.",
+                        "Please report the accuracy of the proposed model. Please use the test split."):
+            for template in self.BOTH:
+                with self.subTest(request=request, template=template):
+                    found = self.asked(request)
+                    self.assertEqual(found["split"], ["test"])
+                    result = self.answer(template, request, "example-set", "validation", "accuracy")
+                    self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+                    result = self.answer(template, request, "example-set", "test", "accuracy")
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+
+    def test_b104_a_correction_or_another_request_is_not_taken_for_a_condition(self):
+        # a correction changes the request: a person decides
+        for request in ("Please report the accuracy on the test split. Actually, use validation instead.",
+                        "Please report the accuracy on the test split. Sorry, I meant the validation split."):
+            with self.subTest(request=request):
+                fit = self.held(self.answer("done.value", request))
+                self.assertIn("split", fit["unreadable"])
+                self.assertNotIn("split", fit["matched"])
+        # another request with its own metric is not merged: its split and metric are not this request's
+        for request in ("Please report the accuracy on the test split. Please report the recall on validation.",
+                        "Please report the accuracy on the test split\nPlease report the recall on validation.",
+                        "Please report the accuracy on the test split.\n\nUse the validation split."):
+            with self.subTest(request=request):
+                found = self.asked(request)
+                self.assertEqual((found["metric"], found["split"]), (["accuracy"], ["test"]))
+                result = self.answer("done.value", request)
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                fit = self.stored()["request_fit"]
+                self.assertEqual((sorted(fit["matched"]), fit["person"], fit["unreadable"]), (["metric", "split"], [], []))
+                self.assertNotIn("R1.Q1:generated_request_fit_unconfirmed", self.report()["review_required"])
+
+    def test_b104_the_metric_words_in_every_spelling(self):
+        for request, key in (("Please report the error  rate on the test split.", "error_rate"),
+                             ("Please report the error\trate on the test split.", "error_rate"),
+                             ("Please report the error\nrate on the test split.", "error_rate"),
+                             ("Please report the error\u00a0rate on the test split.", "error_rate"),
+                             ("Please report the error-rate on the test split.", "error_rate"),
+                             ("Please report F1 on the test split.", "f1"), ("Please report the F1 score on the test split.", "f1"),
+                             ("Please report the F-1 score on the test split.", "f1"), ("Please report the F1-score on the test split.", "f1"),
+                             ("Please report the error\u200b rate on the test split.", "error_rate")):
+            with self.subTest(request=request):
+                self.assertEqual(self.asked(request)["metric"], [key])
+                result = self.answer("done.value", request, metric="accuracy")
+                self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+                result = self.answer("done.value", request, metric=key)
+                self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        found = self.asked("Please report the perplexity on the test split.")
+        self.assertIn("metric", found["unreadable"])
+        self.assertIn("metric", self.held(self.answer("done.value", "Please report the perplexity on the test split."))["unreadable"])
+
+    # B-105 -------------------------------------------------------------------------------
+    def test_b105_a_prohibited_condition_is_not_a_request(self):
+        for request in ("Please do not report accuracy on the test split.", "Please report accuracy, but do not use the test split."):
+            for template in self.BOTH:
+                with self.subTest(request=request, template=template):
+                    result = self.answer(template, request)
+                    self.assertEqual(result["rendered"], [])
+                    self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+                    self.assertFalse(self.exported()[1])
+        text = "On the test split, accuracy was 74.8%."
+        for request in ("Please do not report accuracy on the test split.", "Please report accuracy, but do not use the test split."):
+            with self.subTest(literature=request):
+                self.case(request, self.SHORT)
+                _, result = self.lit(passages=[text + " [S1] (doi:10.0000/example)."], finding=text, quote=text, align=False,
+                                     build=lambda me, spec, claim: ([spec], [dict(claim, request=self.SHORT)]))
+                self.assertEqual(result["rendered"], [])
+                self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+
+    def test_b105_an_answer_that_avoids_the_prohibited_condition_is_not_a_match(self):
+        request = "Please report accuracy, but do not use the test split."
+        result = self.answer("done.value", request, split="validation")
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        fit = self.stored()["request_fit"]
+        self.assertEqual(fit["matched"], ["metric"])
+        self.assertIn("split", fit["avoided"])
+        self.assertNotIn("split", fit["matched"])
+        # a clause that forbids two conditions together: an answer with one of them waits for a person
+        request = "Please do not report accuracy on the test split."
+        self.assertEqual(self.asked(request)["forbidden"], [{"metric": ["accuracy"], "split": ["test"]}])
+        fit = self.held(self.answer("done.value", request, metric="recall"))
+        self.assertIn("split", fit["unreadable"])
+        result = self.answer("done.value", request, metric="recall", split="validation")
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertEqual(sorted(self.stored()["request_fit"]["avoided"]), ["metric", "split"])
+
+    def test_b105_a_procedure_is_not_the_evaluation_condition(self):
+        # the split of a procedure is recorded as a procedure, never matched, and the evaluation split is unstated
+        request = "Please report accuracy after tuning on the test set."
+        found = self.asked(request)
+        self.assertEqual((found["split"], found["procedure"]), ([], {"split": ["test"]}))
+        for split in ("test", "validation"):
+            fit = self.held(self.answer("done.value", request, split=split))
+            self.assertNotIn("split", fit["matched"])
+            self.assertIn("split", fit["unreadable"])
+        # "training" is a word for what was done, not the train split
+        request = "Please report accuracy on dataset example-set after training."
+        self.assertEqual(self.asked(request)["split"], [])
+        for split in ("test", "train"):
+            result = self.answer("done.value", request, split=split)
+            self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+            fit = self.stored()["request_fit"]
+            self.assertNotIn("split", fit["matched"])
+            self.assertIn("split", fit["not_requested"])
+            self.assertTrue(self.exported()[1])
+        # the evaluation split is the one the request names; the training set is the procedure's
+        request = "Please report the accuracy after training on the training set on the test split."
+        found = self.asked(request)
+        self.assertEqual((found["split"], found["procedure"]), (["test"], {"split": ["train"]}))
+        result = self.answer("done.value", request, split="test")
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("split", self.stored()["request_fit"]["matched"])
+        result = self.answer("done.value", request, split="train")
+        self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+
+    def test_b105_roles_of_splits_by_table(self):
+        table = (("Please report accuracy on validation and test splits.", ["test", "val"], {}, []),
+                 ("Please test the model on validation.", ["val"], {}, []),
+                 ("Please report accuracy after tuning on dev and test.", [], {"split": ["dev", "test"]}, ["split"]),
+                 ("Please report accuracy after tuning on dev, on test.", [], {"split": ["dev", "test"]}, ["split"]),
+                 ("Please report accuracy after tuning on validation set on the test set.", ["test"], {"split": ["val"]}, []),
+                 ("Please report accuracy on the test set; do not tune on test.", ["test"], {"split": ["test"]}, []),
+                 ("Please report accuracy on the test set, not on validation.", ["test"], {}, []))
+        for row in table:
+            with self.subTest(request=row[0]):
+                found = self.asked(row[0])
+                self.assertEqual((found["split"], found["procedure"], found["unreadable"]), row[1:])
+        result = self.answer("done.value", "Please report accuracy on the test set; do not tune on test.")
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertEqual(self.answer("done.value", "Please report accuracy on the test set, not on validation.", split="validation")
+                         ["refusals"][0]["reason"], "scope_mismatch")
+
+    def test_b105_an_example_is_not_a_requirement_and_an_unplaced_negation_waits(self):
+        request = "Please report accuracy, e.g. on the test split."
+        found = self.asked(request)
+        self.assertEqual((found["split"], found["example"]), ([], {"split": ["test"]}))
+        result = self.answer("done.value", request, split="validation")
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("split", self.stored()["request_fit"]["not_requested"])
+        fit = self.held(self.answer("done.value", "Please do not use the test split and report accuracy."))
+        self.assertTrue({"split", "metric"} & set(fit["unreadable"]))
+
+    # B-106 -------------------------------------------------------------------------------
+    NOTATIONS = ('dataset "example-set"', "dataset: example-set", "dataset `example-set`", "dataset (example-set)",
+                 "dataset example-set", "the example-set dataset", "the dataset named example-set", "dataset called example-set",
+                 "dataset \u201cexample-set\u201d", "the example-set dataset only", "the example-set dataset please",
+                 "the example-set dataset using the same protocol")
+
+    def test_b106_a_dataset_in_every_notation_is_requested(self):
+        for notation in self.NOTATIONS:
+            request = f"Please report accuracy on the test split of {notation}."
+            with self.subTest(notation=notation):
+                self.assertEqual(self.asked(request)["dataset"], ["example-set"])
+                self.assertEqual(self.asked(request)["unreadable"], [])
+                for template in self.BOTH:
+                    result = self.answer(template, request, dataset="another-set")
+                    self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+                    self.assertFalse(self.exported()[1])
+                    result = self.answer(template, request)
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                    self.assertIn("dataset", self.stored()["request_fit"]["matched"])
+                    self.assertTrue(self.exported()[1])
+        request = "Please report accuracy on the test split of dataset A."
+        self.assertEqual(self.asked(request)["dataset"], ["A"])
+        self.assertEqual(self.answer("done.value", request, dataset="B")["refusals"][0]["reason"], "scope_mismatch")
+        self.assertEqual(self.answer("done.value", request, dataset="A")["rendered"], ["C1"])
+        for request in ("Please report the test accuracy on the example-set dataset please.",
+                        "Please report accuracy on the test split of the example-set dataset only."):
+            self.assertEqual(self.asked(request)["dataset"], ["example-set"])
+        # a word next to "dataset" is not a name
+        for request in ("Please report accuracy on the test split of the dataset.", "Please report accuracy on this dataset only.",
+                        "Please report accuracy using the dataset please.", "Please report the test accuracy on the other dataset."):
+            with self.subTest(request=request):
+                found = self.asked(request)
+                self.assertEqual((found["dataset"], found["unreadable"]), ([], []))
+
+    def test_b106_every_dataset_of_a_list_is_kept(self):
+        for request in ("Please report accuracy on the test split of dataset example-set and another-set.",
+                        "Please report accuracy on the test split of datasets example-set and another-set.",
+                        "Please report accuracy on the test split of datasets example-set, another-set.",
+                        'Please report accuracy on the test split of datasets "example-set" and "another-set".'):
+            with self.subTest(request=request):
+                self.assertEqual(self.asked(request)["dataset"], ["another-set", "example-set"])
+                for template in self.BOTH:
+                    fit = self.held(self.answer(template, request))
+                    self.assertIn("dataset", fit["person"])
+                    self.assertNotIn("dataset", fit["matched"])
+
+    def test_b106_a_name_that_is_cut_off_is_not_matched_by_its_prefix(self):
+        for request in ("Please report accuracy on the test split of dataset alpha/beta.",
+                        "Please report accuracy on the test split of dataset ../../etc.",
+                        'Please report accuracy on the test split of dataset "my set".'):
+            with self.subTest(request=request):
+                found = self.asked(request)
+                self.assertEqual((found["dataset"], found["unreadable"]), ([], ["dataset"]))
+                fit = self.held(self.answer("done.value", request, dataset="alpha"))
+                self.assertIn("dataset", fit["unreadable"])
+                self.assertNotIn("dataset", fit["matched"])
+                self.assertNotIn("dataset", fit["not_requested"])
+        # no dataset in the request at all is not an unreadable one
+        found = self.asked("Please report the accuracy on the test split.")
+        self.assertEqual((found["dataset"], found["unreadable"]), ([], []))
+        result = self.answer("done.value", "Please report the accuracy on the test split.")
+        self.assertIn("dataset", self.stored()["request_fit"]["not_requested"])
+
+    # B-107 -------------------------------------------------------------------------------
+    def test_b107_a_changed_request_lapses_the_generated_record(self):
+        for change in (("proposed model", "baseline model"), ("proposed model", "other model"),
+                       ("on the test split", "but not on the test split")):
+            for template in self.BOTH:
+                with self.subTest(change=change, template=template):
+                    result = self.answer(template, self.REQUEST)
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                    self.assertNotIn("R1.Q1:generated_evidence_changed", self.report()["review_required"])
+                    self.assertEqual(len(self.stored()["request_fit"]["requested"]["sha256"]), 64)
+                    self.put("reviews.md", self.run.joinpath("reviews.md").read_text().replace(*change))
+                    self.put("raw_reviews.txt", self.run.joinpath("raw_reviews.txt").read_text().replace(*change))
+                    self.assertIn("R1.Q1:generated_evidence_changed", self.report()["review_required"])
+
+    def test_b107_the_digest_covers_the_read_range_and_not_other_requests(self):
+        request = "Please report the accuracy on the test split. Please explain the method."
+        first = self.asked(request)
+        changed = self.asked(request.replace("explain the method", "explain the method in Section 3"))
+        self.assertNotEqual(first["sha256"], changed["sha256"])       # the sentence after the request was read
+        other = "Please report the accuracy on the test split.\n\nPlease explain the method. Thanks. More text."
+        self.assertEqual(self.asked(other)["read"][0], 0)
+
+    def test_b107_a_sentence_with_no_number_records_no_match(self):
+        self.case(self.REQUEST)
+        result = self.render([], [self.claim("planned.action", {"action": "report"})])
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        fit = self.stored()["request_fit"]
+        self.assertEqual((fit["matched"], fit["person"], fit["unreadable"]), ([], [], []))
+        self.assertEqual(sorted(fit["not_applicable"]), ["dataset", "metric", "split"])
+        self.assertEqual(self.r1_codes(), [])
+        self.assertTrue(self.exported()[1])
+        text = "1 Intro\nSection 4 reports accuracy on the test split.\n"
+        spec = PlannedAndExisting.manuscript(self, text)
+        result = self.render([spec], [self.claim("existing.pointer", {"location": {"evidence": "M1"}})])
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        fit = self.stored()["request_fit"]
+        self.assertEqual((fit["matched"], fit["unreadable"]), ([], []))
+        self.assertEqual(sorted(fit["not_applicable"]), ["dataset", "metric", "split"])
+        # a request that names nothing: nothing was left uncompared by the sentence, nothing was named
+        self.case("Please explain the method.", [0, 6])
+        result = self.render([], [self.claim("planned.action", {"action": "report"})])
+        self.assertEqual(sorted(self.stored()["request_fit"]["not_requested"]), ["dataset", "metric", "split"])
+
+    # scope ---------------------------------------------------------------------------------
+    def test_scope_key_removed_altogether_is_still_checked(self):
+        """B-96 omitted a key of the scope; here the scope itself is absent from the claim (the request decides)."""
+        for template in self.BOTH:
+            with self.subTest(template=template):
+                self.case(self.REQUEST, self.SHORT)
+                rows = [{"entity": "ours", "value": 74.8, "metric": "accuracy", "dataset": "example-set", "split": "validation"},
+                        {"entity": "baseline", "value": 71.2, "metric": "accuracy", "dataset": "example-set", "split": "validation"}]
+                (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
+                execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
+                slots = ({"value": {"evidence": "E1"}} if template == "done.value" else
+                         {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1}})
+                claim = self.claim(template, slots)
+                del claim["scope"]
+                self.assertNotIn("scope", claim)
+                result = self.render([self.RUN_EVIDENCE], [claim])
+                self.assertEqual(result["rendered"], [])
+                self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")

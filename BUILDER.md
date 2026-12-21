@@ -552,6 +552,60 @@ B-96 の規則により、「test を要求して validation、dev、別の指�
 
 既存テストの変更: なし。
 
+## 第21回独立再監査（0a45224）への対応 その1: B-104〜B-107（要求照合）
+
+要求の読み方（`request_conditions`）と適合の記録（`request_fit`）を作り直した。個々の禁止語を足すのではなく、要求を「どの文を読むか」「その中の条件がどんな役割か」「その役割で何を照合するか」の3段に分けた。
+
+### 読む範囲（B-104、B-107）
+- 判定用の写しを作る: NFKC、書式文字（ゼロ幅など）の除去、空白・タブ・改行・NBSP を1個の空白にまとめる、`e.g.` などの略語の終止符を文末にしない。写しは表示も保存もしない。原文の位置は保持し、`read`（読んだ範囲）とそのダイジェスト `sha256` は原文の位置と原文の文字列から作る。
+- 改行の扱い（`_sentences`）: 空行、見出し・箇条書きの記号で始まる行、新しい依頼で始まる行（`Please`、`Could you`、`We suggest` など）は独立した区切り。それ以外の改行は折り返しとして前後を続ける。判断できない改行（大文字で始まるが依頼の開始語でない行）は続ける側に倒す。
+- 引用範囲が触れる文を全部読み、その後の文を同じ段落の中で順に調べる: 訂正の語（`Actually`、`Sorry`、`I meant`、`instead` など）のある文、または split・dataset の条件を述べる文、開始語のない文は要求に加える。**指標を名指す新しい依頼**（`Please report the recall ...`）は統合せず、そこで打ち切る（`Also` など続きを示す語があれば加える）。
+- 訂正の語がある場合、要求が名指す条件はすべて `unreadable`（確認待ち）にする。
+- 読んだ範囲とその次の文までの原文のダイジェストを `request_fit.requested.sha256` に記録する。要求の文が変わると、条件が同じでも記録が一致せず `generated_evidence_changed` で失効する。独立署名の失効とは別の層で、署名を必須にしない提出ゲートでも止まる。
+
+### 条件の役割（B-105）
+節（`;`、`,`、`but`、`however` などで区切る）ごとに、否定の語（`not`、`n't`、`without`、`except`、`other than`、`instead of` など）、例示（`e.g.`、`for example`、`such as`）、手続き（`after/before/during`、`tuning/training/fit/select` など）を調べ、各条件に役割を付ける。
+| 役割 | 例 | 記録 | 照合 |
+|---|---|---|---|
+| 要求 | `report accuracy on the test split` | `metric` / `split` / `dataset` | 値がその条件を持たなければ `scope_mismatch`。複数なら `person` |
+| 禁止 | `do not use the test split` | `forbidden`（1つの節の条件はまとめて1組） | 値が組の条件をすべて持てば `scope_mismatch`。一部だけなら `unreadable`（確認待ち）。持たなければ `avoided` に記録（`matched` にはしない） |
+| 手続き | `after tuning on the test set`、`training on the training set` | `procedure` | 評価条件にしない。手続きの条件しかない項目は評価条件が書かれていないので `unreadable`（確認待ち） |
+| 例示 | `e.g. on the test split` | `example` | 要求にしない（`not_requested`） |
+- `training` が split の語として読まれるのは `training set/split/data` のとき。`after training` は split ではない。動詞の `test`（`Please test the model`）は split にしない。
+- 否定の及ぶ範囲が読めない形（`do not use test and report accuracy`）は、関係する項目を `unreadable` にして拒否せず確認待ちにする。
+- 表にない指標（perplexity、WER、mAP など）が名指されたら、指標を `unreadable` にする（要求がないものとはしない）。
+- 非英語の文字がある要求は、条件が読めなかった項目を `unreadable` にする。
+
+### dataset の読み方（B-106）
+- `dataset` の語1つにつき、名前を前（`the example-set dataset`）か後ろ（`dataset example-set`）のどちらか一方だけから読む。前後に名前らしい語が両方あれば `unreadable`。
+- 読める表記: `dataset X`、`dataset: X`、`dataset "X"`、`` dataset `X` ``、`dataset (X)`、`dataset named/called X`、`the X dataset`、`dataset A`（大文字1字は名前）。`only`、`please`、`using`、`named`、`used` などの周辺語は名前にしない（`DATASET_STOP`）。
+- 列挙（`datasets A and B`、`A, B and C`、`A / B`）は全部保持し、複数なら `person`。単数形の後に続く語が名前らしくなければ打ち切る。
+- 名前が `/`、`\`、`..` などで途切れている（`alpha/beta`）、引用の中に空白がある（`"my set"`）、64字を超える場合は `unreadable`。接頭辞（`alpha`）では照合しない。CONDITION に合う名前だけを通すこと（安全性の制約）は変わらない。
+
+### 適合の記録（B-96、B-107）
+`request_fit` の項目: `matched`、`person`、`unreadable`、`not_requested`、`not_applicable`、`avoided`、`requested`、`notes`。
+| 区分 | 意味 |
+|---|---|
+| matched | 要求が1つの値を求め、すべての数値がそれを持つ（照合を実施した） |
+| person | 要求が複数の値を求める |
+| unreadable | 名指されているが読み取れない、または役割・範囲を決められない（確認待ち） |
+| not_requested | 本当に名指されていない |
+| not_applicable | 名指されているが、この文に数値がないので照合していない（計画 `planned.action`、原稿位置 `existing.pointer`）。計画や位置の回答は拒否しない |
+`person` または `unreadable` があり数値があれば `generated_request_fit_unconfirmed`（確認待ち）。
+
+### 互換性
+- `request_fit` の項目が増え、`requested` に `forbidden`、`procedure`、`example`、`unreadable`、`read`、`sha256` が入ったので、0a45224 以前に作った生成記録は再生成の結果と一致せず `generated_evidence_changed`（再生成すれば戻る）。署名票の構造は変えていない。
+- 要求の文に「手続きだけの split」「訂正」「読めない dataset」を含む案件は、従来の自動通過から確認待ちになる。
+
+### 機械確認の限界
+- 英語の語と記号だけによる。否定、手続き、例示、訂正の語は一覧で、一覧にない言い方は読めない（ただし条件の語そのものは読むので、読めない役割は「要求」になる側がある）。節の区切りは記号と接続語による。
+- 引用範囲の前の文は読まない（前の文に条件があり、引用範囲の文が `Please report` だけの場合）。
+- 改行のあとの行が大文字で始まり、新しい依頼の開始語でもない場合は続きとして読む（別の要求の条件が混ざると `person` になり確認待ちに倒れる）。
+- 指標の言い換え（`F-measure`、`top-1 accuracy` の `top-1` など）は表にある語だけ。
+
+### 既存テストの変更
+なし。追加: `AuditB104to107`（B-104〜B-107、scope キーそのものの削除）。
+
 ## 失効と矛盾
 
 - 生成後に段落を1文字でも変えると `generated_text_edited`、根拠（実行記録、出力ファイル、原稿の範囲、出典記録、検索記録）か主張の指定か文型が変わると `generated_evidence_changed`。どちらも確認待ちで、段落は自由記述として検査される。
