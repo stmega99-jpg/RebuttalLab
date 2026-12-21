@@ -431,7 +431,7 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 
 - 対象の指標を含む主張: その主張の split は、主張自身の語（指標を修飾する split の語、指標の後の split の句）、なければ直前の条件の節（`On validation,`）。手続きの節（`After training on the validation set`）の split は条件にしない。手続きの節の中では、最後の split の句より後の語だけを読む（`After training on the test set, validation accuracy ...`）。主張ごとに other_split、withdrawn、competing、qualified、unreadable、neutral を決める。
 - 値を指す節（`this value`、`[note] this value was incorrect`）、指標を名指ししない節の否定や推量も読む。
-- 指標を並べた主張（`test accuracy and recall were both 61.0%`、`... 61.0% and 81.0%, respectively`）は1つの主張として扱い、共有の値か respectively の対応で対象の値を決める。決められなければ unreadable。
+- 指標を並べた主張（`test accuracy and recall were both 61.0%`、`... 61.0% and 81.0%, respectively`）は1つの主張として扱い、共有の値か respectively の対応で対象の値を決める。決められなければ unreadable。（訂正、第18回: 851031c では `, respectively` のカンマで別の節に切り離され、対応付けは行われず unreadable で保留していた。カンマのない形だけが対応付けられていた。第18回の修正で、文全体から respectively を読むようにした。）
 - 集約: どれか1つの主張が保留なら文全体を保留（優先順 corrected、withdrawn、competing、qualified、about_value、unreadable）。別 split や肯定の主張があっても他の主張の保留は解除しない。
 - 判定用の写し: 括弧全体が公開識別子だけ（`(doi:...)`、`(arXiv:...; pmid:...)`）なら除く。識別子と他の文が混ざった括弧は、識別子だけを除いて残りを1つの節として読む。既知の参照記号は、それを導く語（`In [S1],`、`[S1]:`、`See [S1]:`）と一緒に除く。任意の角括弧は除かない。
 - `error rate` の `error` は撤回の語としない（`ERROR_CLAIM`）。
@@ -449,9 +449,38 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 - 節の境界と split の帰属は、句読点、接続語、句の位置による。意味の解析はしない。英語だけ。
 - 手続きの節は最初の語（after、before、using、tuning など）で判断する。
 - 並べた指標の値は、共有の1つの値か respectively の対応だけを読む。それ以外は人の確認。
-- 主張ごとに読めない場合は保留（over-hold）になり、正常な文の一部が人の確認に回ることがある（例: `Validation accuracy was 74.8%, but test accuracy was 61.0%.` の 74.8% の主張は qualified として保留）。
+- 主張ごとに読めない場合は保留（over-hold）になり、正常な文の一部が人の確認に回ることがある。（訂正、第18回: 例を確認対象つきで書き直す。確認対象が test の accuracy 74.8% のとき、`Validation accuracy was 61.0%, but test accuracy was 74.8%.` は 74.8% の主張が平易な測定として読めないので qualified で保留。`Validation accuracy was 74.8%, but test accuracy was 61.0%.` は test の 61.0% が競合するので competing で、qualified ではない。）
 
 既存テストの変更: `test_b83` の1件の期待値を、分類の名前ではなく「参照記号の有無で分類が同じ」に変えた（新規テスト内、保留であることは変わらない）。既存テストの削除・緩和はない。
+
+## 第18回独立再監査（851031c）への対応 B-85〜B-89
+
+### 設計の変更: 3つの読み方を合わせる
+`classify_sentence` は、文全体が平易な測定（`affirms`）でなければ、次の3つを読み、どれか1つが保留なら文を保留する。受理の読みが他の保留を解除することはない。
+
+1. **値の読み（`_value_claims`）**: 文の数字のうち、役割が分かるものを除く（`_scan_copy`: 括弧、名前のある統計と区間、位置の番号、試行数、別の数字との対比 `not 70.1%`、`top-1` のような名前の数字、`1000 examples` のような件数）。残る数字は、節の境界によらず、文全体で直前の指標語（なければ直後）に結び付ける。対象の指標に結び付いた数字ごとに split を決める: 指標語（または前の値）から数字までの split の句、数字の直後の split の句、指標を修飾する語（直前の区切りから。`average test accuracy`）、なければ文頭側の条件の句。手続きの句（`after training on the validation set`、`tuned on dev`）は、前置、後置、括弧内のどれでも条件にしない。別の値（同じ split か不明）は competing、同じ値で平易な測定でないものは qualified、明示的に別の split は other_split。
+2. **節の読み**: 否定、推量、値への言及を、節ごとに、その節の指標語の split で読む（第17回と同じ）。数字は 1. で読むので、節の読みでは扱わない。
+3. **括弧の読み（`_note_kind`）**: 統計や位置の注記でない括弧は、独立した文として読む（深さ2まで、それより深いものは unreadable）。
+
+- 指標の列挙（`METRIC_LIST`）は、項目ごとに split を持つ（項目の直前の split の語、なければ列挙の前の split、なければ条件）。対象の指標が複数回現れてもよい。値は、1つを共有するか、`respectively`（カンマの有無によらず、文全体から読む）で対応させる。対象の指標の項目がすべて明示的に別の split のときだけ other_split。
+- 同じ指標の値が同じ条件で2つあれば、どちらを確認対象に選んでも、もう一方が competing になり、機械確認済みにならない（96条件で検査）。
+- 重複していた `_denies` の古い定義（上書きされていたもの）を削除した。
+
+| 所見 | 対応 | 回帰テスト |
+|---|---|---|
+| B-85 Critical | 値の読み | `test_b85_*`（12文 × 6配置、96条件、生成・保存された理由） |
+| B-86 Critical | 列挙の項目ごとの split | `test_b86_*` |
+| B-87 Critical | 括弧の読み | `test_b87_*` |
+| B-88 Critical | 手続きの句を前後と括弧で除く | `test_b88_*`（54条件） |
+| B-89 Critical | 修飾語を含む split の読み | `test_b89_*`（21条件） |
+
+### 機械確認の限界
+- 数字と指標の結び付きは、直前の指標語による。代名詞（`it was 60.0%`）は直前の指標と同じものとみなす。
+- 件数とみなす名詞は一覧による。一覧にない名詞の数字は値として扱い、保留側になる。
+- 手続きの句は語の一覧（after、using、training、tuned など）で判断する。
+- 英語だけ。意味の解析はしない。読めない構造は保留。
+
+既存テストの変更: `test_b83` に、保留の分類が `ACCEPTED_KINDS` に含まれないことの検査を追加した（強化）。削除・緩和はない。
 
 ## 失効と矛盾
 

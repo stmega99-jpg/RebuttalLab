@@ -1072,18 +1072,6 @@ def _group_ok(content, wanted=None):
     return True
 
 
-def _denies(span, own_number=True):
-    """True when the span denies or excludes the value. A negation followed at once by a different
-    number ("..., not 70.1%") contrasts two numbers and does not deny this one."""
-    if DENIAL.search(span):
-        return True
-    for m in NEGATION.finditer(span):
-        if own_number and re.match(r"\s*[-+\u2212]?\d", span[m.end():]):
-            continue
-        return True
-    return False
-
-
 # A word that takes a value back in the sentence that follows it ("This value was later corrected ...").
 # Only forms that say a value was changed, withdrawn or wrong. The adjective "correct" ("correct
 # predictions"), "incorrect" or "wrong" as a label of predictions, and "updates" of a model are not
@@ -1271,85 +1259,277 @@ def _plain_comment(body):
     return not number_tokens(body) and all(w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body))
 
 
+COUNT_NOUN = re.compile(r"\s*(?:[a-z-]+\s+)?(?:examples?|samples?|items?|images?|sentences?|documents?|runs?|seeds?|"
+                        r"epochs?|layers?|parameters?|predictions?|steps?|updates?|iterations?|models?|tasks?|classes?|"
+                        r"users?|participants?|annotators?|questions?|tokens?|words?|hours?|days?|gpus?)\b")
+PROCEDURE_BEFORE = re.compile(r"\b(?:after|before|following|during|using|having|"
+                              r"tun(?:e|ed|es|ing)|train(?:ed|s|ing)?|fit(?:ted|ting)?|optimi[sz](?:e|ed|ing)|"
+                              r"select(?:ed|ing)?|calibrat(?:e|ed|ing)|pretrain(?:ed|ing)?|fine-?tun(?:e|ed|ing))"
+                              r"(?:\s+[a-z-]+){0,3}\s*$")
+ANCHOR = re.compile(r"[;:,.]|\b(?:and|but|whereas|while|although|though|however|which)\b")
+MAX_NOTE_DEPTH = 2
+
+
+def _split_phrases(text, start=0, end=None):
+    """[(start, end, split)] of the split phrases ("on the test split", "for validation") in text[start:end] that
+    are conditions, not procedures: a phrase right after a procedural word ("after training on the
+    validation set", "tuned on dev") is the split of the procedure and is left out (B-80, B-88)."""
+    end = len(text) if end is None else end
+    out = []
+    for m in SPLIT_PHRASE.finditer(text, start, end):
+        if PROCEDURE_BEFORE.search(text[max(0, m.start() - 60):m.start()]):
+            continue
+        out.append((m.start(), m.end(), split_alias(m.group(1))))
+    for m in re.finditer(r"\b(" + SPLIT_ALTERNATION + r")\s+(?:split|set|data)\b", text[start:end]):
+        at = start + m.start()
+        if any(x <= at < y for x, y, _ in out) or PROCEDURE_BEFORE.search(text[max(0, at - 60):at]):
+            continue
+        if re.search(r"\b(?:on|in|for|over)\s+(?:the\s+)?$", text[max(0, at - 12):at]):
+            continue
+        out.append((at, start + m.end(), split_alias(m.group(1))))
+    return out
+
+
+def _modifier_splits(text, metric_at, floor):
+    """Split words among the words that modify a metric word: from the last anchor (punctuation, a contrast
+    word, "and", a number or another metric) before it, so "average test accuracy" and "the reported test
+    accuracy" keep their split (B-89); in a procedure only the words after its split phrase count."""
+    window = text[floor:metric_at]
+    cut = max([m.end() for m in ANCHOR.finditer(window)] + [0])
+    window = window[cut:]
+    last = None
+    for m in SPLIT_PHRASE.finditer(window):
+        last = m
+    if last is not None and PROCEDURE_BEFORE.search(window[:last.start()]):
+        window = window[last.end():]
+    elif last is not None:
+        window = window[last.end():]
+    return {split_alias(w) for w in re.findall(r"[a-z][a-z-]*", window) if w in SPLIT_TOKENS}
+
+
+def _scan_copy(body, row):
+    """The sentence with the numbers that have a known role other than a value blanked (same length):
+    parentheses (read separately), named statistics and intervals, locations ("Table 2"), counts of runs,
+    contrasts with another number ("not 70.1%"), "top-1"-like names. Every number left has to be
+    accounted for as a value of some metric (B-85)."""
+    wanted = Decimal(row["value"])
+    out = list(body)
+
+    def blank(a, b):
+        for i in range(a, b):
+            out[i] = " "
+    depth, start = 0, None
+    for i, c in enumerate(body):
+        if c == "(":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif c == ")" and depth:
+            depth -= 1
+            if depth == 0:
+                blank(start, i + 1)
+    text = "".join(out)
+    for m in STAT_SPAN.finditer(text):
+        if m.group(0).startswith("not"):
+            if _different_number(m.group(0)[3:], wanted):
+                blank(*m.span())
+        else:
+            blank(*m.span())
+    text = "".join(out)
+    for m in re.finditer(r"\b(?:table|tables|figure|fig|section|appendix)\s+[a-z]?\d+(?:\.\d+)*", text):
+        blank(*m.span())
+    for m in re.finditer(r"(?<=[a-z])-\d+\b", "".join(out)):
+        blank(*m.span())
+    return "".join(out)
+
+
+def _value_claims(body, row, skip=()):
+    """[(value, splits)] for every number of the sentence that may be a value of the row's metric (B-85, B-88,
+    B-89). A number belongs to the nearest metric word before it in the whole sentence (else the nearest
+    after it); clause boundaries do not separate them ("Test accuracy: 61.0%", "was, however, 61.0%").
+    Its splits are, in order: split phrases between the previous value or the metric and the number
+    ("accuracy on the test split was", "...; on test, 60.0%"), a split phrase right after the number
+    ("61.0% on validation"), the words that modify the metric, and else the nearest free condition phrase
+    before the metric ("On validation, accuracy ..."). Phrases of procedures never count. A number followed
+    by a count noun ("1000 examples") is a count, not a value. Numbers bound to a metric inside `skip`
+    spans (a list of metrics, read on its own) are left to that reader."""
+    scan = _scan_copy(body, row)
+    words = [(m.start(), m.end(), k) for k, v in METRICS.items() for m in _word(v[0].lower()).finditer(scan)]
+    words.sort()
+    numbers = [(value, start, end) for value, _, start, end in number_tokens(scan)]
+    phrases = _split_phrases(scan)
+    claims, owned, previous_end = [], set(), {}
+    for value, start, end in numbers:
+        after = scan[end:]
+        if COUNT_NOUN.match(re.sub(r"^\s*%", "", after)):
+            continue
+        before = [w for w in words if w[1] <= start]
+        later = [w for w in words if w[0] >= end]
+        metric = before[-1] if before else (later[0] if later else None)
+        if metric is None:
+            if not any(k == row["metric"] for _, _, k in words):
+                continue
+            metric = next(w for w in words if w[2] == row["metric"])
+        if any(x <= metric[0] < y for x, y in skip):
+            continue
+        if metric[2] != row["metric"]:
+            continue
+        floor = max([w[1] for w in words if w[1] <= metric[0]] + [e for _, s, e in numbers if e <= metric[0]] + [0])
+        lo = previous_end.get(metric, metric[1]) if metric[1] <= start else end
+        hi = start if metric[1] <= start else metric[0]
+        between = [(a, b, sp) for a, b, sp in phrases if lo <= a and b <= hi and (a, b) not in owned]
+        splits = {sp for _, _, sp in between}
+        owned |= {(a, b) for a, b, _ in between}
+        if not splits:
+            nxt = re.match(r"\s*(?:%|ms\b|milliseconds?\b)?\s*", after)
+            follow = [(a, b, sp) for a, b, sp in phrases if a == end + nxt.end()]
+            splits = {sp for _, _, sp in follow}
+            owned |= {(a, b) for a, b, _ in follow}
+        if not splits:
+            splits = _modifier_splits(scan, metric[0], floor)
+        if not splits:
+            free = [(a, b, sp) for a, b, sp in phrases if b <= metric[0] and (a, b) not in owned]
+            if free:
+                splits = {free[-1][2]}
+        previous_end[metric] = end
+        claims.append((value, splits))
+    return claims
+
+
+def _list_items(listing_text, offset):
+    """[(start, metric key)] of the metrics named in a list, with their positions in the sentence."""
+    keys = {v[0].lower(): k for k, v in METRICS.items()}
+    return [(offset + m.start(), keys[m.group(0)]) for m in re.finditer(METRIC_ALTERNATION, listing_text)]
+
+
 def _classify_metric_list(body, listing, row, inherited):
-    """The kind of a sentence that names the row's metric in a list with others ("test accuracy and recall
-    were both 61.0%", "accuracy and recall of 61.0% and 81.0%, respectively") (B-81). A shared value or a
-    value placed by "respectively" is the row's value; anything else that cannot be placed is unreadable."""
+    """The kind of a sentence that names the row's metric in a list with others (B-81, B-86): "test accuracy
+    and recall were both 61.0%", "validation recall and test accuracy were 81.0% and 61.0%, respectively",
+    "... were not measured". Each item has its own split (the split words right before it, else the split
+    before the whole list, else the condition); the row's metric may appear more than once. A shared value,
+    or a value placed by "respectively" (with or without a comma), is the value of every item it belongs to;
+    anything else that cannot be placed is unreadable. Only when every item of the row's metric is for an
+    explicitly different split is the list another split's result."""
     want = split_alias((row.get("conditions") or {}).get("split", "") or "")
-    names = _claim_splits(body, listing.start(), listing.end()) or inherited
-    if want and names and want not in names:
+    items = _list_items(listing.group(0), listing.start())
+    lead = _modifier_splits(body, listing.start(), 0) or {sp for a, b, sp in _split_phrases(body, listing.end())
+                                                         if a <= listing.end() + 40} or set(inherited)
+    item_splits = []
+    for i, (at, key) in enumerate(items):
+        floor = items[i - 1][0] + 1 if i else listing.start()
+        own = {split_alias(w) for w in re.findall(r"[a-z][a-z-]*", body[floor:at]) if w in SPLIT_TOKENS}
+        if i == 0:
+            own = own or lead
+        item_splits.append(own or lead)
+    mine = [i for i, (_, key) in enumerate(items) if key == row["metric"]]
+    relevant = [i for i in mine if not (want and item_splits[i] and want not in item_splits[i])]
+    if not relevant:
         return "other_split"
     if _denies(body, row):
         return "withdrawn"
-    metrics = re.findall(METRIC_ALTERNATION, listing.group(0))
-    clean = re.sub(r"\([^()]*\)", " ", body)
-    clean = STAT_SPAN.sub(" ", clean)
-    values = [v for v, _, _, _ in number_tokens(clean[listing.end():])]
+    clean = _scan_copy(body, row)
+    values = [v for v, _, s, e in number_tokens(clean[listing.end():])
+              if not COUNT_NOUN.match(re.sub(r"^\s*%", "", clean[listing.end():][e:]))]
     if not values:
         return "neutral" if not number_tokens(clean) else "unreadable"
-    own_word = METRICS[row["metric"]][0].lower()
+    wanted = Decimal(row["value"])
     if len(values) == 1:
-        value = values[0]
-    elif re.search(r"\brespectively\b", body) and len(values) == len(metrics):
-        value = values[metrics.index(own_word)]
+        placed = [values[0]] * len(relevant)
+    elif re.search(r"\brespectively\b", body) and len(values) == len(items):
+        placed = [values[i] for i in relevant]
     else:
         return "unreadable"
-    return "competing" if value != Decimal(row["value"]) else "unreadable"
+    return "competing" if any(v != wanted for v in placed) else "unreadable"
 
 
-def classify_sentence(sentence, row):
+def _note_kind(content, row, depth):
+    """The kind of a parenthetical remark (B-87): a statistical or locating note is nothing; anything that
+    names the row's metric, refers to the value or denies something is read as a sentence of its own, to a
+    limited depth (deeper notes are unreadable)."""
+    wanted = Decimal(row["value"])
+    if not content.strip() or (_group_ok(content, wanted) and not _word(METRICS[row["metric"]][0].lower()).search(content)):
+        return None
+    if depth >= MAX_NOTE_DEPTH:
+        return "unreadable"
+    return classify_sentence(content, row, depth + 1)
+
+
+def classify_sentence(sentence, row, depth=0):
     """One kind for one sentence about the row's value, used by the check of the next sentence and by the
-    conflict check over the finding and every passage alike (B-73 to B-84):
+    conflict check over the finding and every passage alike (B-73 to B-89):
       affirms      a plain measurement of this value (confirming_tokens over the whole sentence);
       confirms     a sentence about the value in plain confirming words ("This result is correct.");
-      other_split  the row's metric only for explicitly different splits;
+      other_split  every claim about the row's metric is for an explicitly different split;
       other_metric / unrelated   another metric, or nothing about the metric or the value;
       neutral      the metric named, with no value, no denial and no hedge;
       corrected, withdrawn, competing, qualified, about_value, unreadable   see CONFLICT_REASONS.
-    A sentence that is not a plain measurement as a whole is read clause by clause (CLAIM_BOUNDARY, outside
-    parentheses): each claim about the row's metric gets its own split (its own words, else the condition
-    clause before it, never a procedure) and its own kind; a clause about the value, and a clause with a
-    denial or a hedge in a sentence about the metric, are read too. The sentence holds when any clause
-    holds; an accepted clause never lifts the hold of another. A sentence that cannot be read is never
-    taken as "no conflict"."""
+    Three readings are combined, and the sentence holds when any of them holds:
+      1. values (_value_claims): every number that may be a value of the row's metric, bound across clause
+         boundaries, with the split of its own claim; another value under the same or an unknown split is
+         competing, the same value outside a plain measurement is qualified, another split is other_split;
+      2. clauses (CLAIM_BOUNDARY, outside parentheses): denials, hedges and statements about the value,
+         each with the splits of its own metric words;
+      3. notes in parentheses (_note_kind), read as sentences of their own.
+    An accepted reading never lifts the hold of another. A sentence that cannot be read is never taken as
+    "no conflict"."""
     text, body = _judgement_copy(sentence)
     if not body.strip(" .!?;:,"):
         return "unrelated"
     if CORRECTION.search(body):
         return "corrected"
-    if confirming_tokens(text, row, follow=False):
+    if depth == 0 and confirming_tokens(text, row, follow=False):
         return "affirms"
     own_word = _word(METRICS[row["metric"]][0].lower())
     want = split_alias((row.get("conditions") or {}).get("split", "") or "")
     wanted = Decimal(row["value"])
     listing = next((m for m in METRIC_LIST.finditer(body) if own_word.search(m.group(0))), None)
-    clauses = _top_level_clauses(body, [listing.span()] if listing else ())
     kinds, condition, about_metric = [], set(), False
-    for boundary, clause in clauses:
+    # 3. notes
+    for content in re.findall(r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)", body):
+        kind = _note_kind(content, row, depth)
+        if kind is not None:
+            if kind not in ("other_metric", "unrelated"):
+                about_metric = True
+            kinds.append(kind)
+    # 1. values
+    for value, splits in _value_claims(body, row, [listing.span()] if listing else ()):
+        about_metric = True
+        if want and splits and want not in splits:
+            kinds.append("other_split")
+        elif value != wanted:
+            kinds.append("competing")
+        else:
+            kinds.append("qualified")
+    # 2. clauses
+    scan = _scan_copy(body, row)
+    for boundary, clause in _top_level_clauses(body, [listing.span()] if listing else ()):
         words = [re.sub(r"[^a-z0-9'-]", "", w) for w in clause.split()]
         words = [w for w in words if w]
         first = words[0] if words else ""
+        at = body.find(clause)
         found = list(own_word.finditer(clause))
         referring = _referring(clause.strip(), row)
         if listing is not None and listing.group(0) in clause:
             about_metric = True
-            kinds.append(_classify_metric_list(clause, re.search(re.escape(listing.group(0)), clause), row, condition))
+            kinds.append(_classify_metric_list(body, listing, row, condition))
             continue
         if found:
             about_metric = True
-            names = _claim_splits(clause, found[0].start(), found[-1].end()) or set(condition)
-            if want and names and want not in names:
+            occurrence = []
+            for m in found:
+                position = at + m.start()
+                names = {sp for a, b, sp in _split_phrases(scan, at, at + len(clause))} if len(found) == 1 else set()
+                names |= _modifier_splits(scan, position, 0)
+                occurrence.append(names or set(condition))
+            relevant = [n for n in occurrence if not (want and n and want not in n)]
+            if not relevant:
                 kinds.append("other_split")
                 continue
             if _denies(clause, row):
                 kinds.append("withdrawn")
                 continue
-            own, clean = _own_numbers(clause, row)
-            if any(v != wanted for v in own) or (own and BOUND.search(clean)) or (not own and BOUND.search(clean)):
+            if BOUND.search(re.sub(r"\([^()]*\)", " ", clause)):
                 kinds.append("competing")
-                continue
-            if own:
-                kinds.append("qualified")
                 continue
             groups = re.findall(r"\(([^()]*)\)", clause)
             if any(number_tokens(g) and not _group_ok(g, wanted) for g in groups) or FRAMING.search(clause) \
@@ -1359,7 +1539,6 @@ def classify_sentence(sentence, row):
             kinds.append("neutral")
             continue
         if referring or (_referring(clause, row, anywhere=True) and _denies(clause, row)):
-            # a clause about the value, also when something stands before it ("[note] this value was ...")
             about_metric = True
             kinds.append("withdrawn" if _denies(clause, row) else "confirms" if _plain_comment(clause.strip())
                          else "about_value")
@@ -1367,12 +1546,10 @@ def classify_sentence(sentence, row):
         if any(_word(v[0].lower()).search(clause) for k, v in METRICS.items() if k != row["metric"]):
             kinds.append("other_metric")
             continue
-        # a clause about nothing measured: a condition ("On validation"), a procedure, a concession or
-        # a remark; its split is the condition of the claims after it unless it is a procedure
         procedural = first in PROCEDURAL
         concessive = first in CONCESSIVE or boundary in CONCESSIVE
         if not procedural and not concessive:
-            names = _phrase_splits(clause) | {split_alias(w) for w in words if w in SPLIT_TOKENS}
+            names = {sp for _, _, sp in _split_phrases(clause)} | {split_alias(w) for w in words if w in SPLIT_TOKENS}
             if names:
                 condition = names
         if concessive:
