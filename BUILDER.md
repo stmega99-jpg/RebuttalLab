@@ -424,6 +424,35 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 
 既存テストの変更: なし。
 
+## 第17回独立再監査（38117cd）への対応 B-79〜B-84
+
+### 設計の変更: 文を主張ごとに読む
+`classify_sentence` は維持し、文全体が平易な測定（`affirms`）でない場合は、括弧の外の節の境界（`CLAIM_BOUNDARY`: `; : ,`、but、while、whereas、although、though、however、which、指標や split の前の and）で主張に分け、主張ごとに分類してから集約する。
+
+- 対象の指標を含む主張: その主張の split は、主張自身の語（指標を修飾する split の語、指標の後の split の句）、なければ直前の条件の節（`On validation,`）。手続きの節（`After training on the validation set`）の split は条件にしない。手続きの節の中では、最後の split の句より後の語だけを読む（`After training on the test set, validation accuracy ...`）。主張ごとに other_split、withdrawn、competing、qualified、unreadable、neutral を決める。
+- 値を指す節（`this value`、`[note] this value was incorrect`）、指標を名指ししない節の否定や推量も読む。
+- 指標を並べた主張（`test accuracy and recall were both 61.0%`、`... 61.0% and 81.0%, respectively`）は1つの主張として扱い、共有の値か respectively の対応で対象の値を決める。決められなければ unreadable。
+- 集約: どれか1つの主張が保留なら文全体を保留（優先順 corrected、withdrawn、competing、qualified、about_value、unreadable）。別 split や肯定の主張があっても他の主張の保留は解除しない。
+- 判定用の写し: 括弧全体が公開識別子だけ（`(doi:...)`、`(arXiv:...; pmid:...)`）なら除く。識別子と他の文が混ざった括弧は、識別子だけを除いて残りを1つの節として読む。既知の参照記号は、それを導く語（`In [S1],`、`[S1]:`、`See [S1]:`）と一緒に除く。任意の角括弧は除かない。
+- `error rate` の `error` は撤回の語としない（`ERROR_CLAIM`）。
+
+| 所見 | 対応 | 回帰テスト |
+|---|---|---|
+| B-79 Critical | 主張ごとの split | `test_b79_*`（90条件、6配置 × 参照記号2、8指標） |
+| B-80 Critical | 手続きの split を条件にしない | `test_b80_*`（36条件） |
+| B-81 Critical | 並べた指標 | `test_b81_*` |
+| B-82 Critical | 識別子だけの括弧と混在した括弧の区別 | `test_b82_*`（4体系 × 4文 × 3形） |
+| B-83 Critical | 参照記号と導入の語 | `test_b83_*` |
+| B-84 High | `ERROR_CLAIM` | `test_b84_*`（分類、生成、保存された refusals.json） |
+
+### 機械確認の限界
+- 節の境界と split の帰属は、句読点、接続語、句の位置による。意味の解析はしない。英語だけ。
+- 手続きの節は最初の語（after、before、using、tuning など）で判断する。
+- 並べた指標の値は、共有の1つの値か respectively の対応だけを読む。それ以外は人の確認。
+- 主張ごとに読めない場合は保留（over-hold）になり、正常な文の一部が人の確認に回ることがある（例: `Validation accuracy was 74.8%, but test accuracy was 61.0%.` の 74.8% の主張は qualified として保留）。
+
+既存テストの変更: `test_b83` の1件の期待値を、分類の名前ではなく「参照記号の有無で分類が同じ」に変えた（新規テスト内、保留であることは変わらない）。既存テストの削除・緩和はない。
+
 ## 失効と矛盾
 
 - 生成後に段落を1文字でも変えると `generated_text_edited`、根拠（実行記録、出力ファイル、原稿の範囲、出典記録、検索記録）か主張の指定か文型が変わると `generated_evidence_changed`。どちらも確認待ちで、段落は自由記述として検査される。
