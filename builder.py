@@ -1205,8 +1205,9 @@ def _own_numbers(body, row):
 
 
 def _top_level_clauses(body, keep=()):
-    """[(boundary, clause)] of a sentence, split at CLAIM_BOUNDARY outside parentheses and outside the
-    `keep` spans (a list of metrics named together is one claim)."""
+    """[(boundary, clause, start)] of a sentence, split at CLAIM_BOUNDARY outside parentheses and outside the
+    `keep` spans (a list of metrics named together is one claim). The start is the clause's own position, so
+    a clause that repeats an earlier one is not read at the earlier place (B-92)."""
     depth, level = 0, []
     for c in body:
         depth += (c == "(") - (c == ")")
@@ -1215,10 +1216,10 @@ def _top_level_clauses(body, keep=()):
     for m in CLAIM_BOUNDARY.finditer(body):
         if level[m.start()] > 0 or any(x <= m.start() < y for x, y in keep):
             continue
-        out.append((boundary, body[last:m.start()]))
+        out.append((boundary, body[last:m.start()], last))
         boundary, last = m.group(0), m.end()
-    out.append((boundary, body[last:]))
-    return [(b, c) for b, c in out if c.strip(" .!?")]
+    out.append((boundary, body[last:], last))
+    return [(b, c, at) for b, c, at in out if c.strip(" .!?")]
 
 
 def _phrase_splits(text):
@@ -1259,7 +1260,8 @@ def _plain_comment(body):
     return not number_tokens(body) and all(w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body))
 
 
-COUNT_NOUN = re.compile(r"\s*(?:[a-z-]+\s+)?(?:examples?|samples?|items?|images?|sentences?|documents?|runs?|seeds?|"
+COUNT_NOUN = re.compile(r"\s*(?:(?!(?:across|over|on|in|for|with|at|from|of|by|per|to|into|among|between|within|under|"
+                        r"after|before|during|and|or|but)\b)[a-z-]+\s+)?(?:examples?|samples?|items?|images?|sentences?|documents?|runs?|seeds?|"
                         r"epochs?|layers?|parameters?|predictions?|steps?|updates?|iterations?|models?|tasks?|classes?|"
                         r"users?|participants?|annotators?|questions?|tokens?|words?|hours?|days?|gpus?)\b")
 PROCEDURE_BEFORE = re.compile(r"\b(?:after|before|following|during|using|having|"
@@ -1343,6 +1345,17 @@ def _scan_copy(body, row):
     return "".join(out)
 
 
+UNIT_AFTER = re.compile(r"\s*(?:%|ms\b|milliseconds?\b|s\b|seconds?\b)")
+
+
+def _is_count(scan, end):
+    """True when the number that ends at `end` is a count ("1000 examples", "1,000 test examples"): no unit
+    after it and a count noun right after it, with at most one modifier that is not a preposition (B-90).
+    "61.0% across runs", "0.75 across seeds" and "61 ms over runs" are values."""
+    after = scan[end:]
+    return not UNIT_AFTER.match(after) and bool(COUNT_NOUN.match(after))
+
+
 def _value_claims(body, row, skip=()):
     """[(value, splits)] for every number of the sentence that may be a value of the row's metric (B-85, B-88,
     B-89). A number belongs to the nearest metric word before it in the whole sentence (else the nearest
@@ -1361,11 +1374,18 @@ def _value_claims(body, row, skip=()):
     claims, owned, previous_end = [], set(), {}
     for value, start, end in numbers:
         after = scan[end:]
-        if COUNT_NOUN.match(re.sub(r"^\s*%", "", after)):
+        if _is_count(scan, end):
             continue
         before = [w for w in words if w[1] <= start]
         later = [w for w in words if w[0] >= end]
         metric = before[-1] if before else (later[0] if later else None)
+        # B-93: a number that opens a later clause and is followed in that clause by a metric word ("..., while
+        # 61.0% was the test accuracy", "compared with 61.0% test accuracy") belongs to that later metric
+        if before and later:
+            gap = scan[before[-1][1]:start]
+            stop = ANCHOR.search(scan, end)
+            if ANCHOR.search(gap) and later[0][0] < (stop.start() if stop else len(scan)):
+                metric = later[0]
         if metric is None:
             if not any(k == row["metric"] for _, _, k in words):
                 continue
@@ -1377,16 +1397,17 @@ def _value_claims(body, row, skip=()):
         floor = max([w[1] for w in words if w[1] <= metric[0]] + [e for _, s, e in numbers if e <= metric[0]] + [0])
         lo = previous_end.get(metric, metric[1]) if metric[1] <= start else end
         hi = start if metric[1] <= start else metric[0]
+        # B-94: every cue of the claim counts together: split phrases between the metric and the number, a split
+        # phrase right after the number and the words that modify the metric. Two different splits in one claim
+        # are reported as such (the caller holds it); only without any cue is the condition before it used.
         between = [(a, b, sp) for a, b, sp in phrases if lo <= a and b <= hi and (a, b) not in owned]
         splits = {sp for _, _, sp in between}
         owned |= {(a, b) for a, b, _ in between}
-        if not splits:
-            nxt = re.match(r"\s*(?:%|ms\b|milliseconds?\b)?\s*", after)
-            follow = [(a, b, sp) for a, b, sp in phrases if a == end + nxt.end()]
-            splits = {sp for _, _, sp in follow}
-            owned |= {(a, b) for a, b, _ in follow}
-        if not splits:
-            splits = _modifier_splits(scan, metric[0], floor)
+        nxt = re.match(r"\s*(?:%|ms\b|milliseconds?\b)?\s*", after)
+        follow = [(a, b, sp) for a, b, sp in phrases if a == end + nxt.end()]
+        splits |= {sp for _, _, sp in follow}
+        owned |= {(a, b) for a, b, _ in follow}
+        splits |= _modifier_splits(scan, metric[0], floor)
         if not splits:
             free = [(a, b, sp) for a, b, sp in phrases if b <= metric[0] and (a, b) not in owned]
             if free:
@@ -1402,7 +1423,7 @@ def _list_items(listing_text, offset):
     return [(offset + m.start(), keys[m.group(0)]) for m in re.finditer(METRIC_ALTERNATION, listing_text)]
 
 
-def _classify_metric_list(body, listing, row, inherited):
+def _classify_metric_list(body, listing, row, inherited, end=None):
     """The kind of a sentence that names the row's metric in a list with others (B-81, B-86): "test accuracy
     and recall were both 61.0%", "validation recall and test accuracy were 81.0% and 61.0%, respectively",
     "... were not measured". Each item has its own split (the split words right before it, else the split
@@ -1425,24 +1446,26 @@ def _classify_metric_list(body, listing, row, inherited):
     relevant = [i for i in mine if not (want and item_splits[i] and want not in item_splits[i])]
     if not relevant:
         return "other_split"
-    if _denies(body, row):
+    end = len(body) if end is None else end
+    own_part = body[listing.start():end]             # this list's claim only, not the claims after it (B-92)
+    if _denies(own_part, row):
         return "withdrawn"
     clean = _scan_copy(body, row)
-    values = [v for v, _, s, e in number_tokens(clean[listing.end():])
-              if not COUNT_NOUN.match(re.sub(r"^\s*%", "", clean[listing.end():][e:]))]
+    region = clean[listing.end():end]
+    values = [v for v, _, s, e in number_tokens(region) if not _is_count(region, e)]
     if not values:
-        return "neutral" if not number_tokens(clean) else "unreadable"
+        return "neutral" if not number_tokens(clean[listing.start():end]) else "unreadable"
     wanted = Decimal(row["value"])
     if len(values) == 1:
         placed = [values[0]] * len(relevant)
-    elif re.search(r"\brespectively\b", body) and len(values) == len(items):
+    elif re.search(r"\brespectively\b", own_part) and len(values) == len(items):
         placed = [values[i] for i in relevant]
     else:
         return "unreadable"
     return "competing" if any(v != wanted for v in placed) else "unreadable"
 
 
-def _note_kind(content, row, depth):
+def _note_kind(content, row, depth, outer_metric=False):
     """The kind of a parenthetical remark (B-87): a statistical or locating note is nothing; anything that
     names the row's metric, refers to the value or denies something is read as a sentence of its own, to a
     limited depth (deeper notes are unreadable)."""
@@ -1451,6 +1474,13 @@ def _note_kind(content, row, depth):
         return None
     if depth >= MAX_NOTE_DEPTH:
         return "unreadable"
+    names_metric = any(_word(v[0].lower()).search(content) for v in METRICS.values())
+    if not names_metric and outer_metric and (number_tokens(content) or _denies(content, row)) and (
+            re.search(r"\b" + SPLIT_ALTERNATION + r"\b", content) or _denies(content, row)):
+        # B-91: a note that leaves out the metric ("(test: 60.0%)", "(not measured on test)") is about the
+        # metric of the sentence around it; it is read with that metric, and never taken as unrelated
+        kind = classify_sentence(METRICS[row["metric"]][0] + " " + content, row, depth + 1)
+        return "unreadable" if kind in ("unrelated", "other_metric", "neutral") else kind
     return classify_sentence(content, row, depth + 1)
 
 
@@ -1482,36 +1512,52 @@ def classify_sentence(sentence, row, depth=0):
     own_word = _word(METRICS[row["metric"]][0].lower())
     want = split_alias((row.get("conditions") or {}).get("split", "") or "")
     wanted = Decimal(row["value"])
-    listing = next((m for m in METRIC_LIST.finditer(body) if own_word.search(m.group(0))), None)
+    listings = [m for m in METRIC_LIST.finditer(body) if own_word.search(m.group(0))]
+    spans = [m.span() for m in listings]
     kinds, condition, about_metric = [], set(), False
+    outside = re.sub(r"\([^()]*(?:\([^()]*\)[^()]*)*\)", " ", body)
     # 3. notes
     for content in re.findall(r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)", body):
-        kind = _note_kind(content, row, depth)
+        kind = _note_kind(content, row, depth, bool(own_word.search(outside)))
         if kind is not None:
             if kind not in ("other_metric", "unrelated"):
                 about_metric = True
             kinds.append(kind)
     # 1. values
-    for value, splits in _value_claims(body, row, [listing.span()] if listing else ()):
+    for value, splits in _value_claims(body, row, spans):
         about_metric = True
         if want and splits and want not in splits:
             kinds.append("other_split")
+        elif want and len(splits) > 1:
+            kinds.append("unreadable")              # one claim, two explicit splits (B-94)
         elif value != wanted:
             kinds.append("competing")
         else:
             kinds.append("qualified")
     # 2. clauses
     scan = _scan_copy(body, row)
-    for boundary, clause in _top_level_clauses(body, [listing.span()] if listing else ()):
+    clause_list = _top_level_clauses(body, spans)
+    any_metric = re.compile(r"\b" + METRIC_ALTERNATION + r"\b")
+
+    def claim_end(index):
+        """Where the claim of a list ends: at the next clause that names a metric or holds a list, so the
+        list's values after a colon or ", respectively" stay with it and the next claim does not (B-92)."""
+        for _, later, start in clause_list[index + 1:]:
+            if any_metric.search(later) or any(start <= m.start() < start + len(later) for m in listings):
+                return start
+        return len(body)
+    for index, (boundary, clause, at) in enumerate(clause_list):
         words = [re.sub(r"[^a-z0-9'-]", "", w) for w in clause.split()]
         words = [w for w in words if w]
         first = words[0] if words else ""
-        at = body.find(clause)
         found = list(own_word.finditer(clause))
         referring = _referring(clause.strip(), row)
-        if listing is not None and listing.group(0) in clause:
+        inside = [m for m in listings if at <= m.start() < at + len(clause)]
+        if inside:
             about_metric = True
-            kinds.append(_classify_metric_list(body, listing, row, condition))
+            for m in inside:
+                nxt = [x.start() for x in listings if x.start() > m.start()]
+                kinds.append(_classify_metric_list(body, m, row, condition, min([claim_end(index)] + nxt)))
             continue
         if found:
             about_metric = True
@@ -1528,7 +1574,8 @@ def classify_sentence(sentence, row, depth=0):
             if _denies(clause, row):
                 kinds.append("withdrawn")
                 continue
-            if BOUND.search(re.sub(r"\([^()]*\)", " ", clause)):
+            # bounds are read where the numbers' roles are known: "over 3 runs" is a count of runs (B-95)
+            if BOUND.search(re.sub(r"\([^()]*\)", " ", scan[at:at + len(clause)])):
                 kinds.append("competing")
                 continue
             groups = re.findall(r"\(([^()]*)\)", clause)
