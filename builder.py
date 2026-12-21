@@ -1029,13 +1029,23 @@ def stat_spans(text):
     out = []
     for m in STAT_SPAN.finditer(text):
         start = m.start()
-        level = re.match(r"(\d+(?:\.\d+)?)\s*%\s*(?=ci\b|confidence interval\b)", m.group(0), re.I)
+        level = re.match(r"(\d+(?:\.\d+)?)\s*%\s*(?=(?:ci|confidence interval|iqr|interquartile range)\b)", m.group(0), re.I)
         if level:
             before = text[:start].rstrip()
-            if Decimal(level.group(1)) not in CI_LEVELS or (before and before[-1] not in "(,;"):
+            # an interquartile range has no level: a percentage before it is always a value (B-113); before a CI it
+            # is a level only at the start, after "(", or after a comma or semicolon that follows a value or a
+            # note, not after a word ("accuracy was, however, 95% CI ...", where 95% may be the value)
+            is_ci = re.match(r"\d+(?:\.\d+)?\s*%\s*(?:ci|confidence interval)\b", m.group(0), re.I) is not None
+            stands = not before or before[-1] == "(" or (before[-1] in ",;" and _ends_with_value(before[:-1]))
+            if not is_ci or Decimal(level.group(1)) not in CI_LEVELS or not stands:
                 start += level.end()
         out.append((start, m.end(), m.group(0)[start - m.start():]))
     return out
+
+
+def _ends_with_value(text):
+    """True when the text ends with a number (and its unit or closing note): "Test accuracy was 61.0%" """
+    return re.search(r"[-+\u2212]?\d[\d.,]*\s*(?:%|ms|milliseconds?)?\s*\)?\s*$", text.lower()) is not None
 
 
 def _blank_stats(text, keep_same_contrast=None):
@@ -1238,6 +1248,26 @@ def _own_numbers(body, row):
     return own, clean
 
 
+PREVIOUS_SPLIT = re.compile(SPLIT_ALTERNATION + r"(?:\s+(?:split|set|data)s?)?\s*$")
+LIST_ITEM_AT = re.compile(r"(?:,\s*(?:(?:and|or)\s+)?|(?:and|or)\s+)(?:(?:on|in|for|over)\s+)?(?:the\s+)?" + SPLIT_ALTERNATION +
+                          r"(?![\w-])(?:\s+(?:split|set|data)s?\b)?")
+
+
+def _list_boundary(body, m):
+    """True when the comma or "and" at `m` continues a list of splits ("on validation, dev, and test", "on
+    validation and on test") and does not start another claim (B-111). A split that stands before a metric and has
+    a claim before it ("... on validation and test recall was 80.0%") still starts the next claim (B-79)."""
+    if m.group(0) != "," and not m.group(0).startswith(("and", "or")):
+        return False
+    if not PREVIOUS_SPLIT.search(body[:m.start()]):
+        return False
+    item = LIST_ITEM_AT.match(body, m.start())
+    if not item:
+        return False
+    names_metric = re.match(r"\s*,?\s*(?:an?\s+|the\s+)?" + METRIC_ALTERNATION + r"\b", body[item.end():])
+    return not names_metric or not re.search(METRIC_ALTERNATION, body[:m.start()])
+
+
 def _top_level_clauses(body, keep=()):
     """[(boundary, clause, start)] of a sentence, split at CLAIM_BOUNDARY outside parentheses and outside the
     `keep` spans (a list of metrics named together is one claim). The start is the clause's own position, so
@@ -1248,7 +1278,7 @@ def _top_level_clauses(body, keep=()):
         level.append(max(depth, 0))
     out, last, boundary = [], 0, ""
     for m in CLAIM_BOUNDARY.finditer(body):
-        if level[m.start()] > 0 or any(x <= m.start() < y for x, y in keep):
+        if level[m.start()] > 0 or any(x <= m.start() < y for x, y in keep) or _list_boundary(body, m):
             continue
         out.append((boundary, body[last:m.start()], last))
         boundary, last = m.group(0), m.end()
@@ -1294,7 +1324,7 @@ def _plain_comment(body):
     return not number_tokens(body) and all(w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body))
 
 
-COUNT_NOUN = re.compile(r"\s*(?:(?!(?:across|over|on|in|for|with|at|from|of|by|per|to|into|among|between|within|under|"
+COUNT_NOUN = re.compile(r"\s*(?P<modifier>(?!(?:across|over|on|in|for|with|at|from|of|by|per|to|into|among|between|within|under|"
                         r"after|before|during|and|or|but)\b)[a-z-]+\s+)?(?:examples?|samples?|items?|images?|sentences?|documents?|runs?|seeds?|"
                         r"epochs?|layers?|parameters?|predictions?|steps?|updates?|iterations?|models?|tasks?|classes?|"
                         r"users?|participants?|annotators?|questions?|tokens?|words?|hours?|days?|gpus?)\b")
@@ -1303,13 +1333,29 @@ PROCEDURE_BEFORE = re.compile(r"\b(?:after|before|following|during|using|having|
                               r"select(?:ed|ing)?|calibrat(?:e|ed|ing)|pretrain(?:ed|ing)?|fine-?tun(?:e|ed|ing))"
                               r"(?:\s+[a-z-]+){0,3}\s*$")
 ANCHOR = re.compile(r"[;:,.]|\b(?:and|but|whereas|while|although|though|however|which)\b")
+CONTRAST = re.compile(r"\b(?:but|while|whereas|although|though|however)\b")
+STRONG_ANCHOR = re.compile(r";|\b(?:and|but|whereas|while|although|though)\b")
 MAX_NOTE_DEPTH = 2
+# Where a note is cut into parts: ";", a comma that is not in a number, a slash, and the words that join two claims
+# (B-99, B-112).
+NOTE_PARTS = re.compile(r";|,(?!\d{3}\b)|\s+/\s+|\s+(?:and|with|while|whereas|but|plus|versus|vs\.?|as well as|compared with)\s+")
+
+
+# The next item of a list of splits ("on validation and test", "on validation, dev, and test splits", "on the validation
+# set and the test set"). A split word that is followed by a metric word modifies that metric ("... on validation and
+# test recall was 80.0%") and is not an item of the list (B-111).
+SPLIT_ITEM = re.compile(r"(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or|as well as|&)\s+)(?:(?:on|in|for|over)\s+)?(?:the\s+)?"
+                        r"(" + SPLIT_ALTERNATION + r")(?![\w-])(?:\s+(?:split|set|data)s?\b)?")
+MODIFIES_METRIC = re.compile(r"\s+(?:an?\s+|the\s+)?" + METRIC_ALTERNATION + r"\b")
+LIST_GAP = re.compile(r"\s*(?:,\s*(?:(?:and|or)\s+)?|\s+(?:and|or|as\s+well\s+as|&)\s+)(?:(?:on|in|for|over)\s+)?(?:the\s+)?")
 
 
 def _split_phrases(text, start=0, end=None):
     """[(start, end, split)] of the split phrases ("on the test split", "for validation") in text[start:end] that
     are conditions, not procedures: a phrase right after a procedural word ("after training on the
-    validation set", "tuned on dev") is the split of the procedure and is left out (B-80, B-88)."""
+    validation set", "tuned on dev") is the split of the procedure and is left out (B-80, B-88). The items that
+    continue a phrase as a list ("on validation and test") are phrases too, in every position, so a value, a
+    list of metrics and a denial read the same list (B-111)."""
     end = len(text) if end is None else end
     out = []
     for m in SPLIT_PHRASE.finditer(text, start, end):
@@ -1323,7 +1369,30 @@ def _split_phrases(text, start=0, end=None):
         if re.search(r"\b(?:on|in|for|over)\s+(?:the\s+)?$", text[max(0, at - 12):at]):
             continue
         out.append((at, start + m.end(), split_alias(m.group(1))))
-    return out
+    for x, y, _ in list(out):
+        while True:
+            item = SPLIT_ITEM.match(text, y, end)
+            if not item or MODIFIES_METRIC.match(text, item.end()):
+                break
+            if not any(p <= item.start(1) < q for p, q, _ in out):      # "and on test" is a phrase already
+                out.append((item.start(1), item.end(), split_alias(item.group(1))))
+            y = item.end()
+    return sorted(set(out))
+
+
+def _split_group(text, phrases, index):
+    """The splits of the list that the phrase `phrases[index]` belongs to: the phrases around it joined by the
+    words of a list only ("on validation and on test", ", dev, and test") (B-111)."""
+    if MODIFIES_METRIC.match(text, phrases[index][1]):
+        return index, index                          # "... on test recall": the split belongs to that metric
+    low = index
+    while low and LIST_GAP.fullmatch(text, phrases[low - 1][1], phrases[low][0]):
+        low -= 1
+    high = index
+    while high + 1 < len(phrases) and LIST_GAP.fullmatch(text, phrases[high][1], phrases[high + 1][0]) \
+            and not MODIFIES_METRIC.match(text, phrases[high + 1][1]):
+        high += 1
+    return low, high
 
 
 def _modifier_splits(text, metric_at, floor):
@@ -1382,16 +1451,52 @@ def _scan_copy(body, row):
 UNIT_AFTER = re.compile(r"\s*(?:%|ms\b|milliseconds?\b|s\b|seconds?\b)")
 
 
+# Words that make a number a quantity of something only when they stand before a count noun directly: "all runs",
+# "these seeds" quantify the noun; they do not count it ("BLEU was 31 all runs" is a value).
+NON_COUNT_MODIFIERS = frozenset("all each every both the these those our their its any same other such that this which "
+                                "whole entire".split())
+# The words that may stand between a metric word and its measured value ("BLEU was 31", "accuracy on the test split
+# was 31", "BLEU of 31", "BLEU: 31"): a copula or a verb of reaching, no preposition in front of the number.
+VALUE_LINK_LAST = frozenset("was is were are of reached reaches reach achieved achieves achieve obtained obtains attained "
+                            "attains gives gave yields yielded overall final average mean".split())
+
+
+def _value_link(scan, start):
+    """True when the number at `start` stands where a measured value of a metric stands (B-108): the nearest
+    metric word before it, then only connecting words, ending in a copula or "of" (or nothing but ":" "="),
+    no number and no other metric between. "BLEU was 31", "test BLEU: 31", "accuracy on the test split was 31"
+    are structures of a value; "accuracy on 1000 examples" and "accuracy over 3 runs" are not."""
+    found = [m for v in METRICS.values() for m in _word(v[0].lower()).finditer(scan[:start])]
+    if not found:
+        return False
+    between = scan[max(m.end() for m in found):start]
+    words = re.findall(r"[a-z][a-z'-]*", between)
+    if re.search(r"[^\s=:,]", re.sub(r"[a-z][a-z'-]*", " ", between)) or number_tokens(between):
+        return False
+    if any(w not in CONNECTORS and w not in VALUE_LINK_LAST for w in words):
+        return False
+    return not words or words[-1] in VALUE_LINK_LAST
+
+
 def _is_count(scan, start, end, percent=False):
     """True when the number at [start, end) is a count ("1000 examples", "1,000 test examples", "3 runs"):
     a whole number, no percent sign (the token keeps it, B-97), no unit after it and a count noun right after
     it, with at most one modifier that is not a preposition (B-90). "61.0% across runs", "61.0% all runs",
-    "0.75 all seeds" and "61 ms over runs" are values: a percentage, a decimal or a unit is never a count."""
+    "0.75 all seeds" and "61 ms over runs" are values: a percentage, a decimal or a unit is never a count.
+    Being a whole number is not enough to be a count (B-108): a modifier that quantifies the noun ("31 all
+    runs") or the place of a measured value ("BLEU was 31") makes it a value, so 31 and 31.0 read alike."""
     token = scan[start:end]
     if percent or "%" in token or "." in token.replace(",", ""):
         return False
     after = scan[end:]
-    return not UNIT_AFTER.match(after) and bool(COUNT_NOUN.match(after))
+    if UNIT_AFTER.match(after):
+        return False
+    noun = COUNT_NOUN.match(after)
+    if not noun:
+        return False
+    if (noun.group("modifier") or "").strip() in NON_COUNT_MODIFIERS:
+        return False
+    return not _value_link(scan, start)
 
 
 def _value_claims(body, row, skip=()):
@@ -1426,9 +1531,13 @@ def _value_claims(body, row, skip=()):
             gap = scan[before[-1][1]:start]
             has_value = any(before[-1][1] <= s2 and e2 <= start for _, s2, e2, _ in numbers)
             link = re.sub(r"^\s*(?:%|ms\b|milliseconds?\b)?", "", scan[end:later[0][0]])
-            if (has_value and ANCHOR.search(gap) and
-                    re.fullmatch(r"\s*(?:(?:was|were|is|are)\s+)?(?:(?:the|our|a|an|average|mean|reported|"
-                                 + SPLIT_ALTERNATION + r"|top-\d+)\s+)*", link)):
+            # B-109: the earlier metric may be named with no value ("Recall was measured, while 61.0% was the test
+            # accuracy"); the number then still opens the later claim when a word that starts a claim ("while", "but",
+            # ";") stands between them, and not when the earlier metric is only labelled ("Test accuracy: 61.0%")
+            opens = has_value and ANCHOR.search(gap) or STRONG_ANCHOR.search(gap)
+            if (opens and re.fullmatch(r"\s*(?:(?:was|were|is|are)\s+)?(?:(?:the|our|a|an|average|mean|reported|"
+                                       r"final|overall|observed|measured|obtained|actual|" + SPLIT_ALTERNATION +
+                                       r"|top-\d+)\s+)*", link)):
                 metric = later[0]
         if metric is None:
             if not any(k == row["metric"] for _, _, k in words):
@@ -1448,26 +1557,27 @@ def _value_claims(body, row, skip=()):
         splits = {sp for _, _, sp in between}
         owned |= {(a, b) for a, b, _ in between}
         nxt = re.match(r"\s*(?:%|ms\b|milliseconds?\b)?\s*", after)
-        follow = [(a, b, sp) for a, b, sp in phrases if a == end + nxt.end()]
-        splits |= {sp for _, _, sp in follow}
-        owned |= {(a, b) for a, b, _ in follow}
-        if follow:
+        follow = [i for i, (a, b, sp) in enumerate(phrases) if a == end + nxt.end()]
+        for i in follow:
             # "on validation and test", "on validation as well as on test", "on the validation set and the test
-            # set": every split of the list belongs to the value (B-101)
-            at = follow[-1][1]
-            more = re.compile(r"\s*(?:,|and|or|as well as)\s+(?:(?:on|in|for)\s+)?(?:the\s+)?(" + SPLIT_ALTERNATION
-                              + r")\b(?:\s+(?:split|set|data))?")
-            m = more.match(scan, at)
-            while m:
-                splits.add(split_alias(m.group(1)))
-                m = more.match(scan, m.end())
+            # set": every split of the list belongs to the value, in front of it or behind it (B-101, B-111)
+            low, high = _split_group(scan, phrases, i)
+            splits |= {phrases[j][2] for j in range(low, high + 1)}
+            owned |= {phrases[j][:2] for j in range(low, high + 1)}
         splits |= _modifier_splits(scan, metric[0], floor)
         # the condition before the metric ("On test, validation accuracy was 61.0%") is a cue of the same claim
         # when nothing ends the claim between them (a semicolon starts another claim) (B-101)
-        free = [(a, b, sp) for a, b, sp in phrases if b <= metric[0] and (a, b) not in owned
+        # ... and only when no other claim stands between them: another metric, a number or a contrast word
+        # ("On test, recall was 80.0%, while validation accuracy was 61.0%" is two claims) (B-111)
+        free = [i for i, (a, b, sp) in enumerate(phrases) if b <= metric[0] and (a, b) not in owned
                 and ";" not in scan[b:metric[0]]]
-        if free and (not splits or not any(sp == free[-1][2] for sp in splits)):
-            splits.add(free[-1][2])
+        if free and not any(w[0] >= phrases[free[-1]][1] and w[1] <= metric[0] for w in words) \
+                and not number_tokens(scan[phrases[free[-1]][1]:metric[0]]) \
+                and not CONTRAST.search(scan[phrases[free[-1]][1]:metric[0]]):
+            low, high = _split_group(scan, phrases, free[-1])
+            group = {phrases[j][2] for j in range(low, high + 1)}
+            if not splits or not (group & splits):
+                splits |= group
         previous_end[metric] = end
         claims.append((value, splits))
     return claims
@@ -1539,7 +1649,7 @@ def _note_kind(content, row, depth, outer_metric=False):
     # metric of the sentence around it and is read with that metric, whatever other parts say about other
     # metrics; a part that names a metric is read as it is.
     kinds, parts = [], []
-    for part in re.split(r";|,(?!\d{3}\b)", content):
+    for part in NOTE_PARTS.split(content):
         if not part.strip():
             continue
         names = any(_word(v[0].lower()).search(part) for v in METRICS.values())
@@ -1550,6 +1660,18 @@ def _note_kind(content, row, depth, outer_metric=False):
     for part, names_metric in parts:
         if not names_metric and _group_ok(part, wanted):
             continue
+        if names_metric:
+            # B-112: a part that names a metric after something else that is not a note ("test: 60.0% as well as
+            # recall: 80.0%") joins two claims by a word that is not a separator; the first one must not be
+            # cleared by the metric of the second
+            first = min(m.start() for v in METRICS.values() for m in _word(v[0].lower()).finditer(part))
+            lead = part[:first]
+            if lead.strip() and not _group_ok(lead, wanted) and (
+                    number_tokens(lead) or _denies(lead, row)
+                    or (re.search(r"\b" + SPLIT_ALTERNATION + r"\b", lead)
+                        and any(w not in PRE_METRIC for w in re.findall(r"[a-z][a-z'-]*", lead)))):
+                kinds.append("unreadable")
+                continue
         if not names_metric and outer_metric and (number_tokens(part) or _denies(part, row)) and (
                 re.search(r"\b" + SPLIT_ALTERNATION + r"\b", part) or _denies(part, row)):
             kind = classify_sentence(METRICS[row["metric"]][0] + " " + part, row, depth + 1)
@@ -1621,12 +1743,19 @@ def classify_sentence(sentence, row, depth=0):
     def claim_end(index):
         """Where the claim of a list ends: at the next clause that names a metric, holds a list or states a
         condition, so the list's values after a colon or ", respectively" stay with it and the next claim, with
-        its own condition, does not (B-92, B-100)."""
+        its own condition, does not (B-92, B-100). A clause that only states the value of the list ("Test accuracy
+        and recall: 61.0% on test") belongs to the list: it begins with the number, and no number has been given
+        yet (B-110)."""
+        stated = bool(number_tokens(clause_list[index][1]))
         for _, later, start in clause_list[index + 1:]:
             if any_metric.search(later) or any(start <= m.start() < start + len(later) for m in listings):
                 return start
             if _split_phrases(later) or any(w in SPLIT_TOKENS for w in re.findall(r"[a-z][a-z-]*", later)):
+                if not stated and re.match(r"\s*(?:(?:both|each|all|respectively)\s+)?[-+\u2212]?\d", later):
+                    stated = True        # the value clause of the list, with its own split
+                    continue
                 return start             # a condition clause starts the next claim ("; on validation, ...") (B-100)
+            stated = stated or bool(number_tokens(later))
         return len(body)
     for index, (boundary, clause, at) in enumerate(clause_list):
         words = [re.sub(r"[^a-z0-9'-]", "", w) for w in clause.split()]
@@ -1994,6 +2123,22 @@ def _clause_of(text, start, row):
     return visible, clause_start, metric, at, cut.start() if cut else len(visible)
 
 
+def _phrase_names(span):
+    """The splits of the split phrases in a span, with the items of a list that continues a phrase ("on validation
+    and test") (B-111)."""
+    names = set()
+    for m in SPLIT_PHRASE.finditer(span):
+        names.add(split_alias(m.group(1)))
+        y = m.end()
+        while True:
+            item = SPLIT_ITEM.match(span, y)
+            if not item or MODIFIES_METRIC.match(span, item.end()):
+                break
+            names.add(split_alias(item.group(1)))
+            y = item.end()
+    return names
+
+
 def direct_split(text, start, row):
     """The evaluation splits a value is attached to (B-53, B-58): split words among the words that modify
     the metric in its clause ("validation top-1 accuracy"), and a split phrase between the metric and
@@ -2007,7 +2152,7 @@ def direct_split(text, start, row):
     lead = [re.sub(r"[^a-z0-9'-]", "", w) for w in visible[clause_start:metric.start()].split()]
     names = {split_alias(w) for w in lead if w in SPLIT_TOKENS}
     for span in (visible[metric.end():at], visible[at:clause_end]):
-        names |= {split_alias(m.group(1)) for m in SPLIT_PHRASE.finditer(span)}
+        names |= _phrase_names(span)
     names |= split_names(visible[clause_start:clause_end])
     return names
 
@@ -2024,7 +2169,7 @@ def stated_splits(text, start, row):
         if i % 2 == 1:
             boundary = piece
             continue
-        names = split_names(piece) | {split_alias(m.group(1)) for m in SPLIT_PHRASE.finditer(piece)}
+        names = split_names(piece) | _phrase_names(piece)
         lead = (piece.split() or [""])[0]
         own = _word(METRICS[row["metric"]][0].lower()).search(piece)
         if not own and any(_word(v[0].lower()).search(piece) for k, v in METRICS.items() if k != row["metric"]):
@@ -2107,8 +2252,8 @@ def quote_verdict(quote, texts, row):
                 # clauses, with or without "split/set/data" ("On validation," "For test,"). A split that a
                 # procedural clause names is left out here and is not brought back later.
                 stated, procedural_only = stated_splits(text, s, row)
-                others = set().union(*[split_names(text[x:y]) | {split_alias(m.group(1)) for m in
-                                       SPLIT_PHRASE.finditer(text[x:y].lower())} for x, y in covered if (x, y) != own])
+                others = set().union(*[split_names(text[x:y]) | _phrase_names(text[x:y].lower())
+                                       for x, y in covered if (x, y) != own])
                 if stated:
                     verdicts.append("consistent" if stated == {want} else "ambiguous" if want in stated
                                     else "contradictory")

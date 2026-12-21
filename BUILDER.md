@@ -606,6 +606,45 @@ B-96 の規則により、「test を要求して validation、dev、別の指�
 ### 既存テストの変更
 なし。追加: `AuditB104to107`（B-104〜B-107、scope キーそのものの削除）。
 
+## 第21回独立再監査（0a45224）への対応 その2: B-108〜B-113（文献照合）
+
+個々の語や記号を足すのではなく、次の4つの規則を直した。どの規則も、根拠の本文を見る側（`classify_sentence`、`confirming_tokens` 以外の統計の読み）で共通に使う。
+1. 数字が件数か測定値かは、整数であるかではなく、指標の測定値の構造で決める（B-108）。
+2. 数字をどの指標の主張に付けるかは、前の指標が値を持つか、主張を始める語（`while`、`but`、`and`、`;`）が間にあるかで決める（B-109）。
+3. 列挙の主張の値の節と split の列挙は、値の前後、指標の列挙、否定のどこでも同じ規則で読む（B-110、B-111）。
+4. 括弧と統計の注記は、主張をつなぐ語で部分に切り、省略された指標の主張を別の指標の値で消さない（B-112、B-113）。
+
+| 所見 | 対応 | 回帰テスト |
+|---|---|---|
+| B-108 Critical 整数の測定値を件数として除外 | `_is_count` は、(a) 件数の名詞の前の語が名詞を数えない語（`all`、`each`、`every`、`both`、`the`、`these`、`our`、`same` など）のとき、(b) 数字が指標の測定値の位置（指標の語の後に、`was`、`is`、`of`、`reached` などの語と split の語だけを挟んで来る、または `:` `=` だけ）にあるとき、件数にしない。`on 1000 examples`、`over 3 runs`、`measured on 3 runs` のように前置詞や別の動詞が数字の前にあれば、従来どおり件数。31 と 31.0 で結論は同じ。 | `test_b108_*`（4形式 × 3末尾 × 8指標 × 表記2 × 順序2 × 選択値2 = 768条件。整数は小数と同じ結論）、生成経路24条件と単独測定の受理12件 |
+| B-109 Critical（回帰） | 数字を後ろの指標に付け替える条件を、(前の指標が値を持ち、間に `;:,.` や接続語がある) または (間に `;`、`while`、`whereas`、`but`、`and`、`although`、`though` がある)、かつ数字のすぐ後に後ろの指標が来る（`was the`、`final`、`overall`、`observed`、`measured`、`obtained`、`actual`、`average`、`mean`、`reported`、split の語だけを挟む）とした。前の指標が値を持たず、`Test accuracy: 61.0% test recall: 80.0%` のように `:` だけで結ばれているときは、前の指標が持つ（B-98 の帰属を維持）。 | `test_b109_*`（前置き3 × 接続5 × 修飾5 = 75条件 + 報告された6文 × 配置12 × 表記2、対照4文、B-98 の帰属3文） |
+| B-110 Critical（回帰） | `claim_end` は、列挙の主張がまだ数字を持たず、次の節が数字で始まる（`both 61.0% on test`）なら、その節を列挙の値の節として主張に含める。数字を持った後の条件の節（`; on validation, ...`）、指標を名指す節、列挙は従来どおり次の主張の開始。値の節の split は列挙の split に加わり、`Test accuracy and recall: 61.0% on validation` は2つの split（保留）、`On test, ...: 61.0% on test` は競合として止まる。 | `test_b110_*`（recall と precision、7文 × 配置12 × 表記2、対照4文） |
+| B-111 Critical | `_split_phrases` が split の列挙の項目（`on validation and test`、`, dev, and test`、`as well as on test`）も句として返す。値の前の条件（`On validation and test, accuracy ...`）、値の後、指標の列挙、否定は、すべてこの列挙を使う（`_split_group`）。列挙の途中のカンマや `and on` は、前の項目が split で、次の項目の直後に指標が続かないか前に主張がないとき、主張の境界にしない（`_list_boundary`）。split の語の直後に指標が続く（`... on validation and test recall was 80.0%`）ときは、その指標を修飾するので列挙の項目にしない。値の前の条件の句は、間に別の指標、数字、`but`/`while` などがあるとき同じ主張の条件にしない（`On test, recall was 80.0%, while validation accuracy was 61.0%` は2つの主張）。引用の split の判定（`direct_split` など）も同じ列挙を使う。 | `test_b111_*`（列挙5種 × 書き方3 × 文型9 + 1 = 136文、対照5文 × 配置6、拒否されるべきでない文の確認） |
+| B-112 High | 括弧の中を `;`、数字でないカンマ、` / `、`and`、`with`、`while`、`whereas`、`but`、`plus`、`versus`、`as well as` で部分に切る。指標の語を持つ部分の前に、注記でない語（数字、否定、split の語と別の語）があれば（`test: 60.0% as well as recall: 80.0%`）、読み取れない（`unreadable`）として人の確認に回す。 | `test_b112_*`（接続9 × 前の部分4 × 後の部分3） |
+| B-113 High | `stat_spans`: `IQR`、`interquartile range` の前の百分率は水準ではなく常に測定値。`CI` の前の百分率が水準になるのは、文頭、`(`、または値や注記の後のカンマ・セミコロンの後だけ（`was, however, 95% CI` の 95% は値）。 | `test_b113_*` |
+
+### 検査の不変条件（`test_invariants_*`）
+数字の書き方（61.0%、61%、61.00%）、指標の追加（recall を precision に、指標を3つに）、節の位置（6配置 × 参照記号2）を変えても、競合が無関係な情報として消えないこと。
+
+### 回帰テストの訂正と追加
+- `test_b102_a_condition_of_another_metric_is_not_this_values`: 短縮引用が常に小文字の `accuracy was 74.8%` で、`Accuracy` で始まる原文に含まれていなかった。原文から切り出し（`re.search(r"[Aa]ccuracy was 74\.8%", text)`）、`assertIn` を加えた。期待値は変えず、生成経路には、受理された場合に split が人の確認の項目にあるという確認を加えた。これは緩和ではなく強化。
+- `test_b102_the_short_quotation_is_cut_from_the_original_text`（新規）: 正しい大文字小文字の16条件と、生成経路の2文 × 引用2。
+- scope キーそのものを削除する検査（`test_scope_key_removed_altogether_is_still_checked`）を加えた（その1）。
+
+### 互換性
+- 件数と判定した整数は、測定値の位置にあれば測定値になる。以前は保留されなかった文が、競合や保留になることがある（`Test BLEU was 31 all runs.` を含む出典で別の値を選ぶ場合など）。
+- 列挙の項目、括弧の部分、数字の付け替えが変わったので、同じ文で `other_split` や `neutral` だったものが `competing`、`withdrawn`、`unreadable` に変わることがある。逆に `unreadable` だった2文（`Accuracy was 61.0% on validation and test recall was 80.0%.` など）は `other_split` で受理になる。
+- 検査対象の区別は `ACCEPTED_KINDS` のまま。署名票の構造、生成記録の項目は変えていない。
+- 値の前の条件の句の規則が厳しくなった: `On validation, recall was 61.0%, while accuracy was 61%.` は、以前は `other_split`（受理）だったが、先頭の条件が recall の主張のものか全体のものか決められないため `competing`（保留）になる。
+
+### 機械確認の限界
+- 英語の語と記号だけ。意味の解析はしない。件数の名詞、接続語、測定値の位置の語は一覧による。
+- 数字の結び付きは語順と区切りによる。複数の読みが可能な文は、旧版が受理したものでも、保留側に倒す。
+- `F1` の単独表記は、出典側の指標語（`F1 score`）としては読まない（要求側は読む）。
+- 列挙の項目は split の語だけ。`on the held-out set and the dev split` のような言い換えは語の一覧による。
+
+既存テストの変更: `test_b102_*`（上記の訂正）以外なし。削除と緩和はない。
+
 ## 失効と矛盾
 
 - 生成後に段落を1文字でも変えると `generated_text_edited`、根拠（実行記録、出力ファイル、原稿の範囲、出典記録、検索記録）か主張の指定か文型が変わると `generated_evidence_changed`。どちらも確認待ちで、段落は自由記述として検査される。
