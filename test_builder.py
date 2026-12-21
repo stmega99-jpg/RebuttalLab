@@ -67,8 +67,19 @@ class Builder(Case):
     RUN_EVIDENCE = {"id": "E1", "kind": "run_record", "run_id": "run-1", "output": "out.json",
                     "select": [{"entity": "ours", "metric": "accuracy"}, {"entity": "baseline", "metric": "accuracy"}]}
 
+    def ask(self, metric_word="accuracy", split="test"):
+        """A new synthetic case whose reviewer request names `metric_word` and `split` (B-96: a normal control
+        answers what was asked). The claim's request span then covers the new request."""
+        if re.search(r"\d", metric_word):        # a request quotation may hold no number ("F1 score")
+            metric_word = "score"
+        request = f"Please report the {metric_word} of the proposed model on the {split} split."
+        self.start(f"## R1.Q1\n{request}\n## AC.1\nExample comment.", f"{request}\n\nExample comment.")
+        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+        self.gate([("AC.1", "Example answer.")])
+        self.span = [0, len(request) - 1]
+
     def claim(self, template, slots, state=None, cid="C1", scope=None, request=None):
-        return {"id": cid, "issue": "R1.Q1", "request": request or SPAN, "state": state or template.split(".")[0],
+        return {"id": cid, "issue": "R1.Q1", "request": request or getattr(self, "span", None) or SPAN, "state": state or template.split(".")[0],
                 "template": template, "slots": slots, "scope": scope or {"dataset": "example-set", "split": "test"}}
 
     def render(self, evidence, claims, insert=True):
@@ -605,7 +616,9 @@ class AuditB(AuditBase):
         text = json.loads((self.run/"builder/rendered.json").read_text())["C1"]["text"]
         rest = re.sub(r'"[^"]*"', " ", text)
         allowed = set("in response to the request for we ran analysis had a higher lower observed than vs and both of "
-                      "at reported precision ours baseline accuracy".split())
+                      "at reported precision ours baseline accuracy "
+                      # B-96: the fixed words of the conditions sentence and the condition identifiers
+                      "these values are for split dataset test example set".split())
         self.assertTrue(set(re.findall(r"[a-z]+", rest.lower())) <= allowed, rest)
 
     def test_b2_literature_values_come_from_the_source_record(self):
@@ -1288,7 +1301,12 @@ class LiteratureAudit(AuditBase):
 
     def lit(self, challenge_rows=(), reviews=None, split="test", entity="example-method", passages=None,
             finding=None, scope="default", drop_conditions=False, quote=None, metric="accuracy", unit="%",
-            extra=None, build=None):
+            extra=None, build=None, align=True):
+        if align and (metric, split) != ("accuracy", "test"):
+            # B-96: the request of a normal literature control names what the source value is for
+            self.ask(builder.METRICS[metric][0], split)
+        else:
+            self.span = None
         lit = Literature("test_empty_challenge_search_is_not_absence")
         lit.root, lit.run, lit.ev = self.root, self.run, self.ev
         spec = lit.source(challenge_rows=challenge_rows)
@@ -1380,7 +1398,11 @@ class AuditB8to11(AuditBase):
         their own before everything else; `family_files` are written for the run that makes c2's
         table, whose inputs are `family_inputs`. `swap` reverses the order of the comparisons in the
         plan and in the stats file; `cite` names the comparison the sentence is about."""
-        self.fresh()
+        if cite == "c2":
+            self.ask("accuracy", "dev")           # B-96: the request asks for what c2 is about
+        else:
+            self.fresh()
+            self.span = None
         for name, text in {**(early_files or {}), **(family_files or {})}.items():
             (self.run/name).write_text(text, encoding="utf-8")
         if early_files:
@@ -5104,3 +5126,107 @@ class AuditB90to95(AuditBase):
                 self.assertTrue(self.hold(statement))
         result = self.source(self.A + " We evaluated test accuracy over 3 runs.", [self.PASSAGE], self.A)
         self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+
+
+class AuditB96(AuditBase):
+    """Audit round 20, B-96: the request, the claim and the evidence are three things. The values must fit
+    what the reviewer's sentence asks for (metric, split, dataset), whatever the claim's own scope says and
+    however short the selected quotation is; the fit is recorded apart from the evidence check, and the
+    sentence says which conditions its values are for."""
+
+    lit = LiteratureAudit.lit
+    stored = AuditB17to22.stored
+    REQUEST = "Please report the accuracy of the proposed model on the test split of dataset example-set."
+    CASES = {"A": ("example-set", "test", "accuracy"), "B": ("another-set", "test", "accuracy"),
+             "C": ("example-set", "validation", "accuracy"), "D": ("example-set", "test", "recall")}
+
+    def case(self, request=None, span=None):
+        request = request or self.REQUEST
+        self.start(f"## R1.Q1\n{request}\n## AC.1\nExample comment.", f"{request}\n\nExample comment.")
+        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+        self.gate([("AC.1", "Example answer.")])
+        self.span = span or [0, len(request) - 1]
+
+    def done(self, template, dataset, split, metric, scope=None, request=None, span=None):
+        self.case(request, span)
+        rows = [{"entity": "ours", "value": 74.8, "metric": metric, "dataset": dataset, "split": split},
+                {"entity": "baseline", "value": 71.2, "metric": metric, "dataset": dataset, "split": split}]
+        (self.run/"out.json").write_text(json.dumps(self.results(rows)), encoding="utf-8")
+        execution_record.register(self.run, "run-1", "code v1.2", ["out.json"])
+        evidence = dict(self.RUN_EVIDENCE, select=[{"entity": "ours", "metric": metric},
+                                                   {"entity": "baseline", "metric": metric}])
+        slots = ({"value": {"evidence": "E1"}} if template == "done.value" else
+                 {"subject": {"evidence": "E1", "index": 0}, "object": {"evidence": "E1", "index": 1}})
+        scope = {"dataset": dataset, "split": split} if scope is None else scope
+        return self.render([evidence], [self.claim(template, slots, scope=scope)])
+
+    def test_b96_values_must_fit_the_request(self):
+        for template in ("done.value", "done.comparison"):
+            for name, (dataset, split, metric) in self.CASES.items():
+                with self.subTest(template=template, case=name):
+                    result = self.done(template, dataset, split, metric)
+                    if name == "A":
+                        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                        stored = self.stored()
+                        self.assertIn("These values are for the test split of the example-set dataset.", stored["text"])
+                        self.assertEqual(sorted(stored["request_fit"]["matched"]), ["dataset", "metric", "split"])
+                        self.assertTrue(self.exported()[1])
+                    else:
+                        self.assertEqual(result["rendered"], [])
+                        self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+                        self.assertFalse(self.exported()[1])
+
+    def test_b96_an_omitted_scope_or_a_short_quotation_does_not_drop_a_condition(self):
+        for template in ("done.value", "done.comparison"):
+            with self.subTest(template=template, scope="omitted"):
+                result = self.done(template, "example-set", "validation", "accuracy", scope={"dataset": "example-set"})
+                self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+            for short in ("Please report the accuracy", "Please report"):
+                with self.subTest(template=template, quotation=short):
+                    result = self.done(template, "example-set", "validation", "accuracy", span=[0, len(short)])
+                    self.assertEqual(result["rendered"], [])
+                    self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+                    result = self.done(template, "example-set", "test", "accuracy", span=[0, len(short)])
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+
+    def test_b96_a_literature_value_for_another_split_than_requested(self):
+        """The old normal controls asked for test and answered with validation; that is now a counterexample."""
+        texts = {"test": "On the test split, accuracy was 74.8%.", "validation": "On the validation split, accuracy was 74.8%.",
+                 "dev": "On the dev split, accuracy was 74.8%."}
+        for split, text in texts.items():
+            with self.subTest(split=split):
+                self.start(self.COMMENTS, self.RAW)          # the request asks for the test split
+                self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+                _, result = self.lit(passages=[text + " [S1] (doi:10.0000/example)."], finding=text, quote=text,
+                                     split=split, align=False)
+                if split == "test":
+                    self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+                else:
+                    self.assertEqual(result["rendered"], [])
+                    self.assertEqual(result["refusals"][0]["reason"], "scope_mismatch")
+                    self.assertFalse(self.exported()[1])
+
+    def test_b96_a_request_with_several_values_waits_for_a_person(self):
+        request = "Please report the accuracy of the proposed model on the test and validation splits."
+        result = self.done("done.value", "example-set", "test", "accuracy", request=request)
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertIn("split", self.stored()["request_fit"]["person"])
+        self.assertIn("R1.Q1:generated_request_fit_unconfirmed", self.report()["review_required"])
+        self.assertFalse(self.exported()[1])
+
+    def test_b96_a_changed_fit_lapses_the_binding(self):
+        result = self.done("done.value", "example-set", "test", "accuracy")
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
+        self.assertNotIn("R1.Q1:generated_evidence_changed", self.report()["review_required"])
+        path = self.run/"builder/rendered.json"
+        stored = json.loads(path.read_text())
+        stored["C1"]["request_fit"]["matched"] = []
+        path.write_text(json.dumps(stored), encoding="utf-8")
+        self.assertIn("R1.Q1:generated_evidence_changed", self.report()["review_required"])
+
+    def test_b96_the_request_text_stays_untrusted(self):
+        found = builder.request_conditions({"R1.Q1": "Please report the accuracy on the test split of dataset ../../etc."},
+                                           {"issue": "R1.Q1", "request": [0, 20]})
+        self.assertEqual(found["dataset"], [])
+        self.assertEqual(found["metric"], ["accuracy"])
+        self.assertEqual(found["split"], ["test"])

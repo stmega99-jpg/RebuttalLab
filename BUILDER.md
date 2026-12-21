@@ -503,6 +503,33 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 
 既存テストの変更: なし。
 
+## 第20回独立再監査（84ccfe3）への対応 その1: B-96
+
+### 要求、主張、根拠の区別（B-96）
+| もの | どこから | 何を確認するか |
+|---|---|---|
+| 査読要求 | `reviews.md` の、選んだ引用範囲が触れる**文全体**（`request_conditions`） | 指標（METRICS の表の語）、split（split の語）、dataset（`dataset X` / `X dataset` の形で CONDITION に合う名前）を、閉じた値としてだけ読む。査読原文は非信頼のまま扱い、文には引用としてだけ入る |
+| 主張 | `claims.json` の `scope` | 従来どおり根拠と照合する（`_scope_check`）。要求への適合の根拠にはしない |
+| 根拠 | 結果表、出典記録の値の行 | 生成文の数値（`numbers`）の指標と条件 |
+
+- 要求への適合（`request_fit`）: 指標、split、dataset のそれぞれについて、要求が1つの値を名指しし、すべての数値がその値なら `matched`。要求が複数の値を名指しするなら `person`（どの部分に答えたかは人が判断する）で、確認待ち `generated_request_fit_unconfirmed`。名指ししないなら `not_requested`。名指しされた値と違う数値、または名指しされた条件を数値が持たない（省略）場合は `scope_mismatch` で拒否する。主張の `scope` から split を省いても、根拠の値の split で照合する。
+- 引用範囲を短くしても（`Please report`）、文全体から読むので条件は消えない。
+- 根拠の確認（`confirmed`、`verification`）と要求への適合（`request_fit`）は別の項目に記録する。`request_fit` は生成記録に入るので、要求、対応付け、scope、根拠のどれが変わっても、再生成した記録と一致せず `generated_evidence_changed` で失効する。
+- 生成文に、値の条件を示す文を加える（`These values are for the test split of the example-set dataset.`）。条件は根拠の閉じた値だけから作る。
+
+### 既存テストの変更（要求との整合）
+B-96 の規則により、「test を要求して validation、dev、別の指標で答える」合成案件は、正常対照として成り立たなくなった。テストの本来の目的（原典の文の読み方、統計の族の扱い）を保ったまま、合成の要求を答えの条件にそろえた。
+- 文献のテスト補助 `lit` は、指標が accuracy でないか split が test でないとき、要求を「Please report the {指標} of the proposed model on the {split} split.」にした新しい案件で始める（`ask`）。数字を含む指標名（F1 score）は、引用に数字を置けないので「score」とする。変更前は常に test の accuracy を要求していた。対象: `test_b20_*`、`test_b35_*`、`test_b53_*`、`test_b58_*`、`test_b63_*`、`test_b84_*` の正常対照。
+- 統計の族のテスト補助 `family` は、c2（dev）を引用するとき dev の accuracy を要求する。変更前は test を要求していた。対象: `test_b32_*`。
+- `test_b2_every_word_of_a_generated_sentence_is_from_a_closed_source`: 許す語に、条件の文の固定語と条件の識別子（these values are for split dataset test example set）を加えた。変更前はなかった。目的（生成文の語がすべて閉じた出所から来ること）は変わらない。
+- 旧条件（test を要求して validation、dev で答える）は、`test_b96_a_literature_value_for_another_split_than_requested` で反例として残した。
+- `eval_builder.py`: 評価表は同じ。JSON の2つの反例（手編集、根拠の変更）で、自由記述として読まれる段落に条件の文が加わったため `claim_unclassified` が増えた（判定は同じ）。
+
+### 機械確認の範囲と限界
+- 要求の条件は、閉じた語（指標名、split の語、`dataset X` の形の名前）だけを読む。要求の意味の解析はしない。それ以外の言い方の条件（「held-out の評価で」など）は読めず `not_requested` になり、人の確認による。
+- 1つの文に複数の要求があり、それぞれに違う条件がある場合、文全体の条件をまとめて読むので `person`（確認待ち）になる。
+- dataset 名は、根拠の dataset 名と文字列で照合する。
+
 ## 失効と矛盾
 
 - 生成後に段落を1文字でも変えると `generated_text_edited`、根拠（実行記録、出力ファイル、原稿の範囲、出典記録、検索記録）か主張の指定か文型が変わると `generated_evidence_changed`。どちらも確認待ちで、段落は自由記述として検査される。

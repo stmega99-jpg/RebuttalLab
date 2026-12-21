@@ -2815,6 +2815,78 @@ def request_text(run, reviews, claim):
     return text
 
 
+REQUEST_DATASET = (re.compile(r"\bdataset\s+([A-Za-z0-9][A-Za-z0-9._-]{0,63})", re.I),
+                   re.compile(r"\b([A-Za-z0-9][A-Za-z0-9._-]{0,63})\s+dataset\b", re.I))
+REQUEST_SPLIT_WORD = re.compile(r"\b(" + SPLIT_ALTERNATION + r")(?:\s+(?:split|set|data))?\b", re.I)
+
+
+DATASET_STOP = frozenset("the a an this that these those each every our your their its any same whole entire full other "
+                         "of on in for from with by and or to at as new public standard benchmark main original "
+                         "train training dev development validation val test held-out".split())
+
+
+def request_conditions(reviews, claim):
+    """What the reviewer's request asks for, read from the WHOLE sentences of the review that the selected
+    span touches, so a shorter selection ("Please report") cannot drop a condition the sentence states
+    (B-96). The review text stays untrusted: only closed values are taken from it (metric keys from the
+    METRICS table, split names from SPLIT_ALTERNATION, dataset names that fit CONDITION). Returns
+    {"metric": [...], "split": [...], "dataset": [...]} with every value the sentences name."""
+    text = reviews[claim["issue"]]
+    a, b = claim["request"]
+    starts = [0] + [m.end() for m in re.finditer(r"[.!?](?=\s)|\n", text)]
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s|$)|\n", text)] + [len(text)]
+    lo = max(x for x in starts if x <= a)
+    hi = min(y for y in ends if y >= b)
+    sentence = unicodedata.normalize("NFKC", text[lo:hi])
+    low = sentence.lower()
+    metrics = sorted({k for k, v in METRICS.items() if _word(v[0].lower()).search(low)})
+    splits = sorted({split_alias(m.group(1).lower()) for m in REQUEST_SPLIT_WORD.finditer(low)})
+    datasets = set()
+    for m in (m for pattern in REQUEST_DATASET for m in pattern.finditer(sentence)):
+        name = m.group(1).rstrip(".")
+        if CONDITION.fullmatch(name) and name.lower() not in DATASET_STOP:
+            datasets.add(name)
+    return {"metric": metrics, "split": splits, "dataset": sorted(datasets)}
+
+
+def request_fit(requested, numbers):
+    """How the values a sentence states fit the request (B-96), kept apart from the check of the evidence.
+    For each of metric, split and dataset: "matched" when the request names exactly one value and every
+    stated value has it; "person" when the request names several (a person decides which part is
+    answered); "not_requested" when it names none. A stated value outside what the request names is a
+    scope_mismatch, also when the value states no condition the request names (an omitted condition is
+    not a match)."""
+    fit = {"matched": [], "person": [], "not_requested": [], "requested": requested}
+    for aspect in ("metric", "split", "dataset"):
+        wanted = set(requested[aspect])
+        if not wanted:
+            fit["not_requested"].append(aspect)
+            continue
+        for n in numbers:
+            have = n["metric"] if aspect == "metric" else (n.get("conditions") or {}).get(aspect)
+            if aspect == "split" and have:
+                have = split_alias(have)
+            _require(have is not None and have in wanted, "scope_mismatch")
+        (fit["matched"] if len(wanted) == 1 else fit["person"]).append(aspect)
+    fit["notes"] = ["request_fit_unconfirmed"] if fit["person"] and numbers else []
+    return fit
+
+
+def _conditions_sentence(numbers):
+    """A sentence that tells the reader the conditions the values are for (B-96), from closed values."""
+    if not numbers:
+        return ""
+    conditions = numbers[0].get("conditions") or {}
+    if any((n.get("conditions") or {}) != conditions for n in numbers):
+        return ""
+    parts = []
+    if conditions.get("split"):
+        parts.append(f"the {conditions['split']} split")
+    if conditions.get("dataset"):
+        parts.append(f"the {conditions['dataset']} dataset")
+    return (" These values are for " + " of ".join(parts) + ".") if parts else ""
+
+
 # ---------------------------------------------------------------------------------------------
 # Generation and validation.
 
@@ -2854,11 +2926,15 @@ def generate(run, claim, specs, reviews, case_evidence):
     request = request_text(run, reviews, claim)
     text, numbers, comparison = function(claim, ev, request)
     _require(isinstance(claim.get("scope") or {}, dict), "scope_mismatch")
+    # B-96: the request, the claim and the evidence are three things. The values must fit what the review
+    # sentence asks for, whatever the claim's scope says; the fit is recorded apart from the evidence check.
+    fit = request_fit(request_conditions(reviews, claim), numbers)
+    text += _conditions_sentence(numbers)
     return dict(claim_id=claim["id"], issue=claim["issue"], state=state, template=template_id, text=text,
                 text_sha256=digest(text.encode()), template_sha256=template_sha(template_id),
                 claim_sha256=digest(claim), evidence_sha256s={k: v["sha256"] for k, v in ev.items()},
                 numbers=numbers, comparison=comparison, scope=claim.get("scope") or {},
-                request=claim["request"], rules_version=RULES)
+                request=claim["request"], request_fit=fit, rules_version=RULES)
 
 
 def contradictions(records):
@@ -2935,7 +3011,8 @@ def validate(run, reviews, answers, case_evidence):
             continue
         valid.setdefault(issue, {})[stored["text"]] = claim_id
         records.append(stored)
-        for note in ((stored.get("comparison") or {}).get("notes") or []):
+        for note in (((stored.get("comparison") or {}).get("notes") or []) + ((stored.get("request_fit") or {}).get("notes")
+                                                                             or [])):
             codes.append(f"{issue}:generated_{note}")
     codes += contradictions(records) + free_text_conflicts(records, answers, valid)
     return valid, sorted(set(codes)), records

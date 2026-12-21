@@ -236,7 +236,8 @@
           "R1.Q1:quantity_unconfirmed",
           "R1.Q1:unsupported_quantitative_claim",
           "R1.Q1:generated_text_edited",
-          "R1.Q1:completion_requires_manual_review"
+          "R1.Q1:completion_requires_manual_review",
+          "R1.Q1:claim_unclassified"
         ],
         "other_fail": [],
         "other_waits": [],
@@ -691,7 +692,8 @@
           "R1.Q1:quantity_unconfirmed",
           "R1.Q1:unsupported_quantitative_claim",
           "R1.Q1:generated_evidence_changed",
-          "R1.Q1:completion_requires_manual_review"
+          "R1.Q1:completion_requires_manual_review",
+          "R1.Q1:claim_unclassified"
         ],
         "other_fail": [],
         "other_waits": [],
