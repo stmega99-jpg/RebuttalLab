@@ -1017,6 +1017,40 @@ STAT_SPAN = re.compile(
     r"|\bnot\s+[-+\u2212]?\d[\d.,]*\s*%?")
 
 
+CI_LEVELS = frozenset((Decimal("80"), Decimal("90"), Decimal("95"), Decimal("99"), Decimal("99.9")))
+
+
+def stat_spans(text):
+    """[(start, end)] of the spans of `text` whose numbers have a known statistical or locating role
+    (STAT_SPAN). A percentage in front of "CI" is read as the confidence level only when it is a usual level
+    (80, 90, 95, 99, 99.9) and stands where a level stands (at the start, or after "(", "," or ";"); else it
+    may be the measured value ("accuracy was 61.0% CI 55 to 67") and only the interval is a statistic
+    (B-103)."""
+    out = []
+    for m in STAT_SPAN.finditer(text):
+        start = m.start()
+        level = re.match(r"(\d+(?:\.\d+)?)\s*%\s*(?=ci\b|confidence interval\b)", m.group(0), re.I)
+        if level:
+            before = text[:start].rstrip()
+            if Decimal(level.group(1)) not in CI_LEVELS or (before and before[-1] not in "(,;"):
+                start += level.end()
+        out.append((start, m.end(), m.group(0)[start - m.start():]))
+    return out
+
+
+def _blank_stats(text, keep_same_contrast=None):
+    """`text` with stat_spans blanked (same length). With `keep_same_contrast`, a "not <number>" whose number
+    is that value is kept (it denies the value)."""
+    chars = list(text)
+    for a, b, piece in stat_spans(text):
+        if piece.lower().startswith("not") and keep_same_contrast is not None and \
+                not _different_number(piece[3:], keep_same_contrast):
+            continue
+        for i in range(a, b):
+            chars[i] = " "
+    return "".join(chars)
+
+
 def _group_ok(content, wanted=None):
     """True when a parenthetical remark is only a statistical or locating note (B-39, B-45, B-49): the
     words are all on GROUP_OK; a "not" is followed by "significant"/"different" (with "statistically")
@@ -1053,7 +1087,7 @@ def _group_ok(content, wanted=None):
         # the bounds of an interval, a statistic, a count of runs, a contrasted number. A label followed by
         # another value ("Table 2: 61.0%", "mean over 3 runs: 61.0%", "95% CI 70 to 80 / 61.0%") leaves an
         # unexplained number and goes to a person.
-        if number_tokens(STAT_SPAN.sub(" ", part)):
+        if number_tokens(_blank_stats(part)):
             return False
     # B-66: each range belongs to the statistic that introduces it in the same part of the remark (parts
     # are separated by commas and semicolons): "95% CI 70 to 80" is a confidence interval, while a range
@@ -1194,7 +1228,7 @@ def _own_numbers(body, row):
     clean = re.sub(r"\([^()]*\)", " ", body)
     clean = re.sub(r"\bnot\s+([-+\u2212]?\d[\d.,]*)\s*%?",
                    lambda m: " " if _different_number(m.group(1), wanted) else m.group(0), clean)
-    clean = STAT_SPAN.sub(lambda m: " " if not m.group(0).startswith("not") else m.group(0), clean)
+    clean = _blank_stats(clean, keep_same_contrast=wanted)
     words = {k: _word(v[0].lower()) for k, v in METRICS.items()}
     own = []
     for value, _, start, _ in number_tokens(clean):
@@ -1331,12 +1365,12 @@ def _scan_copy(body, row):
             if depth == 0:
                 blank(start, i + 1)
     text = "".join(out)
-    for m in STAT_SPAN.finditer(text):
-        if m.group(0).startswith("not"):
-            if _different_number(m.group(0)[3:], wanted):
-                blank(*m.span())
+    for a, b, piece in stat_spans(text):
+        if piece.lower().startswith("not"):
+            if _different_number(piece[3:], wanted):
+                blank(a, b)
         else:
-            blank(*m.span())
+            blank(a, b)
     text = "".join(out)
     for m in re.finditer(r"\b(?:table|tables|figure|fig|section|appendix)\s+[a-z]?\d+(?:\.\d+)*", text):
         blank(*m.span())
@@ -1348,10 +1382,14 @@ def _scan_copy(body, row):
 UNIT_AFTER = re.compile(r"\s*(?:%|ms\b|milliseconds?\b|s\b|seconds?\b)")
 
 
-def _is_count(scan, end):
-    """True when the number that ends at `end` is a count ("1000 examples", "1,000 test examples"): no unit
-    after it and a count noun right after it, with at most one modifier that is not a preposition (B-90).
-    "61.0% across runs", "0.75 across seeds" and "61 ms over runs" are values."""
+def _is_count(scan, start, end, percent=False):
+    """True when the number at [start, end) is a count ("1000 examples", "1,000 test examples", "3 runs"):
+    a whole number, no percent sign (the token keeps it, B-97), no unit after it and a count noun right after
+    it, with at most one modifier that is not a preposition (B-90). "61.0% across runs", "61.0% all runs",
+    "0.75 all seeds" and "61 ms over runs" are values: a percentage, a decimal or a unit is never a count."""
+    token = scan[start:end]
+    if percent or "%" in token or "." in token.replace(",", ""):
+        return False
     after = scan[end:]
     return not UNIT_AFTER.match(after) and bool(COUNT_NOUN.match(after))
 
@@ -1369,12 +1407,12 @@ def _value_claims(body, row, skip=()):
     scan = _scan_copy(body, row)
     words = [(m.start(), m.end(), k) for k, v in METRICS.items() for m in _word(v[0].lower()).finditer(scan)]
     words.sort()
-    numbers = [(value, start, end) for value, _, start, end in number_tokens(scan)]
+    numbers = [(value, start, end, percent) for value, percent, start, end in number_tokens(scan)]
     phrases = _split_phrases(scan)
     claims, owned, previous_end = [], set(), {}
-    for value, start, end in numbers:
+    for value, start, end, percent in numbers:
         after = scan[end:]
-        if _is_count(scan, end):
+        if _is_count(scan, start, end, percent):
             continue
         before = [w for w in words if w[1] <= start]
         later = [w for w in words if w[0] >= end]
@@ -1382,9 +1420,15 @@ def _value_claims(body, row, skip=()):
         # B-93: a number that opens a later clause and is followed in that clause by a metric word ("..., while
         # 61.0% was the test accuracy", "compared with 61.0% test accuracy") belongs to that later metric
         if before and later:
+            # only when the earlier metric already has a value before this number, and the later metric
+            # follows the number at once ("61.0% was the test accuracy", "61.0% test accuracy"); a metric
+            # that has no value yet keeps its number ("Test accuracy: 61.0% versus recall: 80.0%") (B-98)
             gap = scan[before[-1][1]:start]
-            stop = ANCHOR.search(scan, end)
-            if ANCHOR.search(gap) and later[0][0] < (stop.start() if stop else len(scan)):
+            has_value = any(before[-1][1] <= s2 and e2 <= start for _, s2, e2, _ in numbers)
+            link = re.sub(r"^\s*(?:%|ms\b|milliseconds?\b)?", "", scan[end:later[0][0]])
+            if (has_value and ANCHOR.search(gap) and
+                    re.fullmatch(r"\s*(?:(?:was|were|is|are)\s+)?(?:(?:the|our|a|an|average|mean|reported|"
+                                 + SPLIT_ALTERNATION + r"|top-\d+)\s+)*", link)):
                 metric = later[0]
         if metric is None:
             if not any(k == row["metric"] for _, _, k in words):
@@ -1394,7 +1438,7 @@ def _value_claims(body, row, skip=()):
             continue
         if metric[2] != row["metric"]:
             continue
-        floor = max([w[1] for w in words if w[1] <= metric[0]] + [e for _, s, e in numbers if e <= metric[0]] + [0])
+        floor = max([w[1] for w in words if w[1] <= metric[0]] + [e for _, s, e, _ in numbers if e <= metric[0]] + [0])
         lo = previous_end.get(metric, metric[1]) if metric[1] <= start else end
         hi = start if metric[1] <= start else metric[0]
         # B-94: every cue of the claim counts together: split phrases between the metric and the number, a split
@@ -1407,11 +1451,23 @@ def _value_claims(body, row, skip=()):
         follow = [(a, b, sp) for a, b, sp in phrases if a == end + nxt.end()]
         splits |= {sp for _, _, sp in follow}
         owned |= {(a, b) for a, b, _ in follow}
+        if follow:
+            # "on validation and test", "on validation as well as on test", "on the validation set and the test
+            # set": every split of the list belongs to the value (B-101)
+            at = follow[-1][1]
+            more = re.compile(r"\s*(?:,|and|or|as well as)\s+(?:(?:on|in|for)\s+)?(?:the\s+)?(" + SPLIT_ALTERNATION
+                              + r")\b(?:\s+(?:split|set|data))?")
+            m = more.match(scan, at)
+            while m:
+                splits.add(split_alias(m.group(1)))
+                m = more.match(scan, m.end())
         splits |= _modifier_splits(scan, metric[0], floor)
-        if not splits:
-            free = [(a, b, sp) for a, b, sp in phrases if b <= metric[0] and (a, b) not in owned]
-            if free:
-                splits = {free[-1][2]}
+        # the condition before the metric ("On test, validation accuracy was 61.0%") is a cue of the same claim
+        # when nothing ends the claim between them (a semicolon starts another claim) (B-101)
+        free = [(a, b, sp) for a, b, sp in phrases if b <= metric[0] and (a, b) not in owned
+                and ";" not in scan[b:metric[0]]]
+        if free and (not splits or not any(sp == free[-1][2] for sp in splits)):
+            splits.add(free[-1][2])
         previous_end[metric] = end
         claims.append((value, splits))
     return claims
@@ -1433,8 +1489,11 @@ def _classify_metric_list(body, listing, row, inherited, end=None):
     explicitly different split is the list another split's result."""
     want = split_alias((row.get("conditions") or {}).get("split", "") or "")
     items = _list_items(listing.group(0), listing.start())
-    lead = _modifier_splits(body, listing.start(), 0) or {sp for a, b, sp in _split_phrases(body, listing.end())
-                                                         if a <= listing.end() + 40} or set(inherited)
+    end = len(body) if end is None else end
+    # the split of the whole list: words that modify it, and split phrases after it WITHIN its own claim, never
+    # those of a later claim (B-100); both together, so two different splits are seen (B-101)
+    lead = _modifier_splits(body, listing.start(), 0) | {sp for a, b, sp in _split_phrases(body, listing.end(), end)}
+    lead = lead or set(inherited)
     item_splits = []
     for i, (at, key) in enumerate(items):
         floor = items[i - 1][0] + 1 if i else listing.start()
@@ -1446,13 +1505,14 @@ def _classify_metric_list(body, listing, row, inherited, end=None):
     relevant = [i for i in mine if not (want and item_splits[i] and want not in item_splits[i])]
     if not relevant:
         return "other_split"
-    end = len(body) if end is None else end
+    if want and any(len(item_splits[i]) > 1 for i in relevant):
+        return "unreadable"                          # one item, two explicit splits
     own_part = body[listing.start():end]             # this list's claim only, not the claims after it (B-92)
     if _denies(own_part, row):
         return "withdrawn"
     clean = _scan_copy(body, row)
     region = clean[listing.end():end]
-    values = [v for v, _, s, e in number_tokens(region) if not _is_count(region, e)]
+    values = [v for v, pct, s, e in number_tokens(region) if not _is_count(region, s, e, pct)]
     if not values:
         return "neutral" if not number_tokens(clean[listing.start():end]) else "unreadable"
     wanted = Decimal(row["value"])
@@ -1474,14 +1534,33 @@ def _note_kind(content, row, depth, outer_metric=False):
         return None
     if depth >= MAX_NOTE_DEPTH:
         return "unreadable"
-    names_metric = any(_word(v[0].lower()).search(content) for v in METRICS.values())
-    if not names_metric and outer_metric and (number_tokens(content) or _denies(content, row)) and (
-            re.search(r"\b" + SPLIT_ALTERNATION + r"\b", content) or _denies(content, row)):
-        # B-91: a note that leaves out the metric ("(test: 60.0%)", "(not measured on test)") is about the
-        # metric of the sentence around it; it is read with that metric, and never taken as unrelated
-        kind = classify_sentence(METRICS[row["metric"]][0] + " " + content, row, depth + 1)
-        return "unreadable" if kind in ("unrelated", "other_metric", "neutral") else kind
-    return classify_sentence(content, row, depth + 1)
+    # B-91/B-99: each part of the note (split at ";" and at commas that are not in a number) is read on its
+    # own: a part that leaves out the metric ("test: 60.0%", "60.0% on test", "test: not measured") is about the
+    # metric of the sentence around it and is read with that metric, whatever other parts say about other
+    # metrics; a part that names a metric is read as it is.
+    kinds, parts = [], []
+    for part in re.split(r";|,(?!\d{3}\b)", content):
+        if not part.strip():
+            continue
+        names = any(_word(v[0].lower()).search(part) for v in METRICS.values())
+        if parts and not names and not parts[-1][1]:
+            parts[-1] = (parts[-1][0] + ", " + part, False)      # consecutive parts without a metric go together
+        else:
+            parts.append((part, names))
+    for part, names_metric in parts:
+        if not names_metric and _group_ok(part, wanted):
+            continue
+        if not names_metric and outer_metric and (number_tokens(part) or _denies(part, row)) and (
+                re.search(r"\b" + SPLIT_ALTERNATION + r"\b", part) or _denies(part, row)):
+            kind = classify_sentence(METRICS[row["metric"]][0] + " " + part, row, depth + 1)
+            kinds.append("unreadable" if kind in ("unrelated", "other_metric", "neutral") else kind)
+        else:
+            kinds.append(classify_sentence(part, row, depth + 1))
+    for kind in HOLD_ORDER:
+        if kind in kinds:
+            return kind
+    whole = classify_sentence(content, row, depth + 1)
+    return whole if whole not in ACCEPTED_KINDS else (kinds[0] if kinds else whole)
 
 
 def classify_sentence(sentence, row, depth=0):
@@ -1540,11 +1619,14 @@ def classify_sentence(sentence, row, depth=0):
     any_metric = re.compile(r"\b" + METRIC_ALTERNATION + r"\b")
 
     def claim_end(index):
-        """Where the claim of a list ends: at the next clause that names a metric or holds a list, so the
-        list's values after a colon or ", respectively" stay with it and the next claim does not (B-92)."""
+        """Where the claim of a list ends: at the next clause that names a metric, holds a list or states a
+        condition, so the list's values after a colon or ", respectively" stay with it and the next claim, with
+        its own condition, does not (B-92, B-100)."""
         for _, later, start in clause_list[index + 1:]:
             if any_metric.search(later) or any(start <= m.start() < start + len(later) for m in listings):
                 return start
+            if _split_phrases(later) or any(w in SPLIT_TOKENS for w in re.findall(r"[a-z][a-z-]*", later)):
+                return start             # a condition clause starts the next claim ("; on validation, ...") (B-100)
         return len(body)
     for index, (boundary, clause, at) in enumerate(clause_list):
         words = [re.sub(r"[^a-z0-9'-]", "", w) for w in clause.split()]
@@ -1944,6 +2026,9 @@ def stated_splits(text, start, row):
             continue
         names = split_names(piece) | {split_alias(m.group(1)) for m in SPLIT_PHRASE.finditer(piece)}
         lead = (piece.split() or [""])[0]
+        own = _word(METRICS[row["metric"]][0].lower()).search(piece)
+        if not own and any(_word(v[0].lower()).search(piece) for k, v in METRICS.items() if k != row["metric"]):
+            continue                    # the condition of another metric's claim ("recall on test was 60.0%") (B-102)
         if lead in PROCEDURAL or boundary in ("while", "although", "though", "whereas"):
             procedural |= names
         else:

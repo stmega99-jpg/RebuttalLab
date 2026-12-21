@@ -5230,3 +5230,168 @@ class AuditB96(AuditBase):
         self.assertEqual(found["dataset"], [])
         self.assertEqual(found["metric"], ["accuracy"])
         self.assertEqual(found["split"], ["test"])
+
+
+class AuditB97to103(AuditBase):
+    """Audit round 20, B-97 to B-103: the role of a number keeps its unit (B-97); a number keeps its metric
+    unless the metric already has a value (B-98); each part of a note is read with its own metric (B-99);
+    a list's claim ends where the next claim starts (B-100); every split of a claim counts (B-101); a
+    condition of another metric is not this value's (B-102); a measured value in front of "CI" is a value
+    (B-103)."""
+
+    fresh = AuditB8to11.fresh
+    lit = LiteratureAudit.lit
+    stored = AuditB17to22.stored
+    source = AuditB68to72.source
+    layouts = AuditB73to78.layouts
+    A = AuditB73to78.A
+    Y = AuditB73to78.Y
+    PASSAGE = AuditB73to78.PASSAGE
+    ROW = AuditB73to78.ROW
+    held = AuditB79to84.held
+    hold = AuditB90to95.hold
+    swap_value = AuditB85to89.swap_value
+
+    def everywhere(self, statements):
+        """[(statement, mark, layout)] of the placements (6) x reference marks (2) where a statement is not held."""
+        missed = []
+        for statement in statements:
+            for mark in ("", "[S1] "):
+                for name, finding, passages in self.layouts(mark + statement):
+                    named = [("finding", finding)] + [(f"passage {i + 1}", p) for i, p in enumerate(passages)]
+                    found = builder.source_conflict_detail(named, self.ROW)
+                    if found is None or found["kind"] in builder.ACCEPTED_KINDS:
+                        missed.append((statement, mark, name))
+        return missed
+
+    # B-97 --------------------------------------------------------------------------------
+    def test_b97_a_percentage_or_a_decimal_is_never_a_count(self):
+        competing = {"%": ("58.2", "58.2%"), "ms": ("61", "61 ms"), "": ("0.64", "0.64")}
+        wrong, count = [], 0
+        for tail in (" all runs", " all seeds", " (n = 100) all runs"):
+            forms = ("Test {m} was {v}" + tail + ".", "On the test split, {m} was {v}" + tail + ".",
+                     "{M} on the test split was {v}" + tail + ".")
+            for key, value, unit, shown in AuditB68to72.METRIC_VALUES:
+                word = builder.METRICS[key][0]
+                other_value, other_shown = competing[unit]
+                for form in forms:
+                    one, two = (form.format(m=word, M=word[0].upper() + word[1:], v=v) for v in (shown, other_shown))
+                    for first, second in ((one, two), (two, one)):
+                        for target_value, target_text in ((value, one), (other_value, two)):
+                            count += 1
+                            row = dict(value=target_value, unit=unit, metric=key, conditions={"split": "test"})
+                            both = builder.source_conflict_detail([("finding", first + " " + second)], row)
+                            alone = builder.source_conflict_detail([("finding", target_text)], row) is None \
+                                and bool(builder.confirming_tokens(target_text, row))
+                            if both is None or not alone:
+                                wrong.append((tail, key, form, first, target_value))
+        self.assertEqual(count, 3 * 96)
+        self.assertEqual(wrong, [])
+        for statement in ("Test accuracy was 61.0% excluding samples with missing labels.",
+                          "Test accuracy was 61.0% including images with missing labels.",
+                          "Test accuracy was 61.0% using images only."):
+            with self.subTest(statement=statement):
+                self.assertTrue(self.hold(statement))
+        for statement in ("We measured test accuracy on 1000 examples.", "We measured test accuracy on 1,000 test examples.",
+                          "We evaluated test accuracy over 3 runs."):
+            with self.subTest(normal=statement):
+                self.assertIsNone(self.held(statement))
+
+    def test_b97_the_pipeline_refuses_both_choices(self):
+        for tail in ("all runs", "all seeds"):
+            one, two = f"Test accuracy was 74.8% {tail}.", f"Test accuracy was 61.0% {tail}."
+            for first, second in ((one, two), (two, one)):
+                finding = first + " " + second
+                for value, quote in (("74.8", one), ("61.0", two)):
+                    with self.subTest(finding=finding, value=value):
+                        self.start(self.COMMENTS, self.RAW)
+                        self.put("response.md", "## R1.Q1\nThank you.\n\n## AC.1\nExample answer.\n")
+                        _, result = self.lit(passages=[finding + " [S1] (doi:10.0000/example)."], finding=finding,
+                                             quote=quote, extra=self.swap_value(value, quote))
+                        self.assertEqual(result["rendered"], [])
+                        self.assertFalse(self.exported()[1])
+
+    # B-98 --------------------------------------------------------------------------------
+    def test_b98_a_number_keeps_its_metric_when_that_metric_has_no_value_yet(self):
+        held = ("Test accuracy: 61.0% versus recall: 80.0%.", "Test accuracy: 61.0% compared with recall of 80.0%.",
+                "Test accuracy was, however, 61.0% compared with recall of 80.0%.", "Test accuracy: 61.0% with a recall of 80.0%.")
+        self.assertEqual(self.everywhere(held), [])
+        for statement in ("Test accuracy was 61.0% compared with recall of 80.0%.", "Test accuracy: 61.0% and recall: 80.0%.",
+                          "Validation accuracy was 81.0%, while 61.0% was the test accuracy.",
+                          "Validation accuracy was 81.0%, compared with 61.0% test accuracy."):
+            with self.subTest(statement=statement):
+                self.assertTrue(self.hold(statement))
+        self.assertIsNone(self.held("Validation accuracy was 81.0%, while 61.0% was the recall."))
+        result = self.source(self.A + " Test accuracy: 61.0% versus recall: 80.0%.", [self.PASSAGE], self.A)
+        self.assertEqual(result["rendered"], [])
+
+    # B-99 --------------------------------------------------------------------------------
+    def test_b99_each_part_of_a_note_is_read_with_its_own_metric(self):
+        held = ("Validation accuracy was 61.0% (test: 60.0%, recall: 80.0%).",
+                "Validation accuracy was 61.0% (test: 60.0%; recall: 80.0%).",
+                "Validation accuracy was 61.0% (test: not measured; recall: 80.0%).",
+                "Validation accuracy was 61.0% (60.0% on test, 80.0% recall).")
+        self.assertEqual(self.everywhere(held), [])
+        for note in ("n = 100", "95% CI 59 to 63", "recall: 80.0%"):
+            with self.subTest(normal=note):
+                self.assertIsNone(self.held(f"Validation accuracy was 61.0% ({note})."))
+
+    # B-100 -------------------------------------------------------------------------------
+    def test_b100_a_later_claims_condition_stays_with_it(self):
+        held = ("On test, accuracy and recall were both 61.0%; on validation, precision was 80.0%.",
+                "On test, accuracy and recall were not measured; on validation, precision was 80.0%.",
+                "On test, accuracy and recall were both 61.0%; on validation, accuracy and recall were both 80.0%.")
+        for statement in held:
+            with self.subTest(statement=statement):
+                self.assertTrue(self.hold(statement))
+        for statement in ("On validation, accuracy and recall were both 61.0%; on test, precision was 80.0%.",
+                          "On validation, accuracy and recall were both 61.0%; on test, recall was 80.0%."):
+            with self.subTest(normal=statement):
+                self.assertIsNone(self.held(statement))
+
+    # B-101 -------------------------------------------------------------------------------
+    def test_b101_every_split_of_a_claim_counts_in_either_order(self):
+        forms = ("Accuracy was 61.0% on {a} and {b}.", "Accuracy was 61.0% on {a} and on {b}.",
+                 "Accuracy was 61.0% on {a} as well as on {b}.", "Accuracy was 61.0% on the {a} set and the {b} set.")
+        for a, b in (("validation", "test"), ("test", "validation")):
+            with self.subTest(order=(a, b)):
+                self.assertEqual(self.everywhere([f.format(a=a, b=b) for f in forms]), [])
+        for statement in ("On test, validation accuracy was 61.0%.", "On the test split, validation accuracy was 61.0%.",
+                          "Validation accuracy and recall were both 61.0% on test."):
+            with self.subTest(statement=statement):
+                self.assertTrue(self.hold(statement))
+        for statement in ("Accuracy was 61.0% on validation.", "On validation, accuracy was 61.0%.",
+                          "After training on the test set, validation accuracy was 61.0%."):
+            with self.subTest(normal=statement):
+                self.assertIsNone(self.held(statement))
+
+    # B-102 -------------------------------------------------------------------------------
+    def test_b102_a_condition_of_another_metric_is_not_this_values(self):
+        for other, split in itertools.product(("recall", "precision"), ("test", "validation")):
+            for text in (f"Accuracy was 74.8% and {other} on {split} was 60.0%.",
+                         f"{other.capitalize()} on {split} was 60.0% and accuracy was 74.8%."):
+                row = dict(entity="example-method", metric="accuracy", unit="%", value="74.8",
+                           conditions={"dataset": "example-set", "split": "test"})
+                for quote in (text, "accuracy was 74.8%"):
+                    with self.subTest(text=text, quote=quote):
+                        self.assertNotEqual(builder.quote_verdict(quote, [text], row), "consistent")
+        text = "Accuracy was 74.8% and recall on test was 60.0%."
+        for quote in (text, "accuracy was 74.8%"):
+            with self.subTest(pipeline=quote):
+                result = self.source(text, [text + " [S1] (doi:10.0000/example)."], quote)
+                if result["rendered"]:
+                    self.assertNotIn("split", self.stored()["numbers"][0]["confirmed"]["machine"])
+
+    # B-103 -------------------------------------------------------------------------------
+    def test_b103_a_value_in_front_of_ci_is_a_value(self):
+        for statement in ("Test accuracy was 61.0% CI 55 to 67.", "Test accuracy: 61.0% CI 55 to 67.",
+                          "Test accuracy was 61.0% CI: 55% to 67%.", "Test accuracy was 61.0% (CI 55 to 67).",
+                          "Test accuracy was 61.0%, 95% CI 55 to 67."):
+            with self.subTest(statement=statement):
+                self.assertTrue(self.hold(statement))
+        self.assertIsNone(self.held("Test accuracy was 74.8% (95% CI 70 to 80)."))
+        result = self.source(self.A + " Test accuracy was 61.0% CI 55 to 67.", [self.PASSAGE], self.A)
+        self.assertEqual(result["rendered"], [])
+        normal = "On the test split, accuracy was 74.8% (95% CI 70 to 80)."
+        result = self.source(normal, [normal + " [S1] (doi:10.0000/example)."], normal)
+        self.assertEqual(result["rendered"], ["C1"], result["refusals"])
