@@ -42,7 +42,12 @@ SEARCH_STATES = ("not_run", "budget_exhausted", "transport_failed", "partial", "
 
 
 class Refusal(ValueError):
-    """Message is a reason code from BUILDER-SPEC.md section 7."""
+    """Message is a reason code from BUILDER-SPEC.md section 7. `detail` is an optional dictionary of
+    closed codes and identifiers (never source text) that says where and why (B-78)."""
+
+    def __init__(self, code, detail=None):
+        super().__init__(code)
+        self.detail = detail
 
 
 def _require(condition, code):
@@ -1002,6 +1007,16 @@ PART_LABEL = re.compile(r"\s*(?:(?:\d+(?:\.\d+)?\s*%\s*)?(?:ci|confidence interv
                         r"|not\s+[-+\u2212]?\d)")
 
 
+# The spans of a note whose numbers have a known role (B-76).
+STAT_SPAN = re.compile(
+    r"(?:\d+(?:\.\d+)?\s*%\s*)?(?:ci|confidence interval|iqr|interquartile range)\s*[:=]?\s*[-+\u2212]?\d[\d.]*\s*%?"
+    r"\s*(?:to|through|-|\u2013|\u2014)\s*[-+\u2212]?\d[\d.]*\s*%?"
+    r"|\b(?:sd|se|sem|std|p|n|df|r|t|z|f)\s*(?:<=|>=|[<>=:]|\u2264|\u2265)\s*[-+\u2212]?\d[\d.]*"
+    r"|\b(?:table|tables|figure|fig|section|appendix)\s+[a-z]?\d+(?:\.\d+)*\b(?!\s*[:=]?\s*[-+\u2212]?\d)"
+    r"|\b(?:mean |median )?(?:over|across)\s+\d+\s+(?:runs|seeds|trials)\b(?!\s*[:=]?\s*[-+\u2212]?\d)"
+    r"|\bnot\s+[-+\u2212]?\d[\d.,]*\s*%?")
+
+
 def _group_ok(content, wanted=None):
     """True when a parenthetical remark is only a statistical or locating note (B-39, B-45, B-49): the
     words are all on GROUP_OK; a "not" is followed by "significant"/"different" (with "statistically")
@@ -1033,6 +1048,12 @@ def _group_ok(content, wanted=None):
         if not number_tokens(part):
             continue
         if not PART_LABEL.match(part):
+            return False
+        # B-76: the label must account for every number of the part: a location number, a sample size,
+        # the bounds of an interval, a statistic, a count of runs, a contrasted number. A label followed by
+        # another value ("Table 2: 61.0%", "mean over 3 runs: 61.0%", "95% CI 70 to 80 / 61.0%") leaves an
+        # unexplained number and goes to a person.
+        if number_tokens(STAT_SPAN.sub(" ", part)):
             return False
     # B-66: each range belongs to the statistic that introduces it in the same part of the remark (parts
     # are separated by commas and semicolons): "95% CI 70 to 80" is a confidence interval, while a range
@@ -1126,39 +1147,117 @@ def _other_split(body, at, row):
     return bool(names) and split_alias(want) not in names
 
 
+REFERENCE_MARK = re.compile(r"\[S[1-9]\d*\]")
+PUBLIC_ID_NOTE = re.compile(r"\(\s*(?:doi|arxiv|pmid|openalex)\s*:[^()]*\)", re.I)
+ACCEPTED_KINDS = frozenset(("affirms", "confirms", "other_split", "other_metric", "unrelated", "neutral"))
+CONFLICT_REASONS = {"withdrawn": "the metric is denied", "corrected": "a correction",
+                    "qualified": "the value is not stated as a measurement",
+                    "competing": "another value of the same metric", "about_value": "a statement about the value",
+                    "unreadable": "a related statement that cannot be read"}
+
+
+def _judgement_copy(sentence):
+    """The copy of a sentence that is read for its meaning: known reference marks ("[S1]") and notes of a
+    public identifier ("(doi:10.0000/example)") removed, spacing collapsed, an opening connective set
+    aside. Only this copy changes; the source text, quotations, digests and identifier checks use the
+    text as it is (B-70, B-75)."""
+    text = PUBLIC_ID_NOTE.sub(" ", REFERENCE_MARK.sub(" ", unicodedata.normalize("NFKC", sentence)))
+    text = " ".join(text.split())
+    low = text.lower()
+    body = CONNECTIVE.sub("", low, count=1) if CONNECTIVE.match(low) else low
+    return text, body
+
+
+def _own_numbers(body, row):
+    """The values a sentence gives the row's metric, statistical notes left out (B-73): parentheses are
+    removed, and so are the spans of named statistics ("n = 100", "95% CI 59 to 63", "p < 0.05") and
+    contrasts with another number ("not 70.1%"). Each remaining number belongs to the nearest metric word
+    before it; a number with no metric word before it belongs to the row's metric when the sentence names
+    that metric (the order cannot be read)."""
+    wanted = Decimal(row["value"])
+    clean = re.sub(r"\([^()]*\)", " ", body)
+    clean = re.sub(r"\bnot\s+([-+\u2212]?\d[\d.,]*)\s*%?",
+                   lambda m: " " if _different_number(m.group(1), wanted) else m.group(0), clean)
+    clean = STAT_SPAN.sub(lambda m: " " if not m.group(0).startswith("not") else m.group(0), clean)
+    words = {k: _word(v[0].lower()) for k, v in METRICS.items()}
+    own = []
+    for value, _, start, _ in number_tokens(clean):
+        before = [(m.end(), k) for k, w in words.items() for m in w.finditer(clean[:start])]
+        if (max(before)[1] if before else row["metric"]) == row["metric"]:
+            own.append(value)
+    return own, clean
+
+
+def classify_sentence(sentence, row):
+    """One kind for one sentence about the row's value (B-73 to B-77), used by the check of the next
+    sentence and by the conflict check over the finding and every passage alike:
+      affirms      a plain measurement of this value (confirming_tokens, without the next sentence);
+      confirms     a sentence about the value in plain confirming words ("This result is correct.");
+      other_split  the row's metric for an explicitly different split ("On validation, accuracy ...");
+      other_metric / unrelated   another metric, or nothing about the metric or the value;
+      neutral      the metric named, with no value, no denial and no hedge;
+      corrected    a correction word;
+      withdrawn    the metric or the value denied ("incorrect", "not measured", "ruled out"); a "not" that
+                   belongs to a statistical note ("not significant") or contrasts another number is not a
+                   denial, and only that "not" is excused;
+      competing    another value or a bound for the row's metric under the same conditions;
+      qualified    the value itself, but not stated as a measurement ("the accuracy target was 74.8%");
+      about_value  a sentence about the value that says more than a plain confirmation;
+      unreadable   related, but its meaning cannot be read (a hedge, an unexplained note).
+    A sentence that cannot be read is never taken as "no conflict"."""
+    text, body = _judgement_copy(sentence)
+    if not body.strip(" .!?;:,"):
+        return "unrelated"
+    if CORRECTION.search(body):
+        return "corrected"
+    if confirming_tokens(text, row, follow=False):
+        return "affirms"
+    own_word = _word(METRICS[row["metric"]][0].lower())
+    has_metric = bool(own_word.search(body))
+    referring = _referring(body, row)
+    if not has_metric and not referring:
+        others = [k for k, v in METRICS.items() if k != row["metric"] and _word(v[0].lower()).search(body)]
+        return "other_metric" if others else "unrelated"
+    want = split_alias((row.get("conditions") or {}).get("split", "") or "")
+    if has_metric and want:
+        found = own_word.search(body)
+        names = direct_split(body, found.end(), row) | stated_splits(body, found.end(), row)[0] | split_names(body)
+        names |= {split_alias(m.group(1)) for m in SPLIT_PHRASE.finditer(body)}
+        if names and want not in names:
+            return "other_split"
+    excused = STATISTICAL_REMARK.sub(" ", body)
+    excused = re.sub(r"\bnot\s+([-+\u2212]?\d[\d.,]*)", lambda m: " " if _different_number(m.group(1), Decimal(row["value"]))
+                     else m.group(0), excused)
+    if (re.search(r"\b(?:incorrect|incorrectly|wrong|wrongly|erroneous|error|errors|invalid|false)\b", body)
+            or DENIAL.search(body) or NEGATION.search(excused)):
+        return "withdrawn"
+    if referring and not has_metric:
+        return "confirms" if not number_tokens(body) and all(
+            w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body)) else "about_value"
+    own, clean = _own_numbers(body, row)
+    wanted = Decimal(row["value"])
+    if any(v != wanted for v in own) or (own and BOUND.search(clean)):
+        return "competing"
+    if own:
+        return "qualified"
+    if BOUND.search(clean):
+        return "competing"
+    groups = re.findall(r"\(([^()]*)\)", body)
+    if any(number_tokens(g) and not _group_ok(g, wanted) for g in groups):
+        return "unreadable"
+    if FRAMING.search(body) or QUALIFIERS.search(body):
+        return "unreadable"
+    if referring:
+        return "confirms" if not number_tokens(body) and all(
+            w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body)) else "about_value"
+    return "neutral"
+
+
 def _following_ok(following, row=None):
-    """True when the sentence after the value's sentence does not take the value back (B-54, B-59, B-60,
-    B-65, B-70, B-71). Spacing is collapsed and opening connectives ("However,", "In  fact:", "However
-    \u2014") are set aside on a copy, so they change nothing; offsets in the source are not used here.
-      * a correction word anywhere: left to a person;
-      * a sentence about the value ("This value ...", "The correct value ...", "This was ...") may only
-        confirm it in plain words, with no number;
-      * a sentence that gives the row's metric a value: the same value, a negation or "incorrect" are left
-        to a person; another value is a separate result only when the sentence names another split
-        explicitly ("On the validation split, accuracy was 61.0%."), else a person decides;
-      * anything else ("This model was trained for 50 updates.", "The recall was 61.0%.") is about
-        something else and is not read further."""
+    """True when the sentence after the value's sentence is of an accepted kind (classify_sentence)."""
     stop = SENTENCE_END.search(following)
-    nxt = " ".join((following[:stop.end()] if stop else following).lower().split())
-    if CORRECTION.search(nxt):
-        return False
-    body = CONNECTIVE.sub("", nxt, count=1) if CONNECTIVE.match(nxt) else nxt
-    if row is not None and _word(METRICS[row["metric"]][0].lower()).search(body):
-        wanted = Decimal(row["value"])
-        values = _metric_numbers(body, row)
-        if (NEGATION.search(body) and not STATISTICAL_REMARK.search(body)) or DENIAL.search(body) \
-                or re.search(r"\b(?:incorrect|wrong|error|erroneous)\b", body):
-            return False
-        if any(v == wanted for _, v in values) or any(v == wanted for v, _, _, _ in number_tokens(body)):
-            return False
-        if values:
-            return all(_other_split(body, at, row) for at, _ in values)
-        if number_tokens(body) and _referring(body, row):
-            return False
-        return not _referring(body, row) or all(w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body))
-    if _referring(body, row):
-        return not number_tokens(body) and all(w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body))
-    return True
+    nxt = following[:stop.end()] if stop else following
+    return row is None or classify_sentence(nxt, row) in ACCEPTED_KINDS
 
 
 def _competes(visible, row, wanted):
@@ -1307,7 +1406,7 @@ def _earlier_ok(earlier, row, wanted):
     return True
 
 
-def confirming_tokens(text, row):
+def confirming_tokens(text, row, follow=True):
     """[(start, end)] of the numbers in `text` that state this row's value as a plain measured result
     (fixes B-7, B-20, B-25, B-30, B-35, B-39). The accepted structure, in one sentence:
 
@@ -1350,7 +1449,7 @@ def confirming_tokens(text, row):
             continue                                # the structure is read in English only; others go to a person
         if "?" in text[sentence_start:sentence_end]:
             continue                                # a question states no result (B-54)
-        if not _following_ok(text[sentence_end:], row):
+        if follow and not _following_ok(text[sentence_end:], row):
             continue                                # the next sentence takes a value back or qualifies it (B-54, B-59)
         # Where the unit ends (for "ms" the number token stops before the unit).
         number_end = end + (MS_UNIT.match(text[end:end + 200].lower()).end() if row["unit"] == "ms" else 0)
@@ -1488,45 +1587,25 @@ def stated_splits(text, start, row):
     return stated, bool(procedural - stated)
 
 
-def source_conflict(named_texts, row):
-    """The first statement in any of the texts that takes the row's value back, as "<text>: <reason>", or
-    None (B-68). Each sentence of each text is read on its own, so splitting a correction into another
-    passage, or putting it first, changes nothing:
-      * a correction word ("corrected", "erratum", "should read", ...);
-      * a sentence that states the row's metric with the row's value but not as a plain measurement
-        ("accuracy was not 74.8%", "the accuracy target was 74.8%", "61.0%, not 74.8%");
-      * the row's metric with another value and no explicitly different split;
-      * the row's metric denied without a value ("accuracy was not measured");
-      * a sentence about the value ("This value ...", "The correct value ...") that is not a plain
-        confirmation.
-    Sentences about other metrics or other things are not read further."""
-    wanted = Decimal(row["value"])
-    own = METRICS[row["metric"]][0].lower()
+def source_conflict_detail(named_texts, row):
+    """The first sentence, in any of the texts, of a kind that holds the value (classify_sentence), as
+    {"where": "finding" | "passage N", "kind": <kind>}, or None (B-68, B-73 to B-78). Every sentence of
+    every text is read by the same rule, so the order of the texts, the order of the sentences, a sentence
+    in between, a reference mark or a statistical note change nothing."""
     for name, raw in named_texts:
         text = unicodedata.normalize("NFKC", raw)
-        affirmed = {start for start, _ in confirming_tokens(text, row)}
         bounds = [0] + [m.end() for m in SENTENCE_END.finditer(text)] + [len(text)]
         for x, y in zip(bounds, bounds[1:]):
-            sentence = text[x:y]
-            low = " ".join(sentence.lower().split())
-            if not low.strip(" ."):
-                continue
-            if CORRECTION.search(low):
-                return f"{name}: a correction"
-            body = CONNECTIVE.sub("", low, count=1) if CONNECTIVE.match(low) else low
-            if _word(own).search(body):
-                at_value = [x + begin for value, _, begin, _ in number_tokens(sentence) if value == wanted]
-                if at_value and not any(p in affirmed for p in at_value):
-                    return f"{name}: the value is not stated as a measurement"
-                if not at_value and (DENIAL.search(body) or (NEGATION.search(body) and not STATISTICAL_REMARK.search(body))):
-                    return f"{name}: the metric is denied"
-                for at, value in _metric_numbers(body, row):
-                    if value != wanted and not _other_split(body, at, row):
-                        return f"{name}: another value of the same metric"
-            elif _referring(body, row) and (number_tokens(body) or not all(
-                    w in COMMENT_OK for w in re.findall(r"[a-z][a-z'-]*", body))):
-                return f"{name}: a statement about the value"
+            kind = classify_sentence(text[x:y], row)
+            if kind not in ACCEPTED_KINDS:
+                return {"where": name, "kind": kind}
     return None
+
+
+def source_conflict(named_texts, row):
+    """The conflict of source_conflict_detail as "<where>: <reason>", or None."""
+    found = source_conflict_detail(named_texts, row)
+    return None if found is None else f"{found['where']}: {CONFLICT_REASONS[found['kind']]}"
 
 
 def quote_verdict(quote, texts, row):
@@ -1875,8 +1954,10 @@ def resolve(run, spec, case_evidence):
                     continue                       # not machine-confirmed: waits for a person
                 match.append(c)
                 verdicts.append(verdict)
-            conflict = source_conflict([("finding", finding)] + [(f"passage {i + 1}", p) for i, p in enumerate(passages)],
-                                       row)
+            named = [("finding", finding)] + [(f"passage {i + 1}", p) for i, p in enumerate(passages)]
+            conflict_detail = source_conflict_detail(named, row)
+            conflict = None if conflict_detail is None else (
+                f"{conflict_detail['where']}: {CONFLICT_REASONS[conflict_detail['kind']]}")
             if conflict:
                 match, verdicts = [], []
             stated = bool(verdicts) and all(v == "consistent" for v in verdicts)
@@ -1886,7 +1967,7 @@ def resolve(run, spec, case_evidence):
                 machine=["value", "unit", "metric word next to the value"] + (["split"] if stated and match else []),
                 person=["entity", "dataset", "location"] + ([] if stated and match else ["split"]) + ["setting"],
                 confirmed_from="finding", read_for_conflicts=["finding"] + [f"passage {i + 1}" for i in range(len(passages))],
-                conflict=conflict)))
+                conflict=conflict, conflict_detail=conflict_detail)))
         out["values"] = values
         # B-21: the searches this builder uses are the searches the source record verified. Each link
         # of the record (line, limit, purpose and the digest of the saved result) must still be what
@@ -2264,7 +2345,11 @@ def _search(e, purpose):
 def t_literature_value(claim, ev, request):
     e, v = _value(claim["slots"], ev, "value")
     _require(e["kind"] == "source_record", "invalid_slot")
-    _require(e["verification"] == "primary_verified", "source_not_primary_verified")
+    if e["verification"] != "primary_verified":
+        held = [dict(v["confirmed"]["conflict_detail"], metric=v["metric"]) for v in e["values"]
+                if (v.get("confirmed") or {}).get("conflict_detail")]
+        raise Refusal("source_not_primary_verified", dict(evidence=e["id"], source=e.get("source"), conflicts=held)
+                      if held else None)
     support, challenge = _search(e, "support"), _search(e, "challenge")
     _require(support and challenge, "search_not_usable")
     for s in support + challenge:
@@ -2492,6 +2577,29 @@ def validate(run, reviews, answers, case_evidence):
     return valid, sorted(set(codes)), records
 
 
+def _safe_detail(detail):
+    """A refusal's detail reduced to closed codes and short identifiers (B-78): no source text and no
+    free strings are copied into refusals.json."""
+    if not isinstance(detail, dict):
+        return None
+    ident = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+    out = {}
+    for key in ("evidence", "source"):
+        if isinstance(detail.get(key), str) and ident.fullmatch(detail[key]):
+            out[key] = detail[key]
+    conflicts = []
+    for item in detail.get("conflicts") or []:
+        if not isinstance(item, dict):
+            continue
+        where, kind, metric = item.get("where"), item.get("kind"), item.get("metric")
+        if (isinstance(where, str) and re.fullmatch(r"finding|passage [1-9]\d{0,3}", where) and kind in CONFLICT_REASONS
+                and metric in METRICS):
+            conflicts.append(dict(where=where, kind=kind, metric=metric))
+    if conflicts:
+        out["conflicts"] = conflicts[:20]
+    return out or None
+
+
 def render(run, insert=False):
     """Generate every claim; write rendered.json and refusals.json; optionally append each new
     paragraph to its issue in response.md. Returns a summary."""
@@ -2517,10 +2625,14 @@ def render(run, insert=False):
             record = generate(run, claim, specs, reviews, case_evidence)
             rendered[record["claim_id"]] = record
         except Refusal as exc:
-            refusals.append(dict(claim=claim.get("id") if isinstance(claim, dict) else None,
-                                 issue=claim.get("issue") if isinstance(claim, dict) else None,
-                                 template=claim.get("template") if isinstance(claim, dict) else None,
-                                 reason=str(exc)))
+            entry = dict(claim=claim.get("id") if isinstance(claim, dict) else None,
+                         issue=claim.get("issue") if isinstance(claim, dict) else None,
+                         template=claim.get("template") if isinstance(claim, dict) else None,
+                         reason=str(exc))
+            detail = _safe_detail(getattr(exc, "detail", None))
+            if detail:
+                entry["detail"] = detail
+            refusals.append(entry)
     bad = contradictions(list(rendered.values()))
     for code in bad:
         issue = code.split(":", 1)[0]

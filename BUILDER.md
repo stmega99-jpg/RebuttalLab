@@ -380,6 +380,50 @@ English summary: `builder.py` generates rebuttal sentences from verified evidenc
 
 既存テストの変更: なし。
 
+## 第16回独立再監査（d2273db）への対応 B-73〜B-78
+
+### 設計の変更: 1つの文の分類
+これまで、値の文の確認（`confirming_tokens`）、次の文の検査（`_following_ok`）、全要素の矛盾検出（`source_conflict`）が、それぞれ別の規則を持っていた。今回、文の意味の判定を `classify_sentence` 1つにまとめ、次の文の検査と矛盾検出は同じ分類を使う。
+
+| 分類 | 意味 | 扱い |
+|---|---|---|
+| `affirms` | この値の平易な測定（`confirming_tokens`。次の文は見ない） | 受理 |
+| `confirms` | 値を指して平易に確認するだけの文（`This result is correct.`） | 受理 |
+| `other_split` | 同じ指標を、明示的に別の split について述べる | 受理（別の結果） |
+| `other_metric` / `unrelated` | 別の指標、または指標にも値にも触れない | 受理 |
+| `neutral` | 指標を述べるが、値も否定も推量もない | 受理 |
+| `corrected` | 訂正の語 | 保留 |
+| `withdrawn` | 指標か値の否定、撤回（incorrect、wrong、error、not measured、ruled out など）。統計の注記の `not`（not significant）と別の数字との対比の `not` だけを除く | 保留 |
+| `competing` | 同じ条件の同じ指標の別の値、または境界 | 保留 |
+| `qualified` | この値だが、測定として述べていない（`the accuracy target was 74.8%`） | 保留 |
+| `about_value` | 値を指して、確認以上のことを言う | 保留 |
+| `unreadable` | 関連があるが読めない（推量、説明のない注記） | 保留 |
+
+- 読めないことは、矛盾がないことの根拠にしない（`unreadable` は保留）。
+- 判定用の写し（`_judgement_copy`）: 既知の参照記号（`[S1]` の形だけ）と公開識別子の注記（`(doi:...)` など）を除き、空白をまとめ、冒頭の接続表現を外す。原文、引用の位置、ダイジェスト、識別子の確認は原文のまま。任意の角括弧は除かない。
+- 競合値の抽出（`_own_numbers`）: 括弧、名前のある統計の範囲（`n = 100`、`95% CI 59 to 63`、`p < 0.05`）、別の数字との対比（`not 70.1%`）を除いてから、各数字を直前の指標語に結び付ける。指標語より前の数字は、文にその指標があれば、その指標のものとみなす（順序を読めないため保留側）。
+- 括弧の中の数字（B-76）: 部分が統計や位置のラベルで始まるだけでなく、ラベルが数字をすべて説明すること（`STAT_SPAN`: 位置の番号、標本数、区間の上下限、統計量、試行数、対比の数字）。`Table 2: 61.0%` は説明のない数字が残るので人の確認。
+- 拒否の記録（B-78）: `Refusal` に閉じた診断（`detail`）を付け、`refusals.json` に `{"evidence", "source", "conflicts": [{"where": "finding" | "passage N", "kind", "metric"}]}` を残す。識別子は短い ID の形だけ、kind と metric は閉じた表の値だけで、原文や外部の文字列は複製しない。理由のコード（`source_not_primary_verified`）は変わらない。
+
+| 所見 | 対応 | 回帰テスト |
+|---|---|---|
+| B-73 Critical | `competing`（統計注記の数字を除いてから、境界も含む） | `test_b73_*` |
+| B-74 Critical | `withdrawn` を全要素の全文に同じ規則で適用。`not significant` は自分の `not` だけを免除 | `test_b74_*` |
+| B-75 Critical | 判定用の写しで既知の参照記号を除く | `test_b74_b75_*` |
+| B-76 High | `STAT_SPAN` | `test_b76_*` |
+| B-77 High | `other_split` と、数字を指標に結び付ける抽出 | `test_b77_*` |
+| B-78 Medium | `refusals.json` の `detail` | `test_b78_*` |
+
+不変性の表検査: 23文（保留16、受理7）× 参照記号の有無2 × 配置6（同じ要素の後、前、1文を挟む、別要素の後、前、同じ passage）= 276 条件。次の文の検査と矛盾検出の結論が一致することも、46 条件で検査する。
+
+### 機械確認の限界
+- 文の分類は語と形による。意味の解析はしない。英語だけ。
+- 数字と指標の結び付きは、直前の指標語による。
+- `neutral`（指標だけを述べ、値も否定も推量もない文）は受理する。これが原典の別の主張を表す場合は、人が確認する。
+- 保存形式は変えていない（finding は人が書く要旨）。
+
+既存テストの変更: なし。
+
 ## 失効と矛盾
 
 - 生成後に段落を1文字でも変えると `generated_text_edited`、根拠（実行記録、出力ファイル、原稿の範囲、出典記録、検索記録）か主張の指定か文型が変わると `generated_evidence_changed`。どちらも確認待ちで、段落は自由記述として検査される。
