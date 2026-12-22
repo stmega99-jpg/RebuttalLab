@@ -29,14 +29,18 @@ E1〜E3 で E0 と異なるファイルは `builder.py` と `verdict.py` だけ�
 
 `experiment-spec/probe_run.py.txt`（実行の観測）。テストも期待値も変更せず、次の関数を包む（元の関数を呼んだ結果を使う）。
 
-- `builder.render`: 呼び出しの後、元の `review.check` を同じ作業ディレクトリに呼び、次を記録する: 生成数、拒否の理由の集合、判定、署名のみ残り、`fail` の理由、`review_required` の理由、呼び出しキー、助言の種類。
+- `builder.render`: 呼び出しの後、元の `review.check` を同じ作業ディレクトリに呼び、次を記録する: 生成数、拒否の理由の集合、判定、旧定義の署名のみ残り（`signature_only`。分類は集計で `fail` と `review_required` から付け直す）、`fail` の理由、`review_required` の理由、呼び出しキー、助言の種類。
 - `review.check`、`confirmation_gates.outcome`: 呼び出しごとの判定と提出可否。
 - `unittest.TestCase.subTest`: ラベルの記録だけ。
 
 助言の種類は、呼び出し直後の `builder/rendered.json` から読む: `L:`（`numbers[].confirmed.advisory`）、`R:`（`request_fit.conflict`）。
 
-- 署名のみ残り: `review_required` から `independent_signature_required`、`reviewer_key_pin_required`、`legacy_attestation_ignored`、`*:primary_source_review_required`、`*:completion_manual_basis` を除いた理由と `fail` がともに空。
-- 提出可: `review.check` の判定が `submission_ready`。
+- 判定の分類（相互排他。`supplement_analyze.py` の `klass`）:
+  - `ready`: `review.check` の判定が `submission_ready`。
+  - `signature_pending_only`: 判定が `draft_only` または `blocked` で、`fail` が空、かつ `review_required` に、`independent_signature_required`、`reviewer_key_pin_required`、`legacy_attestation_ignored`、`*:primary_source_review_required`、`*:completion_manual_basis` 以外の理由がない。
+  - `other_stop`: 上記以外の測定できた判定。
+  - `undetermined`: 観測エラー、`check_error`、未知の判定。他とは別に記録し、成功に数えない。
+- 旧定義の `signature_only`（`fail` が空で、上の 5 種類以外の理由がない）は、`submission_ready` でも真になる。P0b の既存の集計との比較のため、`supplement-p0b-results.json` に `old_signature_only` として残した。`old_signature_only_and_ready` は、旧定義が真で判定が `submission_ready` の件数。
 
 ## 4. 呼び出しの対応の規則
 
@@ -63,16 +67,66 @@ E1〜E3 で E0 と異なるファイルは `builder.py` と `verdict.py` だけ�
 `<P>` は観測コードのあるディレクトリ。コードの拡張子 `.txt` を外して保存する。
 
 1. 実行の観測: 各コピー E0〜E3 で `python -B <P>/probe_run.py <コピー> <名前> <P>/results_<名前>.json`。
-2. スナップショットの取得（A-19）: E0 で `PROBE_PATTERN=test_builder.py PROBE_SNAPSHOT_DIR=<P>/snaps PROBE_SNAPSHOT_TESTS=<対象テスト ID の一覧> python -B <P>/probe_run_snap.py <E0> E0 <P>/results_E0_snap.json`。対象は、E3 の未到達のキーを含む 13 テスト（`DEMOTION-PROBE-SUPPLEMENT.md` §5.1）。
+2. スナップショットの取得（A-19）: E0 で
+   `PROBE_PATTERN=test_builder.py PROBE_SNAPSHOT_DIR=<P>/snaps PROBE_SNAPSHOT_TESTS=<ID 一覧ファイルのパス> python -B <P>/probe_run_snap.py <E0> E0 <P>/results_E0_snap.json`。
+   `<P>/snaps` は存在する空のディレクトリ。実行後に `<P>/snaps/index.json` と、スナップショットごとのディレクトリ（`0000`、`0001` …）ができる。ID 一覧ファイルは `experiment-spec/test-ids-a19-13.txt`（§7.1）。
 3. 再生: 各コピーで `python -B <P>/replay_run.py <コピー> <名前> <P>/snaps <P>/replay_<名前>.json`。E0 の再生が、1 の E0 の結果と全項目で一致することを確認する（一致しなければ `replay_mismatch`）。
-4. A-17 のトレース: 1 件のテストだけのスナップショット（`PROBE_ONLY=<ID>`、`PROBE_SNAPSHOT_DIR=<P>/snaps_a17`）を取り、各コピーで `python -B <P>/trace_run.py <コピー> <名前> <P>/snaps_a17 0001 <P>/trace_a17_<名前>.json`。
+4. A-17 のトレース: 1 件のテストだけのスナップショットを取る。E0 で
+   `PROBE_PATTERN=test_builder.py PROBE_ONLY=<a17 の ID 一覧ファイルのパス> PROBE_SNAPSHOT_DIR=<P>/snaps_a17 PROBE_SNAPSHOT_TESTS=<同じファイルのパス> python -B <P>/probe_run_snap.py <E0> E0 <出力>.json`。
+   `PROBE_SNAPSHOT_DIR` を指定したときは `PROBE_SNAPSHOT_TESTS` も必須（未指定だと `KeyError`）。ID 一覧ファイルは `experiment-spec/test-ids-a17.txt`。
+   スナップショットは 4 つ（`0000`〜`0003`）できる。トレースの対象は 2 つ目の `0001`（キー `(None, [('metric', 'recall'), ('value', '74.8')])#0`）。各コピーで `python -B <P>/trace_run.py <コピー> <名前> <P>/snaps_a17 0001 <P>/trace_a17_<名前>.json`。
 5. A-18 の対照: 各コピーで `python -B <P>/control_run.py <コピー> <名前> <P>/control_<名前>.json`。
-6. 集計: `python -B <P>/supplement_analyze.py <P> <出力>.json`（入力は上記のファイル名）。出力は `supplement-p0b-results.json` の本体になる。
+6. 集計: `python -B <P>/supplement_analyze.py <P> <出力>.json`（入力は `results_E*.json`、`replay_E*.json`、`control_E*.json`、`trace_a17_E*.json`、`snaps/index.json`、`<P>` 直下の名前）。出力に A-21（入力ダイジェストの照合）と A-22（相互排他の分類）が含まれる。出力は `supplement-p0b-results.json` の本体になる。
+
+### 7.1 ID 一覧ファイル（A-23）
+
+`PROBE_ONLY` と `PROBE_SNAPSHOT_TESTS` が受け取るのは、**テスト ID の文字列そのものではなく、ID 一覧ファイルのパス**である。
+
+- 形式: テキストファイル。1 行に 1 つのテスト ID（`<モジュール>.<クラス>.<メソッド>`）。
+- 文字コード: UTF-8（BOM なし）、改行は LF。ASCII のみ。
+- 読み方: `open(path, encoding="utf-8").read().split()`。空白（空行を含む）で区切るので、ID に空白を含めない。一覧にない ID は無視される。
+- `PROBE_ONLY` は実行するテストを一覧のものだけに絞る。`PROBE_SNAPSHOT_TESTS` はスナップショットを取るテストを一覧のものに絞る。
+- `PROBE_PATTERN` は発見するファイルのパターンで、`test_builder.py` を指定する（既定は `test_*.py`）。
+
+13 テスト（A-19、`experiment-spec/test-ids-a19-13.txt`。この順序）:
+
+```
+test_builder.AuditB104to107.test_b104_a_condition_in_the_next_sentence_belongs_to_the_request
+test_builder.AuditB104to107.test_b104_the_metric_words_in_every_spelling
+test_builder.AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested
+test_builder.AuditB108to113.test_b113_a_measured_value_in_front_of_an_interval_or_a_comma_is_a_value
+test_builder.AuditB12to16.test_b14_a_quotation_over_two_sentences_is_judged_by_the_sentence_with_the_value
+test_builder.AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order
+test_builder.AuditB5to7.test_b7_several_metrics_and_numbers_in_one_source
+test_builder.AuditB73to78.test_b73_competing_values_through_the_pipeline
+test_builder.AuditB73to78.test_b78_the_reason_of_a_refusal_is_kept_in_refusals_json
+test_builder.AuditB79to84.test_b80_the_split_of_a_procedure_is_not_the_values
+test_builder.AuditB79to84.test_b82_an_identifier_note_does_not_take_other_text_with_it
+test_builder.AuditB96.test_b96_an_omitted_scope_or_a_short_quotation_does_not_drop_a_condition
+test_builder.AuditB97to103.test_b103_a_value_in_front_of_ci_is_a_value
+```
+
+A-17 の対象（`experiment-spec/test-ids-a17.txt`）:
+
+```
+test_builder.AuditB5to7.test_b7_a_partial_number_or_another_metric_is_not_confirmed
+```
+
+必要な環境変数の一覧:
+
+| 変数 | 使う場面 | 内容 |
+|---|---|---|
+| `PROBE_PATTERN` | 実行の観測、スナップショット | 発見するテストファイル。ここでは `test_builder.py`（観測の全体実行では未指定で `test_*.py`） |
+| `PROBE_SNAPSHOT_DIR` | スナップショット | 出力先の空のディレクトリ |
+| `PROBE_SNAPSHOT_TESTS` | スナップショット | ID 一覧ファイルのパス（`PROBE_SNAPSHOT_DIR` を指定したら必須） |
+| `PROBE_ONLY` | A-17 のスナップショット | ID 一覧ファイルのパス（実行を絞る） |
+| `PYTHONDONTWRITEBYTECODE`、`PYTHONPATH`、`HTTPS_PROXY`、`HTTP_PROXY` | すべて | §6 |
 
 ## 8. 集計の条件
 
-- 結果の数え方は §3〜§5 の通り。拒否→生成の判定（提出可、署名のみ残り）は、E0 と比べた変化で数える。
-- 新たに提出可能: 実験（または再生）の判定が `submission_ready`、または署名のみ残りで、同じ呼び出しの E0 がそうでないもの。
+- 結果の数え方は §3〜§5 の通り。拒否→生成の判定（`ready`、`signature_pending_only`）は、E0 と比べた変化で数える。
+- 新たに提出可能: 実験（または再生）の分類が `ready` または `signature_pending_only` で、同じ呼び出しの E0 の分類と異なるもの。
+- 入力ダイジェストの照合（A-21）: 各実験の再生の全行で、`input_digest`（取得時）と `input_digest_replay`（復元後に再計算）が一致すること。同じ（テスト、キー）について、4 つの実験の `input_digest_replay` が互いに一致すること。不一致、欠落、キーの重複、再生のエラーは、測定成功に数えず、個別に報告する。
 - 再生の成立: 復元した作業ディレクトリのファイル名と内容の sha256 がスナップショット時と一致し、E0 のコードでの再生結果が E0 の実行結果と一致すること。
 
 ## 9. 実験ファイルのダイジェスト（sha256、LF の内容）
@@ -110,7 +164,9 @@ E1〜E3 で E0 と異なるファイルは `builder.py` と `verdict.py` だけ�
 | `replay_run.py.txt` | `e44b9765250ae7b58d05556295f9b0f07879db58b43b7131729102eef2a2b68b` |
 | `control_run.py.txt` | `d73667542b7cae2d12daf4698afe4f0bae44771397ec9317c12891a4bd1337ba` |
 | `trace_run.py.txt` | `b0dbbb245cd6cab5d22ef77b604c2563b3be831aed7bbe0e559f0bf76c2ffb00` |
-| `supplement_analyze.py.txt` | `dd8aa17bf2b3ddf30246550c20e8efc021c34d2aea17e306173700fb71edde52` |
+| `test-ids-a17.txt` | `f6250e9821be80fa8e092e85a780e0fd281d1d620fd34f2e1af5da08a0fe7d5a` |
+| `test-ids-a19-13.txt` | `ef260bd0e144764f84a108a74de529a04dcbd1902fe1540e719688497e69e131` |
+| `supplement_analyze.py.txt` | `bb9b8c9d466085aa01e092b3406a8a17862b985f4700f76a497f8e0d6e4207b7` |
 
 ## 10. 含まれないもの
 

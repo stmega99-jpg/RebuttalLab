@@ -107,5 +107,72 @@ dg_all["replay_recovered_new_submittable"] = sum(len(v) for v in danger.values()
 dg_all["controls_ready_or_signature_only_for_advisory_scenarios"] = sum(
     1 for s, d in controls.items() if not s.startswith("reference") for e in EXPS if d[e]["rendered"] and (d[e]["verdict"] == "submission_ready" or d[e]["signature_only"]))
 out["danger"] = dg_all
+
+# ---------------------------------------------------------------- A-21 input digests of the replay rows
+SNAP_INDEX = {(i["test"], i["key"]): i["digest"] for i in load("snaps/index.json")}
+a21 = dict(snapshots=len(SNAP_INDEX), per_experiment={}, cross_experiment_mismatch=[], missing=[], duplicate_keys=[])
+for e in EXPS:
+    rows_e = load(f"replay_{e}.json")["rows"]
+    keys = [(r["test"], r["key"]) for r in rows_e]
+    a21["duplicate_keys"] += [dict(experiment=e, test=short(k[0]), key=k[1]) for k, n in collections.Counter(keys).items() if n > 1]
+    bad = [dict(test=short(r["test"]), key=r["key"], reason="digest_missing" if not r.get("input_digest") or not r.get("input_digest_replay")
+                else "snapshot_vs_replay" if r["input_digest"] != r["input_digest_replay"]
+                else "snapshot_vs_index" if SNAP_INDEX.get((r["test"], r["key"])) != r["input_digest"] else "")
+           for r in rows_e]
+    bad = [b for b in bad if b["reason"]]
+    a21["per_experiment"][e] = dict(rows=len(rows_e), match=len(rows_e) - len(bad), mismatch_or_missing=bad,
+                                    replay_errors=sum(1 for r in rows_e if "error" in r))
+    a21["missing"] += [dict(experiment=e, test=short(k[0]), key=k[1]) for k in SNAP_INDEX if k not in set(keys)]
+for k in SNAP_INDEX:
+    ds = {e: REP[e][k]["input_digest_replay"] for e in EXPS if k in REP[e]}
+    if len(ds) != 4 or len(set(ds.values())) != 1:
+        a21["cross_experiment_mismatch"].append(dict(test=short(k[0]), key=k[1], digests=ds))
+a21["all_consistent"] = (not a21["cross_experiment_mismatch"] and not a21["missing"] and not a21["duplicate_keys"] and
+                         all(v["rows"] == len(SNAP_INDEX) and v["match"] == v["rows"] and not v["replay_errors"] for v in a21["per_experiment"].values()))
+out["a21"] = a21
+
+# ---------------------------------------------------------------- A-22 mutually exclusive classes
+SIGC = ("independent_signature_required", "reviewer_key_pin_required", "legacy_attestation_ignored")
+def klass(verdict, fail, req, error=False):
+    """ready | signature_pending_only | other_stop | undetermined (observation error or a verdict the check did not give)."""
+    if error or verdict is None or str(verdict).startswith("check_error") or verdict not in ("submission_ready", "draft_only", "blocked"):
+        return "undetermined"
+    if verdict == "submission_ready":
+        return "ready"
+    open_items = [c for c in req if not (c in SIGC or c.endswith(":primary_source_review_required") or c.endswith(":completion_manual_basis"))]
+    return "signature_pending_only" if (not fail and not open_items) else "other_stop"
+def of_call(c): return klass(c["verdict"], c["fail_codes"], c["review_codes"])
+def of_row(r): return klass(r.get("verdict"), r.get("fail", []), r.get("review_required", []), "error" in r)
+order = ["ready", "signature_pending_only", "other_stop", "undetermined"]
+a22 = dict(definition=dict(ready="verdict == submission_ready",
+                           signature_pending_only="verdict is draft_only or blocked, fail is empty, and review_required has no code besides the signature, primary-source-review and completion-manual-basis codes",
+                           other_stop="all other measured verdicts", undetermined="observation error, check_error or an unknown verdict (recorded apart)"))
+cnt = lambda it: {k: sum(1 for x in it if x == k) for k in order}
+a22["old_definition_note"] = "old signature_only = fail empty and no open code; it is true for submission_ready as well; kept below as old_signature_only"
+a22["probe_refused_to_generated"] = {}
+for e in gen:
+    ks = sorted(gen[e])
+    a22["probe_refused_to_generated"][e] = dict(calls=len(ks), new_class=cnt([of_call(calls[e][k]) for k in ks]),
+                                                e0_class=cnt([of_call(calls["E0"][k]) for k in ks]),
+                                                old_signature_only=sum(1 for k in ks if calls[e][k]["signature_only"]),
+                                                old_signature_only_and_ready=sum(1 for k in ks if calls[e][k]["signature_only"] and ready(calls[e][k])))
+a22["replay_unreached"] = {}
+for e in EXPS[1:]:
+    ks = unreached[e]
+    new_c = [of_row(REP[e][k]) for k in ks]; e0_c = [of_row(REP["E0"][k]) for k in ks]
+    a22["replay_unreached"][e] = dict(calls=len(ks), new_class=cnt(new_c), e0_class=cnt(e0_c),
+                                      newly_ready=[dict(test=short(k[0]), key=k[1]) for k, a, b in zip(ks, e0_c, new_c) if b == "ready" and a != "ready"],
+                                      newly_signature_pending_only=[dict(test=short(k[0]), key=k[1]) for k, a, b in zip(ks, e0_c, new_c) if b == "signature_pending_only" and a != "signature_pending_only"],
+                                      old_signature_only=sum(1 for k in ks if REP[e][k].get("signature_only")),
+                                      old_signature_only_and_ready=sum(1 for k in ks if REP[e][k].get("signature_only") and REP[e][k].get("verdict") == "submission_ready"))
+a22["controls"] = {}
+for e in EXPS:
+    a22["controls"][e] = {r["scenario"]: dict(rendered=r["rendered"], new_class=klass(r["verdict"], r["fail"], r["review_required"]), old_signature_only=r["signature_only"])
+                          for r in CTL[e]["records"]}
+a22["all_probe_calls_by_class"] = {e: cnt([of_call(c) for c in calls[e].values()]) for e in EXPS}
+a22["newly_ready_or_signature_pending_only_total"] = (
+    sum(len(v["newly_ready"]) + len(v["newly_signature_pending_only"]) for v in a22["replay_unreached"].values())
+    + sum(1 for e in gen for k in gen[e] if of_call(calls[e][k]) in ("ready", "signature_pending_only") and of_call(calls["E0"][k]) != of_call(calls[e][k])))
+out["a22"] = a22
 json.dump(out, open(sys.argv[2], "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1, sort_keys=True)
 print(json.dumps(dict(a17=out["a17"]["refused_to_generated_calls"], a19=summary, danger=dg_all, mismatch=len(mismatch), original=list(original)), ensure_ascii=False)[:1800])

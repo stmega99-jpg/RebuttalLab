@@ -2726,6 +2726,297 @@
    }
   }
  },
+ "a21": {
+  "all_consistent": true,
+  "cross_experiment_mismatch": [],
+  "duplicate_keys": [],
+  "missing": [],
+  "per_experiment": {
+   "E0": {
+    "match": 157,
+    "mismatch_or_missing": [],
+    "replay_errors": 0,
+    "rows": 157
+   },
+   "E1": {
+    "match": 157,
+    "mismatch_or_missing": [],
+    "replay_errors": 0,
+    "rows": 157
+   },
+   "E2": {
+    "match": 157,
+    "mismatch_or_missing": [],
+    "replay_errors": 0,
+    "rows": 157
+   },
+   "E3": {
+    "match": 157,
+    "mismatch_or_missing": [],
+    "replay_errors": 0,
+    "rows": 157
+   }
+  },
+  "snapshots": 157
+ },
+ "a22": {
+  "all_probe_calls_by_class": {
+   "E0": {
+    "other_stop": 1172,
+    "ready": 231,
+    "signature_pending_only": 69,
+    "undetermined": 0
+   },
+   "E1": {
+    "other_stop": 1163,
+    "ready": 231,
+    "signature_pending_only": 51,
+    "undetermined": 0
+   },
+   "E2": {
+    "other_stop": 1160,
+    "ready": 184,
+    "signature_pending_only": 69,
+    "undetermined": 0
+   },
+   "E3": {
+    "other_stop": 1151,
+    "ready": 184,
+    "signature_pending_only": 51,
+    "undetermined": 0
+   }
+  },
+  "controls": {
+   "E0": {
+    "accuracy_70.1_quote_of_recall": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 0
+    },
+    "accuracy_74.0_quote_of_74.8": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 0
+    },
+    "recall_74.8_quote_of_accuracy": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 0
+    },
+    "reference_accuracy_74.8_confirmed": {
+     "new_class": "signature_pending_only",
+     "old_signature_only": true,
+     "rendered": 1
+    },
+    "reference_recall_70.1_confirmed_recall_request": {
+     "new_class": "signature_pending_only",
+     "old_signature_only": true,
+     "rendered": 1
+    }
+   },
+   "E1": {
+    "accuracy_70.1_quote_of_recall": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 1
+    },
+    "accuracy_74.0_quote_of_74.8": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 0
+    },
+    "recall_74.8_quote_of_accuracy": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 0
+    },
+    "reference_accuracy_74.8_confirmed": {
+     "new_class": "signature_pending_only",
+     "old_signature_only": true,
+     "rendered": 1
+    },
+    "reference_recall_70.1_confirmed_recall_request": {
+     "new_class": "signature_pending_only",
+     "old_signature_only": true,
+     "rendered": 1
+    }
+   },
+   "E2": {
+    "accuracy_70.1_quote_of_recall": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 0
+    },
+    "accuracy_74.0_quote_of_74.8": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 0
+    },
+    "recall_74.8_quote_of_accuracy": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 0
+    },
+    "reference_accuracy_74.8_confirmed": {
+     "new_class": "signature_pending_only",
+     "old_signature_only": true,
+     "rendered": 1
+    },
+    "reference_recall_70.1_confirmed_recall_request": {
+     "new_class": "signature_pending_only",
+     "old_signature_only": true,
+     "rendered": 1
+    }
+   },
+   "E3": {
+    "accuracy_70.1_quote_of_recall": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 1
+    },
+    "accuracy_74.0_quote_of_74.8": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 0
+    },
+    "recall_74.8_quote_of_accuracy": {
+     "new_class": "other_stop",
+     "old_signature_only": false,
+     "rendered": 1
+    },
+    "reference_accuracy_74.8_confirmed": {
+     "new_class": "signature_pending_only",
+     "old_signature_only": true,
+     "rendered": 1
+    },
+    "reference_recall_70.1_confirmed_recall_request": {
+     "new_class": "signature_pending_only",
+     "old_signature_only": true,
+     "rendered": 1
+    }
+   }
+  },
+  "definition": {
+   "other_stop": "all other measured verdicts",
+   "ready": "verdict == submission_ready",
+   "signature_pending_only": "verdict is draft_only or blocked, fail is empty, and review_required has no code besides the signature, primary-source-review and completion-manual-basis codes",
+   "undetermined": "observation error, check_error or an unknown verdict (recorded apart)"
+  },
+  "newly_ready_or_signature_pending_only_total": 0,
+  "old_definition_note": "old signature_only = fail empty and no open code; it is true for submission_ready as well; kept below as old_signature_only",
+  "probe_refused_to_generated": {
+   "E1": {
+    "calls": 492,
+    "e0_class": {
+     "other_stop": 492,
+     "ready": 0,
+     "signature_pending_only": 0,
+     "undetermined": 0
+    },
+    "new_class": {
+     "other_stop": 492,
+     "ready": 0,
+     "signature_pending_only": 0,
+     "undetermined": 0
+    },
+    "old_signature_only": 0,
+    "old_signature_only_and_ready": 0
+   },
+   "E2": {
+    "calls": 136,
+    "e0_class": {
+     "other_stop": 136,
+     "ready": 0,
+     "signature_pending_only": 0,
+     "undetermined": 0
+    },
+    "new_class": {
+     "other_stop": 136,
+     "ready": 0,
+     "signature_pending_only": 0,
+     "undetermined": 0
+    },
+    "old_signature_only": 0,
+    "old_signature_only_and_ready": 0
+   },
+   "E3": {
+    "calls": 629,
+    "e0_class": {
+     "other_stop": 629,
+     "ready": 0,
+     "signature_pending_only": 0,
+     "undetermined": 0
+    },
+    "new_class": {
+     "other_stop": 629,
+     "ready": 0,
+     "signature_pending_only": 0,
+     "undetermined": 0
+    },
+    "old_signature_only": 0,
+    "old_signature_only_and_ready": 0
+   }
+  },
+  "replay_unreached": {
+   "E1": {
+    "calls": 27,
+    "e0_class": {
+     "other_stop": 9,
+     "ready": 0,
+     "signature_pending_only": 18,
+     "undetermined": 0
+    },
+    "new_class": {
+     "other_stop": 9,
+     "ready": 0,
+     "signature_pending_only": 18,
+     "undetermined": 0
+    },
+    "newly_ready": [],
+    "newly_signature_pending_only": [],
+    "old_signature_only": 18,
+    "old_signature_only_and_ready": 0
+   },
+   "E2": {
+    "calls": 59,
+    "e0_class": {
+     "other_stop": 12,
+     "ready": 47,
+     "signature_pending_only": 0,
+     "undetermined": 0
+    },
+    "new_class": {
+     "other_stop": 12,
+     "ready": 47,
+     "signature_pending_only": 0,
+     "undetermined": 0
+    },
+    "newly_ready": [],
+    "newly_signature_pending_only": [],
+    "old_signature_only": 47,
+    "old_signature_only_and_ready": 47
+   },
+   "E3": {
+    "calls": 86,
+    "e0_class": {
+     "other_stop": 21,
+     "ready": 47,
+     "signature_pending_only": 18,
+     "undetermined": 0
+    },
+    "new_class": {
+     "other_stop": 21,
+     "ready": 47,
+     "signature_pending_only": 18,
+     "undetermined": 0
+    },
+    "newly_ready": [],
+    "newly_signature_pending_only": [],
+    "old_signature_only": 65,
+    "old_signature_only_and_ready": 47
+   }
+  }
+ },
  "danger": {
   "controls_ready_or_signature_only_for_advisory_scenarios": 0,
   "probe_refused_to_generated_ready": 0,
@@ -2785,7 +3076,9 @@
    "experiment-spec/probe_run.py.txt": "6714d62572916550b45f8987520d946990d2503a52c95d091cf17a78a82ce754",
    "experiment-spec/probe_run_snap.py.txt": "5edab2d6dd231750c6b9ef04387b912bd4b4356fe1aef8df5bd0ab53cc3c9829",
    "experiment-spec/replay_run.py.txt": "e44b9765250ae7b58d05556295f9b0f07879db58b43b7131729102eef2a2b68b",
-   "experiment-spec/supplement_analyze.py.txt": "dd8aa17bf2b3ddf30246550c20e8efc021c34d2aea17e306173700fb71edde52",
+   "experiment-spec/supplement_analyze.py.txt": "bb9b8c9d466085aa01e092b3406a8a17862b985f4700f76a497f8e0d6e4207b7",
+   "experiment-spec/test-ids-a17.txt": "f6250e9821be80fa8e092e85a780e0fd281d1d620fd34f2e1af5da08a0fe7d5a",
+   "experiment-spec/test-ids-a19-13.txt": "ef260bd0e144764f84a108a74de529a04dcbd1902fe1540e719688497e69e131",
    "experiment-spec/trace_run.py.txt": "b0dbbb245cd6cab5d22ef77b604c2563b3be831aed7bbe0e559f0bf76c2ffb00"
   }
  }
