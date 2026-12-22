@@ -1,0 +1,879 @@
+"""Hand-labelled synthetic controls: (name, builder, expected submission state, expected set of reason codes).
+
+The expected values were fixed by hand from the specification (SPEC.md), before running the evaluator. A control that
+fails means the evaluator or the hand reasoning is wrong; both are looked at, never silently aligned.
+"""
+import copy
+
+from refeval import digest, element_digest
+
+from .fixtures import SLOTS, Case, VALUE_TEXT, attr, descriptive_attributes, ready_case
+
+CONTROLS = []
+
+
+def control(name, state, *codes):
+    def register(fn):
+        CONTROLS.append((name, fn, state, frozenset(codes)))
+        return fn
+    return register
+
+
+def old_digest(case, eid):
+    return element_digest(case.el(eid)["kind"], case.el(eid)["content"])
+
+
+def evidence_changed(mode):
+    case = ready_case(mode)
+    before = old_digest(case, "E1")
+    case.set_content("E1", dict(case.el("E1")["content"], value="75.10"))
+    case.refresh_deps()
+    return case, before
+
+
+def claim_first(mutate, mode="self_confirmed"):
+    """A case whose claim record is changed BEFORE the approvals are given (the approvals bind the claim record)."""
+    case = Case(mode)
+    mutate(case.claim())
+    return case.standard_approvals().finish()
+
+
+# ======================================================================== ready
+@control("normal self-confirmation", "ready")
+def _():
+    return ready_case("self_confirmed").finish()
+
+
+@control("normal independent confirmation", "ready")
+def _():
+    return ready_case("independent").finish()
+
+
+@control("unrelated change (self)", "ready")
+def _():
+    case = ready_case("self_confirmed")
+    case.set_content("U1", dict(note="changed, still not part of the document"))
+    return case.finish()
+
+
+@control("unrelated change (independent)", "ready")
+def _():
+    case = ready_case("independent")
+    case.set_content("U1", dict(note="changed, still not part of the document"))
+    case.set_content("T1", dict(note="log reference 2"))
+    return case.finish()
+
+
+@control("revert X -> Y -> X keeps the approval", "ready")
+def _():
+    case = ready_case("independent")
+    x = dict(case.el("E1")["content"])
+    dx = old_digest(case, "E1")
+    case.set_content("E1", dict(x, value="75.10"))
+    dy = old_digest(case, "E1")
+    case.set_content("E1", x)
+    case.el("E1")["lineage"] = [dict(version=1, digest=dx), dict(version=2, digest=dy)]
+    case.refresh_deps()
+    return case.finish()
+
+
+@control("evidence change judged no_impact by an independent person", "ready")
+def _():
+    case, before = evidence_changed("independent")
+    after = old_digest(case, "E1")
+    case.judge("AP-doc", "E1", before, after)
+    case.judge("AP-claim", "E1", before, after)
+    return case.finish()
+
+
+@control("withdrawn approval replaced by a new one", "ready")
+def _():
+    case = ready_case("self_confirmed")
+    case.revoke("AP-doc", "withdrawn")
+    case.approve("document", "D1", "AP-doc-2", granted_at=800)
+    return case.finish()
+
+
+@control("information and minor warnings do not stop", "ready")
+def _():
+    case = ready_case("self_confirmed")
+    case.warn("W1", "info")
+    case.warn("W2", "minor")
+    return case.finish()
+
+
+@control("critical warning with a recorded resolution", "ready")
+def _():
+    case = ready_case("self_confirmed")
+    case.warn("W1", "critical", raised_at=900, resolved_at=950, resolved_by="P-rev")
+    return case.finish()
+
+
+@control("human judgment covered by the claim approval", "ready")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["attributes"]["population"] = attr("declared", "sample", needs_judgment=True)
+    case.approve("document", "D1", "AP-doc")
+    case.approve("claim", "CL1", "AP-claim", judgment_for=["population"])
+    return case.finish()
+
+
+@control("free-text claim judged by a person", "ready")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["rendering"] = None
+    case.approve("document", "D1", "AP-doc")
+    case.approve("claim", "CL1", "AP-claim", judgment_for=["rendering"])
+    return case.finish()
+
+
+@control("draft equal to the committed version", "ready")
+def _():
+    case = Case("self_confirmed")
+    case.el("E1")["draft_digest"] = old_digest(case, "E1")
+    return case.standard_approvals().finish()
+
+
+@control("joint condition satisfied and approved", "ready")
+def _():
+    case = Case("self_confirmed")
+    case.inp["joint_conditions"][0]["requires_approval"] = True
+    case.standard_approvals()
+    case.approve("joint", "J1", "AP-joint")
+    return case.finish()
+
+
+@control("declared_in joint condition satisfied", "ready")
+def _():
+    case = Case("self_confirmed")
+    case.set_content("R1", dict(case.el("R1")["content"], allowed_metrics=["accuracy", "recall"]))
+    case.inp["joint_conditions"].append(dict(id="J2", members=["E1", "R1"], rule="declared_in",
+                                             params=dict(field="metric", list_field="allowed_metrics"),
+                                             requires_approval=False, min_changed_members=1))
+    return case.standard_approvals().finish()
+
+
+@control("plan template", "ready")
+def _():
+    case = Case("self_confirmed")
+    text = "We plan to report the accuracy of ours on the example-set test split."
+    case.set_content("C1", dict(text=text))
+    case.set_content("D1", dict(text=text))
+    case.refresh_deps()
+    slots = {k: v for k, v in SLOTS.items() if k != "value"}
+    case.claim()["rendering"] = dict(template_id="plan_statement", slots=slots, text=text)
+    return case.standard_approvals().finish()
+
+
+@control("percent rendering of a ratio", "ready")
+def _():
+    case = Case("self_confirmed")
+    text = "The accuracy of ours was 60.0% on the example-set test split."
+    case.set_content("C1", dict(text=text))
+    case.set_content("D1", dict(text=text))
+    case.refresh_deps()
+    case.claim()["rendering"] = dict(template_id="value_statement", text=text,
+                                     slots=dict(SLOTS, value={"ratio": [60, 100], "places": 1, "percent": True}))
+    return case.standard_approvals().finish()
+
+
+@control("required element approval present (independent)", "ready")
+def _():
+    case = Case("independent")
+    case.el("E1")["requires_approval"] = True
+    case.standard_approvals()
+    case.approve("element", "E1", "AP-e1", level="independent", approver="P-rev")
+    return case.finish()
+
+
+@control("new dependency covered by a judgement", "ready")
+def _():
+    case = ready_case("independent")
+    case.depend("C1", "X1")
+    case.judge("AP-claim", "X1", None, old_digest(case, "X1"))
+    return case.finish()
+
+
+@control("minimum spec version equals the approval's", "ready")
+def _():
+    case = Case("self_confirmed")
+    case.inp["rules"]["min_spec_version"] = 1
+    case.approve("document", "D1", "AP-doc", spec=1)
+    return case.finish()
+
+
+@control("approval expires after the evaluation time", "ready")
+def _():
+    case = Case("self_confirmed")
+    case.approve("document", "D1", "AP-doc", expires_at=1001)
+    return case.finish()
+
+
+# ======================================================================== draft_only
+@control("required document approval missing (self)", "draft_only", "approval_missing")
+def _():
+    return Case("self_confirmed").finish()
+
+
+@control("required claim approval missing (independent)", "draft_only", "approval_missing")
+def _():
+    case = Case("independent")
+    case.approve("document", "D1", "AP-doc", level="independent", approver="P-rev")
+    return case.finish()
+
+
+@control("required element approval missing", "draft_only", "approval_missing")
+def _():
+    case = Case("self_confirmed")
+    case.el("E1")["requires_approval"] = True
+    return case.standard_approvals().finish()
+
+
+@control("required joint approval missing", "draft_only", "approval_missing")
+def _():
+    case = Case("self_confirmed")
+    case.inp["joint_conditions"][0]["requires_approval"] = True
+    return case.standard_approvals().finish()
+
+
+@control("serious warning after the signature", "draft_only", "critical_warning_open")
+def _():
+    case = ready_case("independent")
+    case.warn("W1", "critical", raised_at=900)
+    return case.finish()
+
+
+@control("serious warning before the approval, never resolved", "draft_only", "critical_warning_open")
+def _():
+    case = ready_case("self_confirmed")
+    case.warn("W1", "critical", raised_at=400)
+    return case.finish()
+
+
+@control("evidence changed (self)", "draft_only", "approval_impact_pending")
+def _():
+    return evidence_changed("self_confirmed")[0].finish()
+
+
+@control("evidence changed (independent)", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    return evidence_changed("independent")[0].finish()
+
+
+@control("evidence change judged by an author", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case, before = evidence_changed("independent")
+    case.judge("AP-doc", "E1", before, old_digest(case, "E1"), by="P-author")
+    case.judge("AP-claim", "E1", before, old_digest(case, "E1"), by="P-author")
+    return case.finish()
+
+
+@control("evidence change judged at a lower level", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case, before = evidence_changed("independent")
+    case.judge("AP-doc", "E1", before, old_digest(case, "E1"), level="self")
+    case.judge("AP-claim", "E1", before, old_digest(case, "E1"), level="self")
+    return case.finish()
+
+
+@control("evidence change judged as invalidating", "draft_only", "approval_invalidated", "signature_not_applicable")
+def _():
+    case, before = evidence_changed("independent")
+    case.judge("AP-doc", "E1", before, old_digest(case, "E1"), outcome="invalidates")
+    case.judge("AP-claim", "E1", before, old_digest(case, "E1"), outcome="invalidates")
+    return case.finish()
+
+
+@control("judgement about another element does not cover", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case, before = evidence_changed("independent")
+    case.judge("AP-doc", "S1", before, old_digest(case, "E1"))
+    case.judge("AP-claim", "E1", "0" * 64, old_digest(case, "E1"))
+    return case.finish()
+
+
+@control("document changed (independent)", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.set_content("D1", dict(text=VALUE_TEXT + " Added sentence."))
+    return case.finish()
+
+
+@control("document changed (self)", "draft_only", "approval_impact_pending")
+def _():
+    case = ready_case("self_confirmed")
+    case.set_content("D1", dict(text=VALUE_TEXT + " Added sentence."))
+    return case.finish()
+
+
+@control("claim attribute changed after approval", "draft_only", "approval_impact_pending")
+def _():
+    case = ready_case("self_confirmed")
+    case.claim()["attributes"]["population"] = attr("declared", "population")
+    return case.finish()
+
+
+@control("new dependency not covered", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.depend("C1", "X1")
+    return case.finish()
+
+
+@control("new dependency outside the claim's old closure hits the document too", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.depend("C1", "U1")
+    return case.finish()
+
+
+@control("withdrawn approval", "draft_only", "approval_withdrawn")
+def _():
+    case = ready_case("self_confirmed")
+    case.revoke("AP-doc", "withdrawn")
+    return case.finish()
+
+
+@control("explicitly revoked approval", "draft_only", "approval_revoked")
+def _():
+    case = ready_case("self_confirmed")
+    case.revoke("AP-doc", "explicit_revocation")
+    return case.finish()
+
+
+@control("revert X -> Y -> X after an explicit revocation", "draft_only", "approval_revoked")
+def _():
+    case = ready_case("self_confirmed")
+    x, dx = dict(case.el("E1")["content"]), old_digest(case, "E1")
+    case.set_content("E1", dict(x, value="75.10"))
+    case.revoke("AP-doc", "explicit_revocation", at=700)
+    case.set_content("E1", x)
+    case.el("E1")["lineage"] = [dict(version=1, digest=dx)]
+    case.refresh_deps()
+    return case.finish()
+
+
+@control("revert X -> Y -> X after a withdrawal", "draft_only", "approval_withdrawn")
+def _():
+    case = ready_case("self_confirmed")
+    x = dict(case.el("E1")["content"])
+    case.set_content("E1", dict(x, value="75.10"))
+    case.revoke("AP-doc", "withdrawn", at=700)
+    case.set_content("E1", x)
+    case.refresh_deps()
+    return case.finish()
+
+
+@control("rules version changed after approval", "draft_only", "approval_rules_version_changed")
+def _():
+    case = ready_case("self_confirmed")
+    case.approval("AP-doc")["rules_version"] = "ref-rules-0"
+    return case.finish()
+
+
+@control("expired approval", "draft_only", "approval_expired")
+def _():
+    case = Case("self_confirmed")
+    case.approve("document", "D1", "AP-doc", expires_at=900)
+    return case.finish()
+
+
+@control("approval in a format below the minimum (self)", "draft_only", "approval_below_min_spec")
+def _():
+    case = Case("self_confirmed")
+    case.approve("document", "D1", "AP-doc", spec=1)
+    return case.finish()
+
+
+@control("signed approval in a format below the minimum", "draft_only", "approval_below_min_spec", "signature_not_applicable")
+def _():
+    case = Case("independent")
+    case.approve("document", "D1", "AP-doc", level="independent", approver="P-rev", spec=1)
+    case.approve("claim", "CL1", "AP-claim", level="independent", approver="P-rev")
+    return case.finish()
+
+
+@control("approval given for another submission version", "draft_only", "approval_target_mismatch", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.approval("AP-doc")["target"]["submission_version"] = "SUB-0"
+    case.resign("AP-doc")
+    return case.finish()
+
+
+@control("signature not checked by the verifier", "draft_only", "signature_unverified")
+def _():
+    case = Case("independent")
+    case.approve("document", "D1", "AP-doc", level="independent", approver="P-rev", verification="not_checked")
+    case.approve("claim", "CL1", "AP-claim", level="independent", approver="P-rev")
+    return case.finish()
+
+
+@control("approval record changed after it was signed", "draft_only", "signature_not_applicable")
+def _():
+    case = Case("self_confirmed")
+    case.approve("document", "D1", "AP-doc", signed=True)
+    case.approval("AP-doc")["granted_at"] = 501
+    return case.finish()
+
+
+@control("signature made by someone else", "draft_only", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.signature("AP-doc")["signer"] = "P-other"
+    return case.finish()
+
+
+@control("independent approval without a signature", "draft_only", "approval_signature_missing")
+def _():
+    case = Case("independent")
+    case.approve("document", "D1", "AP-doc", level="independent", approver="P-rev", signed=False)
+    case.approve("claim", "CL1", "AP-claim", level="independent", approver="P-rev")
+    return case.finish()
+
+
+@control("independent approval given by an author", "draft_only", "approval_not_independent")
+def _():
+    case = Case("independent")
+    case.approve("document", "D1", "AP-doc", level="independent", approver="P-author")
+    case.approve("claim", "CL1", "AP-claim", level="independent", approver="P-rev")
+    return case.finish()
+
+
+@control("self-level approvals in the independent mode", "draft_only", "approval_level_insufficient")
+def _():
+    case = Case("independent")
+    case.approve("document", "D1", "AP-doc", level="self", signed=False)
+    case.approve("claim", "CL1", "AP-claim", level="self", signed=False)
+    return case.finish()
+
+
+@control("an attribute that applies is unknown", "draft_only", "missing_information")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["attributes"]["estimand"] = attr("unknown")
+    return case.standard_approvals().finish()
+
+
+@control("missing information is not cleared by approvals of every kind", "draft_only", "missing_information")
+def _():
+    case = Case("independent")
+    case.claim()["attributes"]["estimand"] = attr("unknown")
+    case.standard_approvals()
+    case.approve("claim", "CL1", "AP-claim-2", level="independent", approver="P-rev", judgment_for=["estimand", "rendering"])
+    return case.finish()
+
+
+@control("two claim types keep the attribute of the other type", "draft_only", "missing_information")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["claim_types"] = ["procedural_report", "descriptive_estimate"]
+    case.claim()["attributes"]["estimand"] = attr("unknown")
+    return case.standard_approvals().finish()
+
+
+@control("multiplicity applies once a test is declared", "draft_only", "missing_information")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["attributes"]["inference_mode"] = attr("declared", "hypothesis_test")
+    case.claim()["attributes"]["multiplicity"] = attr("unknown")
+    return case.standard_approvals().finish()
+
+
+@control("human judgment required, no claim approval", "draft_only", "human_judgment_required", "approval_missing")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["attributes"]["population"] = attr("declared", "sample", needs_judgment=True)
+    return case.standard_approvals().finish()
+
+
+@control("human judgment required, approval does not cover it", "draft_only", "human_judgment_required")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["attributes"]["population"] = attr("declared", "sample", needs_judgment=True)
+    case.approve("document", "D1", "AP-doc")
+    case.approve("claim", "CL1", "AP-claim", judgment_for=["estimand"])
+    return case.finish()
+
+
+@control("free-text claim without approval", "draft_only", "human_judgment_required", "approval_missing")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["rendering"] = None
+    return case.standard_approvals().finish()
+
+
+@control("uncommitted draft edit", "draft_only", "uncommitted_draft_edit")
+def _():
+    case = Case("self_confirmed")
+    case.el("E1")["draft_digest"] = digest({"draft": "something else"})
+    return case.standard_approvals().finish()
+
+
+@control("several reasons at once", "draft_only", "approval_withdrawn", "approval_missing", "critical_warning_open", "missing_information")
+def _():
+    case = Case("independent")
+    case.claim()["attributes"]["estimand"] = attr("unknown")
+    case.approve("document", "D1", "AP-doc", level="independent", approver="P-rev")
+    case.revoke("AP-doc", "withdrawn")
+    case.warn("W1", "critical", raised_at=900)
+    return case.finish()
+
+
+def joint_case(k, changes):
+    case = Case("self_confirmed")
+    case.inp["joint_conditions"][0].update(requires_approval=True, min_changed_members=k)
+    case.standard_approvals()
+    case.approve("joint", "J1", "AP-joint")
+    if "E1" in changes:
+        case.set_content("E1", dict(case.el("E1")["content"], value="75.10"))
+    if "R1" in changes:
+        case.set_content("R1", dict(case.el("R1")["content"], request="Please report the accuracy, thank you."))
+    case.refresh_deps()
+    return case.finish()
+
+
+@control("joint approval, one of two members changed, tolerance 2", "draft_only", "approval_impact_pending")
+def _():
+    return joint_case(2, ("E1",))
+
+
+@control("joint approval, both members changed, tolerance 2", "draft_only", "approval_impact_pending", "approval_invalidated")
+def _():
+    return joint_case(2, ("E1", "R1"))
+
+
+@control("joint approval, one member changed, tolerance 1", "draft_only", "approval_impact_pending")
+def _():
+    return joint_case(1, ("E1",))
+
+
+# ======================================================================== blocked
+@control("evidence changed, derived claim not regenerated", "blocked", "dependency_stale", "approval_impact_pending")
+def _():
+    case = ready_case("self_confirmed")
+    case.set_content("E1", dict(case.el("E1")["content"], value="75.10"))
+    return case.finish()
+
+
+@control("approval of another case alongside a valid one", "blocked", "approval_foreign_case")
+def _():
+    case = ready_case("independent")
+    foreign = copy.deepcopy(case.approval("AP-doc"))
+    foreign.update(approval_id="AP-foreign", case_id="CASE-B", signature_id=None)
+    case.inp["approvals"].append(foreign)
+    return case.finish()
+
+
+@control("only an approval of another case", "blocked", "approval_foreign_case", "approval_missing")
+def _():
+    case = ready_case("self_confirmed")
+    case.approval("AP-doc")["case_id"] = "CASE-B"
+    return case.finish()
+
+
+@control("signature rejected by the verifier", "blocked", "signature_not_authentic")
+def _():
+    case = Case("independent")
+    case.approve("document", "D1", "AP-doc", level="independent", approver="P-rev", verification="failed")
+    case.approve("claim", "CL1", "AP-claim", level="independent", approver="P-rev")
+    return case.finish()
+
+
+@control("joint condition violated (independent)", "blocked", "joint_condition_violated")
+def _():
+    case = Case("independent")
+    case.set_content("R1", dict(case.el("R1")["content"], metric="recall"))
+    return case.standard_approvals().finish()
+
+
+@control("joint condition violated (self)", "blocked", "joint_condition_violated")
+def _():
+    case = Case("self_confirmed")
+    case.set_content("E1", dict(case.el("E1")["content"], metric="f1"))
+    case.refresh_deps()
+    return case.standard_approvals().finish()
+
+
+@control("declared_in joint condition violated", "blocked", "joint_condition_violated")
+def _():
+    case = Case("self_confirmed")
+    case.set_content("R1", dict(case.el("R1")["content"], allowed_metrics=["recall"]))
+    case.inp["joint_conditions"].append(dict(id="J2", members=["E1", "R1"], rule="declared_in",
+                                             params=dict(field="metric", list_field="allowed_metrics"),
+                                             requires_approval=False, min_changed_members=1))
+    return case.standard_approvals().finish()
+
+
+@control("joint member missing", "blocked", "joint_member_missing")
+def _():
+    case = ready_case("self_confirmed")
+    case.inp["joint_conditions"][0]["members"] = ["E1", "ZZ"]
+    return case.finish()
+
+
+@control("unknown joint rule", "blocked", "unsupported_joint_rule")
+def _():
+    case = ready_case("self_confirmed")
+    case.inp["joint_conditions"][0]["rule"] = "magic"
+    return case.finish()
+
+
+@control("applicable attribute declared not_applicable", "blocked", "structural_conflict")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["attributes"]["estimand"] = attr("not_applicable", basis="the author says so")
+    return case.standard_approvals().finish()
+
+
+@control("attribute declared although it does not apply", "blocked", "structural_conflict")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["attributes"]["design"] = attr("declared", "randomized")
+    return case.standard_approvals().finish()
+
+
+@control("declared value outside the closed vocabulary", "blocked", "structural_conflict")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["attributes"]["estimand"] = attr("declared", "banana")
+    return case.standard_approvals().finish()
+
+
+@control("literature report resting on own experiment only", "blocked", "structural_conflict")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["claim_types"] = ["literature_report"]
+    for name in ("estimand", "inference_mode"):
+        case.claim()["attributes"][name] = attr("not_applicable", basis="a literature report")
+    return case.standard_approvals().finish()
+
+
+@control("claim cites an element that does not exist", "blocked", "structural_conflict")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["cites"] = ["E1", "S9"]
+    return case.standard_approvals().finish()
+
+
+@control("claim element is not a C element", "blocked", "structural_conflict", "render_mismatch")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["element_id"] = "E1"
+    return case.standard_approvals().finish()
+
+
+@control("structural conflict is not cleared by approvals", "blocked", "structural_conflict")
+def _():
+    case = Case("independent")
+    case.claim()["attributes"]["estimand"] = attr("not_applicable", basis="the author says so")
+    case.standard_approvals()
+    case.approve("claim", "CL1", "AP-claim-2", level="independent", approver="P-rev", judgment_for=["estimand", "rendering"])
+    return case.finish()
+
+
+@control("causal claim needs rules that are not implemented", "blocked", "unsupported_rule_required")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["claim_types"] = ["causal"]
+    attrs = case.claim()["attributes"]
+    attrs.update(comparator=attr("declared", "control"), design=attr("declared", "randomized"),
+                 inference_mode=attr("declared", "estimation_only"))
+    return case.standard_approvals().finish()
+
+
+@control("comparison claim needs rules that are not implemented", "blocked", "unsupported_rule_required")
+def _():
+    case = Case("independent")
+    case.claim()["claim_types"] = ["comparison"]
+    case.claim()["attributes"].update(comparator=attr("declared", "baseline"), inference_mode=attr("declared", "estimation_only"))
+    return case.standard_approvals().finish()
+
+
+@control("literature report and causal claim together keep both frames", "blocked", "unsupported_rule_required", "structural_conflict")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["claim_types"] = ["literature_report", "causal"]
+    case.claim()["attributes"].update(evidence_basis=attr("declared", "both"), inference_mode=attr("declared", "estimation_only"),
+                                      comparator=attr("declared", "control"))      # design stays not_applicable: wrong
+    return case.standard_approvals().finish()
+
+
+@control("an unknown rule is required", "blocked", "unknown_rule")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["rules_required"] = ["R99"]
+    return case.standard_approvals().finish()
+
+
+@control("an implemented-looking rule is still not implemented", "blocked", "unsupported_rule_required")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["rules_required"] = ["R7"]
+    return case.standard_approvals().finish()
+
+
+@control("unknown claim type", "blocked", "unsupported_claim_type")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["claim_types"] = ["mystery"]
+    return case.standard_approvals().finish()
+
+
+@control("rules version not supported", "blocked", "rules_version_unsupported")
+def _():
+    case = ready_case("self_confirmed")
+    case.inp["rules"]["rules_version"] = "ref-rules-9"
+    return case.finish()
+
+
+@control("input schema version not supported", "blocked", "unsupported_schema_version")
+def _():
+    case = ready_case("self_confirmed")
+    case.inp["schema"] = "refeval-input/2"
+    return case.finish()
+
+
+@control("approval format newer than the evaluator", "blocked", "unsupported_spec_version")
+def _():
+    case = Case("self_confirmed")
+    case.approve("document", "D1", "AP-doc", spec=3)
+    return case.finish()
+
+
+@control("unknown template", "blocked", "unsupported_template")
+def _():
+    return claim_first(lambda c: c["rendering"].update(template_id="poem"))
+
+
+@control("incomplete template is not accepted", "blocked", "template_incomplete")
+def _():
+    return claim_first(lambda c: c.update(rendering=dict(template_id="comparison_statement", slots=dict(subject="ours", object="base"), text="x")))
+
+
+@control("slot outside its closed vocabulary", "blocked", "template_slot_invalid")
+def _():
+    return claim_first(lambda c: c["rendering"]["slots"].update(metric="bleu"))
+
+
+@control("slot missing", "blocked", "template_slot_invalid")
+def _():
+    return claim_first(lambda c: c["rendering"]["slots"].pop("split"))
+
+
+@control("number with too many places", "blocked", "template_slot_invalid")
+def _():
+    return claim_first(lambda c: c["rendering"]["slots"].update(value={"decimal": "74.84", "places": 9}))
+
+
+@control("declared text differs from the rendering", "blocked", "render_mismatch")
+def _():
+    return claim_first(lambda c: c["rendering"].update(text="The accuracy of ours was 74.9 on the example-set test split."))
+
+
+@control("claim element text differs from the rendering", "blocked", "render_mismatch")
+def _():
+    case = Case("self_confirmed")
+    case.set_content("C1", dict(text="The accuracy of ours was 99.9 on the example-set test split."))
+    case.refresh_deps()
+    return case.standard_approvals().finish()
+
+
+@control("rounding changed the shown number", "blocked", "render_mismatch")
+def _():
+    def change(claim):
+        claim["rendering"]["slots"]["value"] = {"decimal": "74.85", "places": 1}     # half-even gives 74.8 ...
+        claim["rendering"]["text"] = "The accuracy of ours was 74.9 on the example-set test split."   # ... not 74.9
+    return claim_first(change)
+
+
+@control("declared digest differs from the content", "blocked", "content_digest_mismatch")
+def _():
+    case = ready_case("self_confirmed")
+    case.el("U1")["content_digest"] = "0" * 64
+    return case.finish()
+
+
+@control("dependency on an unknown element", "blocked", "dependency_missing")
+def _():
+    case = ready_case("self_confirmed")
+    case.el("U1")["depends_on"].append(dict(id="ZZ", version=1, digest="0" * 64))
+    return case.finish()
+
+
+@control("dependency cycle", "blocked", "dependency_cycle")
+def _():
+    case = Case("self_confirmed")
+    case.depend("E1", "D1")
+    return case.standard_approvals().finish()
+
+
+@control("lineage disagrees with the current version", "blocked", "lineage_inconsistent")
+def _():
+    case = ready_case("self_confirmed")
+    case.el("U1")["lineage"] = [dict(version=1, digest="1" * 64)]
+    return case.finish()
+
+
+@control("document includes an unknown element", "blocked", "document_reference_invalid")
+def _():
+    case = ready_case("self_confirmed")
+    case.inp["document"]["includes"].append("ZZ")
+    return case.finish()
+
+
+@control("artifact digest differs", "blocked", "artifact_digest_mismatch")
+def _():
+    case = ready_case("self_confirmed")
+    case.keep_inventory = True
+    case.inp["artifact_inventory"] = [dict(name="response.md", element_id="D1", digest="2" * 64)]
+    return case.finish()
+
+
+@control("document missing from the inventory", "blocked", "artifact_missing_from_inventory")
+def _():
+    case = ready_case("self_confirmed")
+    case.keep_inventory = True
+    return case.finish()
+
+
+@control("inventory lists an element outside the document", "blocked", "artifact_not_in_document")
+def _():
+    case = ready_case("self_confirmed")
+    case.sync_inventory()
+    case.keep_inventory = True
+    case.inp["artifact_inventory"].append(dict(name="notes.txt", element_id="U1", digest=old_digest(case, "U1")))
+    return case.finish()
+
+
+# ---- input that is not a judgement-free fact: refused as invalid input
+def invalid(name, mutate):
+    @control(name, "blocked", "input_invalid")
+    def _():
+        case = ready_case("self_confirmed")
+        data = case.finish()
+        mutate(data)
+        return data
+
+
+invalid("a pre-judged ready flag at the top", lambda d: d.update(ready=True))
+invalid("a pre-judged flag on an element", lambda d: d["elements"][0].update(verified=True))
+invalid("a pre-judged flag on an approval", lambda d: d["approvals"][0].update(valid=True))
+invalid("a pre-judged flag on a claim attribute", lambda d: d["claims"][0]["attributes"]["estimand"].update(status="ok"))
+invalid("an unknown key", lambda d: d.update(extra=1))
+invalid("a missing key", lambda d: d.pop("authors"))
+invalid("a float in the content", lambda d: d["elements"][0]["content"].update(value=74.84))
+invalid("a float as the evaluation time", lambda d: d.update(evaluation_time=1000.0))
+invalid("a boolean where an integer is required", lambda d: d.update(evaluation_time=True))
+invalid("a malformed digest", lambda d: d["elements"][0].update(content_digest="XYZ"))
+invalid("a duplicate element id", lambda d: d["elements"].append(copy.deepcopy(d["elements"][0])))
+invalid("an approval granted in the future", lambda d: d["approvals"][0].update(granted_at=2000))
+invalid("a revocation before the grant", lambda d: d["revocation_history"].append(
+    dict(record_id="R1", approval_id="AP-doc", kind="withdrawn", by="P-author", at=100)))
+invalid("a signature reference that does not exist", lambda d: d["approvals"][0].update(signature_id="SIG-none"))
+invalid("a judgement about an unknown approval", lambda d: d["impact_judgements"].append(
+    dict(judgement_id="J9", approval_id="AP-none", element_id="E1", from_digest=None, to_digest=None, outcome="no_impact",
+         judged_by="P-rev", level="independent", at=700)))
+invalid("a warning resolved before it was raised", lambda d: d["warnings"].append(
+    dict(warning_id="W9", severity="critical", raised_at=900, resolved_at=800, resolved_by="P-rev")))
+invalid("only the schema key is left", lambda d: d.clear() or d.update(schema="refeval-input/1"))

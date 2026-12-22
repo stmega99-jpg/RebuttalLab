@@ -1,0 +1,131 @@
+"""Closed vocabularies and rule tables of the reference evaluator.
+
+This module is the explicit data specification (closed words, tables). It contains no judgement logic.
+Everything here is documented in SPEC.md; tests/test_spec_consistency.py keeps the two in step.
+"""
+
+SCHEMA_INPUT = "refeval-input/1"
+SCHEMA_RESULT = "refeval-result/1"
+EVALUATOR_VERSION = "p1a-1"
+SUPPORTED_RULES_VERSIONS = frozenset({"ref-rules-1"})
+MAX_SPEC_VERSION = 2            # the newest approval/signature format this evaluator understands
+
+KINDS = ("E", "S", "C", "R", "X", "T", "D")
+MODES = ("self_confirmed", "independent")
+LEVEL_RANK = {"self": 1, "independent": 2}
+APPROVAL_KINDS = ("element", "claim", "document", "joint")
+VERIFICATIONS = ("verified", "failed", "not_checked")      # result given by the outside signature verifier
+OUTCOMES = ("no_impact", "invalidates")
+REVOCATION_KINDS = ("withdrawn", "explicit_revocation")
+WARNING_SEVERITIES = ("info", "minor", "critical")
+SUBMISSION_STATES = ("ready", "draft_only", "blocked")
+ATTRIBUTE_STATES = ("declared", "unknown", "not_applicable")
+
+# keys that would be a judgement made by someone else; they are never accepted as input
+FORBIDDEN_FLAGS = frozenset({
+    "ready", "valid", "verified", "approved", "verdict", "status", "is_valid", "signature_valid", "authentic",
+    "submission", "state", "passed", "ok", "applies", "applicable", "current", "fresh", "stale"})
+
+BLOCK, HOLD = "block", "hold"
+# code -> (severity, family, resolvable_by_human_approval)
+REASONS = {
+    # input and evaluator limits
+    "input_invalid": (BLOCK, "input", False),
+    "unsupported_schema_version": (BLOCK, "input", False),
+    "rules_version_unsupported": (BLOCK, "input", False),
+    "unsupported_spec_version": (BLOCK, "input", False),
+    "unsupported_claim_type": (BLOCK, "input", False),
+    "unsupported_joint_rule": (BLOCK, "input", False),
+    "unknown_rule": (BLOCK, "input", False),
+    "unsupported_rule_required": (BLOCK, "input", False),
+    "evaluator_error": (BLOCK, "input", False),
+    # integrity of the frozen input
+    "content_digest_mismatch": (BLOCK, "integrity", False),
+    "dependency_missing": (BLOCK, "integrity", False),
+    "dependency_cycle": (BLOCK, "integrity", False),
+    "dependency_stale": (BLOCK, "integrity", False),
+    "lineage_inconsistent": (BLOCK, "integrity", False),
+    "document_reference_invalid": (BLOCK, "integrity", False),
+    "artifact_digest_mismatch": (BLOCK, "integrity", False),
+    "artifact_missing_from_inventory": (BLOCK, "integrity", False),
+    "artifact_not_in_document": (BLOCK, "integrity", False),
+    "joint_member_missing": (BLOCK, "integrity", False),
+    "joint_condition_violated": (BLOCK, "integrity", False),
+    # scientific claim frame
+    "missing_information": (HOLD, "science", False),
+    "human_judgment_required": (HOLD, "science", True),
+    "structural_conflict": (BLOCK, "science", False),
+    # templates and numbers
+    "unsupported_template": (BLOCK, "template", False),
+    "template_incomplete": (BLOCK, "template", False),
+    "template_slot_invalid": (BLOCK, "template", False),
+    "render_mismatch": (BLOCK, "template", False),
+    # approvals
+    "approval_missing": (HOLD, "approval", False),
+    "approval_withdrawn": (HOLD, "approval", False),
+    "approval_revoked": (HOLD, "approval", False),
+    "approval_impact_pending": (HOLD, "approval", False),
+    "approval_invalidated": (HOLD, "approval", False),
+    "approval_rules_version_changed": (HOLD, "approval", False),
+    "approval_expired": (HOLD, "approval", False),
+    "approval_below_min_spec": (HOLD, "approval", False),
+    "approval_target_mismatch": (HOLD, "approval", False),
+    "approval_not_independent": (HOLD, "approval", False),
+    "approval_level_insufficient": (HOLD, "approval", False),
+    "approval_signature_missing": (HOLD, "approval", False),
+    "approval_foreign_case": (BLOCK, "approval", False),
+    # signatures
+    "signature_not_authentic": (BLOCK, "signature", False),
+    "signature_unverified": (HOLD, "signature", False),
+    "signature_not_applicable": (HOLD, "signature", False),
+    # process
+    "critical_warning_open": (HOLD, "process", False),
+    "uncommitted_draft_edit": (HOLD, "process", False),
+}
+
+# ---- scientific claim frame (provisional names; see SPEC.md section 7) -------------------------------------
+CLAIM_TYPES = ("descriptive_estimate", "comparison", "association", "causal", "literature_report", "procedural_report")
+ATTRIBUTES = ("estimand", "population", "comparator", "inference_mode", "multiplicity", "design", "evidence_basis")
+ATTRIBUTE_VALUES = {
+    "estimand": ("proportion", "mean", "difference", "ratio", "correlation"),
+    "population": ("sample", "population", "subgroup"),
+    "comparator": ("baseline", "control", "prior_work"),
+    "inference_mode": ("hypothesis_test", "estimation_only", "descriptive_only"),
+    "multiplicity": ("single_test", "corrected", "uncorrected_declared"),
+    "design": ("randomized", "observational"),
+    "evidence_basis": ("own_experiment", "literature", "both"),
+}
+# attribute -> claim types for which it applies (an attribute applies if it applies for ANY of the claim's types)
+APPLIES_TO = {
+    "estimand": ("descriptive_estimate", "comparison", "association", "causal"),
+    "population": CLAIM_TYPES,
+    "comparator": ("comparison", "causal"),
+    "inference_mode": ("descriptive_estimate", "comparison", "association", "causal"),
+    "multiplicity": ("descriptive_estimate", "comparison", "association", "causal"),   # and inference_mode == hypothesis_test
+    "design": ("causal",),
+    "evidence_basis": CLAIM_TYPES,
+}
+RULE_IDS = tuple(f"R{n}" for n in range(1, 15))
+IMPLEMENTED_RULES = frozenset()          # P1a implements none of R1..R14 (P1b)
+# provisional: which rules a claim type needs. Types that need rules cannot become ready in P1a.
+RULES_NEEDED = {
+    "descriptive_estimate": (), "literature_report": (), "procedural_report": (),
+    "comparison": ("R1", "R2"), "association": ("R3",), "causal": ("R4", "R5"),
+}
+
+JOINT_RULES = ("equal_field", "declared_in")
+
+# ---- templates -------------------------------------------------------------------------------------------------
+METRICS = ("accuracy", "recall", "precision", "f1")
+SPLITS = ("train", "dev", "test")
+TEMPLATES = {
+    "value_statement": dict(
+        complete=True, pattern="The {metric} of {entity} was {value} on the {dataset} {split} split.",
+        slots=dict(metric=("choice", METRICS), entity=("entity",), value=("number",), dataset=("dataset",),
+                   split=("choice", SPLITS))),
+    "plan_statement": dict(
+        complete=True, pattern="We plan to report the {metric} of {entity} on the {dataset} {split} split.",
+        slots=dict(metric=("choice", METRICS), entity=("entity",), dataset=("dataset",), split=("choice", SPLITS))),
+    "comparison_statement": dict(          # deliberately incomplete: the closed spec is not finished
+        complete=False, pattern="{subject} was higher than {object}.", slots=dict(subject=("entity",), object=("entity",))),
+}
