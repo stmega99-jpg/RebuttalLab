@@ -1,5 +1,7 @@
 # P0b 影響測定: builder の英文解析を助言専用にした場合の影響
 
+> 訂正（補足測定）: §1 所見 2、§6.2、D-044 の「構造的な `scope_mismatch`」は誤りで、実際は英文由来の `request_fit` の拒否だった。数値は変わらない。`DEMOTION-PROBE-SUPPLEMENT.md` §2 を参照。
+
 - 製品コードの基準: `3336bbc40e1c17a8311598ad22426a64219aa220`
 - P0a の目録: `d8b64649b93c0290fb89c3ca5f48eedd781f7f82`
 - 測定の範囲: 製品リポジトリの**外**に作った使い捨てのコピーだけ。製品のコード、既存のテスト、期待値、`main`、`r5-builder`、`claims.py`、`assertion.py` は変更していない。

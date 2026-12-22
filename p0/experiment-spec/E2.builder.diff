@@ -1,0 +1,47 @@
+--- a/builder.py
++++ b/builder.py
+@@ -3401,6 +3401,7 @@
+     unreadable = set(requested.get("unreadable", ()))
+     forbidden = requested.get("forbidden", [])
+     partial = set()
++    conflict = set()                                # PROBE: aspects whose English-derived condition the values contradict
+ 
+     def have(n, aspect):
+         got = n["metric"] if aspect == "metric" else (n.get("conditions") or {}).get(aspect)
+@@ -3410,8 +3411,9 @@
+             continue                                # the reach of the negation is unclear: a person decides
+         for n in numbers:
+             hits = [have(n, aspect) in values for aspect, values in group.items()]
+-            _require(not all(hits), "scope_mismatch")
+-            if any(hits):
++            if all(hits):
++                conflict |= set(group)              # PROBE: was _require(not all(hits), "scope_mismatch")
++            elif any(hits):
+                 partial |= set(group)
+     for aspect in ASPECTS:
+         wanted = set(requested[aspect])
+@@ -3422,16 +3424,21 @@
+         if aspect in unreadable or aspect in partial:
+             fit["unreadable"].append(aspect)
+             continue
++        if aspect in conflict:
++            fit.setdefault("conflict", []).append(aspect)
++            continue
+         if not wanted:
+             fit["not_requested"].append(aspect)
+         else:
+-            for n in numbers:
+-                got = have(n, aspect)
+-                _require(got is not None and got in wanted, "scope_mismatch")
++            if any(have(n, aspect) is None or have(n, aspect) not in wanted for n in numbers):
++                fit.setdefault("conflict", []).append(aspect)     # PROBE: was _require(..., "scope_mismatch")
++                continue
+             (fit["matched"] if len(wanted) == 1 else fit["person"]).append(aspect)
+         if any(aspect in f for f in forbidden):
+             fit["avoided"].append(aspect)
+     fit["notes"] = ["request_fit_unconfirmed"] if (fit["person"] or fit["unreadable"]) and numbers else []
++    if fit.get("conflict"):
++        fit["notes"] = fit["notes"] + ["request_fit_conflict"]
+     return fit
+ 
+ 

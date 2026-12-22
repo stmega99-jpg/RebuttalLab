@@ -1,0 +1,38 @@
+"""Replay driver (observation only, outside the product repository).
+usage: python -B replay_run.py COPY_DIR EXP SNAPSHOT_DIR OUT.json
+For every snapshot (the run directory exactly as it was right before one builder.render call of the E0 run),
+copies it into a fresh temporary directory, calls the original builder.render with the recorded insert flag,
+then the original review.check, and records the same fields as the probe runner. Nothing is mocked or patched."""
+import hashlib, json, os, pathlib, re, shutil, sys, tempfile
+copy, exp, snaps, out = os.path.abspath(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3]), sys.argv[4]
+os.chdir(copy); sys.path.insert(0, copy); sys.dont_write_bytecode = True
+import builder, review  # noqa: E402
+SIG = {"independent_signature_required", "reviewer_key_pin_required", "legacy_attestation_ignored"}
+rows = []
+for item in json.loads((snaps / "index.json").read_text(encoding="utf-8")):
+    with tempfile.TemporaryDirectory() as tmp:
+        run = pathlib.Path(tmp) / "run"
+        shutil.copytree(snaps / item["slot"] / "run", run)
+        digest = hashlib.sha256()
+        for p in sorted(x for x in run.rglob("*") if x.is_file()):
+            digest.update(p.relative_to(run).as_posix().encode() + b"\0" + p.read_bytes() + b"\0")
+        row = dict(test=item["test"], key=item["key"], insert=item["insert"], input_digest=item["digest"],
+                   input_digest_replay=digest.hexdigest())
+        try:
+            result = builder.render(run, insert=item["insert"])
+            report = review.check(run)[0]
+            fail, req = sorted(set(report.get("fail", []))), sorted(set(report.get("review_required", [])))
+            open_items = [c for c in req if not (c in SIG or c.endswith(":primary_source_review_required") or c.endswith(":completion_manual_basis"))]
+            advisory = set()
+            for rec in json.loads((run / "builder" / "rendered.json").read_text(encoding="utf-8")).values():
+                for num in rec.get("numbers", []):
+                    advisory.update("L:" + a for a in ((num.get("confirmed") or {}).get("advisory") or []))
+                advisory.update("R:" + a for a in ((rec.get("request_fit") or {}).get("conflict") or []))
+            row.update(rendered=len(result["rendered"]), reasons=sorted({str(x.get("reason")) for x in result["refusals"]}),
+                       verdict=str(report.get("verdict")), signature_only=bool(not fail and not open_items),
+                       fail=fail, review_required=req, advisory=sorted(advisory))
+        except BaseException as exc:  # noqa: BLE001 - recorded
+            row.update(error=f"{type(exc).__name__}: {str(exc)[:200]}")
+    rows.append(row)
+json.dump(dict(experiment=exp, rows=rows), open(out, "w", encoding="utf-8"), ensure_ascii=False)
+print(exp, len(rows))

@@ -1,0 +1,111 @@
+"""Aggregation of the P0b supplement (A-17..A-20). Reads the result files of the runners, writes one JSON.
+usage: python -B supplement_analyze.py PROBE_DIR OUT.json"""
+import collections, json, sys
+P = sys.argv[1].rstrip("/") + "/"
+EXPS = ["E0", "E1", "E2", "E3"]
+load = lambda n: json.load(open(P + n, encoding="utf-8"))
+R = {e: load(f"results_{e}.json")["tests"] for e in EXPS}
+REP = {e: {(r["test"], r["key"]): r for r in load(f"replay_{e}.json")["rows"]} for e in EXPS}
+CTL = {e: load(f"control_{e}.json") for e in EXPS}
+TR = {e: load(f"trace_a17_{e}.json") for e in EXPS}
+FIELDS = ["rendered", "refusal_reasons", "verdict", "signature_only", "fail_codes", "review_codes", "key", "advisory"]
+calls = {e: {(t, c[6]): dict(zip(FIELDS, c)) for t, v in R[e].items() for c in v["render"]["calls_detail"]} for e in EXPS}
+short = lambda t: t.split(".", 1)[1] if "." in t else t
+ready = lambda c: c["verdict"] == "submission_ready"
+out = {}
+
+# ---------------------------------------------------------------- A-17
+gen = {e: {k for k, c in calls[e].items() if k in calls["E0"] and calls["E0"][k]["rendered"] == 0 and c["rendered"] > 0} for e in EXPS[1:]}
+union = gen["E1"] | gen["E2"]
+extra = sorted(gen["E3"] - union)
+refused_reason_changed = {e: sum(1 for k, c in calls[e].items() if k in calls["E0"] and calls["E0"][k]["rendered"] == 0 and c["rendered"] == 0
+                                 and c["refusal_reasons"] != calls["E0"][k]["refusal_reasons"]) for e in EXPS[1:]}
+focus = extra[0]
+out["a17"] = dict(
+    refused_to_generated_calls={e: len(gen[e]) for e in gen}, e1_and_e2_overlap=len(gen["E1"] & gen["E2"]), e1_union_e2=len(union),
+    e3_minus_union=[dict(test=short(t), key=k) for t, k in extra], union_minus_e3=len(union - gen["E3"]),
+    still_refused_but_reason_changed={e: refused_reason_changed[e] for e in refused_reason_changed},
+    focus_call=dict(test=short(focus[0]), key=focus[1],
+                    per_experiment={e: dict(rendered=calls[e][focus]["rendered"], refusal_reasons=calls[e][focus]["refusal_reasons"],
+                                            advisory=calls[e][focus]["advisory"], verdict=calls[e][focus]["verdict"],
+                                            signature_only=calls[e][focus]["signature_only"],
+                                            review_codes=[c for c in calls[e][focus]["review_codes"] if c not in
+                                                          ("independent_signature_required", "reviewer_key_pin_required")],
+                                            fail_codes=calls[e][focus]["fail_codes"],
+                                            stages=TR[e]["stages"]) for e in EXPS}))
+
+# ---------------------------------------------------------------- A-18
+# the calls that were refused in E0, generated in E3, but carry no advisory hold code in their own check
+two = sorted((t, k[1]) for k, c in calls["E3"].items() for t in [k[0]] if k in gen["E3"]
+             and not any(("advisory" in x or "request_fit_conflict" in x) for x in c["review_codes"]))
+original = {}
+for t, key in two:
+    original[f"{short(t)} {key}"] = {e: dict(rendered=calls[e][(t, key)]["rendered"], reasons=calls[e][(t, key)]["refusal_reasons"],
+                                            advisory=calls[e][(t, key)]["advisory"], verdict=calls[e][(t, key)]["verdict"],
+                                            review_codes=[c for c in calls[e][(t, key)]["review_codes"] if c not in
+                                                          ("independent_signature_required", "reviewer_key_pin_required")]) for e in EXPS if (t, key) in calls[e]}
+ref = {e: next(r for r in CTL[e]["records"] if r["scenario"] == "reference_accuracy_74.8_confirmed") for e in EXPS}
+controls = {}
+for r_name in sorted({r["scenario"] for r in CTL["E0"]["records"]}):
+    controls[r_name] = {}
+    for e in EXPS:
+        r = next(x for x in CTL[e]["records"] if x["scenario"] == r_name)
+        base = set(ref[e]["review_required"])
+        controls[r_name][e] = dict(rendered=r["rendered"], reasons=r["reasons"], paragraph_in_response=r["paragraph_in_response"], advisory=r["advisory"],
+                                   verdict=r["verdict"], fail=r["fail"], signature_only=r["signature_only"],
+                                   review_required_beyond_reference=sorted(set(r["review_required"]) - base))
+out["a18"] = dict(no_advisory_calls_count={e: sum(1 for k in gen[e] if not any(("advisory" in x or "request_fit_conflict" in x) for x in calls[e][k]["review_codes"])) for e in gen}, original_no_advisory_calls=original, controls=controls, control_errors={e: CTL[e]["errors"] for e in EXPS})
+
+# ---------------------------------------------------------------- A-19
+rows = []
+unreached = {e: sorted(k for k in calls["E0"] if k not in calls[e]) for e in EXPS[1:]}
+for e in EXPS[1:]:
+    pass
+tests13 = sorted({k[0] for k in unreached["E3"]})
+per_method = []
+for t in tests13:
+    m = dict(test=short(t), e0_calls=sum(1 for k in calls["E0"] if k[0] == t))
+    for e in EXPS[1:]:
+        ks = [k for k in unreached[e] if k[0] == t]
+        m[e] = dict(outcome=R[e][t]["outcome"], message=R[e][t]["message"], unreached=len(ks), calls_reached=sum(1 for k in calls[e] if k[0] == t),
+                    recovered=sum(1 for k in ks if k in REP[e] and "error" not in REP[e][k]),
+                    still_unrecovered=sum(1 for k in ks if k not in REP[e] or "error" in REP[e][k]))
+    per_method.append(m)
+mismatch = [dict(test=short(k[0]), key=k[1]) for k, r in REP["E0"].items()
+            if "error" in r or r["input_digest"] != r["input_digest_replay"]
+            or [r["rendered"], r["reasons"], r["verdict"], r["signature_only"], r["fail"], r["review_required"], r["advisory"]] !=
+            [calls["E0"][k]["rendered"], calls["E0"][k]["refusal_reasons"], calls["E0"][k]["verdict"], calls["E0"][k]["signature_only"],
+             calls["E0"][k]["fail_codes"], calls["E0"][k]["review_codes"], calls["E0"][k]["advisory"]]]
+summary, danger, detail = {}, {}, []
+for e in EXPS[1:]:
+    c = collections.Counter(); dg = []
+    for k in unreached[e]:
+        a, b = REP["E0"][k], REP[e][k]
+        if "error" in b: c["replay_error"] += 1; continue
+        c["recovered"] += 1
+        c["generated_E0_refused" if (a["rendered"] == 0 and b["rendered"] > 0) else "generated_in_both" if b["rendered"] > 0 else "refused_in_both"] += 1
+        c["same_as_E0" if (a["rendered"], a["reasons"], a["verdict"], a["advisory"]) == (b["rendered"], b["reasons"], b["verdict"], b["advisory"]) else "differs_from_E0"] += 1
+        new_ready = (b["verdict"] == "submission_ready" and a["verdict"] != "submission_ready") or (b["signature_only"] and not a["signature_only"])
+        if new_ready: dg.append(dict(test=short(k[0]), key=k[1]))
+        if e == "E3":
+            detail.append(dict(test=short(k[0]), key=k[1], insert=b["insert"], input_digest=b["input_digest"],
+                               e0=dict(rendered=a["rendered"], reasons=a["reasons"], verdict=a["verdict"], advisory=a["advisory"], signature_only=a["signature_only"]),
+                               e3=dict(rendered=b["rendered"], reasons=b["reasons"], verdict=b["verdict"], advisory=b["advisory"], signature_only=b["signature_only"])))
+    summary[e] = dict(unreached=len(unreached[e]), recovered=c["recovered"], remaining=len(unreached[e]) - c["recovered"], breakdown=dict(c))
+    danger[e] = dg
+extra_keys = {e: sorted(k for k in calls[e] if k not in calls["E0"]) for e in EXPS[1:]}
+out["a19"] = dict(methods=per_method, summary=summary, e0_replay_mismatch=mismatch, e0_replay_checked=len(REP["E0"]),
+                  calls_only_in_experiment=[len(extra_keys[e]) for e in EXPS[1:]], new_submittable_among_recovered=danger, e3_call_detail=detail)
+
+# ---------------------------------------------------------------- danger over all newly observed data
+dg_all = dict(probe_refused_to_generated_ready=0, probe_refused_to_generated_signature_only=0)
+for e in EXPS[1:]:
+    for k in gen[e]:
+        c = calls[e][k]
+        dg_all["probe_refused_to_generated_ready"] += ready(c); dg_all["probe_refused_to_generated_signature_only"] += bool(c["signature_only"])
+dg_all["replay_recovered_new_submittable"] = sum(len(v) for v in danger.values())
+dg_all["controls_ready_or_signature_only_for_advisory_scenarios"] = sum(
+    1 for s, d in controls.items() if not s.startswith("reference") for e in EXPS if d[e]["rendered"] and (d[e]["verdict"] == "submission_ready" or d[e]["signature_only"]))
+out["danger"] = dg_all
+json.dump(out, open(sys.argv[2], "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1, sort_keys=True)
+print(json.dumps(dict(a17=out["a17"]["refused_to_generated_calls"], a19=summary, danger=dg_all, mismatch=len(mismatch), original=list(original)), ensure_ascii=False)[:1800])

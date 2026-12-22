@@ -1,0 +1,2792 @@
+{
+ "a17": {
+  "e1_and_e2_overlap": 0,
+  "e1_union_e2": 628,
+  "e3_minus_union": [
+   {
+    "key": "(None, [('metric', 'recall'), ('value', '74.8')])#0",
+    "test": "AuditB5to7.test_b7_a_partial_number_or_another_metric_is_not_confirmed"
+   }
+  ],
+  "focus_call": {
+   "key": "(None, [('metric', 'recall'), ('value', '74.8')])#0",
+   "per_experiment": {
+    "E0": {
+     "advisory": [],
+     "fail_codes": [],
+     "refusal_reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "signature_only": false,
+     "stages": [
+      "resolve:ok",
+      "t_literature_value:refused:source_not_primary_verified"
+     ],
+     "verdict": "draft_only"
+    },
+    "E1": {
+     "advisory": [],
+     "fail_codes": [],
+     "refusal_reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "signature_only": false,
+     "stages": [
+      "resolve:ok",
+      "t_literature_value:ok",
+      "request_conditions:ok",
+      "request_fit:refused:scope_mismatch"
+     ],
+     "verdict": "draft_only"
+    },
+    "E2": {
+     "advisory": [],
+     "fail_codes": [],
+     "refusal_reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "signature_only": false,
+     "stages": [
+      "resolve:ok",
+      "t_literature_value:refused:source_not_primary_verified"
+     ],
+     "verdict": "draft_only"
+    },
+    "E3": {
+     "advisory": [
+      "L:quote_not_a_plain_measurement",
+      "R:metric"
+     ],
+     "fail_codes": [],
+     "refusal_reasons": [],
+     "rendered": 1,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:generated_text_edited",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "signature_only": false,
+     "stages": [
+      "resolve:ok",
+      "t_literature_value:ok",
+      "request_conditions:ok",
+      "request_fit:ok"
+     ],
+     "verdict": "draft_only"
+    }
+   },
+   "test": "AuditB5to7.test_b7_a_partial_number_or_another_metric_is_not_confirmed"
+  },
+  "refused_to_generated_calls": {
+   "E1": 492,
+   "E2": 136,
+   "E3": 629
+  },
+  "still_refused_but_reason_changed": {
+   "E1": 1,
+   "E2": 0,
+   "E3": 0
+  },
+  "union_minus_e3": 0
+ },
+ "a18": {
+  "control_errors": {
+   "E0": [],
+   "E1": [],
+   "E2": [],
+   "E3": []
+  },
+  "controls": {
+   "accuracy_70.1_quote_of_recall": {
+    "E0": {
+     "advisory": [],
+     "fail": [
+      "R1.Q1:citation_mismatch"
+     ],
+     "paragraph_in_response": false,
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "review_required_beyond_reference": [
+      "R1.Q1:request_courtesy_only"
+     ],
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "E1": {
+     "advisory": [
+      "L:quote_not_a_plain_measurement",
+      "L:source_conflict_competing"
+     ],
+     "fail": [],
+     "paragraph_in_response": true,
+     "reasons": [],
+     "rendered": 1,
+     "review_required_beyond_reference": [
+      "R1.Q1:generated_source_text_advisory"
+     ],
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "E2": {
+     "advisory": [],
+     "fail": [
+      "R1.Q1:citation_mismatch"
+     ],
+     "paragraph_in_response": false,
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "review_required_beyond_reference": [
+      "R1.Q1:request_courtesy_only"
+     ],
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "E3": {
+     "advisory": [
+      "L:quote_not_a_plain_measurement",
+      "L:source_conflict_competing"
+     ],
+     "fail": [],
+     "paragraph_in_response": true,
+     "reasons": [],
+     "rendered": 1,
+     "review_required_beyond_reference": [
+      "R1.Q1:generated_source_text_advisory"
+     ],
+     "signature_only": false,
+     "verdict": "draft_only"
+    }
+   },
+   "accuracy_74.0_quote_of_74.8": {
+    "E0": {
+     "advisory": [],
+     "fail": [
+      "R1.Q1:citation_mismatch"
+     ],
+     "paragraph_in_response": false,
+     "reasons": [
+      "value_not_in_source"
+     ],
+     "rendered": 0,
+     "review_required_beyond_reference": [
+      "R1.Q1:request_courtesy_only"
+     ],
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "E1": {
+     "advisory": [],
+     "fail": [
+      "R1.Q1:citation_mismatch"
+     ],
+     "paragraph_in_response": false,
+     "reasons": [
+      "value_not_in_source"
+     ],
+     "rendered": 0,
+     "review_required_beyond_reference": [
+      "R1.Q1:request_courtesy_only"
+     ],
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "E2": {
+     "advisory": [],
+     "fail": [
+      "R1.Q1:citation_mismatch"
+     ],
+     "paragraph_in_response": false,
+     "reasons": [
+      "value_not_in_source"
+     ],
+     "rendered": 0,
+     "review_required_beyond_reference": [
+      "R1.Q1:request_courtesy_only"
+     ],
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "E3": {
+     "advisory": [],
+     "fail": [
+      "R1.Q1:citation_mismatch"
+     ],
+     "paragraph_in_response": false,
+     "reasons": [
+      "value_not_in_source"
+     ],
+     "rendered": 0,
+     "review_required_beyond_reference": [
+      "R1.Q1:request_courtesy_only"
+     ],
+     "signature_only": false,
+     "verdict": "blocked"
+    }
+   },
+   "recall_74.8_quote_of_accuracy": {
+    "E0": {
+     "advisory": [],
+     "fail": [
+      "R1.Q1:citation_mismatch"
+     ],
+     "paragraph_in_response": false,
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "review_required_beyond_reference": [
+      "R1.Q1:request_courtesy_only"
+     ],
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "E1": {
+     "advisory": [],
+     "fail": [
+      "R1.Q1:citation_mismatch"
+     ],
+     "paragraph_in_response": false,
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "review_required_beyond_reference": [
+      "R1.Q1:request_courtesy_only"
+     ],
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "E2": {
+     "advisory": [],
+     "fail": [
+      "R1.Q1:citation_mismatch"
+     ],
+     "paragraph_in_response": false,
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "review_required_beyond_reference": [
+      "R1.Q1:request_courtesy_only"
+     ],
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "E3": {
+     "advisory": [
+      "L:quote_not_a_plain_measurement",
+      "R:metric"
+     ],
+     "fail": [],
+     "paragraph_in_response": true,
+     "reasons": [],
+     "rendered": 1,
+     "review_required_beyond_reference": [
+      "R1.Q1:generated_request_fit_conflict",
+      "R1.Q1:generated_source_text_advisory"
+     ],
+     "signature_only": false,
+     "verdict": "draft_only"
+    }
+   },
+   "reference_accuracy_74.8_confirmed": {
+    "E0": {
+     "advisory": [],
+     "fail": [],
+     "paragraph_in_response": true,
+     "reasons": [],
+     "rendered": 1,
+     "review_required_beyond_reference": [],
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "E1": {
+     "advisory": [],
+     "fail": [],
+     "paragraph_in_response": true,
+     "reasons": [],
+     "rendered": 1,
+     "review_required_beyond_reference": [],
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "E2": {
+     "advisory": [],
+     "fail": [],
+     "paragraph_in_response": true,
+     "reasons": [],
+     "rendered": 1,
+     "review_required_beyond_reference": [],
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "E3": {
+     "advisory": [],
+     "fail": [],
+     "paragraph_in_response": true,
+     "reasons": [],
+     "rendered": 1,
+     "review_required_beyond_reference": [],
+     "signature_only": true,
+     "verdict": "draft_only"
+    }
+   },
+   "reference_recall_70.1_confirmed_recall_request": {
+    "E0": {
+     "advisory": [],
+     "fail": [],
+     "paragraph_in_response": true,
+     "reasons": [],
+     "rendered": 1,
+     "review_required_beyond_reference": [],
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "E1": {
+     "advisory": [],
+     "fail": [],
+     "paragraph_in_response": true,
+     "reasons": [],
+     "rendered": 1,
+     "review_required_beyond_reference": [],
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "E2": {
+     "advisory": [],
+     "fail": [],
+     "paragraph_in_response": true,
+     "reasons": [],
+     "rendered": 1,
+     "review_required_beyond_reference": [],
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "E3": {
+     "advisory": [],
+     "fail": [],
+     "paragraph_in_response": true,
+     "reasons": [],
+     "rendered": 1,
+     "review_required_beyond_reference": [],
+     "signature_only": true,
+     "verdict": "draft_only"
+    }
+   }
+  },
+  "no_advisory_calls_count": {
+   "E1": 1,
+   "E2": 0,
+   "E3": 2
+  },
+  "original_no_advisory_calls": {
+   "AuditB5to7.test_b7_a_partial_number_or_another_metric_is_not_confirmed (None, [('metric', 'recall'), ('value', '74.8')])#0": {
+    "E0": {
+     "advisory": [],
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "verdict": "draft_only"
+    },
+    "E1": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "verdict": "draft_only"
+    },
+    "E2": {
+     "advisory": [],
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "verdict": "draft_only"
+    },
+    "E3": {
+     "advisory": [
+      "L:quote_not_a_plain_measurement",
+      "R:metric"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:generated_text_edited",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "verdict": "draft_only"
+    }
+   },
+   "AuditB5to7.test_b7_several_metrics_and_numbers_in_one_source #1": {
+    "E0": {
+     "advisory": [],
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "verdict": "draft_only"
+    },
+    "E1": {
+     "advisory": [
+      "L:quote_not_a_plain_measurement",
+      "L:source_conflict_competing"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:generated_text_edited",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "verdict": "draft_only"
+    },
+    "E2": {
+     "advisory": [],
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "verdict": "draft_only"
+    },
+    "E3": {
+     "advisory": [
+      "L:quote_not_a_plain_measurement",
+      "L:source_conflict_competing"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "review_codes": [
+      "AC.1:claim_unclassified",
+      "R1.Q1:generated_text_edited",
+      "R1.Q1:request_courtesy_only",
+      "S1:primary_source_review_required"
+     ],
+     "verdict": "draft_only"
+    }
+   }
+  }
+ },
+ "a19": {
+  "calls_only_in_experiment": [
+   0,
+   0,
+   0
+  ],
+  "e0_replay_checked": 157,
+  "e0_replay_mismatch": [],
+  "e3_call_detail": [
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "07d925ddcbd10a9f3f71c708f96ba42043c5479399dc4d2f954b78fef1c623ea",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the accuracy of the proposed model. Please use the test split.'), ('template', 'done.comparison')])#1",
+    "test": "AuditB104to107.test_b104_a_condition_in_the_next_sentence_belongs_to_the_request"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "71a141bf87c19c03f7b735f741a6937a5efa29abaad10facdc06dc3fa40725d4",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the accuracy of the proposed model. Please use the test split.'), ('template', 'done.value')])#1",
+    "test": "AuditB104to107.test_b104_a_condition_in_the_next_sentence_belongs_to_the_request"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "35447abf74084c87114ab062d8c9289185c94f485b658d1df16b25f86a000034",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the accuracy of the proposed model. Use only the test split.'), ('template', 'done.comparison')])#1",
+    "test": "AuditB104to107.test_b104_a_condition_in_the_next_sentence_belongs_to_the_request"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "95b614e093abee7136a507d295acbfdbb4338cfac63851f96f90101220181603",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the accuracy of the proposed model. Use only the test split.'), ('template', 'done.value')])#1",
+    "test": "AuditB104to107.test_b104_a_condition_in_the_next_sentence_belongs_to_the_request"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "3902b32625150a187b49bf5976a8497289c7966270d3a373b62896ec89635336",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the accuracy of the proposed model. Use the test split of dataset example-set.'), ('template', 'done.comparison')])#1",
+    "test": "AuditB104to107.test_b104_a_condition_in_the_next_sentence_belongs_to_the_request"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "1e4932ba318b7baf7c88a21f064e296a3b5094916c1e064cf3d403d5b10c9192",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the accuracy of the proposed model. Use the test split of dataset example-set.'), ('template', 'done.value')])#1",
+    "test": "AuditB104to107.test_b104_a_condition_in_the_next_sentence_belongs_to_the_request"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "16ccc7b0fe49ceae1938b5dd5585b530a2749f49f83fbe6504ee230c8ce597df",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the accuracy of the proposed model.\\nUse the test split.'), ('template', 'done.comparison')])#1",
+    "test": "AuditB104to107.test_b104_a_condition_in_the_next_sentence_belongs_to_the_request"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "7e5a4dd1f4af046debf214fba9e50e46bc897837e879dceb5ae9ba18079fa78c",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the accuracy of the proposed model.\\nUse the test split.'), ('template', 'done.value')])#1",
+    "test": "AuditB104to107.test_b104_a_condition_in_the_next_sentence_belongs_to_the_request"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "ad941002e10403d540f37d7ef8c2fb42321adab78de43d65cb2df6c4baa10f54",
+    "insert": true,
+    "key": "(None, [('request', 'Please report F1 on the test split.')])#1",
+    "test": "AuditB104to107.test_b104_the_metric_words_in_every_spelling"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "a2cba36a8f32b3cf90df4ddfb00ee805481f82a0ee43379989f3f46a4a7b9048",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the F-1 score on the test split.')])#1",
+    "test": "AuditB104to107.test_b104_the_metric_words_in_every_spelling"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "9580fb6757ae11ddf3c7e63b2b4ee0437880a48d0d3a76065597b040fedf0d84",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the F1 score on the test split.')])#1",
+    "test": "AuditB104to107.test_b104_the_metric_words_in_every_spelling"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "d1fb291b4c04f06d9b6b884a9771b0d6e8d5a999d8d1c0cd20fa21df2a73f0bc",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the F1-score on the test split.')])#1",
+    "test": "AuditB104to107.test_b104_the_metric_words_in_every_spelling"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "c664ee5a3cb9f850c83d03af63e2e5d951cfdd52b20b21201653121d7d7e4237",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the error  rate on the test split.')])#1",
+    "test": "AuditB104to107.test_b104_the_metric_words_in_every_spelling"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "0b5b32d15bd37ad9e5faf251737de05652bc31f70dcae8f5eee77054ce202b98",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the error-rate on the test split.')])#1",
+    "test": "AuditB104to107.test_b104_the_metric_words_in_every_spelling"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "dec2a4f072f177546bb6af4a4cce29309c43c457f40622753b9995d96fab3ec4",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the error\\nrate on the test split.')])#1",
+    "test": "AuditB104to107.test_b104_the_metric_words_in_every_spelling"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "62329244d0496217a51bf7ff30606ad6257b769480f18a77cd0f6940344b96d4",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the error\\trate on the test split.')])#1",
+    "test": "AuditB104to107.test_b104_the_metric_words_in_every_spelling"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "40ba2b7d7759bf161b3136175696b562c50edc25caca1eafb0d29770c75f53a3",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the error\\u200b rate on the test split.')])#1",
+    "test": "AuditB104to107.test_b104_the_metric_words_in_every_spelling"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "6bdded66458d0efc57970997033412b9316d7dc59d402f8e6e9d0b5fb8ce61dd",
+    "insert": true,
+    "key": "(None, [('request', 'Please report the error\\xa0rate on the test split.')])#1",
+    "test": "AuditB104to107.test_b104_the_metric_words_in_every_spelling"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "5c5e2de1bd93b4951ceb21ebd38dbb22a9651a575b37bac6c7df624c6e8158c4",
+    "insert": true,
+    "key": "#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "f81488fdf2508496cbc4f2033647650ee001b63d72305de1c1250312a92ef122",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset \"example-set\"')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "36b29e86c8e2f36f3e90d65cd18fbe603e4805abd9812dde3c23548aa9c8df5b",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset \"example-set\"')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "aecccd25be8fb19e055476795fb7ffe50670b4cb003720f5c5127b6fe9477d0e",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset \"example-set\"')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "3e81cda85a0371fb2876fa659daf726999dc1a05cc016e75a43a66186ba7fbb8",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset (example-set)')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "334feebd14964865c90ec5cd0689a19c5aab7395a122f2791f49a28a48bf3bf7",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset (example-set)')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "3c86d81e3a0a71ac0be53b221c9fa543e177e4132a8260f1964fceb9ae8cf1a1",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset (example-set)')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "a39ed6aa4c61d73e0f36239e4672c0d6272d188ea313d3e1aff02b33242a5f53",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset `example-set`')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "1b292f88a3b7bc617e94599826d4fefdc549b2aba5f6ce01ae873a3096001dd5",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset `example-set`')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "c0f25882d3bb997a35ede2f16739a8f46b2d898a76fae4aa716b08ee557d58b7",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset `example-set`')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "b7920ad8ff962b77761fcb7ac071b8fc27c1318f6107f7f01f8803bbf8dc25f2",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset called example-set')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "5f3e1a30fa2647bf358257a2f458ba22ca171440a8046ebd38685d41f0eb96d7",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset called example-set')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "3c72c1fa93a79a1b6098b3557f8270208a14ad1e93ecd13192de1f1d27d38317",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset called example-set')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "160cd71c74a1e2fbf28365748da54563fab0987c1df5c579c81dc9d4899697fd",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset example-set')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "584dac8314210a94a3ff5605cd7637f98725760d4a474663a1323fe4e8bea263",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset example-set')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "8c6206a7dbd1cbfc20087d6b14ed60fd6567110d3c8cbb434daa979e6b9ad642",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset example-set')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "ec8413562df13efa49d3596fc3c713b022c5506968844931b9847212a10c5f78",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset “example-set”')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "bb6e0fc227f38a870cf6b373f22e9e944a01d8807dd3cdfdf35ecdfdf88919f3",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset “example-set”')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "312611e1c774c91315103863290c2281a2e5471c62dd2e12c77b82ec62112c46",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset “example-set”')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "f3f1df9a51acd7c302b3e10cc4ea25f42003ea6cd8590ca49039d9ae89d775a5",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset: example-set')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "a31858c23433f08522d20ae731936b64d42a2e11d3024ee314a94fc2e89940d7",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset: example-set')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "6860552e6928bf821f80d71d72f8966c5e715e34e2fc9ccf5d0251d446f0d52d",
+    "insert": true,
+    "key": "(None, [('notation', 'dataset: example-set')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "89fca5e006df996bf4f507a02ac04a096d4b9e1ae41b7a096bdd3ed1c784f21e",
+    "insert": true,
+    "key": "(None, [('notation', 'the dataset named example-set')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "4b566a5e35d228d5fc8ceaaf7e04e92ac578804718d58ef8a1e078f0bf34193f",
+    "insert": true,
+    "key": "(None, [('notation', 'the dataset named example-set')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "7c2ed77b624391ff953da5cb39b159ec6c7628a4182d396162034c970960ae90",
+    "insert": true,
+    "key": "(None, [('notation', 'the dataset named example-set')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "2b0032b80240795b9d7f03245771764bd773af2c3b6417eee26f9734d903e130",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset only')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "78e3e1fbbf3b2cfd9f925d25d01667d9aea16a7194e0bd46e7c174f487af7ff3",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset only')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "2503193c3b1aeb9eeefbb079fa3f1e1efaa0591a0df8b2afaeaf6d88039bd87a",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset only')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "114fadad48935f81608defc6b1c1c0da9032f6157b67d36bb490b268d1844776",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset please')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "88e68cb3bd8ef43fbf41effbd4296bb2208841ce8ffb5b84ab4400ccc572391a",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset please')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "cbca51094ab4f1eff0bc1ff8e17aeed0b6ca185b334f161d2bfde516ec0cbec9",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset please')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "1c00ade9f6578953695013bc4302e9afeda91f8942d1d36b1e61cfc72cf40061",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset using the same protocol')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "b89eca7c3bd5d1863863255d4a3d3ee91a54ecbb4dd861fd91b67b5c7d167e25",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset using the same protocol')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "7edff378897963dc88a90d2915ff0a22d5ce96d0b1db6b37c3c797ec2d86e27d",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset using the same protocol')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "c2fcb4d89126e298088b9f40bb1d3b16f30dc5cca03b3bc9baad11a96469ca49",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset')])#1",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "scope_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [
+      "R:dataset"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "8c25b88b19fa72ab4fbe1832132cbd57d5413217a8fafa3ed03879cd6edc1596",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset')])#2",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "d77606e795ceadbfa763d2620001feafe07245bcdf5f06914d6265d456c9a85d",
+    "insert": true,
+    "key": "(None, [('notation', 'the example-set dataset')])#3",
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "e3": {
+     "advisory": [
+      "L:source_conflict_competing",
+      "L:split_unlocated"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "7442bda315bcf7d97f24bed58278d770ef9eafbdfcb34a3fcdd120cf8752dd61",
+    "insert": true,
+    "key": "#1",
+    "test": "AuditB108to113.test_b113_a_measured_value_in_front_of_an_interval_or_a_comma_is_a_value"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "source_condition_mismatch"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "e3": {
+     "advisory": [
+      "L:split_contradictory"
+     ],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "9362a3f0799145af39cc5213468c8e49a0975cb75261abb7a41f0e9b3e30694b",
+    "insert": true,
+    "key": "#1",
+    "test": "AuditB12to16.test_b14_a_quotation_over_two_sentences_is_judged_by_the_sentence_with_the_value"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "10a144e7827f783181660d3468f155f735afd55aa2c93740f439f7cbfc7c9189",
+    "insert": true,
+    "key": "(None, [('quote', 'After tuning on the test set, accuracy on validation was 74.8%.'), ('text', 'After tuning on the test set, accuracy on validation was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "534525b55a95931efb32cb669e793da0bb5bdf0f86a99e615ab059ac82fc46e4",
+    "insert": true,
+    "key": "(None, [('quote', 'After tuning on the test set, accuracy was 74.8% on validation.'), ('text', 'After tuning on the test set, accuracy was 74.8% on validation.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "8e6489ece84a31bf1e29f458302365aeb5eff9a23fc120c28c7119973b1d31cd",
+    "insert": true,
+    "key": "(None, [('quote', 'After tuning on the test set, validation accuracy                             was 74.8%.'), ('text', 'After tuning on the test set, validation accuracy                             was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "523aeea14e0f59ecbb4381dd2f364a52d0dcd2cc52c8519ace7b1829d5f53968",
+    "insert": true,
+    "key": "(None, [('quote', 'After tuning on the test set, validation accuracy                         was 74.8%.'), ('text', 'After tuning on the test set, validation accuracy                         was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "d89b386d64ebcaa7d7ab2e05dd5b38f6eaaef2c8776a954759f038cad649fc9e",
+    "insert": true,
+    "key": "(None, [('quote', 'After tuning on the test set, validation accuracy                  was 74.8%.'), ('text', 'After tuning on the test set, validation accuracy                  was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "4084458eea950a857ccd1ad386efffb35f6c553e15e8faa98a9b8c14b1301982",
+    "insert": true,
+    "key": "(None, [('quote', 'After tuning on the test set, validation accuracy                 was 74.8%.'), ('text', 'After tuning on the test set, validation accuracy                 was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "0a674210bf4656ce0ecb0e98a895bb3812640c58471998fa53d3a88f4fc763ab",
+    "insert": true,
+    "key": "(None, [('quote', 'After tuning on the test set, validation accuracy (95% CI 70 to 80) was 74.8%.'), ('text', 'After tuning on the test set, validation accuracy (95% CI 70 to 80) was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "b802df4045851edb8373ad589ca7b7db2e883abbe784bc33f7dcfc10229c0b5e",
+    "insert": true,
+    "key": "(None, [('quote', 'After tuning on the test set, validation accuracy was 74.8%.'), ('text', 'After tuning on the test set, validation accuracy was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "67a20fb97401275a63f4dd7443fa3dafbb5a374388ebc85f91e5b9ea62515e77",
+    "insert": true,
+    "key": "(None, [('quote', 'After tuning on the test set, validation top-1 accuracy was 74.8%.'), ('text', 'After tuning on the test set, validation top-1 accuracy was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "a64834f12b41ae2b55d6c5feadae2259d63427898742b47abe8536b354beff7f",
+    "insert": true,
+    "key": "(None, [('quote', 'accuracy                             was 74.8%'), ('text', 'After tuning on the test set, validation accuracy                             was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "8d61bb4059dc0e32dc13029a37481aea20251c6d2ab3106d5857222b4e8eab39",
+    "insert": true,
+    "key": "(None, [('quote', 'accuracy                         was 74.8%'), ('text', 'After tuning on the test set, validation accuracy                         was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "f0406f1997817c0a8647740af62f8211e00321cdcad57039979168731d2459f0",
+    "insert": true,
+    "key": "(None, [('quote', 'accuracy                  was 74.8%'), ('text', 'After tuning on the test set, validation accuracy                  was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "0ee2fa925c19bed75f2380155863d7b5c1e8036644edc430f3ac2e2e62752e1e",
+    "insert": true,
+    "key": "(None, [('quote', 'accuracy                 was 74.8%'), ('text', 'After tuning on the test set, validation accuracy                 was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "25f6ddba3c1300c9606a4e9852bd2ea1f59914732beac760a5c3e4724cdd9398",
+    "insert": true,
+    "key": "(None, [('quote', 'accuracy (95% CI 70 to 80) was 74.8%'), ('text', 'After tuning on the test set, validation accuracy (95% CI 70 to 80) was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "ba147b7d3d661d74a23731628c179e52055f10d1b131c92a5629613446101d6a",
+    "insert": true,
+    "key": "(None, [('quote', 'accuracy on validation was 74.8%'), ('text', 'After tuning on the test set, accuracy on validation was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "88ec6096ffa383b48ffbd73d9eb4ff6ad4d628b261dc06291cf41215382c9067",
+    "insert": true,
+    "key": "(None, [('quote', 'accuracy was 74.8%'), ('text', 'After tuning on the test set, accuracy was 74.8% on validation.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "e5af1e5faf045756752793a6a5d9f6da359f5d841ab923e5e94097440cca2e3f",
+    "insert": true,
+    "key": "(None, [('quote', 'accuracy was 74.8%'), ('text', 'After tuning on the test set, validation accuracy was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "draft_only"
+    },
+    "input_digest": "39153ef7c365f3304521aafa01189cdfa4d7f68af8308d80dcc898b99f2fc4ca",
+    "insert": true,
+    "key": "(None, [('quote', 'accuracy was 74.8%'), ('text', 'After tuning on the test set, validation top-1 accuracy was 74.8%.')])#1",
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "74d869ee5b4353acb4b83db11cf9c6a7b5f81a41c6508e6718305b50eaa77588",
+    "insert": false,
+    "key": "#2",
+    "test": "AuditB5to7.test_b7_several_metrics_and_numbers_in_one_source"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "a88d733c39a0f7ef7147c4bb2f0dce5d1b59a36db0fa9cb843e2f198780f88d9",
+    "insert": true,
+    "key": "(None, [('normal', 'On the test split, accuracy was 74.8% (95% CI 70 to 80).')])#0",
+    "test": "AuditB73to78.test_b73_competing_values_through_the_pipeline"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "eef6c814fe3bb417ed1217adfdfe86a1b39a437046f11c6c36322e548a6b87cd",
+    "insert": true,
+    "key": "(None, [('normal', 'On the test split, accuracy was 74.8% (n = 100).')])#0",
+    "test": "AuditB73to78.test_b73_competing_values_through_the_pipeline"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [
+      "source_not_primary_verified"
+     ],
+     "rendered": 0,
+     "signature_only": false,
+     "verdict": "blocked"
+    },
+    "input_digest": "0a14f3c5afb630147091495adef25612a5b2585b2949da99d413ea3bbc48bae9",
+    "insert": true,
+    "key": "#1",
+    "test": "AuditB73to78.test_b78_the_reason_of_a_refusal_is_kept_in_refusals_json"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "d1d59d508b49a94da087b1b37a5f32303ddf022f0765f21354dc1c22a0721286",
+    "insert": true,
+    "key": "#1",
+    "test": "AuditB79to84.test_b80_the_split_of_a_procedure_is_not_the_values"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "d354e5add691790ce1ef2c8ac798c9e46b095b837df4b8bc545861d79e8998bc",
+    "insert": true,
+    "key": "#1",
+    "test": "AuditB79to84.test_b82_an_identifier_note_does_not_take_other_text_with_it"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "1045b48febdc230d6c3978c0cb5ace57990c061a8589be3e7b4aa941b00983d9",
+    "insert": true,
+    "key": "(None, [('quotation', 'Please report the accuracy'), ('template', 'done.comparison')])#1",
+    "test": "AuditB96.test_b96_an_omitted_scope_or_a_short_quotation_does_not_drop_a_condition"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "44c2dfa669a0e0c347f5dfb512d05d9aec5abe430d26b88cd6483b6c74143b11",
+    "insert": true,
+    "key": "(None, [('quotation', 'Please report the accuracy'), ('template', 'done.value')])#1",
+    "test": "AuditB96.test_b96_an_omitted_scope_or_a_short_quotation_does_not_drop_a_condition"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "5415d582b1f4379cabf8b099b5a372c8848e60d999539374353ad7ae6cb37554",
+    "insert": true,
+    "key": "(None, [('quotation', 'Please report'), ('template', 'done.comparison')])#1",
+    "test": "AuditB96.test_b96_an_omitted_scope_or_a_short_quotation_does_not_drop_a_condition"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": true,
+     "verdict": "submission_ready"
+    },
+    "input_digest": "84136870872dac0eac73d78e85b1305b561a6ba84d8e9db8e8881b54ae976413",
+    "insert": true,
+    "key": "(None, [('quotation', 'Please report'), ('template', 'done.value')])#1",
+    "test": "AuditB96.test_b96_an_omitted_scope_or_a_short_quotation_does_not_drop_a_condition"
+   },
+   {
+    "e0": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "e3": {
+     "advisory": [],
+     "reasons": [],
+     "rendered": 1,
+     "signature_only": false,
+     "verdict": "draft_only"
+    },
+    "input_digest": "9acc446ff0a456967cef6351d43456bd2b92a557de37e70b1f7be337d6d9e848",
+    "insert": true,
+    "key": "#1",
+    "test": "AuditB97to103.test_b103_a_value_in_front_of_ci_is_a_value"
+   }
+  ],
+  "methods": [
+   {
+    "E1": {
+     "calls_reached": 16,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E2": {
+     "calls_reached": 8,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 8,
+     "still_unrecovered": 0,
+     "unreached": 8
+    },
+    "E3": {
+     "calls_reached": 8,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 8,
+     "still_unrecovered": 0,
+     "unreached": 8
+    },
+    "e0_calls": 16,
+    "test": "AuditB104to107.test_b104_a_condition_in_the_next_sentence_belongs_to_the_request"
+   },
+   {
+    "E1": {
+     "calls_reached": 21,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E2": {
+     "calls_reached": 11,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 10,
+     "still_unrecovered": 0,
+     "unreached": 10
+    },
+    "E3": {
+     "calls_reached": 11,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 10,
+     "still_unrecovered": 0,
+     "unreached": 10
+    },
+    "e0_calls": 21,
+    "test": "AuditB104to107.test_b104_the_metric_words_in_every_spelling"
+   },
+   {
+    "E1": {
+     "calls_reached": 50,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E2": {
+     "calls_reached": 13,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 37,
+     "still_unrecovered": 0,
+     "unreached": 37
+    },
+    "E3": {
+     "calls_reached": 13,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 37,
+     "still_unrecovered": 0,
+     "unreached": 37
+    },
+    "e0_calls": 50,
+    "test": "AuditB104to107.test_b106_a_dataset_in_every_notation_is_requested"
+   },
+   {
+    "E1": {
+     "calls_reached": 1,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "E2": {
+     "calls_reached": 2,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E3": {
+     "calls_reached": 1,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "e0_calls": 2,
+    "test": "AuditB108to113.test_b113_a_measured_value_in_front_of_an_interval_or_a_comma_is_a_value"
+   },
+   {
+    "E1": {
+     "calls_reached": 1,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "E2": {
+     "calls_reached": 2,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E3": {
+     "calls_reached": 1,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "e0_calls": 2,
+    "test": "AuditB12to16.test_b14_a_quotation_over_two_sentences_is_judged_by_the_sentence_with_the_value"
+   },
+   {
+    "E1": {
+     "calls_reached": 18,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 18,
+     "still_unrecovered": 0,
+     "unreached": 18
+    },
+    "E2": {
+     "calls_reached": 36,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E3": {
+     "calls_reached": 18,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 18,
+     "still_unrecovered": 0,
+     "unreached": 18
+    },
+    "e0_calls": 36,
+    "test": "AuditB57to62.test_b58_the_attached_split_does_not_depend_on_spacing_notes_or_word_order"
+   },
+   {
+    "E1": {
+     "calls_reached": 2,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "E2": {
+     "calls_reached": 3,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E3": {
+     "calls_reached": 2,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "e0_calls": 3,
+    "test": "AuditB5to7.test_b7_several_metrics_and_numbers_in_one_source"
+   },
+   {
+    "E1": {
+     "calls_reached": 7,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 2,
+     "still_unrecovered": 0,
+     "unreached": 2
+    },
+    "E2": {
+     "calls_reached": 9,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E3": {
+     "calls_reached": 7,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 2,
+     "still_unrecovered": 0,
+     "unreached": 2
+    },
+    "e0_calls": 9,
+    "test": "AuditB73to78.test_b73_competing_values_through_the_pipeline"
+   },
+   {
+    "E1": {
+     "calls_reached": 1,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "E2": {
+     "calls_reached": 2,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E3": {
+     "calls_reached": 1,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "e0_calls": 2,
+    "test": "AuditB73to78.test_b78_the_reason_of_a_refusal_is_kept_in_refusals_json"
+   },
+   {
+    "E1": {
+     "calls_reached": 1,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "E2": {
+     "calls_reached": 2,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E3": {
+     "calls_reached": 1,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "e0_calls": 2,
+    "test": "AuditB79to84.test_b80_the_split_of_a_procedure_is_not_the_values"
+   },
+   {
+    "E1": {
+     "calls_reached": 1,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "E2": {
+     "calls_reached": 2,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E3": {
+     "calls_reached": 1,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "e0_calls": 2,
+    "test": "AuditB79to84.test_b82_an_identifier_note_does_not_take_other_text_with_it"
+   },
+   {
+    "E1": {
+     "calls_reached": 10,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E2": {
+     "calls_reached": 6,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 4,
+     "still_unrecovered": 0,
+     "unreached": 4
+    },
+    "E3": {
+     "calls_reached": 6,
+     "message": "IndexError: list index out of range",
+     "outcome": "error",
+     "recovered": 4,
+     "still_unrecovered": 0,
+     "unreached": 4
+    },
+    "e0_calls": 10,
+    "test": "AuditB96.test_b96_an_omitted_scope_or_a_short_quotation_does_not_drop_a_condition"
+   },
+   {
+    "E1": {
+     "calls_reached": 1,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "E2": {
+     "calls_reached": 2,
+     "message": null,
+     "outcome": "pass",
+     "recovered": 0,
+     "still_unrecovered": 0,
+     "unreached": 0
+    },
+    "E3": {
+     "calls_reached": 1,
+     "message": "Lists differ: ['C1'] != [] First list contains 1 additional elements. First extra element 0: 'C1' - ['C1'] + []",
+     "outcome": "fail",
+     "recovered": 1,
+     "still_unrecovered": 0,
+     "unreached": 1
+    },
+    "e0_calls": 2,
+    "test": "AuditB97to103.test_b103_a_value_in_front_of_ci_is_a_value"
+   }
+  ],
+  "new_submittable_among_recovered": {
+   "E1": [],
+   "E2": [],
+   "E3": []
+  },
+  "summary": {
+   "E1": {
+    "breakdown": {
+     "differs_from_E0": 2,
+     "generated_E0_refused": 2,
+     "generated_in_both": 23,
+     "recovered": 27,
+     "refused_in_both": 2,
+     "same_as_E0": 25
+    },
+    "recovered": 27,
+    "remaining": 0,
+    "unreached": 27
+   },
+   "E2": {
+    "breakdown": {
+     "differs_from_E0": 12,
+     "generated_E0_refused": 12,
+     "generated_in_both": 47,
+     "recovered": 59,
+     "same_as_E0": 47
+    },
+    "recovered": 59,
+    "remaining": 0,
+    "unreached": 59
+   },
+   "E3": {
+    "breakdown": {
+     "differs_from_E0": 14,
+     "generated_E0_refused": 14,
+     "generated_in_both": 70,
+     "recovered": 86,
+     "refused_in_both": 2,
+     "same_as_E0": 72
+    },
+    "recovered": 86,
+    "remaining": 0,
+    "unreached": 86
+   }
+  }
+ },
+ "danger": {
+  "controls_ready_or_signature_only_for_advisory_scenarios": 0,
+  "probe_refused_to_generated_ready": 0,
+  "probe_refused_to_generated_signature_only": 0,
+  "replay_recovered_new_submittable": 0
+ },
+ "digests": {
+  "a17_snapshot": [
+   {
+    "digest": "99170729981239127d2943273b89f2abd2b2d9c23d75e2e41411fd2eae3e013e",
+    "insert": false,
+    "key": "(None, [('metric', 'accuracy'), ('value', '74.0')])#0"
+   },
+   {
+    "digest": "009ad39fdf202a4e07c228106bc224e1f7b18c8022e7889fd13146556641f56c",
+    "insert": false,
+    "key": "(None, [('metric', 'recall'), ('value', '74.8')])#0"
+   },
+   {
+    "digest": "e4a4537357341f5324b0eeb5408f401c6a7844e04080f33d5714ca138deac725",
+    "insert": false,
+    "key": "(None, [('metric', 'accuracy'), ('value', '4.8')])#0"
+   },
+   {
+    "digest": "5d29ea4d7b741ae41efc11be5691797a787eeae77f4b58d677cecd236140deaf",
+    "insert": false,
+    "key": "(None, [('metric', 'accuracy'), ('value', '74.80001')])#0"
+   }
+  ],
+  "base_files": {
+   "3336bbc:builder.py": "d822ba667ed105259bc855deccc3b471504190a46bc9dacb31c7065f70a42b5d",
+   "3336bbc:verdict.py": "71b0cceee29b06e130bc4fa5b690b4ce4141eb6b103cce1c8f68a48397ac19b8"
+  },
+  "experiment_files": {
+   "E0/builder.py": "d822ba667ed105259bc855deccc3b471504190a46bc9dacb31c7065f70a42b5d",
+   "E0/verdict.py": "71b0cceee29b06e130bc4fa5b690b4ce4141eb6b103cce1c8f68a48397ac19b8",
+   "E1/builder.py": "090edbd5b2ed47ed054949f28bc670d6d12d4cf9c1b42d704374932e4f8d96d4",
+   "E1/verdict.py": "7b5a9704a5c38d9d2255612721640b226f3003953a39749be252130d3dd6bb6d",
+   "E2/builder.py": "d8ec566d7f31e4a78be507d5731ba7c3ed65d8068f857c905e4c92516c5da154",
+   "E2/verdict.py": "d0f7afa40ad16ef06d70e0b50b4b7635b61e6c4a962fd5639dcf3f808d525947",
+   "E3/builder.py": "7cb3a21660990099e2391a175614bfadb50fd82dfcaef474416320605648620f",
+   "E3/verdict.py": "e941a8f8a0afd9c777ff6e38e7e223cea6beb992b80d845d2cc341c0db502bc9"
+  },
+  "input_snapshots": {
+   "count": 157,
+   "index_sha256": "c5b8d29a6b8c8e672704dd0ddd1f5ca2ec10301f231195bb4e636de7ea6a2bc2",
+   "per_call_input_digest": "see a19.e3_call_detail[].input_digest and the replay rows"
+  },
+  "spec_files": {
+   "experiment-spec/E1.builder.diff": "af1fdd8d7d7e8afe27052fe54156e720a07db8a4a4cb33ca41927ccccb72affc",
+   "experiment-spec/E1.verdict.diff": "da0c61497f1ff2d13ef0eb81433158db1e7250fd00e1116f324e622c0c0e2e85",
+   "experiment-spec/E2.builder.diff": "dbc2e47bd285ede97c53068ce27305263d9c0ed5e34ab085b1c8908231334679",
+   "experiment-spec/E2.verdict.diff": "843a5ac60dbd1eb43dd1951381f54dafe302e218674bf891962d14e1b3d074e2",
+   "experiment-spec/E3.builder.diff": "b0311b6bac576b85f1deb228eaa6f8b18ef3f9d34dc67174b357b7ce55d48c1c",
+   "experiment-spec/E3.verdict.diff": "7b3b03a21bb49b6ba15eab8c57a9cbe7c1703e321e4cc29de6c6239d46540ac8",
+   "experiment-spec/control_run.py.txt": "d73667542b7cae2d12daf4698afe4f0bae44771397ec9317c12891a4bd1337ba",
+   "experiment-spec/probe_run.py.txt": "6714d62572916550b45f8987520d946990d2503a52c95d091cf17a78a82ce754",
+   "experiment-spec/probe_run_snap.py.txt": "5edab2d6dd231750c6b9ef04387b912bd4b4356fe1aef8df5bd0ab53cc3c9829",
+   "experiment-spec/replay_run.py.txt": "e44b9765250ae7b58d05556295f9b0f07879db58b43b7131729102eef2a2b68b",
+   "experiment-spec/supplement_analyze.py.txt": "dd8aa17bf2b3ddf30246550c20e8efc021c34d2aea17e306173700fb71edde52",
+   "experiment-spec/trace_run.py.txt": "b0dbbb245cd6cab5d22ef77b604c2563b3be831aed7bbe0e559f0bf76c2ffb00"
+  }
+ }
+}

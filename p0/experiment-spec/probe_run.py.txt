@@ -1,0 +1,190 @@
+"""P0b probe runner (outside the product repository). usage: python -B probe_run.py COPY_DIR EXP OUT.json
+
+Runs every discoverable unittest of the copy once, records per test id the outcome and what the builder and the
+gates did (render results, check verdicts and codes, export gate results). It does not change any test or any
+expectation; it only observes through wrappers around builder.render, review.check and confirmation_gates.outcome."""
+import collections, json, os, platform, re, sys, time, unittest
+
+copy, exp, out = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3]
+os.chdir(copy)
+sys.path.insert(0, copy)
+sys.dont_write_bytecode = True
+
+import builder, review, confirmation_gates  # noqa: E402
+
+CUR = {"id": None, "log": None, "sub": [], "occ": None}
+SIG_CODES = {"independent_signature_required", "reviewer_key_pin_required", "legacy_attestation_ignored"}
+
+
+def newlog():
+    return {"render": [], "check": [], "gate": []}
+
+
+import contextlib
+_ADDR = re.compile(r"0x[0-9a-fA-F]+")
+_subTest = unittest.TestCase.subTest
+@contextlib.contextmanager
+def subTest(self, msg=unittest.case._subtest_msg_sentinel, **params):
+    label = _ADDR.sub("0x", repr((None if msg is unittest.case._subtest_msg_sentinel else msg, sorted(params.items()))))
+    CUR["sub"].append(label)
+    try:
+        if msg is unittest.case._subtest_msg_sentinel:
+            with _subTest(self, **params):
+                yield
+        else:
+            with _subTest(self, msg, **params):
+                yield
+    finally:
+        CUR["sub"].pop()
+unittest.TestCase.subTest = subTest
+
+_check = review.check
+_render = builder.render
+def render(run, insert=False):
+    result = _render(run, insert=insert)
+    if CUR["log"] is not None:
+        # what the gates say right after this render (read-only observation by the original review.check)
+        try:
+            report = _check(__import__("pathlib").Path(run))[0]
+            fail, req = sorted(set(report.get("fail", []))), sorted(set(report.get("review_required", [])))
+            open_items = [c for c in req if not (c in SIG_CODES or c.endswith(":primary_source_review_required")
+                                                  or c.endswith(":completion_manual_basis"))]
+            state = (str(report.get("verdict")), not fail and not open_items, fail, req)
+        except BaseException as exc:  # noqa: BLE001 - recorded as not measured
+            state = ("check_error:" + type(exc).__name__, None, [], [])
+        advisory = set()
+        try:
+            stored = json.loads((__import__("pathlib").Path(run)/"builder"/"rendered.json").read_text(encoding="utf-8"))
+            for rec in stored.values():
+                for num in rec.get("numbers", []):
+                    advisory.update("L:" + a for a in ((num.get("confirmed") or {}).get("advisory") or []))
+                advisory.update("R:" + a for a in ((rec.get("request_fit") or {}).get("conflict") or []))
+        except BaseException:  # noqa: BLE001 - the file may not exist (nothing rendered)
+            pass
+        label = " / ".join(CUR["sub"]) if CUR["sub"] else ""
+        n = CUR["occ"][label]
+        CUR["occ"][label] += 1
+        CUR["log"]["render"].append((len(result["rendered"]), [str(x.get("reason")) for x in result["refusals"]], state,
+                                     f"{label}#{n}", sorted(advisory)))
+    return result
+builder.render = render
+
+def check(*args, **kwargs):
+    result = _check(*args, **kwargs)
+    if CUR["log"] is not None:
+        report = result[0]
+        fail, req = list(report.get("fail", [])), list(report.get("review_required", []))
+        open_items = [c for c in req if not (c in SIG_CODES or c.endswith(":primary_source_review_required")
+                                              or c.endswith(":completion_manual_basis"))]
+        CUR["log"]["check"].append((str(report.get("verdict")), not fail and not open_items, sorted(set(fail)), sorted(set(req))))
+    return result
+review.check = check
+
+_outcome = confirmation_gates.outcome
+def outcome(*args, **kwargs):
+    result = _outcome(*args, **kwargs)
+    if CUR["log"] is not None:
+        CUR["log"]["gate"].append(bool(result[2]))
+    return result
+confirmation_gates.outcome = outcome
+
+PATH = re.compile(r"(?:[A-Za-z]:)?(?:[\\/][\w.\-+~ ]+){2,}")
+
+
+def clean(text, n=300):
+    text = PATH.sub("<path>", str(text)).replace("\n", " ")
+    return re.sub(r"\s+", " ", text)[:n]
+
+
+class Result(unittest.TestResult):
+    def __init__(self):
+        super().__init__()
+        self.rec = collections.OrderedDict()
+
+    def startTest(self, test):
+        super().startTest(test)
+        CUR["id"], CUR["log"], CUR["sub"], CUR["occ"] = test.id(), newlog(), [], collections.Counter()
+        self.rec[test.id()] = dict(outcome="pass", subtests=0, subtests_failed=0, message=None, skip_reason=None)
+
+    def _set(self, test, outcome, message):
+        r = self.rec[test.id()]
+        order = {"pass": 0, "skip": 1, "fail": 2, "error": 3}
+        if order[outcome] > order[r["outcome"]]:
+            r["outcome"] = outcome
+        if message and not r["message"]:
+            r["message"] = clean(message)
+
+    def addFailure(self, test, err):
+        super().addFailure(test, err)
+        self._set(test, "fail", err[1])
+
+    def addError(self, test, err):
+        super().addError(test, err)
+        self._set(test, "error", f"{err[0].__name__}: {err[1]}")
+
+    def addSkip(self, test, reason):
+        super().addSkip(test, reason)
+        self.rec[test.id()]["skip_reason"] = clean(reason, 120)
+        self._set(test, "skip", None)
+
+    def addSubTest(self, test, subtest, err):
+        super().addSubTest(test, subtest, err)
+        r = self.rec[test.id()]
+        r["subtests"] += 1
+        if err is not None:
+            r["subtests_failed"] += 1
+            kind = "fail" if issubclass(err[0], AssertionError) else "error"
+            self._set(test, kind, err[1] if kind == "fail" else f"{err[0].__name__}: {err[1]}")
+
+    def stopTest(self, test):
+        log = CUR["log"] or newlog()
+        r = self.rec[test.id()]
+        render = log["render"]
+        reasons = collections.Counter(x for _, rs, _, _, _ in render for x in rs)
+        r["render"] = dict(calls=len(render), rendered=sum(a for a, _, _, _, _ in render), refused=sum(len(rs) for _, rs, _, _, _ in render),
+                           refusal_reasons=dict(sorted(reasons.items())),
+                           calls_detail=[[a, sorted(set(rs)), st[0], st[1], st[2], st[3], key, adv] for a, rs, st, key, adv in render])
+        verdicts = collections.Counter(v for v, *_ in log["check"])
+        r["check"] = dict(calls=len(log["check"]), verdicts=dict(sorted(verdicts.items())),
+                          fail_codes=sorted({c for *_, f, _q in log["check"] for c in f}),
+                          review_codes=sorted({c for *_, q in log["check"] for c in q}),
+                          signature_only_remaining=sum(1 for _, s, *_ in log["check"] if s),
+                          seq="".join({"submission_ready": "S", "draft_only": "D", "blocked": "B"}.get(v, "?") for v, *_ in log["check"]),
+                          sig_seq="".join("1" if s else "0" for _, s, *_ in log["check"]))
+        r["gate"] = dict(calls=len(log["gate"]), ready=sum(1 for w in log["gate"] if w),
+                         seq="".join("1" if w else "0" for w in log["gate"]))
+        CUR["id"], CUR["log"] = None, None
+        super().stopTest(test)
+
+
+def walk(suite):
+    for t in suite:
+        if isinstance(t, unittest.TestSuite):
+            yield from walk(t)
+        else:
+            yield t
+
+
+suite = unittest.defaultTestLoader.discover(copy, pattern=os.environ.get("PROBE_PATTERN", "test_*.py"), top_level_dir=copy)
+tests, failed = [], []
+for t in walk(suite):
+    if type(t).__name__ == "_FailedTest":
+        failed.append(t.id().split(".")[-1])
+    else:
+        tests.append(t)
+result = Result()
+t0 = time.time()
+unittest.TestSuite(tests).run(result)
+elapsed = time.time() - t0
+failed_modules = {}
+for name in failed:
+    try:
+        __import__(name)
+    except BaseException as exc:  # noqa: BLE001 - recorded, not hidden
+        failed_modules[name] = clean(f"{type(exc).__name__}: {exc}", 200)
+summary = collections.Counter(r["outcome"] for r in result.rec.values())
+data = dict(experiment=exp, python=platform.python_version(), system=platform.system(), elapsed_seconds=round(elapsed, 1),
+            counts=dict(summary), executed=len(result.rec), import_failures=failed_modules, tests=result.rec)
+with open(out, "w", encoding="utf-8", newline="\n") as f:
+    json.dump(data, f, ensure_ascii=False)
+print(exp, dict(summary), "executed", len(result.rec), "import failures", sorted(failed_modules), "seconds", round(elapsed, 1))

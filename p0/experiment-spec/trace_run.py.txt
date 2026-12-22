@@ -1,0 +1,43 @@
+"""A-17 trace (observation only): replays one snapshot under one experiment copy and records, in order, which
+builder stages ran and how each ended. usage: python -B trace_run.py COPY EXP SNAPSHOT_DIR SLOT OUT.json"""
+import json, os, pathlib, shutil, sys, tempfile
+copy, exp, snaps, slot, out = os.path.abspath(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3]), sys.argv[4], sys.argv[5]
+os.chdir(copy); sys.path.insert(0, copy); sys.dont_write_bytecode = True
+import builder  # noqa: E402
+EV = []
+def wrap(name):
+    orig = getattr(builder, name)
+    def f(*a, **k):
+        try:
+            r = orig(*a, **k)
+        except builder.Refusal as exc:
+            EV.append(f"{name}:refused:{exc}"); raise
+        EV.append(f"{name}:ok"); return r
+    setattr(builder, name, f)
+for n in ("resolve", "t_literature_value", "request_conditions", "request_fit"):
+    if hasattr(builder, n): wrap(n)
+# TEMPLATES holds direct references to the template functions, so wrap the registered entry as well
+for tid, (state, fn) in list(builder.TEMPLATES.items()):
+    if fn.__name__ == "t_literature_value" or getattr(fn, "__wrapped__", None):
+        pass
+item = [i for i in json.load(open(snaps / "index.json")) if i["slot"] == slot][0]
+with tempfile.TemporaryDirectory() as tmp:
+    run = pathlib.Path(tmp) / "run"; shutil.copytree(snaps / slot / "run", run)
+    # TEMPLATES stores the function object: wrap the stored entry for the literature template (observation only)
+    for tid, (state, fn) in list(builder.TEMPLATES.items()):
+        if fn.__name__ == "t_literature_value":
+            def mk(fn):
+                def g(*a, **k):
+                    try:
+                        r = fn(*a, **k)
+                    except builder.Refusal as exc:
+                        EV.append(f"t_literature_value:refused:{exc}"); raise
+                    EV.append("t_literature_value:ok"); return r
+                return g
+            builder.TEMPLATES[tid] = (state, mk(fn))
+    result = builder.render(run, insert=item["insert"])
+    rec = json.loads((run / "builder" / "rendered.json").read_text(encoding="utf-8"))
+    fit = [r.get("request_fit") for r in rec.values()]
+json.dump(dict(experiment=exp, key=item["key"], stages=EV, rendered=len(result["rendered"]),
+               refusals=[x["reason"] for x in result["refusals"]], request_fit=fit), open(out, "w", encoding="utf-8"), indent=1)
+print(exp, EV, result["rendered"], [x["reason"] for x in result["refusals"]])

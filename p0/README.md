@@ -34,6 +34,10 @@
 | `MIGRATION-BOUNDARY.md` | P0〜P9 の範囲、P9 の初期対象 |
 | `DEMOTION-PROBE.md` | P0b: builder の英文解析を助言専用にした場合の影響測定（使い捨てのコピーでの実験）の条件、方法、結果、所見、未測定項目 |
 | `demotion-results.json` | P0b: 実行 ID ごとの測定結果（E0〜E3 の合否、生成の遷移、提出可否、理由、未測定の理由）と要約 |
+| `DEMOTION-PROBE-SUPPLEMENT.md` | P0b 補足測定（A-17〜A-20）: 呼び出し単位の相互作用、助言コードがない 2 件、未到達 86 件の回収、P0b の記述の訂正 |
+| `supplement-p0b-results.json` | P0b 補足測定の数値データ（呼び出しごとの E0〜E3、再生、対照、ダイジェスト） |
+| `EXPERIMENT-SPEC.md` | 実験の仕様（差分、観測、対応の規則、環境、集計、ダイジェスト）。再現用 |
+| `experiment-spec/` | 実験の差分（`*.diff`）と観測コード（`*.py.txt`。実行時は拡張子 `.txt` を外す） |
 
 ## 目録の件数
 

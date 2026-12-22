@@ -1,0 +1,68 @@
+--- a/builder.py
++++ b/builder.py
+@@ -2532,36 +2532,48 @@
+             # B-10/B-14: the evaluation split is read from the sentence that states the confirmed
+             # value, never from words elsewhere in the source (see quote_verdict).
+             match, verdicts = [], []
++            structural, advisory, doubts = [], [], []   # PROBE: what the structure confirms, and what only the English reading doubts
+             for c in confirmations:
+                 if not (isinstance(c, dict) and c.get("entity") == row["entity"] and c.get("metric") == row["metric"]
+                         and c.get("value") == row["value"] and c.get("locator") == locator
+                         and isinstance(c.get("quote"), str)
+                         and all(c.get(k) == row["conditions"].get(k) for k in CONDITION_KEYS)
+-                        and c["quote"] in finding and quote_confirms(c["quote"], row)):
++                        and c["quote"] in finding):
++                    continue
++                structural.append(c)
++                if not quote_confirms(c["quote"], row):
++                    doubts.append("quote_not_a_plain_measurement")
+                     continue
+                 # B-14: the split is read from the sentence that states the value, wherever the
+                 # quotation begins and however many sentences it spans.
+                 verdict = quote_verdict(c["quote"], source_texts, row)
+                 if verdict == "contradictory":
+-                    raise Refusal("source_condition_mismatch")
++                    doubts.append("split_contradictory")
++                    continue
+                 if verdict in ("ambiguous", "unlocated"):
++                    doubts.append("split_" + verdict)
+                     continue                       # not machine-confirmed: waits for a person
+                 match.append(c)
+                 verdicts.append(verdict)
++            if not match:
++                advisory.extend(doubts)              # PROBE: a doubt counts only when no confirmation of the value stands
+             named = [("finding", finding)] + [(f"passage {i + 1}", p) for i, p in enumerate(passages)]
+             conflict_detail = source_conflict_detail(named, row)
+             conflict = None if conflict_detail is None else (
+                 f"{conflict_detail['where']}: {CONFLICT_REASONS[conflict_detail['kind']]}")
+             if conflict:
++                advisory.append("source_conflict_" + conflict_detail["kind"])
+                 match, verdicts = [], []
+             stated = bool(verdicts) and all(v == "consistent" for v in verdicts)
+-            if verification == "primary_verified" and not match:
+-                verification = "metadata_matched"   # not confirmed value by value: not a verified claim
++            if verification == "primary_verified" and not structural:
++                verification = "metadata_matched"   # PROBE: only a missing structural confirmation demotes it
+             values.append(dict(row, locator=locator, confirmed=dict(
+-                machine=["value", "unit", "metric word next to the value"] + (["split"] if stated and match else []),
+-                person=["entity", "dataset", "location"] + ([] if stated and match else ["split"]) + ["setting"],
++                machine=([] if advisory else ["value", "unit", "metric word next to the value"]) + (["split"] if stated and match else []),
++                person=["entity", "dataset", "location"] + ([] if stated and match else ["split"]) + ["setting"]
++                       + (["value, unit, metric word next to the value"] if advisory else []),
+                 confirmed_from="finding", read_for_conflicts=["finding"] + [f"passage {i + 1}" for i in range(len(passages))],
+-                conflict=conflict, conflict_detail=conflict_detail)))
++                conflict=conflict, conflict_detail=conflict_detail,
++                **({"advisory": sorted(set(advisory))} if advisory else {}))))
+         out["values"] = values
+         # B-21: the searches this builder uses are the searches the source record verified. Each link
+         # of the record (line, limit, purpose and the digest of the saved result) must still be what
+@@ -2991,7 +3003,8 @@
+         text += (f" The authors judged {', '.join(name(c) for c in contradicting)} to report a contradicting result.")
+     notes = (["challenge_candidates_unreviewed"] if unreviewed or unlisted or inconsistent else []) + \
+             (["contradicting_source_recorded"] if contradicting else []) + \
+-            (["challenge_version_conflict"] if versioned else [])
++            (["challenge_version_conflict"] if versioned else []) + \
++            (["source_text_advisory"] if (v.get("confirmed") or {}).get("advisory") else [])
+     if any(s["outcome"] == "partial" for s in support + challenge):
+         text += " The recorded searches returned partial result lists and are not exhaustive."
+     number = dict(_number(e, v, shown), confirmed=v.get("confirmed"))

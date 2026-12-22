@@ -1,0 +1,93 @@
+"""A-18 independent synthetic controls (observation code, outside the product repository).
+usage: python -B control_run.py COPY_DIR EXP OUT.json
+Builds literature cases with the existing fixtures (LiteratureAudit / Literature) and the regular procedure:
+setUp's gate, builder.render(insert=True) so the generated paragraph is appended to response.md by builder itself,
+then review.check. No stop reason is deleted and no judgment function is replaced."""
+import json, os, sys, unittest
+copy, exp, out = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3]
+os.chdir(copy); sys.path.insert(0, copy); sys.dont_write_bytecode = True
+import builder, review  # noqa: E402
+import test_builder as tb  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+REC = []
+SIG = {"independent_signature_required", "reviewer_key_pin_required", "legacy_attestation_ignored"}
+FINDING_1 = "Example A report an accuracy of 74.8% on the test split."
+FINDING_2 = "Example A report an accuracy of 74.8% and a recall of 70.1% on the test split."
+
+
+class Control(tb.LiteratureAudit):
+    def scenario(self, name, finding, rows, confirmations, *, ask_metric="accuracy"):
+        """Same inputs as AuditB5to7.literature(), but regular insert and the fixture's own setup."""
+        self.ask(builder.METRICS[ask_metric][0], "test") if ask_metric != "accuracy" else None
+        lit = tb.Literature("test_empty_challenge_search_is_not_absence")
+        lit.root, lit.run, lit.ev = self.root, self.run, self.ev
+        spec = lit.source()
+        record = json.loads((self.run/"S1.source.json").read_text())
+        record.update(finding=finding, passages=[finding],
+                      values=[dict(r, unit="%", dataset="example-set", split="test") for r in rows])
+        sha = self.put("S1.source.json", record)
+        self.ev["sources"]["S1"].update(finding=finding, record_sha256=sha)
+        self.ev["issues"]["R1.Q1"]["sources"] = ["S1"]
+        self.save()
+        spec["select"] = [{"entity": r["entity"], "metric": r["metric"], "locator": "Table 2"} for r in rows]
+        spec["primary_check"]["values"] = confirmations
+        claims = [self.claim("literature.value", {"value": {"evidence": "L1", "index": i}}, cid=f"C{i + 1}")
+                  for i in range(len(rows))]
+        result = self.render([spec], claims[:1], insert=True)
+        report = review.check(self.run)[0]
+        fail, req = sorted(set(report.get("fail", []))), sorted(set(report.get("review_required", [])))
+        open_items = [c for c in req if not (c in SIG or c.endswith(":primary_source_review_required") or c.endswith(":completion_manual_basis"))]
+        advisory, notes, inserted = [], [], False
+        try:
+            stored = json.loads((self.run/"builder"/"rendered.json").read_text(encoding="utf-8"))
+            for rec in stored.values():
+                for n in rec.get("numbers", []):
+                    advisory += ["L:" + a for a in ((n.get("confirmed") or {}).get("advisory") or [])]
+                advisory += ["R:" + a for a in ((rec.get("request_fit") or {}).get("conflict") or [])]
+                notes += [str(x) for x in rec.get("notes", [])]
+                inserted = inserted or rec["text"] in review.read(self.run/"response.md")
+        except BaseException:  # noqa: BLE001
+            pass
+        REC.append(dict(scenario=name, experiment=exp, rendered=len(result["rendered"]),
+                        reasons=sorted({str(x.get("reason")) for x in result["refusals"]}), paragraph_in_response=inserted,
+                        advisory=sorted(set(advisory)), verdict=str(report.get("verdict")), fail=fail, review_required=req,
+                        signature_only=bool(not fail and not open_items), open_items_besides_signature=open_items))
+
+    # the two calls of the A-18 question, plus references, under the same fixture
+    def test_ctl_a_partial_recall_call(self):
+        self.scenario("recall_74.8_quote_of_accuracy", FINDING_1, [{"entity": "example-method", "metric": "recall", "value": "74.8"}],
+                      [self.confirm("recall", "74.8", "an accuracy of 74.8%")])
+
+    def test_ctl_several_metrics_swapped_call(self):
+        rows = [{"entity": "example-method", "metric": "accuracy", "value": "70.1"},
+                {"entity": "example-method", "metric": "recall", "value": "74.8"}]
+        self.scenario("accuracy_70.1_quote_of_recall", FINDING_2, rows,
+                      [self.confirm("accuracy", "70.1", "a recall of 70.1%"), self.confirm("recall", "74.8", "an accuracy of 74.8%")])
+
+    def test_ctl_reference_confirmed(self):   # a value that is confirmed by its own quotation (baseline codes)
+        self.scenario("reference_accuracy_74.8_confirmed", FINDING_1, [{"entity": "example-method", "metric": "accuracy", "value": "74.8"}],
+                      [self.confirm("accuracy", "74.8", "an accuracy of 74.8%")])
+
+    def test_ctl_reference_confirmed_recall_request(self):
+        rows = [{"entity": "example-method", "metric": "recall", "value": "70.1"}]
+        self.scenario("reference_recall_70.1_confirmed_recall_request", FINDING_2, rows,
+                      [self.confirm("recall", "70.1", "a recall of 70.1%")], ask_metric="recall")
+
+    def test_ctl_value_not_in_source(self):   # a value that is not in the finding at all, quote of another number
+        self.scenario("accuracy_74.0_quote_of_74.8", FINDING_1, [{"entity": "example-method", "metric": "accuracy", "value": "74.0"}],
+                      [self.confirm("accuracy", "74.0", "an accuracy of 74.8%")])
+
+    def confirm(self, metric, value, quote):
+        return {"entity": "example-method", "metric": metric, "value": value, "locator": "Table 2", "quote": quote,
+                "dataset": "example-set", "split": "test"}
+
+
+suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(Control))
+# only the control methods (inherited test_* of LiteratureAudit are not run)
+suite = unittest.TestSuite(t for t in suite if t._testMethodName.startswith("test_ctl_"))
+res = unittest.TextTestRunner(verbosity=0, stream=open(os.devnull, "w")).run(suite)
+errs = [(t.id(), str(e)[-400:]) for t, e in res.errors + res.failures]
+json.dump(dict(experiment=exp, records=sorted(REC, key=lambda r: r["scenario"]), errors=errs), open(out, "w", encoding="utf-8"), indent=1)
+print(exp, len(REC), "records", len(errs), "errors")
+for e in errs: print(e)
