@@ -5,7 +5,11 @@ from . import vocab
 
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 HEX = re.compile(r"[0-9a-f]{64}")
-BOUND_ID = re.compile(r"(?:(?:claim|inventory|graph|joint):)?[A-Za-z0-9][A-Za-z0-9._-]{0,63}")   # pseudo ids bind a claim record, the inventory, a dependency graph, a joint definition
+_ID = r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}"
+# bound ids: an element id, or a pseudo id that binds something that is not an element: claim:<claim>, inventory:<document>,
+# policy:<document>, joint:<joint condition>, edge:<from>><to> (one dependency edge). Which pseudo ids an approval may carry is
+# decided per approval kind and subject (approval.pseudo_allowed).
+BOUND_ID = re.compile(rf"(?:(?:claim|inventory|policy|joint):)?{_ID}|edge:{_ID}>{_ID}")
 MAX_STR = 4000
 
 

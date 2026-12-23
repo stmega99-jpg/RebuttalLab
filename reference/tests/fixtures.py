@@ -4,9 +4,10 @@ Expected results are written by hand in the tests. The helper only assembles inp
 can be changed in one controlled way, and approvals can be created before or after a change.
 """
 import copy
+import re
 
 from refeval import approval_core_digest, digest, element_digest
-from refeval.canon import graph_digest, inventory_digest, joint_digest
+from refeval.canon import edge_digest, inventory_digest, joint_digest, policy_digest
 
 NOW = 1000
 GRANTED = 500
@@ -118,9 +119,12 @@ class Case:
         self.inp["artifact_inventory"] = copy.deepcopy(entries)
         self.keep_inventory = True
 
+    def policy_digest(self):
+        return policy_digest(self.inp["mode"], self.inp["elements"], self.inp["joint_conditions"], self.inp["rules"]["rules_version"])
+
     def bound_for(self, kind, subject):
         """What an approval given NOW is bound to (the same normalisation as SPEC.md section 6)."""
-        items, graph = {}, "graph:" + subject
+        items, edges = {}, True
         if kind == "element":
             nodes = self.closure(subject)
         elif kind == "claim":
@@ -134,15 +138,22 @@ class Case:
             for c in self.inp["claims"]:
                 items["claim:" + c["claim_id"]] = (1, digest(c))
             items["inventory:" + subject] = (1, inventory_digest(self.current_inventory()))
+            items["policy:" + subject] = (1, self.policy_digest())
         else:
             j = next(j for j in self.inp["joint_conditions"] if j["id"] == subject)
-            nodes, graph = {m for m in j["members"] if any(e["id"] == m for e in self.inp["elements"])}, None
+            nodes, edges = {m for m in j["members"] if any(e["id"] == m for e in self.inp["elements"])}, False
             items["joint:" + subject] = (1, joint_digest(j, self.inp["rules"]["rules_version"]))
         for i in nodes:
             items[i] = (self.el(i)["version"], element_digest(self.el(i)["kind"], self.el(i)["content"]))
-        if graph:
-            items[graph] = (1, graph_digest([(n, d["id"]) for n in nodes for d in self.el(n)["depends_on"]]))
+        if edges:
+            for n in nodes:
+                for d in self.el(n)["depends_on"]:
+                    items[f"edge:{n}>{d['id']}"] = (1, edge_digest(n, d["id"]))
         return [dict(id=i, version=v, digest=d) for i, (v, d) in sorted(items.items())]
+
+    def edge(self, source, target):
+        """The id and digest of one dependency edge, as an impact judgement names it."""
+        return f"edge:{source}>{target}", edge_digest(source, target)
 
     def approve(self, kind, subject, approval_id, level="self", approver="P-author", signed=None, spec=2, granted_at=GRANTED,
                 verification="verified", **extra):
@@ -172,7 +183,7 @@ class Case:
 
     def judge(self, approval_id, element_id, frm, to, outcome="no_impact", by="P-rev", level="independent", at=700, jid=None):
         self.inp["impact_judgements"].append(dict(
-            judgement_id=jid or f"J-{approval_id}-{element_id.replace(':', '-')}-{len(self.inp['impact_judgements'])}", approval_id=approval_id,
+            judgement_id=jid or "J-" + re.sub(r"[^A-Za-z0-9._-]", "-", f"{approval_id}-{element_id}") + f"-{len(self.inp['impact_judgements'])}", approval_id=approval_id,
             element_id=element_id, from_digest=frm, to_digest=to, outcome=outcome, judged_by=by, level=level, at=at))
 
     def revoke(self, approval_id, kind, at=700, by="P-author"):

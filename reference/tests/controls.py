@@ -23,10 +23,6 @@ def old_digest(case, eid):
     return element_digest(case.el(eid)["kind"], case.el(eid)["content"])
 
 
-def graph_of(case, kind, subject):
-    return next(b["digest"] for b in case.bound_for(kind, subject) if b["id"] == "graph:" + subject)
-
-
 def evidence_changed(mode):
     case = ready_case(mode)
     before = old_digest(case, "E1")
@@ -192,13 +188,14 @@ def _():
 
 @control("new dependency covered by a judgement", "ready")
 def _():
-    # construction changed with the A-27 fix (expectation unchanged): the new edge C1 -> X1 is also a change of the
-    # document's dependency graph, so the document approval needs its own judgement for that
+    # construction changed with the A-27 / A-37 fixes (expectation unchanged): X1 was already part of the document, so the
+    # new edge C1 -> X1 is a change of the document's relations that needs its own judgement; for the claim approval X1 is
+    # new and its judgement covers the edge
     case = ready_case("independent")
-    before_graph = graph_of(case, "document", "D1")
     case.depend("C1", "X1")
     case.judge("AP-claim", "X1", None, old_digest(case, "X1"))
-    case.judge("AP-doc", "graph:D1", before_graph, graph_of(case, "document", "D1"))
+    edge, edge_digest_ = case.edge("C1", "X1")
+    case.judge("AP-doc", edge, None, edge_digest_)
     return case.finish()
 
 
@@ -615,16 +612,18 @@ def _():
 
 @control("joint member missing", "blocked", "joint_member_missing")
 def _():
-    case = ready_case("self_confirmed")
+    # construction changed with the A-38 fix (expectation unchanged): the approvals bind the approval policy, which includes
+    # the joint conditions, so the condition is set up before the approvals are given
+    case = Case("self_confirmed")
     case.inp["joint_conditions"][0]["members"] = ["E1", "ZZ"]
-    return case.finish()
+    return case.standard_approvals().finish()
 
 
 @control("unknown joint rule", "blocked", "unsupported_joint_rule")
 def _():
-    case = ready_case("self_confirmed")
+    case = Case("self_confirmed")
     case.inp["joint_conditions"][0]["rule"] = "magic"
-    return case.finish()
+    return case.standard_approvals().finish()
 
 
 @control("applicable attribute declared not_applicable", "blocked", "structural_conflict")
@@ -1080,9 +1079,9 @@ def _():
 @control("the same change of relations, judged", "ready")
 def _():
     case = ready_case("self_confirmed")
-    before = graph_of(case, "document", "D1")
     case.depend("D1", "E1")
-    case.judge("AP-doc", "graph:D1", before, graph_of(case, "document", "D1"), by="P-author", level="self")
+    edge, edge_digest_ = case.edge("D1", "E1")
+    case.judge("AP-doc", edge, None, edge_digest_, by="P-author", level="self")
     return case.finish()
 
 
@@ -1378,3 +1377,354 @@ def _():
     case.set_content("X1", dict(scope="verified_by is another key", verified_by="P-rev"))
     case.refresh_deps()
     return case.standard_approvals().finish()
+
+
+# ======================================================================================================================
+# Controls added for the second audit round, findings A-36 .. A-42 (appended after the first 200; those are unchanged).
+# ======================================================================================================================
+# ---- A-36: which pseudo ids an approval may carry is decided per kind and subject
+def bound_row(item_id, version=1, digest="0" * 64):
+    return dict(id=item_id, version=version, digest=digest)
+
+
+def with_bound(row, approval=0):
+    def mutate(d):
+        d["approvals"][approval]["bound"].append(row)
+    return mutate
+
+
+invalid("an unknown pseudo kind in a bound list", with_bound(bound_row("graph:X9")))
+invalid("a claim record bound by an element approval", lambda d: d["approvals"].append(
+    dict(d["approvals"][0], approval_id="AP-e", kind="element", subject="E1", bound=[bound_row("claim:CL1")], signature_id=None)))
+invalid("another claim's record bound by a claim approval", lambda d: d["approvals"].append(
+    dict(d["approvals"][0], approval_id="AP-c", kind="claim", subject="CL1", bound=[bound_row("claim:CL2")], signature_id=None)))
+invalid("the inventory bound by a claim approval", lambda d: d["approvals"].append(
+    dict(d["approvals"][0], approval_id="AP-c", kind="claim", subject="CL1", bound=[bound_row("inventory:D1")], signature_id=None)))
+invalid("the policy bound by a claim approval", lambda d: d["approvals"].append(
+    dict(d["approvals"][0], approval_id="AP-c", kind="claim", subject="CL1", bound=[bound_row("policy:D1")], signature_id=None)))
+invalid("the inventory of another document bound", with_bound(bound_row("inventory:X9")))
+invalid("a joint definition bound by a document approval", with_bound(bound_row("joint:J1")))
+invalid("an edge bound by a joint approval", lambda d: d["approvals"].append(
+    dict(d["approvals"][0], approval_id="AP-j", kind="joint", subject="J1", bound=[bound_row("edge:C1>E1")], signature_id=None)))
+invalid("another joint definition bound by a joint approval", lambda d: d["approvals"].append(
+    dict(d["approvals"][0], approval_id="AP-j", kind="joint", subject="J1", bound=[bound_row("joint:J2")], signature_id=None)))
+invalid("a pseudo id with version 999 (inventory)", lambda d: next(b for b in d["approvals"][0]["bound"] if b["id"] == "inventory:D1").update(version=999))
+invalid("a pseudo id with version 2 (policy)", lambda d: next(b for b in d["approvals"][0]["bound"] if b["id"] == "policy:D1").update(version=2))
+invalid("a pseudo id with version 0 is below the minimum", lambda d: next(b for b in d["approvals"][0]["bound"] if b["id"] == "claim:CL1").update(version=0))
+invalid("an edge with a pseudo version of 999", lambda d: next(b for b in d["approvals"][0]["bound"] if b["id"].startswith("edge:")).update(version=999))
+invalid("a judgement about an unknown pseudo item", lambda d: d["impact_judgements"].append(
+    dict(judgement_id="J9", approval_id="AP-doc", element_id="graph:X9", from_digest="0" * 64, to_digest=None, outcome="no_impact",
+         judged_by="P-author", level="self", at=700)))
+invalid("a judgement about a pseudo item of another kind of approval", lambda d: d["impact_judgements"].append(
+    dict(judgement_id="J9", approval_id="AP-doc", element_id="joint:J1", from_digest=None, to_digest="1" * 64, outcome="no_impact",
+         judged_by="P-author", level="self", at=700)))
+
+
+@control("a removed element and a removed claim are legitimate history in a document approval", "draft_only", "approval_impact_pending")
+def _():
+    case = ready_case("self_confirmed")
+    case.approval("AP-doc")["bound"] += [bound_row("claim:OLD", digest="1" * 64), bound_row("Z9", version=3, digest="2" * 64)]
+    return case.finish()
+
+
+# ---- A-37: a judgement about a new element does not excuse another change of the relations
+def independent_with_u1():
+    case = ready_case("independent")
+    case.depend("D1", "U1")
+    case.judge("AP-doc", "U1", None, old_digest(case, "U1"))
+    return case
+
+
+@control("a new edge between elements that were there all along (independent)", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.depend("D1", "R1")
+    return case.finish()
+
+
+@control("a new dependency on a new element, judged for that element", "ready")
+def _():
+    return independent_with_u1().finish()
+
+
+@control("... and a second new edge between old elements, not judged", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = independent_with_u1()
+    case.depend("D1", "R1")
+    return case.finish()
+
+
+@control("... and the second edge judged as well", "ready")
+def _():
+    case = independent_with_u1()
+    case.depend("D1", "R1")
+    edge, digest_ = case.edge("D1", "R1")
+    case.judge("AP-doc", edge, None, digest_)
+    return case.finish()
+
+
+@control("... and an old edge removed, not judged", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = independent_with_u1()
+    case.el("D1")["depends_on"] = [d for d in case.el("D1")["depends_on"] if d["id"] != "C1"]
+    return case.finish()
+
+
+@control("... and the removed edge judged", "ready")
+def _():
+    case = independent_with_u1()
+    edge, digest_ = case.edge("D1", "C1")
+    case.el("D1")["depends_on"] = [d for d in case.el("D1")["depends_on"] if d["id"] != "C1"]
+    case.judge("AP-doc", edge, digest_, None)
+    return case.finish()
+
+
+@control("the old edge removed first, then the new dependency added (operation order)", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.el("D1")["depends_on"] = [d for d in case.el("D1")["depends_on"] if d["id"] != "C1"]
+    case.depend("D1", "U1")
+    case.judge("AP-doc", "U1", None, old_digest(case, "U1"))
+    return case.finish()
+
+
+@control("an edge added and removed again leaves nothing to judge", "ready")
+def _():
+    case = ready_case("independent")
+    case.depend("D1", "R1")
+    case.el("D1")["depends_on"] = [d for d in case.el("D1")["depends_on"] if d["id"] != "R1"]
+    return case.finish()
+
+
+@control("an edge touching a new element that is not judged", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.depend("D1", "U1")
+    return case.finish()
+
+
+@control("an edge between old elements inside the claim's closure (independent)", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.depend("E1", "S1")
+    return case.finish()
+
+
+@control("an included element dropped from the document, judged", "ready")
+def _():
+    case = ready_case("self_confirmed")
+    case.inp["document"]["includes"].remove("X1")
+    case.judge("AP-doc", "X1", old_digest(case, "X1"), None, by="P-author", level="self")
+    return case.finish()
+
+
+@control("an included element dropped from the document, not judged", "draft_only", "approval_impact_pending")
+def _():
+    case = ready_case("self_confirmed")
+    case.inp["document"]["includes"].remove("X1")
+    return case.finish()
+
+
+# ---- A-38: what is required is part of what the document approval approved
+def joint_required(mode="independent"):
+    case = Case(mode)
+    case.inp["joint_conditions"][0]["requires_approval"] = True
+    if mode == "independent":
+        case.approve("joint", "J1", "AP-joint", level="independent", approver="P-rev")
+    else:
+        case.approve("joint", "J1", "AP-joint")
+    case.standard_approvals()
+    return case
+
+
+@control("a required joint approval is present (independent)", "ready")
+def _():
+    return joint_required().finish()
+
+
+@control("the required joint approval is withdrawn", "draft_only", "approval_withdrawn")
+def _():
+    case = joint_required()
+    case.revoke("AP-joint", "withdrawn")
+    return case.finish()
+
+
+@control("... and the requirement is switched off", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = joint_required()
+    case.revoke("AP-joint", "withdrawn")
+    case.inp["joint_conditions"][0]["requires_approval"] = False
+    return case.finish()
+
+
+@control("... and the joint condition is deleted altogether", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = joint_required()
+    case.revoke("AP-joint", "withdrawn")
+    case.inp["joint_conditions"] = []
+    return case.finish()
+
+
+@control("a required element approval is withdrawn and the requirement removed", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = Case("independent")
+    case.el("E1")["requires_approval"] = True
+    case.standard_approvals()
+    case.approve("element", "E1", "AP-e1", level="independent", approver="P-rev")
+    case.revoke("AP-e1", "withdrawn")
+    case.el("E1")["requires_approval"] = False
+    return case.finish()
+
+
+@control("the requirement removed and the document approved anew", "ready")
+def _():
+    case = joint_required()
+    case.revoke("AP-joint", "withdrawn")
+    case.inp["joint_conditions"][0]["requires_approval"] = False
+    case.approve("document", "D1", "AP-doc-2", level="independent", approver="P-rev", granted_at=800)
+    return case.finish()
+
+
+@control("a requirement added after the document approval (self)", "draft_only", "approval_impact_pending", "approval_missing")
+def _():
+    case = ready_case("self_confirmed")
+    case.inp["joint_conditions"][0]["requires_approval"] = True
+    return case.finish()
+
+
+@control("a requirement added after the document approval (independent)", "draft_only",
+         "approval_impact_pending", "approval_missing", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.el("E1")["requires_approval"] = True
+    return case.finish()
+
+
+@control("the operating mode relaxed after the document approval", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.inp["mode"] = "self_confirmed"
+    return case.finish()
+
+
+@control("a joint condition weakened after the document approval", "draft_only", "approval_impact_pending")
+def _():
+    case = ready_case("self_confirmed")
+    case.inp["joint_conditions"][0]["params"] = dict(field="dataset")
+    return case.finish()
+
+
+@control("a policy change judged no_impact is not enough", "draft_only", "approval_impact_pending")
+def _():
+    case = Case("self_confirmed")
+    case.inp["joint_conditions"][0]["requires_approval"] = True
+    case.standard_approvals()
+    case.approve("joint", "J1", "AP-joint")
+    before = next(b["digest"] for b in case.bound_for("document", "D1") if b["id"] == "policy:D1")
+    case.inp["joint_conditions"][0]["requires_approval"] = False
+    after = next(b["digest"] for b in case.bound_for("document", "D1") if b["id"] == "policy:D1")
+    case.judge("AP-doc", "policy:D1", before, after, level="self", by="P-author")
+    return case.finish()
+
+
+# ---- A-39: one id and one version never have two contents
+@control("a content changed without a new version, judged no_impact", "blocked",
+         "version_content_conflict", "approval_invalidated", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    before = old_digest(case, "E1")
+    case.el("E1")["content"] = dict(case.el("E1")["content"], note="change")
+    case.el("E1")["content_digest"] = old_digest(case, "E1")
+    case.refresh_deps()
+    case.judge("AP-doc", "E1", before, old_digest(case, "E1"))
+    case.judge("AP-claim", "E1", before, old_digest(case, "E1"))
+    return case.finish()
+
+
+@control("a dependency records another content for the current version", "blocked", "version_content_conflict")
+def _():
+    case = Case("self_confirmed")
+    case.el("E1")["content"] = dict(case.el("E1")["content"], note="change")
+    case.el("E1")["content_digest"] = old_digest(case, "E1")
+    return case.standard_approvals().finish()
+
+
+@control("a normal version increase", "draft_only", "approval_impact_pending")
+def _():
+    return evidence_changed("self_confirmed")[0].finish()
+
+
+# ---- A-40: a joint approval must be bound to every member of the definition it approved
+@control("joint approval without the E1 row, signed consistently", "draft_only", "approval_invalidated", "signature_not_applicable")
+def _():
+    case = Case("independent")
+    case.inp["joint_conditions"][0].update(requires_approval=True, min_changed_members=2)
+    case.approve("joint", "J1", "AP-joint", level="independent", approver="P-rev")
+    case.approval("AP-joint")["bound"] = [b for b in case.approval("AP-joint")["bound"] if b["id"] != "E1"]
+    case.resign("AP-joint")
+    return case.standard_approvals().finish()
+
+
+@control("joint approval without the R1 row (self)", "draft_only", "approval_invalidated")
+def _():
+    case = joint_approved(1)
+    case.approve("joint", "J1", "AP-joint")
+    case.approval("AP-joint")["bound"] = [b for b in case.approval("AP-joint")["bound"] if b["id"] != "R1"]
+    return case.standard_approvals().finish()
+
+
+@control("a member added to the definition after the joint approval", "draft_only", "approval_impact_pending")
+def _():
+    case = joint_approved(1)
+    case.add("E3", "E", dict(metric="accuracy"))                   # a third member that satisfies the same equality
+    case.standard_approvals()
+    case.approve("joint", "J1", "AP-joint")
+    case.inp["joint_conditions"][0]["members"] = ["E1", "R1", "E3"]
+    return case.finish()
+
+
+# ---- A-41: a recorded combined-change invalidation is final; an unrecorded one is only a state
+def combined_change(record=False, restore=False):
+    case = joint_approved(2)
+    case.approve("joint", "J1", "AP-joint")
+    for eid in ("E1", "R1"):
+        case.set_content(eid, dict(case.el(eid)["content"], note="new"))
+    case.refresh_deps()
+    case.approve("document", "D1", "doc1", granted_at=800)
+    if record:
+        case.revoke("AP-joint", "invalidated_by_combined_change", at=850)
+    if restore:
+        case.set_content("R1", {k: v for k, v in case.el("R1")["content"].items() if k != "note"})
+        case.refresh_deps()
+        case.approve("document", "D1", "doc2", granted_at=900)
+    return case
+
+
+@control("both members changed: the joint approval is invalidated", "draft_only", "approval_invalidated")
+def _():
+    return combined_change().finish()
+
+
+@control("combined-change invalidation recorded, one member restored", "draft_only", "approval_invalidated")
+def _():
+    return combined_change(record=True, restore=True).finish()
+
+
+@control("combined-change invalidation recorded, then re-approved under a new id", "ready")
+def _():
+    case = combined_change(record=True, restore=True)
+    case.approve("joint", "J1", "AP-joint-2", granted_at=950)
+    return case.finish()
+
+
+@control("a recorded combined-change invalidation is final even if nothing changed", "draft_only", "approval_invalidated")
+def _():
+    case = joint_approved(2)
+    case.standard_approvals()
+    case.approve("joint", "J1", "AP-joint")
+    case.revoke("AP-joint", "invalidated_by_combined_change")
+    return case.finish()
+
+
+invalid("a combined-change record on a document approval", lambda d: d["revocation_history"].append(
+    dict(record_id="REV1", approval_id="AP-doc", kind="invalidated_by_combined_change", by="P-author", at=700)))

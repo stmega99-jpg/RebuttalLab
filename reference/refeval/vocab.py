@@ -16,7 +16,7 @@ LEVEL_RANK = {"self": 1, "independent": 2}
 APPROVAL_KINDS = ("element", "claim", "document", "joint")
 VERIFICATIONS = ("verified", "failed", "not_checked")      # result given by the outside signature verifier
 OUTCOMES = ("no_impact", "invalidates")
-REVOCATION_KINDS = ("withdrawn", "explicit_revocation")
+REVOCATION_KINDS = ("withdrawn", "explicit_revocation", "invalidated_by_combined_change")
 WARNING_SEVERITIES = ("info", "minor", "critical")
 SUBMISSION_STATES = ("ready", "draft_only", "blocked")
 ATTRIBUTE_STATES = ("declared", "unknown", "not_applicable")
@@ -45,6 +45,7 @@ REASONS = {
     "dependency_cycle": (BLOCK, "integrity", False),
     "dependency_stale": (BLOCK, "integrity", False),
     "dependency_version_unknown": (BLOCK, "integrity", False),
+    "version_content_conflict": (BLOCK, "integrity", False),
     "lineage_inconsistent": (BLOCK, "integrity", False),
     "document_reference_invalid": (BLOCK, "integrity", False),
     "artifact_digest_mismatch": (BLOCK, "integrity", False),

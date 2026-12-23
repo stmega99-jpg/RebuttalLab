@@ -204,5 +204,55 @@
 | 198 | a judgement key among the slots | blocked | blocked | `input_invalid` | `input_invalid` | はい |
 | 199 | a judgement key among the joint parameters | blocked | blocked | `input_invalid` | `input_invalid` | はい |
 | 200 | the words ready and verified inside free text are only text | ready | ready | （なし） | （なし） | はい |
+| 201 | an unknown pseudo kind in a bound list | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 202 | a claim record bound by an element approval | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 203 | another claim's record bound by a claim approval | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 204 | the inventory bound by a claim approval | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 205 | the policy bound by a claim approval | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 206 | the inventory of another document bound | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 207 | a joint definition bound by a document approval | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 208 | an edge bound by a joint approval | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 209 | another joint definition bound by a joint approval | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 210 | a pseudo id with version 999 (inventory) | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 211 | a pseudo id with version 2 (policy) | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 212 | a pseudo id with version 0 is below the minimum | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 213 | an edge with a pseudo version of 999 | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 214 | a judgement about an unknown pseudo item | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 215 | a judgement about a pseudo item of another kind of approval | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 216 | a removed element and a removed claim are legitimate history in a document approval | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 217 | a new edge between elements that were there all along (independent) | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 218 | a new dependency on a new element, judged for that element | ready | ready | （なし） | （なし） | はい |
+| 219 | ... and a second new edge between old elements, not judged | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 220 | ... and the second edge judged as well | ready | ready | （なし） | （なし） | はい |
+| 221 | ... and an old edge removed, not judged | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 222 | ... and the removed edge judged | ready | ready | （なし） | （なし） | はい |
+| 223 | the old edge removed first, then the new dependency added (operation order) | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 224 | an edge added and removed again leaves nothing to judge | ready | ready | （なし） | （なし） | はい |
+| 225 | an edge touching a new element that is not judged | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 226 | an edge between old elements inside the claim's closure (independent) | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 227 | an included element dropped from the document, judged | ready | ready | （なし） | （なし） | はい |
+| 228 | an included element dropped from the document, not judged | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 229 | a required joint approval is present (independent) | ready | ready | （なし） | （なし） | はい |
+| 230 | the required joint approval is withdrawn | draft_only | draft_only | `approval_withdrawn` | `approval_withdrawn` | はい |
+| 231 | ... and the requirement is switched off | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 232 | ... and the joint condition is deleted altogether | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 233 | a required element approval is withdrawn and the requirement removed | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 234 | the requirement removed and the document approved anew | ready | ready | （なし） | （なし） | はい |
+| 235 | a requirement added after the document approval (self) | draft_only | draft_only | `approval_impact_pending`, `approval_missing` | `approval_impact_pending`, `approval_missing` | はい |
+| 236 | a requirement added after the document approval (independent) | draft_only | draft_only | `approval_impact_pending`, `approval_missing`, `signature_not_applicable` | `approval_impact_pending`, `approval_missing`, `signature_not_applicable` | はい |
+| 237 | the operating mode relaxed after the document approval | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 238 | a joint condition weakened after the document approval | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 239 | a policy change judged no_impact is not enough | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 240 | a content changed without a new version, judged no_impact | blocked | blocked | `approval_invalidated`, `signature_not_applicable`, `version_content_conflict` | `approval_invalidated`, `signature_not_applicable`, `version_content_conflict` | はい |
+| 241 | a dependency records another content for the current version | blocked | blocked | `version_content_conflict` | `version_content_conflict` | はい |
+| 242 | a normal version increase | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 243 | joint approval without the E1 row, signed consistently | draft_only | draft_only | `approval_invalidated`, `signature_not_applicable` | `approval_invalidated`, `signature_not_applicable` | はい |
+| 244 | joint approval without the R1 row (self) | draft_only | draft_only | `approval_invalidated` | `approval_invalidated` | はい |
+| 245 | a member added to the definition after the joint approval | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 246 | both members changed: the joint approval is invalidated | draft_only | draft_only | `approval_invalidated` | `approval_invalidated` | はい |
+| 247 | combined-change invalidation recorded, one member restored | draft_only | draft_only | `approval_invalidated` | `approval_invalidated` | はい |
+| 248 | combined-change invalidation recorded, then re-approved under a new id | ready | ready | （なし） | （なし） | はい |
+| 249 | a recorded combined-change invalidation is final even if nothing changed | draft_only | draft_only | `approval_invalidated` | `approval_invalidated` | はい |
+| 250 | a combined-change record on a document approval | blocked | blocked | `input_invalid` | `input_invalid` | はい |
 
-合計 200 件（ready 40、draft_only 67、blocked 93）。期待と実測の一致 200 件。
+合計 250 件（ready 48、draft_only 91、blocked 111）。期待と実測の一致 250 件。

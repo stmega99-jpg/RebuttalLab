@@ -1,6 +1,6 @@
 # 科学的主張の属性: 暫定属性から正式 7 属性への移行
 
-- 対象: `refeval/`（コミット `3bf18af` の修正後の版）
+- 対象: `refeval/`（コミット `ee00188` の版。第 2 回の修正後も、属性に関する実装は変えていない）
 - 今回（P1a 修正）は**文書化だけ**。正式 7 属性への実装変更と R1〜R14 は、承認・署名の修正と混ぜず、P1b まで保留する。
 - 正式 7 属性は、統合仕様 v1.2 と A-11〜A-16 に基づく技術統括の連絡による。ここでの対応表は、**実装担当の読み取りによる提案**で、技術統括の確認が要る（§2 の「要確認」）。
 
@@ -24,10 +24,10 @@ P1a の暫定の表（`vocab.ATTRIBUTES` など）は、7 つの属性 `estimand
 
 | 暫定 | 正式 | 対応の種類 | 注意（要確認を含む） |
 |---|---|---|---|
-| `claim_types` の `descriptive_estimate` / `comparison` / `association` | F1 form | 値の名前が対応 | `comparison` の `basis`（observed / inferential）に対応する暫定の値はない。暫定の `inference_mode` から**自動では決めない**（要確認） |
+| `claim_types` の `descriptive_estimate` / `comparison` / `association` | F1 form | 値の名前が対応 | `comparison` の `basis`（observed / inferential）に対応する暫定の値はない。暫定の `inference_mode` から**自動では推定しない**（§3.5 の確定方針） |
 | `claim_types` の `causal` | F2 causal | `claimed` に相当 | `identification_ref` と人の判断は暫定にない。`design` は F2 の代わりにならない（根拠側の情報） |
-| `claim_types` の `literature_report`、`evidence_basis` | F7 source_mode | `literature` / `own` に相当 | `evidence_basis` の `both` に対応する正式な値はない。主張を分けるか、根拠ごとに宣言する（要確認）。`attribution` は暫定にない |
-| `claim_types` の `procedural_report` | （対応なし） | 正式 7 属性に含まれない | 扱いの決定が要る（要確認） |
+| `claim_types` の `literature_report`、`evidence_basis` | F7 source_mode | `literature` / `own` に相当 | `evidence_basis` の `both` に対応する正式な値はない。原則として主張を分割する（§3.5 の確定方針）。`attribution` は暫定にない |
+| `claim_types` の `procedural_report` | （対応なし） | 正式 7 属性に含まれない | `commitment` / `pointer` / `reference_candidate` に分類（§3.5 の確定方針） |
 | `population` | F3 scope（一部） | 次元 `population_id` の一部 | F3 は条件の組の集合で、暫定の単一の値とは構造が違う。dataset、split、metric、entity は暫定では要素の内容・テンプレートのスロットにある |
 | `inference_mode` | F6 purpose（一部） | `estimation_only` が名前で一致 | `hypothesis_test` を `detect_difference` などへ**自動変換しない**（F6 の規則）。目的の宣言は人または構造化入力 |
 | `estimand`、`comparator`、`multiplicity`、`design` | （属性ではない） | 科学的根拠側の情報として保持 | 暫定では属性として必須・適用条件を持つ。根拠側へ移すと、適用条件の扱い（`missing_information`）の再設計が要る |
@@ -60,6 +60,18 @@ P1a の暫定の表（`vocab.ATTRIBUTES` など）は、7 つの属性 `estimand
 | `refeval/evaluate.py` | 判断項目 `judgment_for` に属性名と `rendering` を使う（`judgments_needed`） |
 | `SPEC.md` §7 | 暫定の表の記述 |
 | `tests/fixtures.py`、`tests/controls.py`、`tests/test_states.py` | `descriptive_attributes()` と、属性の宣言を使う対照 |
+
+## 3.5 確定した方針（技術統括の確認済み）
+
+次の方針は確定した。P1b の実装は、これに従う。
+
+1. `comparison.basis`（observed / inferential）は、暫定の属性から**自動推定しない**。暫定の `inference_mode` や `multiplicity` から値を作らない。宣言がなければ `missing_information`。
+2. `evidence_basis = both` は、**原則として主張を分割**する（own の主張と literature の主張）。分割できない場合の扱いは P1b で決める。
+3. `procedural_report` は、`commitment`、`pointer`、`reference_candidate` のいずれかに**分類**する。分類できないものは、分類待ち（人の判断）として扱い、暗黙に受理しない。
+4. 旧形式（暫定属性）と新形式（F1〜F7）の**並置期間**にも、旧形式への自動フォールバックで、現行の提出条件を**緩めない**。新形式の入力が不完全なとき、旧形式の宣言で代わりに通すことはしない。
+5. **旧承認と旧署名を、新しい科学的規則への適合として自動昇格させない**。旧形式で行われた承認・署名は、旧形式の範囲の承認のままで、新しい規則（R1〜R14、F1〜F7）に対する承認ではない。新しい規則に対する承認は、新しい承認 ID で行う（`approval_rules_version_changed`、`approval_below_min_spec` の扱いと整合させる）。
+
+今回（第 2 回の修正）は、正式 7 属性の実装にも R1〜R14 にも進んでいない。
 
 ## 4. 移行計画（P1b 以降。今回は実施しない）
 

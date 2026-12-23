@@ -26,6 +26,7 @@ class SpecMatchesCode(unittest.TestCase):
     def test_closed_vocabularies_are_documented(self):
         names = (list(vocab.ATTRIBUTES) + list(vocab.CLAIM_TYPES) + list(vocab.TEMPLATES) + list(vocab.JOINT_RULES)
                  + list(vocab.KINDS) + list(vocab.MODES) + list(vocab.APPROVAL_KINDS) + list(vocab.VERIFICATIONS)
+                 + list(vocab.REVOCATION_KINDS) + ["edge:", "policy:", "inventory:", "joint:", "claim:"]
                  + [vocab.SCHEMA_INPUT, vocab.SCHEMA_RESULT])
         for name in names:
             with self.subTest(name=name):

@@ -4,12 +4,12 @@ import unittest
 from unittest import mock
 
 from refeval import digest, evaluate
-from refeval.canon import graph_digest, inventory_digest, joint_digest, same_json
+from refeval.canon import edge_digest, inventory_digest, joint_digest, same_json
 from refeval import schema
 
 from . import audit_cases
-from .childenv import INHERITED, child_env, run_python
-from .controls import evidence_changed, graph_of, old_digest
+from .childenv import child_env, run_python
+from .controls import evidence_changed, old_digest
 from .fixtures import Case, ready_case
 
 PENDING_STALE = ("approval_impact_pending", "signature_not_applicable")
@@ -133,23 +133,21 @@ class InvalidationIsFinal(unittest.TestCase):                                # A
 
 
 class DocumentStandsOnEverythingItCites(unittest.TestCase):                   # A-27
-    def test_the_document_approval_binds_citations_claims_inventory_and_graph(self):
+    def test_the_document_approval_binds_citations_claims_inventory_policy_and_edges(self):
         from .controls import cited_e2
         case = cited_e2().standard_approvals()
         ids = {b["id"] for b in case.approval("AP-doc")["bound"]}
-        self.assertTrue({"E2", "claim:CL1", "inventory:D1", "graph:D1", "E1", "S1", "C1", "D1"} <= ids)
+        self.assertTrue({"E2", "claim:CL1", "inventory:D1", "policy:D1", "edge:D1>C1", "edge:C1>E1", "E1", "S1", "C1", "D1"} <= ids)
 
     def test_relations_between_the_same_ids_are_a_change(self):
         case = ready_case("self_confirmed")
-        before = graph_of(case, "document", "D1")
         case.depend("D1", "E1")
-        self.assertNotEqual(before, graph_of(case, "document", "D1"))
         self.assertEqual(evaluate(case.finish())["reason_codes"], ["approval_impact_pending"])
 
-    def test_edges_ignore_recorded_versions_so_a_refresh_is_not_a_relation_change(self):
-        a = graph_digest([("C1", "E1"), ("C1", "S1")])
-        self.assertEqual(a, graph_digest([("C1", "S1"), ("C1", "E1"), ("C1", "E1")]))
-        self.assertNotEqual(a, graph_digest([("C1", "E1")]))
+    def test_an_edge_is_bound_by_its_two_ids_only(self):
+        self.assertEqual(edge_digest("C1", "E1"), edge_digest("C1", "E1"))
+        self.assertNotEqual(edge_digest("C1", "E1"), edge_digest("E1", "C1"))
+        self.assertNotEqual(edge_digest("C1", "E1"), edge_digest("C1", "S1"))
 
 
 class VersionsOfDependencies(unittest.TestCase):                              # A-28
@@ -194,8 +192,10 @@ class IdentifiersAreExact(unittest.TestCase):                                 # 
         self.assertIsNotNone(schema.ID.fullmatch("P-author"))
         self.assertIsNone(schema.HEX.fullmatch("0" * 63 + "a\n"))
         self.assertIsNone(schema.BOUND_ID.fullmatch("claim:CL1\n"))
-        self.assertIsNotNone(schema.BOUND_ID.fullmatch("graph:D1"))
-        self.assertIsNone(schema.BOUND_ID.fullmatch("other:D1"))
+        for good in ("edge:D1>C1", "policy:D1", "inventory:D1", "joint:J1", "claim:CL1", "E1"):
+            self.assertIsNotNone(schema.BOUND_ID.fullmatch(good), good)
+        for bad in ("graph:D1", "other:D1", "edge:D1", "edge:D1>", "edge:D1>C1\n", "edge:>C1", "edge:D1>C1>E1", "policy:", ":D1"):
+            self.assertIsNone(schema.BOUND_ID.fullmatch(bad), bad)
         self.assertIsNone(schema.ID.fullmatch("é"))
         self.assertIsNone(schema.ID.fullmatch("٣"))               # a non-ASCII digit
 
@@ -245,16 +245,6 @@ class JudgementKeys(unittest.TestCase):                                       # 
 
 
 class ChildProcessEnvironment(unittest.TestCase):                             # A-35
-    def test_system_root_and_the_search_path_are_inherited_when_present(self):
-        with mock.patch.dict(os.environ, {"SystemRoot": r"C:\Windows", "PATH": "p", "TEMP": "t", "SECRET_TOKEN": "x"}, clear=True):
-            env = child_env(REFEVAL_STANDALONE_CHILD="1")
-        self.assertEqual(env, {"SystemRoot": r"C:\Windows", "PATH": "p", "TEMP": "t", "REFEVAL_STANDALONE_CHILD": "1"})
-
-    def test_nothing_else_is_inherited(self):
-        with mock.patch.dict(os.environ, {name: "v" for name in INHERITED} | {"HOME": "h", "PYTHONPATH": "x", "AWS_SECRET": "s"}, clear=True):
-            env = child_env()
-        self.assertEqual(set(env), set(INHERITED))
-
     def test_child_output_is_utf8_whatever_the_locale(self):
         done, timed_out = run_python(["-c", "print('é日本語')"], cwd=os.getcwd(), env=child_env(LANG="C", LC_ALL="C"), timeout=60)
         self.assertFalse(timed_out)

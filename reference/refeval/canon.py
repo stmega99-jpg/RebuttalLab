@@ -33,9 +33,9 @@ def inventory_digest(entries):
     return digest({"inventory": rows})
 
 
-def graph_digest(edges):
-    """Digest of a set of dependency edges (from-id, to-id); versions and digests are not part of an edge."""
-    return digest({"edges": sorted([a, b] for a, b in set(edges))})
+def edge_digest(source, target):
+    """The digest of one dependency edge (an edge is bound by its two ids only; versions and digests are not part of it)."""
+    return digest({"edge": [source, target]})
 
 
 def joint_digest(joint, rules_version):
@@ -55,3 +55,12 @@ def same_json(a, b):
     if isinstance(a, list):
         return len(a) == len(b) and all(same_json(x, y) for x, y in zip(a, b))
     return a == b
+
+
+def policy_digest(mode, elements, joints, rules_version):
+    """What decides WHICH approvals are required: the operating mode, the elements that need an approval, and every joint
+    condition (whole definition, so that deleting or weakening one is a change)."""
+    return digest({"mode": mode,
+                   "elements_requiring_approval": sorted(e["id"] for e in elements if e.get("requires_approval") is True),
+                   "joint_conditions": sorted(({"id": j["id"], "definition": joint_digest(j, rules_version)} for j in joints),
+                                              key=lambda r: r["id"])})
