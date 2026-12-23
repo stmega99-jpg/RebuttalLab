@@ -32,6 +32,6 @@ class SyntheticControls(unittest.TestCase):
         from .controls_p1b1 import NEW
         reached = set().union(*(c[3] for c in CONTROLS)) | set().union(*(c[4] for c in NEW))
         # evaluator_error is reachable only by an internal fault; it has its own test
-        # evaluator_error: an internal fault; the gate and the v1 path have dedicated tests (test_gate, tests/legacy)
-        dedicated = {"evaluator_error", "p1b1_checks_incomplete", "legacy_input_not_submittable", "rules_version_below_trusted"}
+        # evaluator_error: an internal fault; the build gate has its own test (test_gate)
+        dedicated = {"evaluator_error", "p1b1_checks_incomplete"}
         self.assertEqual(set(REASONS) - reached - dedicated, set())

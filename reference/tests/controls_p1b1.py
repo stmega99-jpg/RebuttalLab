@@ -1130,3 +1130,24 @@ def _():
     case.claim()["claim_types"] = ["descriptive_estimate"]
     case.claim()["attributes"] = descriptive_attributes()
     return finished(case)
+
+
+# ---- downgrade and legacy (SPEC 13.1, 13.12) ------------------------------------------------------------------------------------
+@new("the trusted minimum rules version is above the input's", "anomaly", "blocked", "rules_version_below_trusted")
+def _():
+    case = Case()
+    case.inp["rules"]["trusted_min_rules_version"] = "ref-rules-3"
+    return finished(case)
+
+
+@new("a ready P1a input is not submittable", "anomaly", "blocked", "legacy_input_not_submittable")
+def _():
+    from .legacy.fixtures_v1 import ready_case as v1_ready
+    return v1_ready("independent").finish()
+
+
+@new("an approval of the old rules version", "anomaly", "draft_only", "approval_rules_version_changed")
+def _():
+    case = Case().standard_approvals()
+    case.approval("AP-doc")["rules_version"] = "ref-rules-1"
+    return case.finish()

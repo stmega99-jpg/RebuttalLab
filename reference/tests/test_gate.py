@@ -17,7 +17,7 @@ class Gate(unittest.TestCase):
             vocab.IMPLEMENTED_V2_CHECKS = saved
 
     def test_with_the_real_checks_of_this_commit_a_good_input_is_ready_only_when_every_check_exists(self):
-        complete = tuple(REAL_IMPLEMENTED_V2_CHECKS) == tuple(vocab.V2_REQUIRED_CHECKS)
+        complete = set(REAL_IMPLEMENTED_V2_CHECKS) == set(vocab.V2_REQUIRED_CHECKS)
         for mode in ("self_confirmed", "independent"):
             result = self.evaluate_with(REAL_IMPLEMENTED_V2_CHECKS, ready_case(mode).finish())
             self.assertEqual(result["submission"], "ready" if complete else "blocked", mode)
@@ -33,3 +33,10 @@ class Gate(unittest.TestCase):
     def test_the_required_checks_are_named_once(self):
         self.assertEqual(len(set(vocab.V2_REQUIRED_CHECKS)), len(vocab.V2_REQUIRED_CHECKS))
         self.assertTrue(set(REAL_IMPLEMENTED_V2_CHECKS) <= set(vocab.V2_REQUIRED_CHECKS))
+
+
+class Finished(unittest.TestCase):
+    def test_from_commit_7_on_every_required_check_is_implemented_and_the_gate_never_fires(self):
+        self.assertEqual(set(REAL_IMPLEMENTED_V2_CHECKS), set(vocab.V2_REQUIRED_CHECKS))
+        for mode in ("self_confirmed", "independent"):
+            self.assertEqual(evaluate(ready_case(mode).finish())["submission"], "ready")

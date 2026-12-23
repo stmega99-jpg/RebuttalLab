@@ -17,7 +17,7 @@ LEGACY_RULES_VERSIONS = frozenset({RULES_V1})
 # (the gate reason below); IMPLEMENTED_V2_CHECKS grows with the commits and equals V2_REQUIRED_CHECKS at the end.
 V2_REQUIRED_CHECKS = ("schema", "numeric_binding", "evidence_registry", "competition", "selection", "document", "free_text",
                       "literature", "pseudo_bindings", "downgrade")
-IMPLEMENTED_V2_CHECKS = ("schema", "pseudo_bindings", "numeric_binding", "evidence_registry", "competition", "selection", "document", "free_text", "literature")
+IMPLEMENTED_V2_CHECKS = ("schema", "pseudo_bindings", "numeric_binding", "evidence_registry", "competition", "selection", "document", "free_text", "literature", "downgrade")
 MAX_SPEC_VERSION = 2            # the newest approval/signature format this evaluator understands
 
 KINDS = ("E", "S", "C", "R", "X", "T", "D")

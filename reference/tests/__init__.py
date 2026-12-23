@@ -1,7 +1,6 @@
-"""Test package. While P1b-1 is being built commit by commit, the evaluator refuses to call a v2 input ready until every required
-check exists (vocab.IMPLEMENTED_V2_CHECKS). The suite looks through that gate in-process; tests/test_gate.py checks the gate itself in
-a fresh process with the real constants."""
+"""Test package. During the P1b-1 commits the evaluator refused to call a v2 input ready until every required check existed
+(vocab.IMPLEMENTED_V2_CHECKS); the suite looked through that gate. All required checks exist now, so nothing is patched: the
+suite runs against the real constants, and tests/test_gate.py keeps checking the gate mechanism itself."""
 from refeval import vocab
 
-REAL_IMPLEMENTED_V2_CHECKS = vocab.IMPLEMENTED_V2_CHECKS      # what the evaluator really implements at this commit
-vocab.IMPLEMENTED_V2_CHECKS = vocab.V2_REQUIRED_CHECKS
+REAL_IMPLEMENTED_V2_CHECKS = vocab.IMPLEMENTED_V2_CHECKS
