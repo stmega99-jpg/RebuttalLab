@@ -44,6 +44,7 @@ REASONS = {
     "dependency_missing": (BLOCK, "integrity", False),
     "dependency_cycle": (BLOCK, "integrity", False),
     "dependency_stale": (BLOCK, "integrity", False),
+    "dependency_version_unknown": (BLOCK, "integrity", False),
     "lineage_inconsistent": (BLOCK, "integrity", False),
     "document_reference_invalid": (BLOCK, "integrity", False),
     "artifact_digest_mismatch": (BLOCK, "integrity", False),

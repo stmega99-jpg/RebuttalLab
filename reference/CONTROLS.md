@@ -126,5 +126,83 @@
 | 120 | a judgement about an unknown approval | blocked | blocked | `input_invalid` | `input_invalid` | はい |
 | 121 | a warning resolved before it was raised | blocked | blocked | `input_invalid` | `input_invalid` | はい |
 | 122 | only the schema key is left | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 123 | document change judged no_impact is not enough (independent) | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 124 | document change judged no_impact is not enough (self) | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 125 | claim element change: judgement covers the document but not the claim approval | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 126 | change of an included element judged no_impact for the document | ready | ready | （なし） | （なし） | はい |
+| 127 | inventory entry renamed after the signature | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 128 | inventory gains a correct entry for S1 | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 129 | inventory entry points to another element with a correct digest | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 130 | the same inventory in another order | ready | ready | （なし） | （なし） | はい |
+| 131 | invalidated, then the content goes back | draft_only | draft_only | `approval_invalidated` | `approval_invalidated` | はい |
+| 132 | invalidated approval replaced by approvals with new ids | ready | ready | （なし） | （なし） | はい |
+| 133 | an invalidating judgement is final even without a present change | draft_only | draft_only | `approval_invalidated` | `approval_invalidated` | はい |
+| 134 | a no_impact judgement about something else is harmless | ready | ready | （なし） | （なし） | はい |
+| 135 | undecided change that is reverted is not an invalidation | ready | ready | （なし） | （なし） | はい |
+| 136 | a cited element, unchanged | ready | ready | （なし） | （なし） | はい |
+| 137 | a cited element changed after the document approval | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 138 | a cited element changed (independent) | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 139 | a dependency of a cited element changed | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 140 | C element present, no claim record | blocked | blocked | `structural_conflict` | `structural_conflict` | はい |
+| 141 | two claim records for one C element | blocked | blocked | `structural_conflict` | `structural_conflict` | はい |
+| 142 | relations changed between the same reachable ids | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 143 | the same change of relations, judged | ready | ready | （なし） | （なし） | はい |
+| 144 | dependency on a version that does not exist | blocked | blocked | `dependency_version_unknown` | `dependency_version_unknown` | はい |
+| 145 | dependency recorded against a past version | blocked | blocked | `approval_impact_pending`, `dependency_stale` | `approval_impact_pending`, `dependency_stale` | はい |
+| 146 | dependency digest contradicts the lineage of its version | blocked | blocked | `dependency_stale`, `lineage_inconsistent` | `dependency_stale`, `lineage_inconsistent` | はい |
+| 147 | dependency recorded against a past version whose content is current again | ready | ready | （なし） | （なし） | はい |
+| 148 | approval bound to a version that does not exist | draft_only | draft_only | `approval_invalidated` | `approval_invalidated` | はい |
+| 149 | threshold rewritten after the joint approval | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 150 | parameters rewritten after the joint approval | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 151 | members reordered after the joint approval | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 152 | joint approval given under another rules version | draft_only | draft_only | `approval_rules_version_changed` | `approval_rules_version_changed` | はい |
+| 153 | tolerated single-member change, document approved afterwards | ready | ready | （なし） | （なし） | はい |
+| 154 | two members changed beyond the tolerance | draft_only | draft_only | `approval_invalidated` | `approval_invalidated` | はい |
+| 155 | a threshold of 99 for two members | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 156 | a threshold above the number of members | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 157 | a duplicated member | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 158 | no author information at all | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 159 | an author id with a trailing newline | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 160 | an approver id with a trailing newline | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 161 | a digest with a trailing newline | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 162 | a judge id with a trailing newline | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 163 | a bound id with a trailing newline | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 164 | an author whose id differs only in case gives an independent approval | draft_only | draft_only | `approval_not_independent` | `approval_not_independent` | はい |
+| 165 | an author (case differs) judges the impact of a change | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 166 | entity slot with a trailing newline | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
+| 167 | an independent approval by someone who is not an author | ready | ready | （なし） | （なし） | はい |
+| 168 | a repeated bound id, wrong row first | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 169 | a repeated bound id, wrong row last | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 170 | a repeated include | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 171 | a repeated dependency | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 172 | a repeated citation | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 173 | a repeated author | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 174 | a repeated claim type | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 175 | a repeated judged attribute | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 176 | covering approval and an incomplete one (Z before A) | ready | ready | （なし） | （なし） | はい |
+| 177 | covering approval and an incomplete one (A before Z) | ready | ready | （なし） | （なし） | はい |
+| 178 | only incomplete approvals of the claim | draft_only | draft_only | `human_judgment_required` | `human_judgment_required` | はい |
+| 179 | two approvals, each covering one of two needed judgements | ready | ready | （なし） | （なし） | はい |
+| 180 | two judgements needed, only one covered | draft_only | draft_only | `human_judgment_required` | `human_judgment_required` | はい |
+| 181 | the covering approval is withdrawn | draft_only | draft_only | `human_judgment_required` | `human_judgment_required` | はい |
+| 182 | joint equal_field: true and 1 | blocked | blocked | `joint_condition_violated` | `joint_condition_violated` | はい |
+| 183 | joint equal_field: false and 0 | blocked | blocked | `joint_condition_violated` | `joint_condition_violated` | はい |
+| 184 | joint equal_field: true and true | ready | ready | （なし） | （なし） | はい |
+| 185 | joint equal_field: 1 and 1 | ready | ready | （なし） | （なし） | はい |
+| 186 | joint equal_field: null and a string | blocked | blocked | `joint_condition_violated` | `joint_condition_violated` | はい |
+| 187 | joint equal_field: lists with true and 1 inside | blocked | blocked | `joint_condition_violated` | `joint_condition_violated` | はい |
+| 188 | joint equal_field: equal nested lists | ready | ready | （なし） | （なし） | はい |
+| 189 | joint equal_field: objects differing by a boolean | blocked | blocked | `joint_condition_violated` | `joint_condition_violated` | はい |
+| 190 | joint equal_field: equal objects in another key order | ready | ready | （なし） | （なし） | はい |
+| 191 | joint declared_in: true in [1] | blocked | blocked | `joint_condition_violated` | `joint_condition_violated` | はい |
+| 192 | joint declared_in: 1 in [true] | blocked | blocked | `joint_condition_violated` | `joint_condition_violated` | はい |
+| 193 | joint declared_in: true in [0, true] | ready | ready | （なし） | （なし） | はい |
+| 194 | joint declared_in: a list inside a list | ready | ready | （なし） | （なし） | はい |
+| 195 | joint declared_in: a list with true against [1, 2] | blocked | blocked | `joint_condition_violated` | `joint_condition_violated` | はい |
+| 196 | judgement keys inside an element's content | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 197 | a judgement key nested deep in a content | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 198 | a judgement key among the slots | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 199 | a judgement key among the joint parameters | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 200 | the words ready and verified inside free text are only text | ready | ready | （なし） | （なし） | はい |
 
-合計 122 件（ready 20、draft_only 44、blocked 58）。期待と実測の一致 122 件。
+合計 200 件（ready 40、draft_only 67、blocked 93）。期待と実測の一致 200 件。

@@ -4,7 +4,7 @@ Signature authenticity is NOT decided here: it is the abstract result of an outs
 SPEC.md section 4). This module only decides whether an authentic signature applies to the current version.
 """
 from . import vocab
-from .canon import approval_core_digest
+from .canon import approval_core_digest, graph_digest
 
 VALIDITY_ORDER = ("foreign_case", "withdrawn", "revoked", "target_mismatch", "below_min_spec", "rules_version_changed",
                   "expired", "invalidated", "impact_pending", "not_independent")
@@ -22,6 +22,9 @@ class Context:
     def __init__(self, **kw):
         self.__dict__.update(kw)
 
+    def is_author(self, person):
+        return person.casefold() in self.authors_cf
+
 
 def closure(eid, ctx):
     seen, todo = set(), [eid]
@@ -34,62 +37,122 @@ def closure(eid, ctx):
     return seen
 
 
-def expected_ids(approval, ctx):
-    """Ids an approval of this kind and subject must be bound to. 'claim:<id>' stands for the claim record itself."""
+def claim_nodes(claim, ctx):
+    ids = closure(claim["element_id"], ctx)
+    for ref in claim["cites"]:
+        ids |= closure(ref, ctx)
+    return ids
+
+
+def document_nodes(ctx):
+    """Every element the submitted document stands on: the document, what it includes, and for EVERY claim the claim's
+    element, its citations and all their transitive dependencies."""
+    ids = closure(ctx.document["element_id"], ctx)
+    for ref in ctx.document["includes"]:
+        ids |= closure(ref, ctx)
+    for claim in ctx.claims.values():
+        ids |= claim_nodes(claim, ctx)
+    return ids
+
+
+def _edges(nodes, ctx):
+    return [(n, d["id"]) for n in nodes for d in ctx.elements[n]["depends_on"]]
+
+
+def expected_items(approval, ctx):
+    """(items, own): id -> current digest of everything the approval must be bound to, and the ids that are the approval's
+    own subject (a change of those can never be waved through by an impact judgement)."""
     kind, subject = approval["kind"], approval["subject"]
+    items, own = {}, set()
     if kind == "element":
-        return closure(subject, ctx)
-    if kind == "claim":
+        nodes, own = closure(subject, ctx), {subject}
+        graph = "graph:" + subject
+    elif kind == "claim":
         claim = ctx.claims.get(subject)
-        if claim is None:
-            return set()
-        ids = closure(claim["element_id"], ctx) | {"claim:" + subject}
-        for ref in claim["cites"]:
-            ids |= closure(ref, ctx)
-        return ids
-    if kind == "document":
-        if subject != ctx.document["element_id"]:
-            return set()
-        ids = closure(subject, ctx) | {"claim:" + cid for cid in ctx.claims}
-        for ref in ctx.document["includes"]:
-            ids |= closure(ref, ctx)
-        return ids
-    joint = ctx.joints.get(subject)                          # kind == "joint"
-    return set(joint["members"]) & set(ctx.elements) if joint else set()
+        nodes = claim_nodes(claim, ctx) if claim else set()
+        if claim:
+            items["claim:" + subject] = ctx.digest["claim:" + subject]
+            own = {claim["element_id"], "claim:" + subject}
+        graph = "graph:" + subject
+    elif kind == "document":
+        doc = ctx.document["element_id"]
+        nodes = document_nodes(ctx) if subject == doc else set()
+        if subject == doc:
+            items.update({"claim:" + cid: ctx.digest["claim:" + cid] for cid in ctx.claims})
+            items["inventory:" + doc] = ctx.digest["inventory:" + doc]
+            own = {doc, "inventory:" + doc}
+        graph = "graph:" + subject
+    else:                                                    # joint: the members and the definition itself
+        joint = ctx.joints.get(subject)
+        nodes = set(joint["members"]) & set(ctx.elements) if joint else set()
+        if joint:
+            items["joint:" + subject] = ctx.digest["joint:" + subject]
+            own = {"joint:" + subject}
+        graph = None
+    items.update({n: ctx.digest[n] for n in nodes})
+    if graph:
+        items[graph] = graph_digest(_edges(nodes, ctx))
+    return items, own
 
 
-def _judged(approval, eid, frm, to, ctx):
-    """'covered', 'invalidates' or 'pending' for one changed element."""
+def _judged(approval, eid, frm, to, ctx, own):
+    """'covered', 'invalidates' or 'pending' for one changed item. An own item can never be 'covered'."""
     found = [j for j in ctx.judgements if j["approval_id"] == approval["approval_id"] and j["element_id"] == eid
              and j["from_digest"] == frm and j["to_digest"] == to]
     if any(j["outcome"] == "invalidates" for j in found):
         return "invalidates"
+    if eid in own:
+        return "pending"
     need = vocab.LEVEL_RANK[approval["level"]]
     for j in found:
-        if vocab.LEVEL_RANK[j["level"]] >= need and not (approval["level"] == "independent" and j["judged_by"] in ctx.authors):
+        if vocab.LEVEL_RANK[j["level"]] >= need and not (approval["level"] == "independent" and ctx.is_author(j["judged_by"])):
             return "covered"
     return "pending"
 
 
+def _version_bad(item, ctx):
+    """A bound version that does not exist for the element, or that the lineage contradicts."""
+    element = ctx.elements.get(item["id"])
+    if element is None:
+        return False
+    if item["version"] > element["version"]:
+        return True
+    return any(x["version"] == item["version"] and x["digest"] != item["digest"] for x in element.get("lineage", []))
+
+
 def binding(approval, ctx):
-    """How the approval's bound versions compare with the current ones: ok, tolerated, pending or invalidated."""
-    bound = {b["id"]: b["digest"] for b in approval["bound"]}
-    expected = expected_ids(approval, ctx)
-    changes = []
-    for eid in sorted(set(bound) | expected):
-        frm = bound.get(eid)
-        to = ctx.digest.get(eid) if eid in expected else None
+    """(status, changes): ok, tolerated, pending or invalidated, and the changed items with their judgement state."""
+    bound = {b["id"]: b for b in approval["bound"]}
+    items, own = expected_items(approval, ctx)
+    graph_id = next((i for i in set(bound) | set(items) if i.startswith("graph:")), None)
+    changes, reach_changed, bad_version = [], False, False
+    for eid in sorted((set(bound) | set(items)) - ({graph_id} if graph_id else set())):
+        frm = bound[eid]["digest"] if eid in bound else None
+        to = items.get(eid)
+        if eid in bound and _version_bad(bound[eid], ctx):
+            bad_version = True
+        if frm is None or to is None:
+            reach_changed = True
         if frm != to:
-            changes.append((eid, _judged(approval, eid, frm, to, ctx)))
-    if any(s == "invalidates" for _, s in changes):
+            changes.append((eid, _judged(approval, eid, frm, to, ctx, own)))
+    if graph_id:
+        frm = bound[graph_id]["digest"] if graph_id in bound else None
+        to = items.get(graph_id)
+        # a change of the relations between the SAME reachable ids is a change of its own; when ids come or go the id
+        # changes above already have to be judged
+        if frm != to and not reach_changed:
+            changes.append((graph_id, _judged(approval, graph_id, frm, to, ctx, own)))
+    if bad_version or any(s == "invalidates" for _, s in changes):
         return "invalidated", changes
     open_changes = [c for c in changes if c[1] == "pending"]
     if approval["kind"] == "joint":
         k = ctx.joints[approval["subject"]]["min_changed_members"] if approval["subject"] in ctx.joints else 1
         if not open_changes:
             return "ok", changes
+        if any(eid in own for eid, _ in open_changes):
+            return "pending", changes                         # the definition itself changed: no tolerance
         if len(open_changes) < k:
-            return "tolerated", changes           # fewer simultaneous changes than the approval was given to tolerate
+            return "tolerated", changes                       # fewer simultaneous changes than the approval tolerates
         return ("invalidated" if k >= 2 else "pending"), changes
     return ("pending" if open_changes else "ok"), changes
 
@@ -119,17 +182,21 @@ def signature_state(approval, bind_status, ctx):
 
 def evaluate(approval, ctx):
     """Per-approval record: validity (state 3), binding, signature states (states 1 and 2) and the problem codes."""
-    base = dict(validity="valid", binding="ok", problems=[], signature=dict(id=approval["signature_id"],
+    base = dict(validity="valid", binding="ok", terminated=False, problems=[], signature=dict(id=approval["signature_id"],
                 authenticity="none", applicability="none"))
     if approval["case_id"] != ctx.case_id:
         base.update(validity="foreign_case", binding="not_evaluated", problems=["approval_foreign_case"])
         return base
     states = set()
-    kinds = {r["kind"] for r in ctx.revocations if r["approval_id"] == approval["approval_id"]}
+    aid = approval["approval_id"]
+    kinds = {r["kind"] for r in ctx.revocations if r["approval_id"] == aid}
     if "withdrawn" in kinds:
         states.add("withdrawn")
     if "explicit_revocation" in kinds:
         states.add("revoked")
+    if any(j["approval_id"] == aid and j["outcome"] == "invalidates" for j in ctx.judgements):
+        states.add("invalidated")                              # an invalidation, once recorded, is final for this approval id
+    terminated = bool(states)
     if approval["target"] != ctx.target:
         states.add("target_mismatch")
     if approval["spec_version"] < ctx.min_spec:
@@ -143,7 +210,7 @@ def evaluate(approval, ctx):
         states.add("invalidated")
     elif status == "pending":
         states.add("impact_pending")
-    if approval["level"] == "independent" and approval["approver"] in ctx.authors:
+    if approval["level"] == "independent" and ctx.is_author(approval["approver"]):
         states.add("not_independent")
     ordered = [s for s in VALIDITY_ORDER if s in states]
     problems = [PROBLEM_CODE[s] for s in ordered]
@@ -158,6 +225,7 @@ def evaluate(approval, ctx):
             problems.append("signature_not_authentic")
         if applicability != "applies":
             problems.append("signature_not_applicable")
-    base.update(validity=ordered[0] if ordered else "valid", binding=status, problems=sorted(set(problems)),
+    base.update(validity=ordered[0] if ordered else "valid", binding=status, terminated=terminated,
+                problems=sorted(set(problems)),
                 signature=dict(id=approval["signature_id"], authenticity=authenticity, applicability=applicability))
     return base

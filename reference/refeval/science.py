@@ -2,12 +2,8 @@
 
 Not here (P1b): the content rules R1..R14. A claim that needs a rule is refused as unsupported, never accepted.
 """
-import re
-
 from . import vocab
 from .render import RenderError, render
-
-_RULE = re.compile(r"^R[0-9]{1,3}$")
 
 
 def reason(code, subject, detail):
@@ -39,7 +35,7 @@ def evaluate_claim(claim, elements):
         needed.update(vocab.RULES_NEEDED[t])
     for rule in sorted(needed):
         if rule not in vocab.RULE_IDS:
-            out.append(reason("unknown_rule", cid, rule[:32] if _RULE.match(rule) or rule else "empty"))
+            out.append(reason("unknown_rule", cid, rule[:32] or "empty"))
         elif rule not in vocab.IMPLEMENTED_RULES:
             out.append(reason("unsupported_rule_required", cid, rule))
 

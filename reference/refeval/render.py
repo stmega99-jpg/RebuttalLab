@@ -7,9 +7,9 @@ from fractions import Fraction
 
 from . import vocab
 
-_DECIMAL = re.compile(r"^(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?$")
-_ENTITY = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
-_DATASET = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+_DECIMAL = re.compile(r"(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?")
+_ENTITY = re.compile(r"[a-z][a-z0-9_-]{0,31}")
+_DATASET = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 MAX_PLACES = 6
 
 
@@ -29,7 +29,7 @@ def to_fraction(number):
     if len(forms) != 1:
         raise RenderError("template_slot_invalid", "number needs exactly one of decimal or ratio")
     if forms[0] == "decimal":
-        m = _DECIMAL.match(number["decimal"]) if isinstance(number["decimal"], str) else None
+        m = _DECIMAL.fullmatch(number["decimal"]) if isinstance(number["decimal"], str) else None
         if not m:
             raise RenderError("template_slot_invalid", "decimal is not a plain decimal string")
         sign, whole, frac = m.group(1), m.group(2), m.group(3) or ""
@@ -82,9 +82,9 @@ def _slot_text(name, spec, value):
         raise RenderError("template_slot_invalid", f"{name} must be a string")
     if kind == "choice" and value in spec[1]:
         return value
-    if kind == "entity" and _ENTITY.match(value):
+    if kind == "entity" and _ENTITY.fullmatch(value):
         return value
-    if kind == "dataset" and _DATASET.match(value):
+    if kind == "dataset" and _DATASET.fullmatch(value):
         return value
     raise RenderError("template_slot_invalid", f"{name} is outside its closed vocabulary")
 

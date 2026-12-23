@@ -23,3 +23,35 @@ def element_digest(kind, content):
 def approval_core_digest(approval):
     """What a signature covers: the approval record without its own signature reference."""
     return digest({k: v for k, v in approval.items() if k != "signature_id"})
+
+
+def inventory_digest(entries):
+    """Digest of the normalized artifact inventory: entries (name, element_id, digest) in a fixed order, so that a pure
+    reordering is the same inventory and any change of a name, a reference or a digest is a different one."""
+    rows = sorted(({"name": e["name"], "element_id": e["element_id"], "digest": e["digest"]} for e in entries),
+                  key=lambda r: (r["name"], r["element_id"], r["digest"]))
+    return digest({"inventory": rows})
+
+
+def graph_digest(edges):
+    """Digest of a set of dependency edges (from-id, to-id); versions and digests are not part of an edge."""
+    return digest({"edges": sorted([a, b] for a, b in set(edges))})
+
+
+def joint_digest(joint, rules_version):
+    """What an approval of a joint condition fixes: id, rule, parameters, members (in order), threshold, approval need and
+    the rules version."""
+    return digest({"id": joint["id"], "rule": joint["rule"], "params": joint["params"], "members": list(joint["members"]),
+                   "requires_approval": joint["requires_approval"], "min_changed_members": joint["min_changed_members"],
+                   "rules_version": rules_version})
+
+
+def same_json(a, b):
+    """Equality of JSON values that keeps true and 1 (and false and 0) apart, at any depth."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same_json(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(same_json(x, y) for x, y in zip(a, b))
+    return a == b

@@ -6,6 +6,7 @@ can be changed in one controlled way, and approvals can be created before or aft
 import copy
 
 from refeval import approval_core_digest, digest, element_digest
+from refeval.canon import graph_digest, inventory_digest, joint_digest
 
 NOW = 1000
 GRANTED = 500
@@ -92,32 +93,56 @@ class Case:
         seen, todo = set(), [eid]
         while todo:
             cur = todo.pop()
-            if cur not in seen:
+            if cur not in seen and any(e["id"] == cur for e in self.inp["elements"]):
                 seen.add(cur)
                 todo += [d["id"] for d in self.el(cur)["depends_on"]]
         return seen
 
-    def bound_for(self, kind, subject):
-        if kind == "element":
-            ids = self.closure(subject)
-        elif kind == "claim":
-            c = self.claim(subject)
-            ids = self.closure(c["element_id"]) | {"claim:" + subject}
+    def doc_nodes(self):
+        ids = self.closure(self.inp["document"]["element_id"])
+        for ref in self.inp["document"]["includes"]:
+            ids |= self.closure(ref)
+        for c in self.inp["claims"]:
+            ids |= self.closure(c["element_id"])
             for ref in c["cites"]:
                 ids |= self.closure(ref)
+        return ids
+
+    def current_inventory(self):
+        if self.keep_inventory:
+            return self.inp["artifact_inventory"]
+        return [dict(name="response.md", element_id="D1", digest=element_digest("D", self.el("D1")["content"]))]
+
+    def set_inventory(self, entries):
+        """Fix the inventory by hand (it is then no longer synchronised with D1 at finish())."""
+        self.inp["artifact_inventory"] = copy.deepcopy(entries)
+        self.keep_inventory = True
+
+    def bound_for(self, kind, subject):
+        """What an approval given NOW is bound to (the same normalisation as SPEC.md section 6)."""
+        items, graph = {}, "graph:" + subject
+        if kind == "element":
+            nodes = self.closure(subject)
+        elif kind == "claim":
+            c = self.claim(subject)
+            nodes = self.closure(c["element_id"])
+            for ref in c["cites"]:
+                nodes |= self.closure(ref)
+            items["claim:" + subject] = (1, digest(c))
         elif kind == "document":
-            ids = self.closure(subject) | {"claim:" + c["claim_id"] for c in self.inp["claims"]}
-            for ref in self.inp["document"]["includes"]:
-                ids |= self.closure(ref)
+            nodes = self.doc_nodes()
+            for c in self.inp["claims"]:
+                items["claim:" + c["claim_id"]] = (1, digest(c))
+            items["inventory:" + subject] = (1, inventory_digest(self.current_inventory()))
         else:
-            ids = set(next(j for j in self.inp["joint_conditions"] if j["id"] == subject)["members"])
-        out = []
-        for i in sorted(ids):
-            if i.startswith("claim:"):
-                out.append(dict(id=i, version=1, digest=digest(self.claim(i[6:]))))
-            else:
-                out.append(dict(id=i, version=self.el(i)["version"], digest=element_digest(self.el(i)["kind"], self.el(i)["content"])))
-        return out
+            j = next(j for j in self.inp["joint_conditions"] if j["id"] == subject)
+            nodes, graph = {m for m in j["members"] if any(e["id"] == m for e in self.inp["elements"])}, None
+            items["joint:" + subject] = (1, joint_digest(j, self.inp["rules"]["rules_version"]))
+        for i in nodes:
+            items[i] = (self.el(i)["version"], element_digest(self.el(i)["kind"], self.el(i)["content"]))
+        if graph:
+            items[graph] = (1, graph_digest([(n, d["id"]) for n in nodes for d in self.el(n)["depends_on"]]))
+        return [dict(id=i, version=v, digest=d) for i, (v, d) in sorted(items.items())]
 
     def approve(self, kind, subject, approval_id, level="self", approver="P-author", signed=None, spec=2, granted_at=GRANTED,
                 verification="verified", **extra):
@@ -147,7 +172,7 @@ class Case:
 
     def judge(self, approval_id, element_id, frm, to, outcome="no_impact", by="P-rev", level="independent", at=700, jid=None):
         self.inp["impact_judgements"].append(dict(
-            judgement_id=jid or f"J-{approval_id}-{element_id}-{len(self.inp['impact_judgements'])}", approval_id=approval_id,
+            judgement_id=jid or f"J-{approval_id}-{element_id.replace(':', '-')}-{len(self.inp['impact_judgements'])}", approval_id=approval_id,
             element_id=element_id, from_digest=frm, to_digest=to, outcome=outcome, judged_by=by, level=level, at=at))
 
     def revoke(self, approval_id, kind, at=700, by="P-author"):
@@ -168,8 +193,8 @@ class Case:
 
     # ---- output
     def sync_inventory(self):
-        d = self.el("D1")
-        self.inp["artifact_inventory"] = [dict(name="response.md", element_id="D1", digest=element_digest("D", d["content"]))]
+        self.keep_inventory = False
+        self.inp["artifact_inventory"] = self.current_inventory()
 
     def finish(self):
         if not self.keep_inventory:

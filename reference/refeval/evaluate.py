@@ -6,7 +6,7 @@ blocked if any reason is of severity 'block', else draft_only if any reason is '
 """
 from . import approval as ap
 from . import science, vocab
-from .canon import digest, element_digest
+from .canon import digest, element_digest, inventory_digest, joint_digest, same_json
 from .schema import problems as schema_problems
 
 NOT_EVALUATED = (
@@ -64,6 +64,7 @@ def _evaluate(frozen):
         return _finish(frozen, [_reason("rules_version_unsupported", None, frozen["rules"]["rules_version"][:64])])
 
     now, authors = frozen["evaluation_time"], set(frozen["authors"])
+    authors_cf = {a.casefold() for a in authors}
     elements = {e["id"]: e for e in frozen["elements"]}
     claims = {c["claim_id"]: c for c in frozen["claims"]}
     joints = {j["id"]: j for j in frozen.get("joint_conditions", [])}
@@ -108,6 +109,22 @@ def _evaluate(frozen):
             bad.append(f"warning {w['warning_id']}: resolved_at and resolved_by go together")
         elif w["resolved_at"] is not None and not w["raised_at"] <= w["resolved_at"] <= now:
             bad.append(f"warning {w['warning_id']}: resolved_at is outside raised_at..evaluation_time")
+    def unique(label, values):
+        bad.extend(f"{label}: duplicate value {d}" for d in sorted({v for v in values if values.count(v) > 1}))
+    unique("authors", frozen["authors"])
+    unique("document.includes", frozen["document"]["includes"])
+    for e in frozen["elements"]:
+        unique(f"element {e['id']}.depends_on", [d["id"] for d in e["depends_on"]])
+    for c in frozen["claims"]:
+        for field in ("claim_types", "rules_required", "cites"):
+            unique(f"claim {c['claim_id']}.{field}", c[field])
+    for j in frozen.get("joint_conditions", []):
+        unique(f"joint {j['id']}.members", j["members"])
+        if j["min_changed_members"] > len(j["members"]):
+            bad.append(f"joint {j['id']}: min_changed_members exceeds the number of members")
+    for a in frozen["approvals"]:
+        unique(f"approval {a['approval_id']}.bound", [b["id"] for b in a["bound"]])
+        unique(f"approval {a['approval_id']}.judgment_for", a.get("judgment_for", []))
     if bad:
         return _finish(frozen, [_reason("input_invalid", None, p) for p in sorted(bad)[:20]])
 
@@ -131,12 +148,22 @@ def _evaluate(frozen):
             reasons.append(_reason("uncommitted_draft_edit", eid, "a draft differs from the committed version"))
     for eid, e in sorted(elements.items()):
         for d in e["depends_on"]:
-            if d["id"] not in elements:
+            target = elements.get(d["id"])
+            if target is None:
                 reasons.append(_reason("dependency_missing", eid, f"depends on unknown {d['id']}"))
-            elif d["digest"] != real[d["id"]]:
-                reasons.append(_reason("dependency_stale", eid, f"derived from an older {d['id']}"))
+            elif d["version"] > target["version"]:
+                reasons.append(_reason("dependency_version_unknown", eid, f"{d['id']} has no version {d['version']}"))
+            else:
+                past = {x["version"]: x["digest"] for x in target.get("lineage", [])}
+                if d["version"] < target["version"] and d["version"] in past and past[d["version"]] != d["digest"]:
+                    reasons.append(_reason("lineage_inconsistent", eid, f"{d['id']} version {d['version']} has another digest in its lineage"))
+                if d["digest"] != real[d["id"]]:
+                    reasons.append(_reason("dependency_stale", eid, f"derived from an older {d['id']}"))
     for cid, claim in claims.items():
         real["claim:" + cid] = digest(claim)
+    real["inventory:" + frozen["document"]["element_id"]] = inventory_digest(frozen["artifact_inventory"])
+    for jid, j in joints.items():
+        real["joint:" + jid] = joint_digest(j, frozen["rules"]["rules_version"])
     state = {}
 
     def visit(eid, path):
@@ -178,14 +205,14 @@ def _evaluate(frozen):
         if j["rule"] == "equal_field" and isinstance(params.get("field"), str) and set(params) == {"field"}:
             if not missing:
                 values = [elements[m]["content"].get(params["field"], _ABSENT) for m in members]
-                if any(v is _ABSENT for v in values) or any(v != values[0] for v in values[1:]):
+                if any(v is _ABSENT for v in values) or not all(same_json(v, values[0]) for v in values[1:]):
                     reasons.append(_reason("joint_condition_violated", jid, "members disagree on " + params["field"]))
         elif (j["rule"] == "declared_in" and len(members) == 2 and set(params) == {"field", "list_field"}
               and all(isinstance(params[k], str) for k in params)):
             if not missing:
                 value = elements[members[0]]["content"].get(params["field"], _ABSENT)
                 allowed = elements[members[1]]["content"].get(params["list_field"], _ABSENT)
-                if not isinstance(allowed, list) or value is _ABSENT or value not in allowed:
+                if not isinstance(allowed, list) or value is _ABSENT or not any(same_json(value, a) for a in allowed):
                     reasons.append(_reason("joint_condition_violated", jid, "value is not among the declared ones"))
         else:
             reasons.append(_reason("unsupported_joint_rule", jid, str(j["rule"])[:64]))
@@ -197,11 +224,19 @@ def _evaluate(frozen):
         reasons += found
         judgments_needed[cid] = needed
 
-    # ---- approvals, signatures
-    ctx = ap.Context(case_id=frozen["case_id"], target=frozen["target"], authors=authors, now=now, elements=elements,
+    # ---- every C element the document stands on has exactly one claim record, and no C element has two
+    ctx = ap.Context(case_id=frozen["case_id"], target=frozen["target"], authors=authors, authors_cf=authors_cf, now=now, elements=elements,
                      digest=real, claims=claims, joints=joints, document=doc, judgements=judgements,
                      revocations=revocations, signatures=signatures, rules_version=frozen["rules"]["rules_version"],
                      min_spec=frozen["rules"]["min_spec_version"])
+    described = [c["element_id"] for c in claims.values()]
+    for eid in sorted({x for x in described if described.count(x) > 1}):
+        reasons.append(_reason("structural_conflict", eid, "two claim records describe the same C element"))
+    for eid in sorted(ap.document_nodes(ctx)):
+        if elements[eid]["kind"] == "C" and eid not in described:
+            reasons.append(_reason("structural_conflict", eid, "a C element of the document has no claim record"))
+
+    # ---- approvals, signatures
     records = {aid: ap.evaluate(a, ctx) for aid, a in sorted(approvals.items())}
     for sid, s in sorted(signatures.items()):
         if s["verification"] == "failed":
@@ -222,29 +257,30 @@ def _evaluate(frozen):
     for kind, subject in needs:
         candidates = [aid for aid, a in sorted(approvals.items())
                       if a["kind"] == kind and a["subject"] == subject and records[aid]["validity"] != "foreign_case"]
-        failing, winner = {}, None
+        failing, good = {}, []
         for aid in candidates:
             codes = list(records[aid]["problems"])
             if vocab.LEVEL_RANK[approvals[aid]["level"]] < vocab.LEVEL_RANK[mode_level]:
                 codes.append("approval_level_insufficient")
             if codes:
                 failing[aid] = codes
-            elif winner is None:
-                winner = aid
+            else:
+                good.append(aid)
+        winner = good[0] if good else None
         if winner is None:
             if not candidates:
                 reasons.append(_reason("approval_missing", f"{kind}:{subject}", "no approval recorded"))
             for aid, codes in failing.items():
                 reasons += [_reason(c, f"{kind}:{subject}", aid) for c in codes]
         elif kind == "claim":
-            satisfied_claims[subject] = winner
+            satisfied_claims[subject] = good
         requirements.append(dict(requirement_id=f"{kind}:{subject}", kind=kind, subject=subject, min_level=mode_level,
                                  satisfied_by=winner))
 
     claim_out = {}
     for cid, needed in sorted(judgments_needed.items()):
-        winner = satisfied_claims.get(cid)
-        covered = set(approvals[winner].get("judgment_for", [])) if winner else set()
+        # the judgements of all sound approvals of the claim add up (each is a person's own judgement)
+        covered = set().union(*(approvals[a].get("judgment_for", []) for a in satisfied_claims.get(cid, [])))
         for name in sorted(needed - covered):
             reasons.append(_reason("human_judgment_required", cid, name))
         claim_out[cid] = dict(judgments_needed=sorted(needed), judgments_covered=sorted(needed & covered))

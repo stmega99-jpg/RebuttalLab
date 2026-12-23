@@ -3,11 +3,12 @@ and a best-effort check that no product function was copied."""
 import ast
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from .childenv import child_env, run_python
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / "refeval"
@@ -140,9 +141,9 @@ class StandAlone(unittest.TestCase):
             target = Path(tmp) / "reference"
             shutil.copytree(ROOT, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
             self.assertEqual([p.name for p in Path(tmp).iterdir()], ["reference"], "nothing but the copy exists")
-            env = {"REFEVAL_STANDALONE_CHILD": "1", "PATH": os.environ.get("PATH", "")}
-            done = subprocess.run([sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", "tests", "-t", "."],
-                                  cwd=target, env=env, capture_output=True, text=True, timeout=600)
+            env = child_env(REFEVAL_STANDALONE_CHILD="1")
+            done, timed_out = run_python(["-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=target, env=env, timeout=600)
+            self.assertFalse(timed_out, "the stand-alone run timed out")
             self.assertEqual(done.returncode, 0, done.stderr[-3000:])
             self.assertRegex(done.stderr, r"Ran [1-9][0-9]* tests")
             self.assertIn("OK", done.stderr)
@@ -153,8 +154,8 @@ class StandAlone(unittest.TestCase):
         outputs = set()
         for cwd, env in ((ROOT, {}), (tempfile.gettempdir(), {"TZ": "Asia/Tokyo", "LANG": "ja_JP.UTF-8", "PYTHONHASHSEED": "7"}),
                          (tempfile.gettempdir(), {"TZ": "America/New_York", "PYTHONHASHSEED": "123"})):
-            done = subprocess.run([sys.executable, "-B", "-c", code], cwd=cwd, env={"PATH": os.environ.get("PATH", ""), **env},
-                                  capture_output=True, text=True, timeout=120)
+            done, timed_out = run_python(["-c", code], cwd=cwd, env=child_env(**env), timeout=120, isolated=False)
+            self.assertFalse(timed_out)
             self.assertEqual(done.returncode, 0, done.stderr)
             outputs.add(done.stdout)
         self.assertEqual(len(outputs), 1)

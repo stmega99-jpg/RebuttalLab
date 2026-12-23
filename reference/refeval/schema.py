@@ -3,9 +3,9 @@ import re
 
 from . import vocab
 
-ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-HEX = re.compile(r"^[0-9a-f]{64}$")
-BOUND_ID = re.compile(r"^(?:claim:)?[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")   # claim:<id> binds a claim record itself
+ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+HEX = re.compile(r"[0-9a-f]{64}")
+BOUND_ID = re.compile(r"(?:(?:claim|inventory|graph|joint):)?[A-Za-z0-9][A-Za-z0-9._-]{0,63}")   # pseudo ids bind a claim record, the inventory, a dependency graph, a joint definition
 MAX_STR = 4000
 
 
@@ -28,6 +28,8 @@ def _json(v, path, out, depth=0):
             if not isinstance(k, str):
                 out.append(f"{path}: non_string_key")
             else:
+                if k in vocab.FORBIDDEN_FLAGS:        # a machine key that names a judgement; free text VALUES are not keys
+                    out.append(f"{path}.{k}: precomputed_flag_not_trusted")
                 _json(x, f"{path}.{k}", out, depth + 1)
     else:
         out.append(f"{path}: type_not_allowed")
@@ -71,7 +73,7 @@ WARNING = obj(dict(warning_id=ID_N, severity=ENUM(*vocab.WARNING_SEVERITIES), ra
                    resolved_at=NULLABLE(INT(0)), resolved_by=NULLABLE(ID_N)), dict(element_id=ID_N))
 INVENTORY = obj(dict(name=STR_N, element_id=ID_N, digest=HEX_N))
 INPUT = obj(
-    dict(schema=STR_N, case_id=ID_N, target=TARGET, authors=LIST(ID_N), mode=ENUM(*vocab.MODES), evaluation_time=INT(0),
+    dict(schema=STR_N, case_id=ID_N, target=TARGET, authors=LIST(ID_N, 1), mode=ENUM(*vocab.MODES), evaluation_time=INT(0),
          rules=obj(dict(rules_version=STR_N, min_spec_version=INT(1))), elements=LIST(ELEMENT),
          document=obj(dict(element_id=ID_N, includes=LIST(ID_N))), claims=LIST(CLAIM), approvals=LIST(APPROVAL),
          signatures=LIST(SIGNATURE), artifact_inventory=LIST(INVENTORY)),
@@ -113,16 +115,16 @@ def _check(node, v, path, out):
         for i, x in enumerate(v):
             _check(node[1], x, f"{path}[{i}]", out)
     elif kind == "id":
-        if not (isinstance(v, str) and ID.match(v)):
+        if not (isinstance(v, str) and ID.fullmatch(v)):
             out.append(f"{path}: bad_id")
     elif kind == "bid":
-        if not (isinstance(v, str) and BOUND_ID.match(v)):
+        if not (isinstance(v, str) and BOUND_ID.fullmatch(v)):
             out.append(f"{path}: bad_id")
     elif kind == "str":
         if not (isinstance(v, str) and 0 < len(v) <= MAX_STR):
             out.append(f"{path}: bad_string")
     elif kind == "hex":
-        if not (isinstance(v, str) and HEX.match(v)):
+        if not (isinstance(v, str) and HEX.fullmatch(v)):
             out.append(f"{path}: bad_digest")
     elif kind == "bool":
         if not isinstance(v, bool):
