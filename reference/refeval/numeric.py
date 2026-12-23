@@ -1,0 +1,234 @@
+"""Exact numbers of P1b-1 (ref-numeric-1): fact values, display slots, comparison. Pure; no float anywhere.
+
+Every quantity is a Fraction in PROPORTION units (74.84 percent is 1871/2500). A fact value is either exact
+(exact_decimal, exact_ratio) or a printed, rounded value with a resolution. The comparison of a displayed number with a fact
+is done on the exact values BEFORE any rounding (V1 against V2); the displayed text is then rounded once from the exact
+slot value. This module decides nothing about approvals, evidence sets or documents.
+"""
+import re
+from fractions import Fraction
+
+from .render import RenderError, format_scaled, round_half_even
+
+NUMERIC_VERSION = "ref-numeric-1"
+MAX_PLACES = 6
+MAX_DIGITS = 16                  # characters of a decimal string (input size limit; checked before any Fraction is built)
+MAX_INT = 10 ** 12               # numerators, denominators and counts
+_DEC = re.compile(r"(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,6}))?")
+SCALES = ("percent", "proportion")
+EXACTNESS = ("exact_decimal", "exact_ratio", "rounded")
+ROUNDINGS = ("nearest_even", "nearest_away", "nearest_unspecified", "truncate", "unknown")
+NEAREST = ("nearest_even", "nearest_away", "nearest_unspecified")
+DISPLAY_UNITS = ("percent", "proportion")
+CONVERSIONS = ("identity", "percent_to_proportion", "proportion_to_percent")
+
+
+def _int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def parse_decimal(text):
+    """(Fraction, places) of a plain non-negative decimal string, or None. Bounded before any arithmetic."""
+    if not isinstance(text, str) or len(text) > MAX_DIGITS:
+        return None
+    m = _DEC.fullmatch(text)
+    if not m:
+        return None
+    frac = m.group(2) or ""
+    return Fraction(int(m.group(1) + frac), 10 ** len(frac)), len(frac)
+
+
+def value_problems(value):
+    """Structural problems of a fact value object (empty list when well-formed)."""
+    if not isinstance(value, dict):
+        return ["value: expected_object"]
+    out = []
+    allowed = {"original_string", "scale", "exactness", "ratio", "rounding", "resolution_places", "display_places_max"}
+    out += [f"value.{k}: unknown_key" for k in sorted(set(value) - allowed)]
+    scale, exactness = value.get("scale"), value.get("exactness")
+    if scale not in SCALES:
+        out.append("value.scale: not_in_vocabulary")
+    if exactness not in EXACTNESS:
+        out.append("value.exactness: not_in_vocabulary")
+        return out
+    parsed = parse_decimal(value.get("original_string")) if exactness != "exact_ratio" else None
+    if exactness == "exact_ratio":
+        r = value.get("ratio")
+        if not (isinstance(r, list) and len(r) == 2 and all(_int(x) for x in r) and 0 <= r[0] <= r[1] <= MAX_INT and 1 <= r[1]):
+            out.append("value.ratio: bad_ratio")
+        elif value.get("original_string") != f"{r[0]}/{r[1]}":
+            out.append("value.original_string: must_be_numerator_slash_denominator")
+        if set(value) & {"rounding", "resolution_places"}:
+            out.append("value: rounding_fields_on_exact_value")
+    else:
+        if parsed is None:
+            out.append("value.original_string: not_a_plain_decimal")
+        if "ratio" in value:
+            out.append("value.ratio: only_for_exact_ratio")
+        if exactness == "exact_decimal" and set(value) & {"rounding", "resolution_places"}:
+            out.append("value: rounding_fields_on_exact_value")
+        if exactness == "rounded":
+            if value.get("rounding") not in ROUNDINGS:
+                out.append("value.rounding: not_in_vocabulary")
+            rp = value.get("resolution_places")
+            if "resolution_places" in value and not (_int(rp) and (parsed is None or rp >= parsed[1]) and 0 <= rp <= MAX_PLACES):
+                out.append("value.resolution_places: bad_resolution")
+    if parsed is not None and scale == "proportion" and parsed[0] > 1:
+        out.append("value: proportion_above_one")
+    if parsed is not None and scale == "percent" and parsed[0] > 100:
+        out.append("value: percent_above_hundred")
+    dpm = value.get("display_places_max")
+    if "display_places_max" in value and not (_int(dpm) and 0 <= dpm <= MAX_PLACES):
+        out.append("value.display_places_max: bad_places")
+    return out
+
+
+class FactValue:
+    """The exact meaning of a well-formed fact value (see value_problems)."""
+
+    def __init__(self, value):
+        self.scale, self.exactness = value["scale"], value["exactness"]
+        self.rounding = value.get("rounding")
+        div = 100 if self.scale == "percent" else 1
+        if self.exactness == "exact_ratio":
+            n, d = value["ratio"]
+            self.exact = Fraction(n, d)
+            self.places = None                         # prop-scale places of the resolution; None = exact
+        else:
+            number, digits = parse_decimal(value["original_string"])
+            self.exact = number / div
+            rp = value.get("resolution_places", digits)
+            self.places = None if self.exactness == "exact_decimal" else rp + (2 if self.scale == "percent" else 0)
+        self.display_places_max = value.get("display_places_max")
+
+    @property
+    def step(self):
+        return None if self.places is None else Fraction(1, 10 ** self.places)
+
+    def interval(self):
+        """(low, high) closed interval of true values that print as this value, or None when the rounding is not nearest.
+        The closed interval is conservative: at a tie it may admit a value the rounding method would send elsewhere."""
+        if self.exactness != "rounded" or self.rounding not in NEAREST:
+            return None
+        half = self.step / 2
+        return self.exact - half, self.exact + half
+
+
+def interval_of(fv):
+    """Interval in which the true value lies: a point for an exact value, the nearest-rounding interval, or None (unknown)."""
+    if fv.exactness != "rounded":
+        return fv.exact, fv.exact
+    return fv.interval()
+
+
+def number_problems(number):
+    """Structural problems of a v2 number slot {decimal|ratio, places, display_unit}."""
+    if not isinstance(number, dict):
+        return ["number slot must be an object"]
+    out = []
+    extra = set(number) - {"decimal", "ratio", "places", "display_unit"}
+    if extra:
+        out.append("unknown number keys " + ",".join(sorted(extra)))
+    if "percent" in number:
+        out.append("percent is not accepted in refeval-input/2; use display_unit")
+    if number.get("display_unit") not in DISPLAY_UNITS:
+        out.append("display_unit must be one of " + ",".join(DISPLAY_UNITS))
+    places = number.get("places")
+    if not (_int(places) and 0 <= places <= MAX_PLACES):
+        out.append(f"places must be an integer from 0 to {MAX_PLACES}")
+    forms = [k for k in ("decimal", "ratio") if k in number]
+    if len(forms) != 1:
+        out.append("number needs exactly one of decimal or ratio")
+    elif forms[0] == "decimal":
+        if parse_decimal(number["decimal"]) is None:
+            out.append("decimal is not a plain decimal string")
+    else:
+        r = number["ratio"]
+        if not (isinstance(r, list) and len(r) == 2 and all(_int(x) for x in r) and 0 <= r[0] <= MAX_INT and 1 <= r[1] <= MAX_INT):
+            out.append("ratio needs [numerator, positive denominator] integers")
+    return out
+
+
+def slot_proportion(number):
+    """(exact proportion, displayed places in proportion scale) of a VALID number slot. A decimal is a number in the display
+    unit; a ratio is always a proportion (60/100 with display_unit percent is shown as 60%)."""
+    percent = number["display_unit"] == "percent"
+    if "decimal" in number:
+        value = parse_decimal(number["decimal"])[0] / (100 if percent else 1)
+    else:
+        value = Fraction(number["ratio"][0], number["ratio"][1])
+    return value, number["places"] + (2 if percent else 0)
+
+
+def number_text(number):
+    """Text of a v2 number slot: the exact value rounded ONCE (ties to even) to `places` in the display unit."""
+    bad = number_problems(number)
+    if bad:
+        raise RenderError("template_slot_invalid", bad[0])
+    prop, _ = slot_proportion(number)
+    shown = prop * (100 if number["display_unit"] == "percent" else 1)
+    text = format_scaled(round_half_even(shown, number["places"]), number["places"])
+    return text + ("%" if number["display_unit"] == "percent" else "")
+
+
+def _shown(prop, number):
+    return round_half_even(prop * (100 if number["display_unit"] == "percent" else 1), number["places"])
+
+
+def conversion_needed(fact_scale, display_unit):
+    return "identity" if fact_scale == display_unit else f"{fact_scale}_to_{display_unit}"
+
+
+def compare_display(fv, number, basis="value", counts=None):
+    """Reasons (code, detail) of one displayed number against one fact value. Order of the checks is fixed."""
+    prop, pd = slot_proportion(number)
+    out = []
+    if basis == "observed_counts":
+        raw = number.get("ratio")
+        if raw is None or raw != [counts[0], counts[1]]:
+            out.append(("numeric_value_mismatch", "a ratio slot bound to observed_counts must be exactly [numerator, denominator]"))
+            return out
+    elif prop != fv.exact:
+        return [("numeric_value_mismatch", "the exact displayed value differs from the exact fact value")]
+    if basis == "observed_counts":
+        pass                                         # the counts are exact: the displayed value is the exact count ratio
+    elif fv.exactness == "rounded":
+        if pd > fv.places:
+            out.append(("numeric_precision_overstated", f"{pd} places in proportion scale against a resolution of {fv.places}"))
+        elif pd < fv.places:
+            iv = fv.interval()
+            if iv is None or _shown(iv[0], number) != _shown(iv[1], number) or \
+                    _shown(iv[0], number) != _shown(prop, number):
+                out.append(("numeric_display_ambiguous", "the reduced display is not the same over the interval of possible values"))
+    elif fv.display_places_max is not None and number["places"] > fv.display_places_max:
+        out.append(("numeric_precision_overstated", f"more than {fv.display_places_max} display places"))
+    shown = _shown(prop, number)
+    if prop != 0 and shown == 0:
+        out.append(("numeric_boundary_misrepresented", "a non-zero value is displayed as zero"))
+    full = 100 * 10 ** number["places"] if number["display_unit"] == "percent" else 10 ** number["places"]
+    if prop != 1 and shown == full:
+        out.append(("numeric_boundary_misrepresented", "a value below one is displayed as the maximum"))
+    return out
+
+
+def counts_problems(counts, n_eval):
+    out = []
+    if counts is not None:
+        if not (isinstance(counts, dict) and set(counts) == {"numerator", "denominator"}
+                and all(_int(v) for v in counts.values()) and 0 <= counts["numerator"] <= counts["denominator"] <= MAX_INT
+                and counts["denominator"] >= 1):
+            out.append("observed_counts: bad_counts")
+    if n_eval is not None and not (_int(n_eval) and 1 <= n_eval <= MAX_INT):
+        out.append("n_eval: bad_integer")
+    return out
+
+
+def counts_consistent(fv, counts):
+    """Do the observed counts agree with the fact value? (exact: equal; rounded: counts fraction inside the interval)."""
+    frac = Fraction(counts["numerator"], counts["denominator"])
+    if fv.exactness != "rounded":
+        return frac == fv.exact
+    iv = fv.interval()
+    if iv is None:                                   # rounding unknown: at most one resolution step away
+        return abs(frac - fv.exact) <= fv.step
+    return iv[0] <= frac <= iv[1]
