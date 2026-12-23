@@ -126,7 +126,7 @@ def number_problems(number):
     if not isinstance(number, dict):
         return ["number slot must be an object"]
     out = []
-    extra = set(number) - {"decimal", "ratio", "places", "display_unit"}
+    extra = set(number) - {"decimal", "ratio", "places", "display_unit", "percent"}      # percent has its own message below
     if extra:
         out.append("unknown number keys " + ",".join(sorted(extra)))
     if "percent" in number:

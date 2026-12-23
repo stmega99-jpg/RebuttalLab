@@ -1151,3 +1151,16 @@ def _():
     case = Case().standard_approvals()
     case.approval("AP-doc")["rules_version"] = "ref-rules-1"
     return case.finish()
+
+
+@new("two exact values of one observation that differ (A-50)", "anomaly", "blocked", "numeric_fact_contradiction")
+def _():
+    case = Case()
+    case.reset_fact(value_object=dict(original_string="74.84", scale="percent", exactness="exact_decimal"))
+    second(case, run_id="RUN-1", seed=1, value_object=dict(original_string="74.85", scale="percent", exactness="exact_decimal"))
+    return finished(case)
+
+
+@new("one run id with another seed: it is not known whether it is one observation (A-50)", "anomaly", "draft_only", "numeric_competing_candidate")
+def _():
+    return finished(second(Case(), run_id="RUN-1", seed=2, value="61.00"))

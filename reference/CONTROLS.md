@@ -451,5 +451,7 @@
 | N149 | the trusted minimum rules version is above the input's | anomaly |  | blocked | blocked | `rules_version_below_trusted` | `rules_version_below_trusted` | はい |
 | N150 | a ready P1a input is not submittable | anomaly |  | blocked | blocked | `legacy_input_not_submittable` | `legacy_input_not_submittable` | はい |
 | N151 | an approval of the old rules version | anomaly |  | draft_only | draft_only | `approval_rules_version_changed` | `approval_rules_version_changed` | はい |
+| N152 | two exact values of one observation that differ (A-50) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N153 | one run id with another seed: it is not known whether it is one observation (A-50) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
 
-追加 151 件（twin_b 38、normal 27、anomaly 86）。期待と実測の一致 151 件。
+追加 153 件（twin_b 38、normal 27、anomaly 88）。期待と実測の一致 153 件。

@@ -40,7 +40,7 @@ def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None,
     state = "blocked" if vocab.BLOCK in severities else "draft_only" if vocab.HOLD in severities else "ready"
     try:
         input_digest = digest(frozen)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):      # not canonical JSON, or nested beyond what can be digested
         input_digest = None
     return dict(result_schema=vocab.SCHEMA_RESULT, evaluator_version=vocab.EVALUATOR_VERSION, input_digest=input_digest,
                 submission=state, reasons=ordered, reason_codes=sorted({r["code"] for r in ordered}),

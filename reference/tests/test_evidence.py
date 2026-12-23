@@ -109,6 +109,14 @@ class SizeLimits(unittest.TestCase):
         self.assertLess(time.time() - started, 30)
         self.assertNotIn("input_invalid", r["reason_codes"])
 
+    def test_a_list_beyond_its_limit_is_refused_before_anything_is_computed(self):
+        case = Case()
+        for n in range(600):
+            case.add(f"X{n + 10}", "X", dict(note="filler"))
+        r = evaluate(case.finish())
+        self.assertEqual((r["submission"], r["reason_codes"]), ("blocked", ["input_invalid"]))
+        self.assertIn("too_many_items", r["reasons"][0]["detail"])
+
     def test_deep_and_huge_inputs_are_refused_without_a_crash(self):
         data = Case().finish()
         deep = cur = {}
@@ -120,6 +128,30 @@ class SizeLimits(unittest.TestCase):
         data = Case().finish()
         data["elements"][0]["content"] = {"facts": [], "wide": list(range(300000))}
         self.assertIn("input_invalid", evaluate(data)["reason_codes"])
+        data = Case().finish()
+        cur = deep = {}
+        for _ in range(5000):                                              # far beyond the interpreter's recursion limit
+            cur["x"] = {}
+            cur = cur["x"]
+        data["elements"][0]["content"] = {"facts": [], "deep": deep}
+        result = evaluate(data)
+        self.assertEqual((result["submission"], result["reason_codes"]), ("blocked", ["input_invalid"]))
+        legacy = {"schema": "refeval-input/1", "x": deep}
+        self.assertEqual(evaluate(legacy)["submission"], "blocked")
+
+    def test_a_resolution_recorded_after_approval_cannot_be_judged_away(self):                # A-64, the own pseudo id
+        case = conflicting(Case("independent")).standard_approvals()
+        before = case.claim_items(case.claim())["evidence_set:CL1"][1]
+        from .controls_p1b1 import entry_of, resolve
+        resolve(case, "RES-1", "retired", entry_of(case, "E2", "F2"), reason="duplicate_registration")
+        after = case.claim_items(case.claim())["evidence_set:CL1"][1]
+        self.assertNotEqual(before, after)
+        for approval in ("AP-doc", "AP-claim"):
+            case.judge(approval, "evidence_set:CL1", before, after)
+        r = evaluate(case.finish())
+        self.assertEqual(r["submission"], "draft_only")
+        self.assertEqual({a: r["approvals"][a]["validity"] for a in ("AP-doc", "AP-claim")},
+                         {"AP-doc": "impact_pending", "AP-claim": "impact_pending"})
 
 
 if __name__ == "__main__":

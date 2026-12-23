@@ -47,6 +47,18 @@ class SpecMatchesCode(unittest.TestCase):
     def test_the_provisional_attribute_names_are_flagged_as_provisional(self):
         self.assertIn("属性の名称は暫定", SPEC)
 
+    def test_the_p1b1_document_names_its_versions_and_every_evidence_code_is_in_the_spec(self):
+        doc = (ROOT / "P1B1-NUMERIC.md").read_text(encoding="utf-8")
+        for name in (vocab.SCHEMA_INPUT, vocab.SCHEMA_RESULT, vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION, "ref-rules-2"):
+            self.assertIn(name, doc)
+        for code, (_s, family, _r) in vocab.REASONS.items():
+            if family in ("numeric", "evidence", "document"):
+                self.assertIn(f"`{code}`", SPEC)
+        for n in range(49, 71):
+            self.assertIn(f"A-{n}", doc)
+        for n in range(1, 17):
+            self.assertIn(f"| D-{n} |", doc)
+
     def test_controls_table_is_current(self):
         self.assertEqual((ROOT / "CONTROLS.md").read_text(encoding="utf-8"), gen_controls_md.render())
         self.assertNotIn("**いいえ**", gen_controls_md.render())

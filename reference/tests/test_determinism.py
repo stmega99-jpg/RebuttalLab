@@ -8,6 +8,8 @@ from refeval import evaluate
 
 from .childenv import child_env, run_python
 from .controls import CONTROLS
+from .controls_p1b1 import NEW
+from .legacy.controls_v1 import CONTROLS as V1
 from .fixtures import ready_case
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,6 +20,8 @@ import hashlib, json, sys
 sys.path.insert(0, %r)
 from refeval import evaluate
 from tests.controls import CONTROLS
+from tests.controls_p1b1 import NEW
+from tests.legacy.controls_v1 import CONTROLS as V1
 from tests.fixtures import ready_case
 reported = ready_case('self_confirmed')
 reported.depend('D1', 'R1')
@@ -25,6 +29,10 @@ reported.approval('AP-doc')['bound'].append(dict(id='graph:X9', version=1, diges
 reported.judge('AP-doc', 'graph:X9', '0' * 64, None, level='self', by='P-author')
 lines = [json.dumps(evaluate(reported.finish()), sort_keys=True)]
 for name, build, state, codes in CONTROLS:
+    lines.append(json.dumps(evaluate(build()), sort_keys=True))
+for name, kind, build, state, codes, twin in NEW:
+    lines.append(json.dumps(evaluate(build()), sort_keys=True))
+for name, build, state, codes in V1:
     lines.append(json.dumps(evaluate(build()), sort_keys=True))
 print(hashlib.sha256('\\n'.join(lines).encode()).hexdigest(), len(lines))
 """ % str(ROOT)
@@ -41,9 +49,11 @@ class HashSeedIndependence(unittest.TestCase):
         self.assertEqual(len(set(seen.values())), 1, seen)
         local = hashlib.sha256("\n".join(
             [json.dumps(evaluate(self.reported_input()), sort_keys=True)] +
-            [json.dumps(evaluate(build()), sort_keys=True) for _, build, _, _ in CONTROLS]).encode()).hexdigest()
+            [json.dumps(evaluate(build()), sort_keys=True) for _, build, _, _ in CONTROLS] +
+            [json.dumps(evaluate(c[2]()), sort_keys=True) for c in NEW] +
+            [json.dumps(evaluate(build()), sort_keys=True) for _, build, _, _ in V1]).encode()).hexdigest()
         self.assertEqual(seen[0].split()[0], local, "the children and this process agree")
-        self.assertEqual(int(seen[0].split()[1]), len(CONTROLS) + 1)
+        self.assertEqual(int(seen[0].split()[1]), len(CONTROLS) + len(NEW) + len(V1) + 1)
 
     @staticmethod
     def reported_input():
