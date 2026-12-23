@@ -1,4 +1,6 @@
-# 独立参照評価器 P1a 仕様
+# 独立参照評価器 仕様（P1a、P1b-1）
+
+> P1b-1（`p1b-1`、`ref-numeric-1`、入力 `refeval-input/2`、結果 `refeval-result/2`、規則 `ref-rules-2`）の追加は §13 と `P1B1-NUMERIC.md`。P1a の入力（`refeval-input/1`）は閲覧と移行だけで、提出できない（§13.1）。以下 §2〜§12 は P1a の記述で、v2 で変わった点は §13 に書く。
 
 - 基準コミット: `9b965d0a85b96201ec7f2cd30f54ed96ce927782`
 - 実装: `refeval/`（Python 標準ライブラリだけ）、試験: `tests/`（標準ライブラリの `unittest`）
@@ -11,7 +13,7 @@
 - 共有するのは、この仕様が定義するデータ仕様、閉じた語彙、規則表だけ（`refeval/vocab.py`。判定の処理を含まない）。ダイジェストの形式（§3）は製品の D1 と同じ形を**仕様として**定めたもので、実装は別に書いてある。
 - 検査（`tests/test_independence.py`）: import の静的検査（標準ライブラリと `refeval` だけ）、製品モジュール名の禁止、パッケージの時計・乱数・ネットワーク・ファイル・プロセスの各モジュールの禁止、動的コード・ファイルを開く呼び出しの禁止、製品の関数と AST が同一の関数がないこと（製品があるときだけ。最善の努力であり、改名したコピーは検出しない）、製品を含まない複製での全試験の通過、作業ディレクトリ・環境変数・タイムゾーンに依存しないこと。
 
-## 2. 凍結入力（`refeval-input/1`）
+## 2. 凍結入力（P1a は `refeval-input/1`、P1b-1 は `refeval-input/2`。違いは §13）
 
 評価は `evaluate(frozen)` だけ。`frozen` は JSON の値（辞書、リスト、文字列、整数、真偽、null）。**浮動小数点は入力に現れてはならない**（数は整数、または十進文字列）。閉じたスキーマで、**未知のキーはすべて不正**。
 
@@ -68,6 +70,8 @@
 | `inventory:<文書>`、`policy:<文書>` | document（その文書だけ） | 1 |
 | `joint:<id>` | joint（自分の共同条件だけ） | 1 |
 | `authors:<案件 ID>` | 独立水準の承認（その承認の案件の ID だけ。自己水準の承認は持てない） | 1 |
+| `numeric:<claim>`、`evidence_set:<claim>`（v2） | claim（自分の主張だけ）、document（任意の主張） | 1 |
+| `rules:<案件 ID>`（v2） | すべての承認 | 1 |
 
 - 擬似 ID は版の履歴を持たない。版は常に 1 で、それ以外は入力不正。
 - 判定に使う `element_id` に擬似 ID を書く場合も、その承認が持てるものに限る。
@@ -217,7 +221,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 - テンプレートは閉じた表（`vocab.TEMPLATES`）: `value_statement`、`plan_statement`（完成）、`comparison_statement`（**未完成**。`complete` が偽で、描画しない）。スロットは種類（`choice`、`entity`、`dataset`、`number`）と閉じた語彙・正規表現で検査し、集合は過不足なく一致しなければならない。
 - 再描画は、評価器がスロットから文面を作り、主張の `rendering.text` と、主張の要素の本文 `content.text` の両方と一致することを確認する。
-- 数値スロットは `{"decimal": "74.84", "places": 1}` または `{"ratio": [60, 100], "places": 1, "percent": true}`。`places` は 0〜6。値は `fractions.Fraction`（厳密な有理数）、丸めは整数演算の**偶数丸め**（ties to even）。`float` は一切使わない。`percent` は 100 倍して `%` を付ける。負の値が 0 に丸まるとき、符号は付かない（`0.0`）。
+- 数値スロット（v2）は `{"decimal": "74.84", "places": 1, "display_unit": "percent"}` または `{"ratio": [60, 100], "places": 1, "display_unit": "percent"}`。`display_unit` は `percent`（常に `%` を付ける）か `proportion`。`decimal` は表示単位の数、`ratio` は常に割合（60/100 は `percent` で 60%）。旧 `percent` 真偽値は v2 では入力不正。`places` は 0〜6。値は `fractions.Fraction`（厳密な有理数）、丸めは整数演算の**偶数丸め**で、**厳密な値から一度だけ**行う。`float` は一切使わない。P1a の形式（`percent` 真偽値）は `refeval/p1a/` に凍結してある。
 - 現行仕様との照合: 丸めの規則は、`p0/FORMAT-CONVENTIONS.md` §6（builder の偶数丸め）と同じ規則を、別の実装で書いた。照合は P1a では `decimal.quantize(ROUND_HALF_EVEN)` との一致（試験の外部オラクル。12,824 件）までで、**製品の `round_fraction` との直接の照合は P1b 以降**。
 
 ## 9. 停止理由の語彙
@@ -236,6 +240,9 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `unknown_rule` | block | input | いいえ | R1〜R14 にない規則 ID が要求された |
 | `unsupported_rule_required` | block | input | いいえ | 主張が R1〜R14 の規則を要するが、P1a は実装していない（P1b） |
 | `evaluator_error` | block | input | いいえ | 評価器の内部の例外。決して ready にならない |
+| `p1b1_checks_incomplete` | block | input | いいえ | 必須の v2 検査がすべて実装される前の評価器。未完成の v2 入力を ready にしないための門（実装完了後は出ない） |
+| `legacy_input_not_submittable` | block | input | いいえ | `refeval-input/1` の入力。閲覧と移行だけで提出できない |
+| `rules_version_below_trusted` | block | input | いいえ | 規則版が信頼済みの最低版より古い（降格の防止） |
 | `content_digest_mismatch` | block | integrity | いいえ | 宣言された内容ダイジェストが、再計算した値と違う |
 | `dependency_missing` | block | integrity | いいえ | 依存先の要素が存在しない |
 | `dependency_cycle` | block | integrity | いいえ | 依存の循環 |
@@ -340,3 +347,20 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 - 項目単位の関連性、T 要素の意味、承認の 3 水準の詳細。
 - 有限モデルと性質ベース試験。製品との接続（読み取り専用の変換）と、実署名検証の接続。
 - 丸めを製品の関数と直接照合する試験。
+
+## 13. P1b-1 の追加（数値と根拠の結び付き）
+
+最終版は `P1B1-NUMERIC.md`。ここには、評価器の骨格に入った変更だけを書く。
+
+### 13.1 入力の版と旧形式
+
+- 入力は `refeval-input/2`、結果は `refeval-result/2`。規則版は `ref-rules-2`（`rules.trusted_min_rules_version` を信頼済みの最低版として必須とし、下回れば `rules_version_below_trusted`）。数値規則の版は `ref-numeric-1`、評価器の版は `p1b-1`。
+- `refeval-input/1` は `refeval/p1a/`（基準コミット `ba88e28` の凍結複製）で評価した P1a の結果を `legacy_view` に付け、**必ず `blocked`（`legacy_input_not_submittable`）**とする。フォールバックはない。旧承認・旧署名は新しい形式の承認に自動では昇格しない。
+- 未完成の v2 検査がある間は `p1b1_checks_incomplete`（`block`）が付き、v2 入力は ready にならない（実装完了時に消える）。
+
+### 13.2 追加の擬似 ID
+
+- `numeric:<claim>`: 主張の描画、数値束縛、自由記述の分類、束縛した事実のダイジェスト（版番号は含まない）。
+- `evidence_set:<claim>`: 主張の核キーに関連する事実、登録簿の行、訂正記録。
+- `rules:<案件>`: 規則版、数値規則の版、評価器の版。すべての承認が持つ。
+- いずれも承認の**自分の対象**で、影響判断の `no_impact` で免除できない。`claim:<id>` は描画・束縛・自由記述の分類を除いた主張記録のダイジェストになった。

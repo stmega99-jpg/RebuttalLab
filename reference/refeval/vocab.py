@@ -4,10 +4,20 @@ This module is the explicit data specification (closed words, tables). It contai
 Everything here is documented in SPEC.md; tests/test_spec_consistency.py keeps the two in step.
 """
 
-SCHEMA_INPUT = "refeval-input/1"
-SCHEMA_RESULT = "refeval-result/1"
-EVALUATOR_VERSION = "p1a-1"
-SUPPORTED_RULES_VERSIONS = frozenset({"ref-rules-1"})
+SCHEMA_INPUT_V1 = "refeval-input/1"            # P1a input: viewable and migratable, never submittable (SPEC section 12)
+SCHEMA_INPUT = "refeval-input/2"
+SCHEMA_RESULT_V1 = "refeval-result/1"
+SCHEMA_RESULT = "refeval-result/2"
+EVALUATOR_VERSION = "p1b-1"
+NUMERIC_RULES_VERSION = "ref-numeric-1"
+RULES_V1 = "ref-rules-1"
+SUPPORTED_RULES_VERSIONS = frozenset({"ref-rules-2"})
+LEGACY_RULES_VERSIONS = frozenset({RULES_V1})
+# The checks a v2 input needs before it may be ready. An input is never ready while a required check is not implemented
+# (the gate reason below); IMPLEMENTED_V2_CHECKS grows with the commits and equals V2_REQUIRED_CHECKS at the end.
+V2_REQUIRED_CHECKS = ("schema", "numeric_binding", "evidence_registry", "competition", "selection", "document", "free_text",
+                      "literature", "pseudo_bindings", "downgrade")
+IMPLEMENTED_V2_CHECKS = ("schema", "pseudo_bindings")
 MAX_SPEC_VERSION = 2            # the newest approval/signature format this evaluator understands
 
 KINDS = ("E", "S", "C", "R", "X", "T", "D")
@@ -39,6 +49,9 @@ REASONS = {
     "unknown_rule": (BLOCK, "input", False),
     "unsupported_rule_required": (BLOCK, "input", False),
     "evaluator_error": (BLOCK, "input", False),
+    "p1b1_checks_incomplete": (BLOCK, "input", False),
+    "legacy_input_not_submittable": (BLOCK, "input", False),
+    "rules_version_below_trusted": (BLOCK, "input", False),
     # integrity of the frozen input
     "content_digest_mismatch": (BLOCK, "integrity", False),
     "dependency_missing": (BLOCK, "integrity", False),
@@ -125,10 +138,14 @@ TEMPLATES = {
     "value_statement": dict(
         complete=True, pattern="The {metric} of {entity} was {value} on the {dataset} {split} split.",
         slots=dict(metric=("choice", METRICS), entity=("entity",), value=("number",), dataset=("dataset",),
-                   split=("choice", SPLITS))),
+                   split=("choice", SPLITS))),            # the optional slots and the phrase table are in render.py
     "plan_statement": dict(
         complete=True, pattern="We plan to report the {metric} of {entity} on the {dataset} {split} split.",
         slots=dict(metric=("choice", METRICS), entity=("entity",), dataset=("dataset",), split=("choice", SPLITS))),
     "comparison_statement": dict(          # deliberately incomplete: the closed spec is not finished
         complete=False, pattern="{subject} was higher than {object}.", slots=dict(subject=("entity",), object=("entity",))),
 }
+
+# ---- P1b-1: evidence resolutions (SPEC section 9)
+RESOLUTION_KINDS = ("retired", "corrected", "relevance_changed")
+RESOLUTION_REASONS = ("duplicate_registration", "data_entry_error", "protocol_change", "relevance_changed", "withdrawn_by_source")

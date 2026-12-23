@@ -5,12 +5,16 @@ The whole state is re-evaluated every time. Stop reasons are a set; the submissi
 blocked if any reason is of severity 'block', else draft_only if any reason is 'hold', else ready.
 """
 from . import approval as ap
-from . import science, vocab
-from .canon import authors_digest, digest, element_digest, inventory_digest, joint_digest, policy_digest, same_json
+from . import evidence, facts as factlib, legacy, science, vocab
+from .canon import (authors_digest, claim_digest, digest, element_digest, inventory_digest, joint_digest, numeric_digest,
+                    policy_digest, rules_digest, same_json)
 from .schema import problems as schema_problems
 
 NOT_EVALUATED = (
-    "content rules R1..R14 (P1b): claims that need them are refused as unsupported_rule_required",
+    "content rules R1..R14 (P1b-2): claims that need them are refused as unsupported_rule_required",
+    "recomputation of aggregated statistics (a mean, median, max or min is not recomputed from its members)",
+    "checks of a statistic against the original publication itself (only the recorded check is compared)",
+    "scientific correctness, reproducibility, strength or causal meaning of any number",
     "cryptographic signature verification (abstract input from the outside verifier)",
     "field-level relevance of a change (any change of a bound element counts as a change)",
     "semantics of T elements beyond schema, digest and dependency checks",
@@ -21,11 +25,13 @@ def _reason(code, subject=None, detail=""):
     return dict(code=code, subject=subject, detail=detail)
 
 
-def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None, claims=None, history=None):
+def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None, claims=None, history=None, gate=()):
     unique = {}
     for r in reasons:
         unique[(r["code"], r["subject"] or "", r["detail"])] = r
     ordered = [unique[k] for k in sorted(unique)]
+    if gate:
+        ordered.append(dict(code="p1b1_checks_incomplete", subject=None, detail="required v2 checks not implemented: " + ",".join(gate)))
     for r in ordered:
         r["severity"] = vocab.REASONS[r["code"]][0]
     severities = {r["severity"] for r in ordered}
@@ -41,10 +47,23 @@ def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None,
 
 
 def evaluate(frozen):
+    if isinstance(frozen, dict) and frozen.get("schema") == vocab.SCHEMA_INPUT_V1:
+        try:
+            return legacy.evaluate_v1(frozen)
+        except Exception as exc:  # noqa: BLE001
+            return _finish(frozen, [_reason("evaluator_error", None, type(exc).__name__),
+                                    _reason("legacy_input_not_submittable", None, "refeval-input/1")])
     try:
         return _evaluate(frozen)
     except Exception as exc:  # noqa: BLE001 - an evaluator fault must never become ready
         return _finish(frozen, [_reason("evaluator_error", None, type(exc).__name__)])
+
+
+def _rules_number(name):
+    """The number of a rules version name 'ref-rules-<n>' (None for any other name)."""
+    head = "ref-rules-"
+    tail = name[len(head):] if isinstance(name, str) and name.startswith(head) else ""
+    return int(tail) if tail.isdigit() and len(tail) <= 6 else None
 
 
 def _duplicates(items, key):
@@ -62,6 +81,10 @@ def _evaluate(frozen):
         return _finish(frozen, [_reason("input_invalid", None, p) for p in found[:20]])
     if frozen["rules"]["rules_version"] not in vocab.SUPPORTED_RULES_VERSIONS:
         return _finish(frozen, [_reason("rules_version_unsupported", None, frozen["rules"]["rules_version"][:64])])
+    trusted_rules = _rules_number(frozen["rules"]["trusted_min_rules_version"])
+    if trusted_rules is None:
+        return _finish(frozen, [_reason("input_invalid", None, "$.rules.trusted_min_rules_version: bad_rules_version")])
+    gate = tuple(c for c in vocab.V2_REQUIRED_CHECKS if c not in vocab.IMPLEMENTED_V2_CHECKS)
 
     now, authors = frozen["evaluation_time"], set(frozen["authors"])
     authors_cf = {a.casefold() for a in authors}
@@ -126,6 +149,7 @@ def _evaluate(frozen):
     for e in frozen["elements"]:
         unique(f"element {e['id']}.depends_on", [d["id"] for d in e["depends_on"]])
     for c in frozen["claims"]:
+        unique(f"claim {c['claim_id']}.numeric_bindings slots", [b["slot"] for b in c.get("numeric_bindings", [])])
         for field in ("claim_types", "rules_required", "cites"):
             unique(f"claim {c['claim_id']}.{field}", c[field])
     for j in frozen.get("joint_conditions", []):
@@ -178,13 +202,25 @@ def _evaluate(frozen):
         reasons += found
         judgments_needed[cid] = needed
     claim_needs = [(cid, frozen["mode"] == "independent" or bool(judgments_needed[cid]), judgments_needed[cid]) for cid in claims]
+    all_facts = factlib.collect(elements)
+    register, resolutions = frozen["trusted_evidence_register"], frozen.get("evidence_resolutions", [])
+    fact_by_ref = {(f.eid, f.id): f for f in all_facts}
     for cid, claim in claims.items():
-        real["claim:" + cid] = digest(claim)
+        real["claim:" + cid] = claim_digest(claim)
+        bound = [None if (f := fact_by_ref.get((b["source"]["element_id"], b["source"]["fact_id"]))) is None else f.digest
+                 for b in claim.get("numeric_bindings", [])]
+        real["numeric:" + cid] = numeric_digest(claim, bound)
+        real["evidence_set:" + cid] = evidence.set_digest(evidence.claim_core(claim), all_facts, register, resolutions)
+    real["rules:" + frozen["case_id"]] = rules_digest(frozen["rules"]["rules_version"], vocab.NUMERIC_RULES_VERSION,
+                                                      vocab.EVALUATOR_VERSION)
     real["inventory:" + frozen["document"]["element_id"]] = inventory_digest(frozen["artifact_inventory"])
     real["policy:" + frozen["document"]["element_id"]] = policy_digest(
         frozen["mode"], frozen["rules"]["min_spec_version"], frozen["elements"], list(joints.values()),
         frozen["rules"]["rules_version"], claim_needs)
     real["authors:" + frozen["case_id"]] = authors_digest(frozen["authors"])
+    if _rules_number(frozen["rules"]["rules_version"]) < trusted_rules:
+        reasons.append(_reason("rules_version_below_trusted", None, f"{frozen['rules']['rules_version']} is below the trusted minimum "
+                                                                    f"{frozen['rules']['trusted_min_rules_version']}"))
     if frozen["rules"]["min_spec_version"] < frozen["rules"]["trusted_min_spec_version"]:
         reasons.append(_reason("min_spec_below_trusted", None,
                                f"min_spec_version {frozen['rules']['min_spec_version']} is below the trusted minimum "
@@ -229,16 +265,29 @@ def _evaluate(frozen):
         for m in missing:
             reasons.append(_reason("joint_member_missing", jid, m))
         params, members = j["params"], j["members"]
-        if j["rule"] == "equal_field" and isinstance(params.get("field"), str) and set(params) == {"field"}:
+        resolvers = params.get("resolvers", {})
+        rest = {k: v for k, v in params.items() if k != "resolvers"}
+        ok_resolvers = (isinstance(resolvers, dict) and set(resolvers) <= set(members)
+                        and all(isinstance(v, str) for v in resolvers.values()))
+
+        def read(member, field):
+            """The value a joint condition compares: from the member's fact when a resolver names one, else from its content."""
+            if member in resolvers:
+                f = fact_by_ref.get((member, resolvers[member]))
+                return _ABSENT if f is None else f.d.get(field, _ABSENT)
+            return elements[member]["content"].get(field, _ABSENT)
+        if not ok_resolvers:
+            reasons.append(_reason("unsupported_joint_rule", jid, "resolvers must map members to fact ids"))
+        elif j["rule"] == "equal_field" and isinstance(rest.get("field"), str) and set(rest) == {"field"}:
             if not missing:
-                values = [elements[m]["content"].get(params["field"], _ABSENT) for m in members]
+                values = [read(m, rest["field"]) for m in members]
                 if any(v is _ABSENT for v in values) or not all(same_json(v, values[0]) for v in values[1:]):
-                    reasons.append(_reason("joint_condition_violated", jid, "members disagree on " + params["field"]))
-        elif (j["rule"] == "declared_in" and len(members) == 2 and set(params) == {"field", "list_field"}
-              and all(isinstance(params[k], str) for k in params)):
+                    reasons.append(_reason("joint_condition_violated", jid, "members disagree on " + rest["field"]))
+        elif (j["rule"] == "declared_in" and len(members) == 2 and set(rest) == {"field", "list_field"}
+              and all(isinstance(rest[k], str) for k in rest)):
             if not missing:
-                value = elements[members[0]]["content"].get(params["field"], _ABSENT)
-                allowed = elements[members[1]]["content"].get(params["list_field"], _ABSENT)
+                value = read(members[0], rest["field"])
+                allowed = read(members[1], rest["list_field"])
                 if not isinstance(allowed, list) or value is _ABSENT or not any(same_json(value, a) for a in allowed):
                     reasons.append(_reason("joint_condition_violated", jid, "value is not among the declared ones"))
         else:
@@ -351,7 +400,7 @@ def _evaluate(frozen):
                for sid, s in sorted(signatures.items())}
     history = [dict(approval_id=aid, kind="invalidated_by_combined_change")
                for aid, rec in sorted(records.items()) if rec["invalidation_basis"] == "current_state"]
-    return _finish(frozen, reasons, records, sig_out, requirements, claim_out, history)
+    return _finish(frozen, reasons, records, sig_out, requirements, claim_out, history, gate)
 
 
 _ABSENT = object()

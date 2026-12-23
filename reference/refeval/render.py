@@ -1,4 +1,6 @@
-"""Closed templates and the independent re-rendering. Numbers are exact (Fraction) and rounded half-to-even.
+"""Closed templates and the independent re-rendering (P1b-1). Numbers are exact (Fraction) and rounded half-to-even, once, from
+the exact value (numeric.py). The value statement is assembled from a closed phrase table: the sentence says which variant,
+aggregation, selection, source role and conditions the number belongs to; it states nothing about strength or causes.
 
 No float is created at any point: decimal strings and integer ratios are the only number forms.
 """
@@ -23,26 +25,6 @@ def _is_int(v):
     return isinstance(v, int) and not isinstance(v, bool)
 
 
-def to_fraction(number):
-    """The exact value of a number slot ({'decimal': '74.84'} or {'ratio': [n, d]}), times 100 when percent."""
-    forms = [k for k in ("decimal", "ratio") if k in number]
-    if len(forms) != 1:
-        raise RenderError("template_slot_invalid", "number needs exactly one of decimal or ratio")
-    if forms[0] == "decimal":
-        m = _DECIMAL.fullmatch(number["decimal"]) if isinstance(number["decimal"], str) else None
-        if not m:
-            raise RenderError("template_slot_invalid", "decimal is not a plain decimal string")
-        sign, whole, frac = m.group(1), m.group(2), m.group(3) or ""
-        value = Fraction(int(whole + frac), 10 ** len(frac))
-        value = -value if sign else value
-    else:
-        pair = number["ratio"]
-        if not (isinstance(pair, list) and len(pair) == 2 and all(_is_int(x) for x in pair) and pair[1] > 0):
-            raise RenderError("template_slot_invalid", "ratio needs [numerator, positive denominator] integers")
-        value = Fraction(pair[0], pair[1])
-    return value * 100 if number.get("percent") is True else value
-
-
 def round_half_even(value, places):
     """The integer round(value * 10**places) with ties to the even integer, by integer arithmetic only."""
     scaled = value * (10 ** places)
@@ -59,25 +41,69 @@ def format_scaled(scaled, places):
     return ("-" if scaled < 0 else "") + text
 
 
-def number_text(number):
-    if not isinstance(number, dict):
-        raise RenderError("template_slot_invalid", "number slot must be an object")
-    extra = set(number) - {"decimal", "ratio", "places", "percent"}
-    if extra:
-        raise RenderError("template_slot_invalid", "unknown number keys " + ",".join(sorted(extra)))
-    places = number.get("places")
-    if not (_is_int(places) and 0 <= places <= MAX_PLACES):
-        raise RenderError("template_slot_invalid", f"places must be an integer from 0 to {MAX_PLACES}")
-    if "percent" in number and not isinstance(number["percent"], bool):
-        raise RenderError("template_slot_invalid", "percent must be a boolean")
-    text = format_scaled(round_half_even(to_fraction(number), places), places)
-    return text + ("%" if number.get("percent") is True else "")
+VARIANT_PHRASE = {"standard": "", "balanced": "balanced ", "binary": "binary ", "micro": "micro-averaged ", "macro": "macro-averaged ",
+                  "weighted": "weighted-averaged ", "per_class": "per-class "}
+SELECTION_PHRASE = {"none": "", "only_result": " (the only run)", "best_of_runs": " (best of {k} runs)",
+                    "preselected_run": " (a run selected before the evaluation)", "group_statistic": ""}
+AGGREGATION_PHRASE = {"single": "", "mean": " (mean over {k} runs)", "median": " (median over {k} runs)",
+                      "max": " (maximum over {k} runs)", "min": " (minimum over {k} runs)"}
+ROLE_PHRASE = {"own_experiment": "", "original_report": " as reported in the original study",
+               "recomputed": " as recomputed from the original report"}
+QUALIFIER_ORDER = (("dataset_version", "dataset version"), ("setting", "setting"), ("population_id", "population"),
+                   ("time_id", "time"))
+VALUE_REQUIRED = ("metric", "entity", "value", "dataset", "split")
+VALUE_OPTIONAL = ("metric_variant", "class_name", "aggregation", "k", "selection", "source_role", "qualifiers")
+
+
+def _opt_id(name, v):
+    if not (isinstance(v, str) and _DATASET.fullmatch(v)):
+        raise RenderError("template_slot_invalid", f"{name} must be an identifier")
+    return v
+
+
+def _value_statement(slots):
+    from . import numeric
+    extra = set(slots) - set(VALUE_REQUIRED) - set(VALUE_OPTIONAL)
+    missing = set(VALUE_REQUIRED) - set(slots)
+    if extra or missing:
+        raise RenderError("template_slot_invalid", "slots must be " + ",".join(VALUE_REQUIRED) + " and only the optional "
+                          + ",".join(VALUE_OPTIONAL))
+    metric = _slot_text("metric", ("choice", vocab.METRICS), slots["metric"])
+    entity = _slot_text("entity", ("entity",), slots["entity"])
+    dataset = _slot_text("dataset", ("dataset",), slots["dataset"])
+    split = _slot_text("split", ("choice", vocab.SPLITS), slots["split"])
+    value = numeric.number_text(slots["value"])
+    variant = slots.get("metric_variant", "standard")
+    aggregation, selection = slots.get("aggregation", "single"), slots.get("selection", "none")
+    role = slots.get("source_role", "own_experiment")
+    for name, v, table in (("metric_variant", variant, VARIANT_PHRASE), ("aggregation", aggregation, AGGREGATION_PHRASE),
+                           ("selection", selection, SELECTION_PHRASE), ("source_role", role, ROLE_PHRASE)):
+        if not (isinstance(v, str) and v in table):
+            raise RenderError("template_slot_invalid", f"{name} is outside its closed vocabulary")
+    k = slots.get("k")
+    if k is not None and not (_is_int(k) and 1 <= k <= 1000):
+        raise RenderError("template_slot_invalid", "k must be an integer from 1 to 1000")
+    cls = slots.get("class_name")
+    if (variant == "per_class") != (cls is not None):
+        raise RenderError("template_slot_invalid", "class_name goes with the per_class variant only")
+    needs_k = aggregation != "single" or selection == "best_of_runs"
+    if needs_k != (k is not None):
+        raise RenderError("template_slot_invalid", "k is required for an aggregate or best_of_runs, and for nothing else")
+    if (aggregation != "single") != (selection == "group_statistic"):
+        raise RenderError("template_slot_invalid", "an aggregate needs selection group_statistic, and only an aggregate")
+    quals = slots.get("qualifiers", {})
+    if not isinstance(quals, dict) or set(quals) - {key for key, _ in QUALIFIER_ORDER}:
+        raise RenderError("template_slot_invalid", "qualifiers must be an object with dataset_version, setting, population_id, time_id")
+    qtext = ", ".join(f"{label}: {_opt_id(key, quals[key])}" for key, label in QUALIFIER_ORDER if key in quals)
+    text = (f"The {VARIANT_PHRASE[variant]}{metric}{'' if cls is None else ' for class ' + _opt_id('class_name', cls)} "
+            f"of {entity} was {value} on the {dataset} {split} split")
+    text += f" ({qtext})" if qtext else ""
+    text += (AGGREGATION_PHRASE[aggregation] + SELECTION_PHRASE[selection]).format(k=k)
+    return text + ROLE_PHRASE[role] + "."
 
 
 def _slot_text(name, spec, value):
     kind = spec[0]
-    if kind == "number":
-        return number_text(value)
     if not isinstance(value, str):
         raise RenderError("template_slot_invalid", f"{name} must be a string")
     if kind == "choice" and value in spec[1]:
@@ -96,7 +122,11 @@ def render(template_id, slots):
         raise RenderError("unsupported_template", str(template_id)[:64])
     if not template["complete"]:
         raise RenderError("template_incomplete", template_id)
-    if not isinstance(slots, dict) or set(slots) != set(template["slots"]):
+    if not isinstance(slots, dict):
+        raise RenderError("template_slot_invalid", "slots must be an object")
+    if template_id == "value_statement":
+        return _value_statement(slots)
+    if set(slots) != set(template["slots"]):
         raise RenderError("template_slot_invalid", "slots must be exactly " + ",".join(sorted(template["slots"])))
     values = {name: _slot_text(name, spec, slots[name]) for name, spec in template["slots"].items()}
     return template["pattern"].format(**values)

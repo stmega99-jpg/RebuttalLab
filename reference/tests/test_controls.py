@@ -3,6 +3,7 @@ import unittest
 from refeval import evaluate
 
 from .controls import CONTROLS
+from .gate import normalized
 
 
 class SyntheticControls(unittest.TestCase):
@@ -10,7 +11,7 @@ class SyntheticControls(unittest.TestCase):
         for name, build, state, codes in CONTROLS:
             with self.subTest(control=name):
                 result = evaluate(build())
-                self.assertEqual((result["submission"], set(result["reason_codes"])), (state, set(codes)),
+                self.assertEqual(normalized(result), (state, set(codes)),
                                  [(r["code"], r["subject"], r["detail"]) for r in result["reasons"]])
 
     def test_the_controls_cover_every_state_in_number(self):
@@ -30,4 +31,6 @@ class SyntheticControls(unittest.TestCase):
         from refeval.vocab import REASONS
         reached = set().union(*(c[3] for c in CONTROLS))
         # evaluator_error is reachable only by an internal fault; it has its own test
-        self.assertEqual(set(REASONS) - reached - {"evaluator_error"}, set())
+        # evaluator_error: an internal fault; the gate and the v1 path have dedicated tests (test_gate, tests/legacy)
+        dedicated = {"evaluator_error", "p1b1_checks_incomplete", "legacy_input_not_submittable", "rules_version_below_trusted"}
+        self.assertEqual(set(REASONS) - reached - dedicated, set())

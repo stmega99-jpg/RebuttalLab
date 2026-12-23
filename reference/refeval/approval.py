@@ -81,6 +81,10 @@ def pseudo_allowed(approval, item_id):
         return kind == "document" and rest == subject
     if prefix == "joint":
         return kind == "joint" and rest == subject
+    if prefix in ("numeric", "evidence_set"):                # the numbers of a claim and the evidence set they were checked in
+        return kind == "document" or (kind == "claim" and rest == subject)
+    if prefix == "rules":                                    # the rules the approval was given under: every approval carries it
+        return True                                          # an id for another case simply never matches the current one
     if prefix == "authors":                                  # only an independent approval is given against an author set
         return approval["level"] == "independent" and rest == approval["case_id"]
     return False
@@ -102,8 +106,10 @@ def expected_items(approval, ctx):
         claim = ctx.claims.get(subject)
         nodes = claim_nodes(claim, ctx) if claim else set()
         if claim:
+            numeric = {p + subject for p in ("numeric:", "evidence_set:")}
             items["claim:" + subject] = ctx.digest["claim:" + subject]
-            own = {claim["element_id"], "claim:" + subject}
+            items.update({k: ctx.digest[k] for k in numeric})
+            own = {claim["element_id"], "claim:" + subject} | numeric
     elif kind == "document":
         doc = ctx.document["element_id"]
         nodes = document_nodes(ctx) if subject == doc else set()
@@ -111,13 +117,18 @@ def expected_items(approval, ctx):
             items.update({"claim:" + cid: ctx.digest["claim:" + cid] for cid in ctx.claims})
             for prefix in ("inventory:", "policy:"):
                 items[prefix + doc] = ctx.digest[prefix + doc]
-            own = {doc, "inventory:" + doc, "policy:" + doc}
+            numeric = {p + cid for cid in ctx.claims for p in ("numeric:", "evidence_set:")}
+            items.update({k: ctx.digest[k] for k in numeric})
+            own = {doc, "inventory:" + doc, "policy:" + doc} | numeric
     else:                                                    # joint: the members and the definition itself
         joint = ctx.joints.get(subject)
         nodes, edges = (set(joint["members"]) & set(ctx.elements) if joint else set()), False
         if joint:
             items["joint:" + subject] = ctx.digest["joint:" + subject]
             own = {"joint:" + subject}
+    rules_id = "rules:" + approval["case_id"]
+    items[rules_id] = ctx.digest[rules_id]                   # every approval is given under a rules version and numeric rules
+    own = own | {rules_id}
     if approval["level"] == "independent":                   # the author set the independence was judged against
         items["authors:" + approval["case_id"]] = ctx.digest["authors:" + approval["case_id"]]
         own = own | {"authors:" + approval["case_id"]}

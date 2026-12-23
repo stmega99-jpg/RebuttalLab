@@ -7,7 +7,7 @@ import copy
 
 from refeval import digest, element_digest
 
-from .fixtures import SLOTS, Case, VALUE_TEXT, attr, descriptive_attributes, ready_case
+from .fixtures import SLOTS, Case, VALUE_TEXT, attr, base_fact, descriptive_attributes, ready_case
 
 CONTROLS = []
 
@@ -148,7 +148,7 @@ def _():
     case = Case("self_confirmed")
     case.set_content("R1", dict(case.el("R1")["content"], allowed_metrics=["accuracy", "recall"]))
     case.inp["joint_conditions"].append(dict(id="J2", members=["E1", "R1"], rule="declared_in",
-                                             params=dict(field="metric", list_field="allowed_metrics"),
+                                             params=dict(field="metric", list_field="allowed_metrics", resolvers=dict(E1="F1")),
                                              requires_approval=False, min_changed_members=1))
     return case.standard_approvals().finish()
 
@@ -171,9 +171,11 @@ def _():
     text = "The accuracy of ours was 60.0% on the example-set test split."
     case.set_content("C1", dict(text=text))
     case.set_content("D1", dict(text=text))
+    ratio = dict(original_string="60/100", scale="proportion", exactness="exact_ratio", ratio=[60, 100])
+    case.set_content("E1", dict(facts=[base_fact(value="60/100", value_object=ratio)]))
     case.refresh_deps()
     case.claim()["rendering"] = dict(template_id="value_statement", text=text,
-                                     slots=dict(SLOTS, value={"ratio": [60, 100], "places": 1, "percent": True}))
+                                     slots=dict(SLOTS, value={"ratio": [60, 100], "places": 1, "display_unit": "percent"}))
     return case.standard_approvals().finish()
 
 
@@ -741,7 +743,7 @@ def _():
 @control("input schema version not supported", "blocked", "unsupported_schema_version")
 def _():
     case = ready_case("self_confirmed")
-    case.inp["schema"] = "refeval-input/2"
+    case.inp["schema"] = "refeval-input/9"
     return case.finish()
 
 
@@ -793,8 +795,8 @@ def _():
 @control("rounding changed the shown number", "blocked", "render_mismatch")
 def _():
     def change(claim):
-        claim["rendering"]["slots"]["value"] = {"decimal": "74.85", "places": 1}     # half-even gives 74.8 ...
-        claim["rendering"]["text"] = "The accuracy of ours was 74.9 on the example-set test split."   # ... not 74.9
+        claim["rendering"]["slots"]["value"] = {"decimal": "74.85", "places": 1, "display_unit": "percent"}     # half-even gives 74.8 ...
+        claim["rendering"]["text"] = "The accuracy of ours was 74.9% on the example-set test split."   # ... not 74.9
     return claim_first(change)
 
 
@@ -885,7 +887,7 @@ invalid("a judgement about an unknown approval", lambda d: d["impact_judgements"
          judged_by="P-rev", level="independent", at=700)))
 invalid("a warning resolved before it was raised", lambda d: d["warnings"].append(
     dict(warning_id="W9", severity="critical", raised_at=900, resolved_at=800, resolved_by="P-rev")))
-invalid("only the schema key is left", lambda d: d.clear() or d.update(schema="refeval-input/1"))
+invalid("only the schema key is left", lambda d: d.clear() or d.update(schema="refeval-input/2"))
 
 
 # ======================================================================================================================
@@ -1022,7 +1024,7 @@ def _():
 # ---- A-27: every claim of the document, with its citations and their dependencies, is part of the document's evaluation
 def cited_e2(mode="self_confirmed"):
     case = Case(mode)
-    case.add("E2", "E", dict(metric="accuracy", dataset="example-set", split="test", value="74.84"))
+    case.add("E2", "E", dict(facts=[base_fact("F2", run_id="RUN-2", seed=2)]))      # another run, the same value
     case.claim()["cites"].append("E2")
     return case
 
@@ -1157,7 +1159,7 @@ def _():
     case = joint_approved(1)
     case.standard_approvals()
     case.approve("joint", "J1", "AP-joint")
-    case.inp["joint_conditions"][0]["params"] = dict(field="dataset")
+    case.inp["joint_conditions"][0]["params"] = dict(field="dataset", resolvers=dict(E1="F1"))
     return case.finish()
 
 
@@ -1614,7 +1616,7 @@ def _():
 @control("a joint condition weakened after the document approval", "draft_only", "approval_impact_pending")
 def _():
     case = ready_case("self_confirmed")
-    case.inp["joint_conditions"][0]["params"] = dict(field="dataset")
+    case.inp["joint_conditions"][0]["params"] = dict(field="dataset", resolvers=dict(E1="F1"))
     return case.finish()
 
 
@@ -1680,10 +1682,11 @@ def _():
 @control("a member added to the definition after the joint approval", "draft_only", "approval_impact_pending")
 def _():
     case = joint_approved(1)
-    case.add("E3", "E", dict(metric="accuracy"))                   # a third member that satisfies the same equality
+    case.add("E3", "E", dict(facts=[base_fact("F3", entity="third", run_id="RUN-3")]))     # a third member with the same metric
     case.standard_approvals()
     case.approve("joint", "J1", "AP-joint")
     case.inp["joint_conditions"][0]["members"] = ["E1", "R1", "E3"]
+    case.inp["joint_conditions"][0]["params"]["resolvers"]["E3"] = "F3"
     return case.finish()
 
 

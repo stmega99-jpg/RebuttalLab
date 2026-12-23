@@ -1,0 +1,61 @@
+{
+ "files": {
+  "refeval/p1a/approval.py": {
+   "origin": "reference/refeval/approval.py",
+   "origin_sha256": "677061d8ca4c1fe8d8948a272afa82ee93073f4dcc05cd7d27f40d7793d63a76",
+   "sha256": "677061d8ca4c1fe8d8948a272afa82ee93073f4dcc05cd7d27f40d7793d63a76"
+  },
+  "refeval/p1a/canon.py": {
+   "origin": "reference/refeval/canon.py",
+   "origin_sha256": "ecd97b83674465b55477c572502a28859b625bdfbfeee73d67d1fd8aea4aed8f",
+   "sha256": "ecd97b83674465b55477c572502a28859b625bdfbfeee73d67d1fd8aea4aed8f"
+  },
+  "refeval/p1a/evaluate.py": {
+   "origin": "reference/refeval/evaluate.py",
+   "origin_sha256": "2239b2ae9b57868d0c4274ff4e682b2ad13e4b6cd975b1933287fb5deb0eca22",
+   "sha256": "2239b2ae9b57868d0c4274ff4e682b2ad13e4b6cd975b1933287fb5deb0eca22"
+  },
+  "refeval/p1a/history.py": {
+   "origin": "reference/refeval/history.py",
+   "origin_sha256": "d9e753ea0cbd2e165801d4bd1f7e039f2eca05f90710b9502e7ac5f4408f0d14",
+   "sha256": "d9e753ea0cbd2e165801d4bd1f7e039f2eca05f90710b9502e7ac5f4408f0d14"
+  },
+  "refeval/p1a/render.py": {
+   "origin": "reference/refeval/render.py",
+   "origin_sha256": "7830ba58bbe5a0440260756b7772b3c5110aa39acc47cabf57ed1cbc74bb2282",
+   "sha256": "7830ba58bbe5a0440260756b7772b3c5110aa39acc47cabf57ed1cbc74bb2282"
+  },
+  "refeval/p1a/schema.py": {
+   "origin": "reference/refeval/schema.py",
+   "origin_sha256": "b8b12bd38e8e48e89beb983f70caec3721294f424b34d31cf499630191974cf7",
+   "sha256": "b8b12bd38e8e48e89beb983f70caec3721294f424b34d31cf499630191974cf7"
+  },
+  "refeval/p1a/science.py": {
+   "origin": "reference/refeval/science.py",
+   "origin_sha256": "dd0e5e54bddd6d3869f2e3eab8566ef55246fc001638fe89d6dbf4f59a59456d",
+   "sha256": "dd0e5e54bddd6d3869f2e3eab8566ef55246fc001638fe89d6dbf4f59a59456d"
+  },
+  "refeval/p1a/vocab.py": {
+   "origin": "reference/refeval/vocab.py",
+   "origin_sha256": "d6671900e4e4adbbf7b49363e7da2ec0e7366fcbb4228944be488c6f8dd47262",
+   "sha256": "d6671900e4e4adbbf7b49363e7da2ec0e7366fcbb4228944be488c6f8dd47262"
+  },
+  "tests/legacy/controls_v1.py": {
+   "origin": "reference/tests/controls.py",
+   "origin_sha256": "f91dc79838556afdc197c52ed6ad0c0ba05702b4ca7f21d72e472a6034f3a310",
+   "sha256": "db184d62b291c037294ef8a32734c937b61e4cc6482d1fdb4d4e2de584decd19"
+  },
+  "tests/legacy/fixtures_v1.py": {
+   "origin": "reference/tests/fixtures.py",
+   "origin_sha256": "ab3b8da3219847d62b3b2433b331c84ac0d3a74a5268c31d09a92575cf16339e",
+   "sha256": "7be87b1227cca6195878585e26e3ada5eb5e5ec93b8ee8b03b89c1e38bb192f9"
+  },
+  "tests/legacy/test_render_v1.py": {
+   "origin": "reference/tests/test_render.py",
+   "origin_sha256": "e320fe0af1c6a604bb839f474a6adee57c0003d1589ff5ce0c92dcbea31da783",
+   "sha256": "41a52c4c806bc27b90762535629cc6fbf324534a5e24242e0d21f7373435b85c"
+  }
+ },
+ "note": "Frozen copies of the P1a evaluator and its hand-labelled controls. Only import paths differ from the origin (refeval.X -> refeval.p1a.X, .fixtures -> .fixtures_v1); constructions and expectations are untouched. origin_sha256 is the digest of the file at ba88e28, sha256 the digest of the copy.",
+ "origin_commit": "ba88e28"
+}

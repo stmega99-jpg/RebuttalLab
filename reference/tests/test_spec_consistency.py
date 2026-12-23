@@ -15,7 +15,7 @@ class SpecMatchesCode(unittest.TestCase):
     def rows(self):
         block = SPEC.split("<!-- reasons:start -->")[1].split("<!-- reasons:end -->")[0]
         return {m.group(1): (m.group(2), m.group(3), m.group(4)) for m in re.finditer(
-            r"^\| `([a-z_]+)` \| (block|hold) \| ([a-z]+) \| (はい|いいえ) \|", block, re.M)}
+            r"^\| `([a-z0-9_]+)` \| (block|hold) \| ([a-z]+) \| (はい|いいえ) \|", block, re.M)}
 
     def test_every_reason_is_documented_with_its_severity_family_and_resolvability(self):
         documented = self.rows()

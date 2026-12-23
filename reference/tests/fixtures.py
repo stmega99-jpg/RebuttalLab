@@ -7,13 +7,31 @@ import copy
 import re
 
 from refeval import approval_core_digest, digest, element_digest
-from refeval import science
-from refeval.canon import authors_digest, edge_digest, inventory_digest, joint_digest, policy_digest
+from refeval import evidence, science
+from refeval import facts as factlib
+from refeval.canon import (authors_digest, claim_digest, edge_digest, inventory_digest, joint_digest, numeric_digest, policy_digest,
+                           rules_digest)
+from refeval.vocab import EVALUATOR_VERSION, NUMERIC_RULES_VERSION
 
 NOW = 1000
 GRANTED = 500
-VALUE_TEXT = "The accuracy of ours was 74.8 on the example-set test split."
-SLOTS = dict(metric="accuracy", entity="ours", value={"decimal": "74.84", "places": 1}, dataset="example-set", split="test")
+RULES = "ref-rules-2"
+VALUE_TEXT = "The accuracy of ours was 74.8% on the example-set test split."
+SLOTS = dict(metric="accuracy", entity="ours", value={"decimal": "74.84", "places": 1, "display_unit": "percent"},
+             dataset="example-set", split="test")
+
+
+def base_fact(fact_id="F1", value="74.84", run_id="RUN-1", seed=1, value_object=None, **over):
+    """One E fact: accuracy of ours on the example-set test split, printed as a rounded percent value."""
+    fact = dict(
+        fact_id=fact_id, entity="ours", metric="accuracy", metric_variant="standard", class_name=None, aggregation="single",
+        dataset="example-set", dataset_version="not_applicable", split="test", setting="not_applicable",
+        population_id="not_applicable", time_id="not_applicable",
+        value=value_object or dict(original_string=value, scale="percent", exactness="rounded", rounding="nearest_even"),
+        observed_counts=None, n_eval=None,
+        run=dict(run_id=run_id, seed=seed, protocol_id="PROT-1", statistic_role="single_run", group_id=None, k=None))
+    fact.update(over)
+    return fact
 
 
 def attr(state, value=None, **extra):
@@ -40,25 +58,30 @@ class Case:
 
     def __init__(self, mode="self_confirmed"):
         self.inp = dict(
-            schema="refeval-input/1", case_id="CASE-A", target=dict(venue="V1", submission_version="SUB-1"),
+            schema="refeval-input/2", case_id="CASE-A", target=dict(venue="V1", submission_version="SUB-1"),
             authors=["P-author"], mode=mode, evaluation_time=NOW,
-            rules=dict(rules_version="ref-rules-1", min_spec_version=2, trusted_min_spec_version=2), elements=[],
+            rules=dict(rules_version=RULES, min_spec_version=2, trusted_min_spec_version=2, trusted_min_rules_version=RULES),
+            elements=[], trusted_evidence_register=[], evidence_resolutions=[],
             document=dict(element_id="D1", includes=["C1", "E1", "S1", "R1", "X1"]),
             claims=[], approvals=[], signatures=[], artifact_inventory=[], joint_conditions=[],
             impact_judgements=[], revocation_history=[], warnings=[])
         self.keep_inventory = False
-        self.add("E1", "E", dict(metric="accuracy", dataset="example-set", split="test", value="74.84"))
+        self.reg_log = {}
+        self.add("E1", "E", dict(facts=[base_fact()]))
         self.add("S1", "S", dict(title="Example study", finding="Example A report an accuracy of 74.8%."))
         self.add("R1", "R", dict(metric="accuracy", dataset="example-set", split="test", request="Please report the accuracy."))
         self.add("X1", "X", dict(scope="example-set test split"))
         self.add("U1", "X", dict(note="unrelated exploration, not part of the document"))
         self.add("T1", "T", dict(note="log reference"))
         self.add("C1", "C", dict(text=VALUE_TEXT), deps=["E1", "S1"])
-        self.add("D1", "D", dict(text=VALUE_TEXT), deps=["C1"])
+        self.add("D1", "D", self.doc_content(VALUE_TEXT), deps=["C1"])
         self.inp["claims"].append(dict(
             claim_id="CL1", element_id="C1", claim_types=["descriptive_estimate"], rules_required=[], cites=["E1", "S1"],
-            attributes=descriptive_attributes(), rendering=dict(template_id="value_statement", slots=copy.deepcopy(SLOTS), text=VALUE_TEXT)))
-        self.inp["joint_conditions"].append(dict(id="J1", members=["E1", "R1"], rule="equal_field", params=dict(field="metric"),
+            attributes=descriptive_attributes(), rendering=dict(template_id="value_statement", slots=copy.deepcopy(SLOTS), text=VALUE_TEXT),
+            numeric_bindings=[]))
+        self.bind("CL1", "E1", "F1")
+        self.inp["joint_conditions"].append(dict(id="J1", members=["E1", "R1"], rule="equal_field",
+                                                 params=dict(field="metric", resolvers=dict(E1="F1")),
                                                  requires_approval=False, min_changed_members=1))
 
     # ---- elements
@@ -66,20 +89,88 @@ class Case:
         return next(e for e in self.inp["elements"] if e["id"] == eid)
 
     def add(self, eid, kind, content, deps=()):
+        if kind in ("E", "S") and "facts" not in content and set(content) & {"metric", "dataset", "split", "value"}:
+            flat = {k: content[k] for k in ("metric", "dataset", "split") if k in content}      # the P1a flat form of an evidence record
+            content = dict({k: v for k, v in content.items() if k not in ("metric", "dataset", "split", "value")},
+                           facts=[base_fact("F-" + eid, value=content.get("value", "74.84"), run_id="RUN-" + eid, **flat)])
         self.inp["elements"].append(dict(id=eid, kind=kind, version=1, content=copy.deepcopy(content),
                                          content_digest=element_digest(kind, content), depends_on=[]))
         for d in deps:
             self.depend(eid, d)
+        self.log_register()
+
+    # ---- evidence: facts, register, bindings
+    @staticmethod
+    def doc_content(text, note=None):
+        """Content of the final document: its text and the claim span that covers the whole text."""
+        out = dict(text=text, claim_spans=[dict(claim_id="CL1", start=0, end=len(text), text_digest=digest({"text": text}))])
+        if note is not None:
+            out["note"] = note
+        return out
+
+    def facts(self):
+        return factlib.collect({e["id"]: e for e in self.inp["elements"]})
+
+    def log_register(self):
+        """The trusted register only grows: every (element, fact, version) ever seen stays, with its digests."""
+        for f in self.facts():
+            self.reg_log.setdefault((f.eid, f.id, f.version), dict(
+                element_id=f.eid, fact_id=f.id, version=f.version, fact_digest=f.digest, identity_digest=f.identity_digest(),
+                core=evidence.core_dict(f.core)))
+
+    def register(self):
+        self.log_register()
+        return [self.reg_log[k] for k in sorted(self.reg_log)]
+
+    def bind(self, claim_id, element_id, fact_id, slot="value", conversion="identity", basis="value"):
+        """Bind a slot of a claim to the CURRENT version of a fact (replaces an earlier binding of the slot)."""
+        c = self.claim(claim_id)
+        f = next(f for f in self.facts() if f.eid == element_id and f.id == fact_id)
+        c["numeric_bindings"] = [b for b in c["numeric_bindings"] if b["slot"] != slot] + [dict(
+            slot=slot, source=dict(element_id=element_id, fact_id=fact_id, version=f.version, fact_digest=f.digest),
+            scale_conversion=conversion, basis=basis)]
+
+    def rebind(self):
+        """Bring every binding to the current version and digest of its fact (what an author does after editing a fact)."""
+        by_ref = {(f.eid, f.id): f for f in self.facts()}
+        for c in self.inp["claims"]:
+            for b in c.get("numeric_bindings", []):
+                f = by_ref.get((b["source"]["element_id"], b["source"]["fact_id"]))
+                if f is not None:
+                    b["source"].update(version=f.version, fact_digest=f.digest)
+
+    def translate_legacy_content(self, eid, content):
+        """The P1a controls edit an evidence element with flat keys (value, metric, dataset, split). In a v2 input those keys are
+        reserved: the edit is applied to the first fact instead. `value` is mapped to the plain key recorded_value (a change of the
+        element that no displayed number depends on; a real change of a fact is built with set_fact), the others to the fact field of the same name."""
+        flat = {k: content[k] for k in ("value", "metric", "dataset", "split") if k in content}
+        content = {k: v for k, v in content.items() if k not in flat}
+        if not flat or self.el(eid)["kind"] not in ("E", "S"):
+            return dict(content, **flat)
+        content = copy.deepcopy(content)
+        facts_ = content.setdefault("facts", copy.deepcopy(self.el(eid)["content"].get("facts", [])))
+        for k, v in flat.items():
+            if k == "value":
+                content["recorded_value"] = v                        # a change of the element that no number depends on
+            elif facts_:
+                facts_[0][k] = v
+        return content
 
     def depend(self, eid, dep):
         target = self.el(dep)
         self.el(eid)["depends_on"].append(dict(id=dep, version=target["version"], digest=target["content_digest"]))
 
-    def set_content(self, eid, content):
+    def set_content(self, eid, content, rebind=True):
         e = self.el(eid)
+        content = self.translate_legacy_content(eid, content)
+        if e["kind"] == "D" and "text" in content and "claim_spans" not in content:
+            content = dict(content, **self.doc_content(content["text"]))
         e["content"] = copy.deepcopy(content)
         e["version"] += 1
         e["content_digest"] = element_digest(e["kind"], e["content"])
+        self.log_register()
+        if rebind:
+            self.rebind()
 
     def refresh_deps(self):
         for e in self.inp["elements"]:
@@ -133,6 +224,16 @@ class Case:
         return policy_digest(self.inp["mode"], self.inp["rules"]["min_spec_version"], self.inp["elements"],
                              self.inp["joint_conditions"], self.inp["rules"]["rules_version"], self.claim_needs())
 
+    def claim_items(self, claim):
+        """numeric:<claim> and evidence_set:<claim>, as the evaluator defines them (SPEC sections 6 and 8)."""
+        by_ref = {(f.eid, f.id): f for f in self.facts()}
+        bound = [None if (f := by_ref.get((b["source"]["element_id"], b["source"]["fact_id"]))) is None else f.digest
+                 for b in claim.get("numeric_bindings", [])]
+        cid = claim["claim_id"]
+        return {"numeric:" + cid: (1, numeric_digest(claim, bound)),
+                "evidence_set:" + cid: (1, evidence.set_digest(evidence.claim_core(claim), self.facts(), self.register(),
+                                                               self.inp["evidence_resolutions"]))}
+
     def bound_for(self, kind, subject, level="self"):
         """What an approval given NOW is bound to (the same normalisation as SPEC.md section 6)."""
         items, edges = {}, True
@@ -143,17 +244,21 @@ class Case:
             nodes = self.closure(c["element_id"])
             for ref in c["cites"]:
                 nodes |= self.closure(ref)
-            items["claim:" + subject] = (1, digest(c))
+            items["claim:" + subject] = (1, claim_digest(c))
+            items.update(self.claim_items(c))
         elif kind == "document":
             nodes = self.doc_nodes()
             for c in self.inp["claims"]:
-                items["claim:" + c["claim_id"]] = (1, digest(c))
+                items["claim:" + c["claim_id"]] = (1, claim_digest(c))
+                items.update(self.claim_items(c))
             items["inventory:" + subject] = (1, inventory_digest(self.current_inventory()))
             items["policy:" + subject] = (1, self.policy_digest())
         else:
             j = next(j for j in self.inp["joint_conditions"] if j["id"] == subject)
             nodes, edges = {m for m in j["members"] if any(e["id"] == m for e in self.inp["elements"])}, False
             items["joint:" + subject] = (1, joint_digest(j, self.inp["rules"]["rules_version"]))
+        items["rules:" + self.inp["case_id"]] = (1, rules_digest(self.inp["rules"]["rules_version"], NUMERIC_RULES_VERSION,
+                                                                 EVALUATOR_VERSION))
         if level == "independent":
             items["authors:" + self.inp["case_id"]] = (1, authors_digest(self.inp["authors"]))
         for i in nodes:
@@ -172,7 +277,7 @@ class Case:
                 verification="verified", **extra):
         """Add an approval bound to the CURRENT versions (and a signature over it when signed)."""
         a = dict(approval_id=approval_id, case_id="CASE-A", target=dict(venue="V1", submission_version="SUB-1"), kind=kind,
-                 subject=subject, level=level, approver=approver, granted_at=granted_at, rules_version="ref-rules-1",
+                 subject=subject, level=level, approver=approver, granted_at=granted_at, rules_version=RULES,
                  spec_version=spec, bound=self.bound_for(kind, subject, level), signature_id=None)
         a.update(extra)
         signed = (level == "independent") if signed is None else signed
@@ -223,6 +328,7 @@ class Case:
     def finish(self):
         if not self.keep_inventory:
             self.sync_inventory()
+        self.inp["trusted_evidence_register"] = self.register()
         return copy.deepcopy(self.inp)
 
 

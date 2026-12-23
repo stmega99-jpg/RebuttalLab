@@ -75,3 +75,34 @@ def authors_digest(authors):
     """The author set an independent approval was given against: person ids with case folded, each once, in a fixed order.
     A reordering of the list is the same set; adding or removing a person is a different one."""
     return digest({"authors": sorted({a.casefold() for a in authors})})
+
+
+def claim_digest(claim):
+    """The claim record without what is bound by its own pseudo ids: the rendering, the numeric bindings and the free-text class
+    (those are covered by numeric:<claim>)."""
+    return digest({k: v for k, v in claim.items() if k not in ("rendering", "numeric_bindings", "free_text_class")})
+
+
+def numeric_digest(claim, bound_fact_digests):
+    """What numeric:<claim> fixes: the rendering, the bindings, the free-text class and the digests of the facts they point at
+    (the facts are looked up by the evaluator; a missing fact is recorded as null). Version numbers are not part of it: a fact
+    that is edited and edited back is the fact it was."""
+    rows = [dict(b, source={k: v for k, v in b["source"].items() if k != "version"}) for b in claim.get("numeric_bindings", [])]
+    return digest({"numeric": {"rendering": claim.get("rendering"), "numeric_bindings": rows,
+                               "free_text_class": claim.get("free_text_class"), "facts": bound_fact_digests}})
+
+
+def rules_digest(rules_version, numeric_version, evaluator_version):
+    """What rules:<case> fixes: the rule sets that gave the approval its meaning. The trusted minimum is outside input and is
+    not part of it (it only decides whether the rules version may be used at all)."""
+    return digest({"rules": {"rules_version": rules_version, "numeric_rules": numeric_version, "evaluator": evaluator_version}})
+
+
+def evidence_set_digest(core, facts, register, resolutions):
+    """What evidence_set:<claim> fixes: the relevant facts (reference and digest), the register rows and the resolutions of the
+    claim's core key (entity, metric, dataset, split), so that adding, changing, retiring or correcting any of them changes it."""
+    return digest({"evidence_set": {
+        "core": core, "facts": sorted([f.eid, f.id, f.digest] for f in facts),
+        "register": sorted([r["element_id"], r["fact_id"], r["fact_digest"], r["identity_digest"]] for r in register),
+        "resolutions": sorted(([r["resolution_id"], r["kind"], r["reason"], r["recorded_by"], r["at"], r["target"], r["corrected_to"]]
+                               for r in resolutions), key=lambda row: row[0])}})
