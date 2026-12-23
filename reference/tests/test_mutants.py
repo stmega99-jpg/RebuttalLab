@@ -17,7 +17,7 @@ from .childenv import child_env, run_python
 
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = ["tests.test_controls", "tests.test_states", "tests.test_render", "tests.test_invariants", "tests.test_audit_regressions",
-           "tests.test_audit_round2"]
+           "tests.test_audit_round2", "tests.test_audit_round3"]
 CODE = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x'] + %r)" % (MODULES,)
 
 MUTANTS = [
@@ -86,9 +86,6 @@ MUTANTS = [
     ("A-38: required elements are not in the policy", "canon.py", '"elements_requiring_approval": sorted(e["id"] for e in elements if e.get("requires_approval") is True),',
      '"elements_requiring_approval": [],'),
     ("A-38: the operating mode is not in the policy", "canon.py", 'return digest({"mode": mode,', 'return digest({"mode": "fixed",'),
-    ("A-39: a dependency may record another content for the current version", "evaluate.py", 'elif d["version"] == target["version"]:', "elif False:"),
-    ("A-39: an approval may record another content for the current version", "evaluate.py",
-     'if e is not None and b["version"] == e["version"] and b["digest"] != real[b["id"]]:', "if False:"),
     ("A-39: a bound row at the current version is never contradictory", "approval.py", 'if item["version"] == element["version"]:', "if False:"),
     ("A-40: a joint approval may lack member rows", "approval.py",
      'if [m for m in ctx.joints[approval["subject"]]["members"] if m in ctx.elements and m not in bound]:', "if False:"),
@@ -99,6 +96,28 @@ MUTANTS = [
      'judgment_providers={n: [] for n in sorted(needed)},'),
     ("A-43: environment names are passed twice on Windows", "../tests/childenv.py", "if key(name) in wanted and key(name) not in seen:", "if key(name) in wanted:"),
     ("A-43: unneeded variables are inherited", "../tests/childenv.py", "if key(name) in wanted and key(name) not in seen:", "if True:"),
+    # --- the third audit round A-44 .. A-48
+    ("A-44: the claims' needs are not part of the policy", "canon.py", '"claims": sorted(', '"claims": [] and sorted('),
+    ("A-44: the claim need is read as always false", "evaluate.py", 'claim_needs = [(cid, frozen["mode"] == "independent" or bool(judgments_needed[cid]), judgments_needed[cid]) for cid in claims]',
+     'claim_needs = [(cid, False, set()) for cid in claims]'),
+    ("A-45: the minimum format is not part of the policy", "canon.py", 'return digest({"mode": mode, "min_spec_version": min_spec_version,', 'return digest({"mode": mode, "min_spec_version": 0,'),
+    ("A-45: the trusted minimum format is not enforced", "evaluate.py", 'if frozen["rules"]["min_spec_version"] < frozen["rules"]["trusted_min_spec_version"]:', "if False:"),
+    ("A-46: independent approvals are not bound to the author set", "approval.py",
+     'items["authors:" + approval["case_id"]] = ctx.digest["authors:" + approval["case_id"]]', "pass"),
+    ("A-46: the author set can be judged away", "approval.py", 'own = own | {"authors:" + approval["case_id"]}', "own = own"),
+    ("A-46: author sets are compared case-sensitively", "canon.py", "sorted({a.casefold() for a in authors})", "sorted(set(authors))"),
+    ("A-46: authors repeated under another letter case are accepted", "evaluate.py",
+     'unique("authors (case folded)", [a.casefold() for a in frozen["authors"]])', "pass"),
+    ("A-47: the version registry reports nothing", "evaluate.py", "if len(contents) > 1:", "if False:"),
+    ("A-47: approvals are not in the registry", "evaluate.py", 'note(b["id"], b["version"], b["digest"], f"approval {aid}")', "pass"),
+    ("A-47: dependency records are not in the registry", "evaluate.py", 'note(d["id"], d["version"], d["digest"], f"dependency of {eid}")', "pass"),
+    ("A-47: approvals of other cases are in the registry", "evaluate.py", 'if a["case_id"] == frozen["case_id"]:\n            for b in a["bound"]:', 'if True:\n            for b in a["bound"]:'),
+    ("A-47: pseudo ids are in the registry", "evaluate.py", 'if not ap.is_pseudo(b["id"]):', "if True:"),
+    ("A-48: the record converter copies the whole entry", "history.py",
+     'return {"record_id": record_id, "approval_id": entry["approval_id"], "kind": entry["kind"], "by": by, "at": at}',
+     'return {**entry, "record_id": record_id, "by": by, "at": at}'),
+    ("A-48: the entry carries a note again", "evaluate.py", 'history = [dict(approval_id=aid, kind="invalidated_by_combined_change")',
+     'history = [dict(approval_id=aid, kind="invalidated_by_combined_change", note="x")'),
 ]
 
 

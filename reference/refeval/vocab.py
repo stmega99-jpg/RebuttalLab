@@ -46,6 +46,7 @@ REASONS = {
     "dependency_stale": (BLOCK, "integrity", False),
     "dependency_version_unknown": (BLOCK, "integrity", False),
     "version_content_conflict": (BLOCK, "integrity", False),
+    "min_spec_below_trusted": (BLOCK, "integrity", False),
     "lineage_inconsistent": (BLOCK, "integrity", False),
     "document_reference_invalid": (BLOCK, "integrity", False),
     "artifact_digest_mismatch": (BLOCK, "integrity", False),

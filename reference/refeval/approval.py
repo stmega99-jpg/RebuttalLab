@@ -81,6 +81,8 @@ def pseudo_allowed(approval, item_id):
         return kind == "document" and rest == subject
     if prefix == "joint":
         return kind == "joint" and rest == subject
+    if prefix == "authors":                                  # only an independent approval is given against an author set
+        return approval["level"] == "independent" and rest == approval["case_id"]
     return False
 
 
@@ -116,6 +118,9 @@ def expected_items(approval, ctx):
         if joint:
             items["joint:" + subject] = ctx.digest["joint:" + subject]
             own = {"joint:" + subject}
+    if approval["level"] == "independent":                   # the author set the independence was judged against
+        items["authors:" + approval["case_id"]] = ctx.digest["authors:" + approval["case_id"]]
+        own = own | {"authors:" + approval["case_id"]}
     items.update({n: ctx.digest[n] for n in nodes})
     if edges:
         items.update(_edge_items(nodes, ctx))

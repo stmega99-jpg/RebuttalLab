@@ -9,7 +9,7 @@ _ID = r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}"
 # bound ids: an element id, or a pseudo id that binds something that is not an element: claim:<claim>, inventory:<document>,
 # policy:<document>, joint:<joint condition>, edge:<from>><to> (one dependency edge). Which pseudo ids an approval may carry is
 # decided per approval kind and subject (approval.pseudo_allowed).
-BOUND_ID = re.compile(rf"(?:(?:claim|inventory|policy|joint):)?{_ID}|edge:{_ID}>{_ID}")
+BOUND_ID = re.compile(rf"(?:(?:claim|inventory|policy|joint|authors):)?{_ID}|edge:{_ID}>{_ID}")
 MAX_STR = 4000
 
 
@@ -78,7 +78,7 @@ WARNING = obj(dict(warning_id=ID_N, severity=ENUM(*vocab.WARNING_SEVERITIES), ra
 INVENTORY = obj(dict(name=STR_N, element_id=ID_N, digest=HEX_N))
 INPUT = obj(
     dict(schema=STR_N, case_id=ID_N, target=TARGET, authors=LIST(ID_N, 1), mode=ENUM(*vocab.MODES), evaluation_time=INT(0),
-         rules=obj(dict(rules_version=STR_N, min_spec_version=INT(1))), elements=LIST(ELEMENT),
+         rules=obj(dict(rules_version=STR_N, min_spec_version=INT(1), trusted_min_spec_version=INT(1))), elements=LIST(ELEMENT),
          document=obj(dict(element_id=ID_N, includes=LIST(ID_N))), claims=LIST(CLAIM), approvals=LIST(APPROVAL),
          signatures=LIST(SIGNATURE), artifact_inventory=LIST(INVENTORY)),
     dict(joint_conditions=LIST(JOINT), impact_judgements=LIST(JUDGEMENT), revocation_history=LIST(REVOCATION),

@@ -203,6 +203,7 @@ def _():
 def _():
     case = Case("self_confirmed")
     case.inp["rules"]["min_spec_version"] = 1
+    case.inp["rules"]["trusted_min_spec_version"] = 1       # construction changed with the A-45 fix: the trusted floor must not exceed it
     case.approve("document", "D1", "AP-doc", spec=1)
     return case.finish()
 
@@ -566,6 +567,9 @@ def _():
     case = ready_case("independent")
     foreign = copy.deepcopy(case.approval("AP-doc"))
     foreign.update(approval_id="AP-foreign", case_id="CASE-B", signature_id=None)
+    for row in foreign["bound"]:                           # construction changed with the A-46 fix: bound to its own case's authors
+        if row["id"].startswith("authors:"):
+            row["id"] = "authors:CASE-B"
     case.inp["approvals"].append(foreign)
     return case.finish()
 
@@ -1728,3 +1732,337 @@ def _():
 
 invalid("a combined-change record on a document approval", lambda d: d["revocation_history"].append(
     dict(record_id="REV1", approval_id="AP-doc", kind="invalidated_by_combined_change", by="P-author", at=700)))
+
+
+# ======================================================================================================================
+# Controls added for the third audit round, findings A-44 .. A-47 (appended after the first 250; those are unchanged).
+# ======================================================================================================================
+from refeval.canon import authors_digest   # noqa: E402
+
+
+# ---- A-44: which claims need an approval, and which human judgements, is part of the approval policy
+def judged_claim():
+    case = Case("self_confirmed")
+    case.claim()["attributes"]["population"] = attr("declared", "sample", needs_judgment=True)
+    case.standard_approvals()
+    case.approve("claim", "CL1", "Z", judgment_for=["population"])
+    return case
+
+
+def drop_need(variant, case, judge_claim=True, judge_policy=False):
+    """Remove the need for the judgement in one of three ways and judge the change of the claim record as no_impact."""
+    claim_before, policy_before = digest(case.claim()), next(b["digest"] for b in case.bound_for("document", "D1") if b["id"] == "policy:D1")
+    if variant == "flag_false":
+        case.claim()["attributes"]["population"]["needs_judgment"] = False
+    elif variant == "key_removed":
+        del case.claim()["attributes"]["population"]["needs_judgment"]
+    else:                                                     # a free-text claim becomes a template claim
+        case.claim()["rendering"] = dict(template_id="value_statement", slots=copy.deepcopy(SLOTS), text=VALUE_TEXT)
+    if judge_claim:
+        case.judge("AP-doc", "claim:CL1", claim_before, digest(case.claim()), level="self", by="P-author")
+    if judge_policy:
+        policy_after = next(b["digest"] for b in case.bound_for("document", "D1") if b["id"] == "policy:D1")
+        case.judge("AP-doc", "policy:D1", policy_before, policy_after, level="self", by="P-author")
+
+
+def free_text_claim():
+    case = Case("self_confirmed")
+    case.claim()["rendering"] = None
+    case.standard_approvals()
+    case.approve("claim", "CL1", "Z", judgment_for=["rendering"])
+    return case
+
+
+@control("a claim with its judgement provided by an individual approval", "ready")
+def _():
+    return judged_claim().finish()
+
+
+@control("... the individual approval is withdrawn", "draft_only", "approval_withdrawn", "human_judgment_required")
+def _():
+    case = judged_claim()
+    case.revoke("Z", "withdrawn")
+    return case.finish()
+
+
+for variant in ("flag_false", "key_removed"):
+    @control(f"... and the need is dropped ({variant}), the claim record judged no_impact", "draft_only", "approval_impact_pending")
+    def _(variant=variant):
+        case = judged_claim()
+        case.revoke("Z", "withdrawn")
+        drop_need(variant, case)
+        return case.finish()
+
+
+@control("... and a free-text claim turned into a template claim, judged no_impact", "draft_only", "approval_impact_pending")
+def _():
+    case = free_text_claim()
+    case.revoke("Z", "withdrawn")
+    drop_need("template", case)
+    return case.finish()
+
+
+@control("... and the policy change judged no_impact as well", "draft_only", "approval_impact_pending")
+def _():
+    case = judged_claim()
+    case.revoke("Z", "withdrawn")
+    drop_need("flag_false", case, judge_policy=True)
+    return case.finish()
+
+
+@control("the need dropped while the individual approval stands", "draft_only", "approval_impact_pending")
+def _():
+    case = judged_claim()
+    drop_need("flag_false", case)
+    return case.finish()
+
+
+@control("the need dropped and the document approved anew", "ready")
+def _():
+    case = judged_claim()
+    case.revoke("Z", "withdrawn")
+    drop_need("flag_false", case, judge_claim=False)
+    case.approve("document", "D1", "AP-doc-2", granted_at=800)
+    return case.finish()
+
+
+@control("a need for a judgement added after the document approval", "draft_only",
+         "approval_impact_pending", "approval_missing", "human_judgment_required")
+def _():
+    case = ready_case("self_confirmed")
+    case.claim()["attributes"]["population"] = attr("declared", "sample", needs_judgment=True)
+    return case.finish()
+
+
+@control("the needed judgement moved to another attribute", "draft_only", "approval_impact_pending", "human_judgment_required")
+def _():
+    case = judged_claim()
+    case.claim()["attributes"]["population"] = attr("declared", "sample")
+    case.claim()["attributes"]["estimand"] = attr("declared", "proportion", needs_judgment=True)
+    return case.finish()
+
+
+# ---- A-45: the minimum accepted format is part of the policy, and a trusted floor cannot be lowered
+def format_case():
+    case = Case("independent")
+    case.approve("document", "D1", "Doc", level="independent", approver="P-rev", spec=2)
+    case.approve("claim", "CL1", "Old", level="independent", approver="P-rev", spec=1)
+    return case
+
+
+@control("an approval in an older format is refused at the minimum 2", "draft_only", "approval_below_min_spec", "signature_not_applicable")
+def _():
+    return format_case().finish()
+
+
+@control("the minimum lowered below the trusted minimum", "blocked", "min_spec_below_trusted", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = format_case()
+    case.inp["rules"]["min_spec_version"] = 1
+    return case.finish()
+
+
+@control("the minimum and the trusted minimum both lowered: the document approval is stale", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = format_case()
+    case.inp["rules"].update(min_spec_version=1, trusted_min_spec_version=1)
+    return case.finish()
+
+
+@control("... and the change of the policy judged no_impact", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = format_case()
+    before = next(b["digest"] for b in case.bound_for("document", "D1", "independent") if b["id"] == "policy:D1")
+    case.inp["rules"].update(min_spec_version=1, trusted_min_spec_version=1)
+    after = next(b["digest"] for b in case.bound_for("document", "D1", "independent") if b["id"] == "policy:D1")
+    case.judge("Doc", "policy:D1", before, after)
+    return case.finish()
+
+
+@control("the minimum raised with its trusted minimum, approvals renewed", "ready")
+def _():
+    case = Case("independent")
+    case.inp["rules"].update(min_spec_version=2, trusted_min_spec_version=2)
+    return case.standard_approvals().finish()
+
+
+invalid("no trusted minimum format given", lambda d: d["rules"].pop("trusted_min_spec_version"))
+invalid("a trusted minimum format of zero", lambda d: d["rules"].update(trusted_min_spec_version=0))
+
+
+# ---- A-46: an independent approval is given against the author set it was judged with
+def authored_by(*authors, approver="P-rev"):
+    case = Case("independent")
+    case.inp["authors"] = list(authors)
+    case.approve("document", "D1", "AP-doc", level="independent", approver=approver)
+    case.approve("claim", "CL1", "AP-claim", level="independent", approver=approver)
+    return case
+
+
+@control("the reviewer is an author", "draft_only", "approval_not_independent")
+def _():
+    return authored_by("P-author", "P-rev").finish()
+
+
+@control("... and the reviewer is removed from the author list afterwards", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = authored_by("P-author", "P-rev")
+    case.inp["authors"] = ["P-author"]
+    return case.finish()
+
+
+@control("... removed from the author list, the removal judged no_impact", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = authored_by("P-author", "P-rev")
+    before = authors_digest(case.inp["authors"])
+    case.inp["authors"] = ["P-author"]
+    for aid in ("AP-doc", "AP-claim"):
+        case.judge(aid, "authors:CASE-A", before, authors_digest(case.inp["authors"]), by="P-other")
+    return case.finish()
+
+
+@control("... removed from the author list, a new independent reviewer approves", "ready")
+def _():
+    case = authored_by("P-author", "P-rev")
+    case.inp["authors"] = ["P-author"]
+    case.approve("document", "D1", "AP-doc-2", level="independent", approver="P-new", granted_at=800)
+    case.approve("claim", "CL1", "AP-claim-2", level="independent", approver="P-new", granted_at=800)
+    return case.finish()
+
+
+@control("... removed from the author list, the same person approves anew", "ready")
+def _():
+    case = authored_by("P-author", "P-rev")
+    case.inp["authors"] = ["P-author"]
+    case.approve("document", "D1", "AP-doc-2", level="independent", approver="P-rev", granted_at=800)
+    case.approve("claim", "CL1", "AP-claim-2", level="independent", approver="P-rev", granted_at=800)
+    return case.finish()
+
+
+@control("an author added after the independent approvals", "draft_only", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = authored_by("P-author")
+    case.inp["authors"] = ["P-author", "P-second"]
+    return case.finish()
+
+
+@control("the author list reordered", "ready")
+def _():
+    case = authored_by("P-author", "P-second")
+    case.inp["authors"] = ["P-second", "P-author"]
+    return case.finish()
+
+
+@control("the author list in another letter case", "ready")
+def _():
+    case = authored_by("P-author", "P-second")
+    case.inp["authors"] = ["P-AUTHOR", "p-second"]
+    return case.finish()
+
+
+@control("the reviewer is an author under another letter case", "draft_only", "approval_not_independent")
+def _():
+    return authored_by("P-author", "P-REV").finish()
+
+
+invalid("the same author twice in another letter case", lambda d: d["authors"].append("P-AUTHOR"))
+invalid("a self-level approval carrying an author-set binding", lambda d: d["approvals"][0]["bound"].append(
+    dict(id="authors:CASE-A", version=1, digest="0" * 64)))
+invalid("an independent approval bound to another case's author set", lambda d: d["approvals"].append(
+    dict(d["approvals"][0], approval_id="AP-i", level="independent", approver="P-rev", signature_id=None,
+         bound=[dict(id="authors:CASE-B", version=1, digest="0" * 64)])))
+
+
+# ---- A-47: one version of one element has one content, whatever the current version is
+def two_contents(third=False):
+    case = Case("independent")
+    d0 = old_digest(case, "E1")
+    case.approve("document", "D1", "Doc", level="independent", approver="P-rev")
+    case.el("E1")["content"] = dict(case.el("E1")["content"], note="alternate")
+    case.el("E1")["content_digest"] = old_digest(case, "E1")
+    case.refresh_deps()
+    d1 = old_digest(case, "E1")
+    case.approve("claim", "CL1", "Claim", level="independent", approver="P-rev")
+    if third:
+        case.el("E1")["content"] = dict(case.el("E1")["content"], note="third")
+        case.el("E1")["content_digest"] = old_digest(case, "E1")
+        case.el("E1")["version"] = 2
+        case.refresh_deps()
+        case.judge("Doc", "E1", d0, old_digest(case, "E1"))
+        case.judge("Claim", "E1", d1, old_digest(case, "E1"))
+    return case
+
+
+@control("two contents for version 1 of E1 (current version 1)", "blocked", "version_content_conflict", "approval_invalidated", "signature_not_applicable")
+def _():
+    return two_contents().finish()
+
+
+@control("two contents for version 1 of E1 remain after the current version moved on", "blocked", "version_content_conflict")
+def _():
+    return two_contents(third=True).finish()
+
+
+@control("the lineage contradicts what an approval recorded for a version", "blocked",
+         "lineage_inconsistent", "approval_invalidated", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.set_content("E1", dict(case.el("E1")["content"], value="75.10"))
+    case.refresh_deps()
+    case.el("E1")["lineage"] = [dict(version=1, digest="9" * 64)]
+    return case.finish()
+
+
+@control("a dependency record contradicts what an approval recorded for a version", "blocked",
+         "version_content_conflict", "dependency_stale", "approval_impact_pending", "signature_not_applicable")
+def _():
+    case = ready_case("independent")
+    case.set_content("E1", dict(case.el("E1")["content"], value="75.10"))
+    next(d for d in case.el("C1")["depends_on"] if d["id"] == "E1").update(version=1, digest="5" * 64)
+    return case.finish()
+
+
+@control("an approval of another case is not part of the registry", "blocked", "approval_foreign_case")
+def _():
+    case = ready_case("independent")
+    foreign = copy.deepcopy(case.approval("AP-doc"))
+    foreign.update(approval_id="AP-foreign", case_id="CASE-B", signature_id=None)
+    for row in foreign["bound"]:
+        if row["id"].startswith("authors:"):
+            row["id"] = "authors:CASE-B"
+        if row["id"] == "E1":
+            row["digest"] = "7" * 64
+    case.inp["approvals"].append(foreign)
+    return case.finish()
+
+
+@control("the same content under different versions is not a conflict", "ready")
+def _():
+    case = ready_case("independent")
+    x, dx = dict(case.el("E1")["content"]), old_digest(case, "E1")
+    case.set_content("E1", dict(x, value="75.10"))
+    dy = old_digest(case, "E1")
+    case.set_content("E1", x)
+    case.el("E1")["lineage"] = [dict(version=1, digest=dx), dict(version=2, digest=dy)]
+    case.refresh_deps()
+    return case.finish()
+
+
+@control("a missing history is not a conflict: several versions later, no lineage, judged", "ready")
+def _():
+    case = ready_case("independent")
+    before = old_digest(case, "E1")
+    for note in ("a", "b", "c"):
+        case.set_content("E1", dict(case.el("E1")["content"], note=note))
+    case.refresh_deps()
+    for aid in ("AP-doc", "AP-claim"):
+        case.judge(aid, "E1", before, old_digest(case, "E1"))
+    return case.finish()
+
+
+@control("pseudo items with other digests in an old and a new approval are history", "ready")
+def _():
+    case = ready_case("self_confirmed")
+    case.set_content("D1", dict(text=VALUE_TEXT + " Added sentence."))
+    case.approve("document", "D1", "AP-doc-2", granted_at=800)
+    return case.finish()

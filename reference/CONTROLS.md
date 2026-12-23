@@ -254,5 +254,42 @@
 | 248 | combined-change invalidation recorded, then re-approved under a new id | ready | ready | （なし） | （なし） | はい |
 | 249 | a recorded combined-change invalidation is final even if nothing changed | draft_only | draft_only | `approval_invalidated` | `approval_invalidated` | はい |
 | 250 | a combined-change record on a document approval | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 251 | a claim with its judgement provided by an individual approval | ready | ready | （なし） | （なし） | はい |
+| 252 | ... the individual approval is withdrawn | draft_only | draft_only | `approval_withdrawn`, `human_judgment_required` | `approval_withdrawn`, `human_judgment_required` | はい |
+| 253 | ... and the need is dropped (flag_false), the claim record judged no_impact | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 254 | ... and the need is dropped (key_removed), the claim record judged no_impact | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 255 | ... and a free-text claim turned into a template claim, judged no_impact | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 256 | ... and the policy change judged no_impact as well | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 257 | the need dropped while the individual approval stands | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| 258 | the need dropped and the document approved anew | ready | ready | （なし） | （なし） | はい |
+| 259 | a need for a judgement added after the document approval | draft_only | draft_only | `approval_impact_pending`, `approval_missing`, `human_judgment_required` | `approval_impact_pending`, `approval_missing`, `human_judgment_required` | はい |
+| 260 | the needed judgement moved to another attribute | draft_only | draft_only | `approval_impact_pending`, `human_judgment_required` | `approval_impact_pending`, `human_judgment_required` | はい |
+| 261 | an approval in an older format is refused at the minimum 2 | draft_only | draft_only | `approval_below_min_spec`, `signature_not_applicable` | `approval_below_min_spec`, `signature_not_applicable` | はい |
+| 262 | the minimum lowered below the trusted minimum | blocked | blocked | `approval_impact_pending`, `min_spec_below_trusted`, `signature_not_applicable` | `approval_impact_pending`, `min_spec_below_trusted`, `signature_not_applicable` | はい |
+| 263 | the minimum and the trusted minimum both lowered: the document approval is stale | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 264 | ... and the change of the policy judged no_impact | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 265 | the minimum raised with its trusted minimum, approvals renewed | ready | ready | （なし） | （なし） | はい |
+| 266 | no trusted minimum format given | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 267 | a trusted minimum format of zero | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 268 | the reviewer is an author | draft_only | draft_only | `approval_not_independent` | `approval_not_independent` | はい |
+| 269 | ... and the reviewer is removed from the author list afterwards | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 270 | ... removed from the author list, the removal judged no_impact | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 271 | ... removed from the author list, a new independent reviewer approves | ready | ready | （なし） | （なし） | はい |
+| 272 | ... removed from the author list, the same person approves anew | ready | ready | （なし） | （なし） | はい |
+| 273 | an author added after the independent approvals | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| 274 | the author list reordered | ready | ready | （なし） | （なし） | はい |
+| 275 | the author list in another letter case | ready | ready | （なし） | （なし） | はい |
+| 276 | the reviewer is an author under another letter case | draft_only | draft_only | `approval_not_independent` | `approval_not_independent` | はい |
+| 277 | the same author twice in another letter case | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 278 | a self-level approval carrying an author-set binding | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 279 | an independent approval bound to another case's author set | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| 280 | two contents for version 1 of E1 (current version 1) | blocked | blocked | `approval_invalidated`, `signature_not_applicable`, `version_content_conflict` | `approval_invalidated`, `signature_not_applicable`, `version_content_conflict` | はい |
+| 281 | two contents for version 1 of E1 remain after the current version moved on | blocked | blocked | `version_content_conflict` | `version_content_conflict` | はい |
+| 282 | the lineage contradicts what an approval recorded for a version | blocked | blocked | `approval_invalidated`, `lineage_inconsistent`, `signature_not_applicable` | `approval_invalidated`, `lineage_inconsistent`, `signature_not_applicable` | はい |
+| 283 | a dependency record contradicts what an approval recorded for a version | blocked | blocked | `approval_impact_pending`, `dependency_stale`, `signature_not_applicable`, `version_content_conflict` | `approval_impact_pending`, `dependency_stale`, `signature_not_applicable`, `version_content_conflict` | はい |
+| 284 | an approval of another case is not part of the registry | blocked | blocked | `approval_foreign_case` | `approval_foreign_case` | はい |
+| 285 | the same content under different versions is not a conflict | ready | ready | （なし） | （なし） | はい |
+| 286 | a missing history is not a conflict: several versions later, no lineage, judged | ready | ready | （なし） | （なし） | はい |
+| 287 | pseudo items with other digests in an old and a new approval are history | ready | ready | （なし） | （なし） | はい |
 
-合計 250 件（ready 48、draft_only 91、blocked 111）。期待と実測の一致 250 件。
+合計 287 件（ready 58、draft_only 107、blocked 122）。期待と実測の一致 287 件。

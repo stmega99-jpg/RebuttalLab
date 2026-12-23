@@ -57,10 +57,21 @@ def same_json(a, b):
     return a == b
 
 
-def policy_digest(mode, elements, joints, rules_version):
-    """What decides WHICH approvals are required: the operating mode, the elements that need an approval, and every joint
-    condition (whole definition, so that deleting or weakening one is a change)."""
-    return digest({"mode": mode,
+def policy_digest(mode, min_spec_version, elements, joints, rules_version, claim_needs):
+    """What decides WHICH approvals are required and under which minimum format: the operating mode, the minimum accepted
+    approval format, the elements that need an approval, every joint condition (whole definition, so that deleting or
+    weakening one is a change), and for every claim whether it needs an approval of its own and which human judgements it
+    needs. `claim_needs` is derived by the evaluator from the claim records, never read from the input as a flag:
+    [(claim_id, requires_approval, [judgement names])]."""
+    return digest({"mode": mode, "min_spec_version": min_spec_version,
                    "elements_requiring_approval": sorted(e["id"] for e in elements if e.get("requires_approval") is True),
                    "joint_conditions": sorted(({"id": j["id"], "definition": joint_digest(j, rules_version)} for j in joints),
-                                              key=lambda r: r["id"])})
+                                              key=lambda r: r["id"]),
+                   "claims": sorted(({"claim_id": c, "requires_approval": bool(r), "judgments": sorted(js)} for c, r, js in claim_needs),
+                                    key=lambda r: r["claim_id"])})
+
+
+def authors_digest(authors):
+    """The author set an independent approval was given against: person ids with case folded, each once, in a fixed order.
+    A reordering of the list is the same set; adding or removing a person is a different one."""
+    return digest({"authors": sorted({a.casefold() for a in authors})})

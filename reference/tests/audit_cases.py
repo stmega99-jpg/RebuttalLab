@@ -3,9 +3,10 @@
 They use only the fixtures API. `run_all()` returns {id: [{step, submission, codes, ...}]}; `python -B -m tests.audit_cases`
 prints it as JSON (run it in an older tree to reproduce what the older evaluator said).
 """
+import copy
 import json
 
-from refeval import element_digest, evaluate
+from refeval import digest, element_digest, evaluate, history_record
 
 from .fixtures import Case, attr, ready_case
 
@@ -57,7 +58,11 @@ def run_all():
     # A-30
     c = Case("independent"); c.inp["authors"] = []
     c.approve("document", "D1", "AP-doc", level="independent", approver="P-author"); c.approve("claim", "CL1", "AP-claim", level="independent", approver="P-author")
-    s1 = show("authors=[]", c.finish()); c.inp["authors"] = ["P-author"]; s2 = show("authors=['P-author']", c.finish()); c.inp["authors"] = ["P-author\n"]
+    s1 = show("authors=[]", c.finish())
+    # the approvals are given against the author set they were judged with (A-46), so this step builds them after it is set
+    c2 = Case("independent")
+    c2.approve("document", "D1", "AP-doc", level="independent", approver="P-author"); c2.approve("claim", "CL1", "AP-claim", level="independent", approver="P-author")
+    s2 = show("authors=['P-author']", c2.finish()); c.inp["authors"] = ["P-author\n"]
     out["A-30"] = [s1, s2, show("author id with trailing newline", c.finish())]
     # A-31
     c = Case(); c.approve("document", "D1", "AP-doc"); b = c.approval("AP-doc")["bound"]; b.insert(0, dict(id="E1", version=1, digest="0" * 64))
@@ -117,6 +122,55 @@ def run_all():
     r = evaluate(c.finish())
     out["A-42"] = [dict(step="Z covers population, A covers nothing", submission=r["submission"], codes=r["reason_codes"],
                         providers=r["claims"]["CL1"]["judgment_providers"])]
+
+    # ---- third audit round: A-44 .. A-48 (built as reported)
+    def a44(variant):
+        c = Case(); c.claim()["attributes"]["population"] = attr("declared", "sample", needs_judgment=True)
+        c.standard_approvals(); c.approve("claim", "CL1", "Z", judgment_for=["population"]); steps = [show("Z covers the judgement", c.finish())]
+        c.revoke("Z", "withdrawn"); steps.append(show("Z withdrawn", c.finish()))
+        before = digest(c.claim())
+        if variant == "flag_false":
+            c.claim()["attributes"]["population"]["needs_judgment"] = False
+        else:
+            del c.claim()["attributes"]["population"]["needs_judgment"]
+        c.judge("AP-doc", "claim:CL1", before, digest(c.claim()), level="self", by="P-author")
+        steps.append(show(f"needs_judgment removed ({variant}), no_impact on claim:CL1", c.finish()))
+        return steps
+    out["A-44"] = a44("flag_false") + a44("key_removed")[2:]
+    from .fixtures import SLOTS, VALUE_TEXT
+    c = Case(); c.claim()["rendering"] = None; c.standard_approvals(); c.approve("claim", "CL1", "Z", judgment_for=["rendering"]); c.revoke("Z", "withdrawn")
+    before = digest(c.claim())
+    c.claim()["rendering"] = dict(template_id="value_statement", slots=copy.deepcopy(SLOTS), text=VALUE_TEXT)
+    c.judge("AP-doc", "claim:CL1", before, digest(c.claim()), level="self", by="P-author")
+    out["A-44"].append(show("free text turned into a template claim, no_impact", c.finish()))
+    c = Case("independent")
+    c.approve("document", "D1", "Doc", level="independent", approver="P-rev", spec=2); c.approve("claim", "CL1", "Old", level="independent", approver="P-rev", spec=1)
+    s1 = show("min_spec_version=2", c.finish()); c.inp["rules"]["min_spec_version"] = 1
+    out["A-45"] = [s1, show("min_spec_version lowered to 1", c.finish())]
+    c = Case("independent"); c.inp["authors"] = ["P-author", "P-rev"]; c.standard_approvals()
+    s1 = show("authors = P-author, P-rev", c.finish()); c.inp["authors"] = ["P-author"]
+    out["A-46"] = [s1, show("P-rev removed from authors", c.finish())]
+    c = Case("independent"); d0 = old(c, "E1")
+    c.approve("document", "D1", "Doc", level="independent", approver="P-rev")
+    c.el("E1")["content"] = dict(c.el("E1")["content"], note="alternate"); c.el("E1")["content_digest"] = old(c, "E1"); c.el("E1")["version"] = 1; c.refresh_deps()
+    d1 = old(c, "E1"); c.approve("claim", "CL1", "Claim", level="independent", approver="P-rev")
+    s1 = show("two contents for E1 version 1", c.finish())
+    c.el("E1")["content"] = dict(c.el("E1")["content"], note="third"); c.el("E1")["content_digest"] = old(c, "E1"); c.el("E1")["version"] = 2; c.refresh_deps()
+    c.judge("Doc", "E1", d0, old(c, "E1")); c.judge("Claim", "E1", d1, old(c, "E1"))
+    out["A-47"] = [s1, show("E1 version 2, both approvals judged no_impact", c.finish())]
+    c = Case(); c.inp["joint_conditions"][0].update(requires_approval=True, min_changed_members=2); c.approve("joint", "J1", "AP-joint")
+    for e in ("E1", "R1"):
+        c.set_content(e, dict(c.el(e)["content"], note="new"))
+    c.refresh_deps(); c.approve("document", "D1", "doc1", granted_at=800)
+    first = evaluate(c.finish()); entry = (first["history_to_record"] or [{}])[0]
+    data = c.finish()
+    if entry:
+        data["revocation_history"].append(history_record(entry, "REV1", "P-author", 850))
+    again = evaluate(data)
+    out["A-48"] = [dict(step="the entry has only machine fields: " + ", ".join(sorted(entry)), submission=first["submission"], codes=first["reason_codes"]),
+                   show("the entry converted by history_record and registered", data),
+                   dict(step="requests for further records after registering", submission=again["submission"], codes=again["reason_codes"],
+                        requests=len(again["history_to_record"]))]
     return out
 
 

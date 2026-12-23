@@ -6,7 +6,7 @@ blocked if any reason is of severity 'block', else draft_only if any reason is '
 """
 from . import approval as ap
 from . import science, vocab
-from .canon import digest, element_digest, inventory_digest, joint_digest, policy_digest, same_json
+from .canon import authors_digest, digest, element_digest, inventory_digest, joint_digest, policy_digest, same_json
 from .schema import problems as schema_problems
 
 NOT_EVALUATED = (
@@ -121,6 +121,7 @@ def _evaluate(frozen):
     def unique(label, values):
         bad.extend(f"{label}: duplicate value {d}" for d in sorted({v for v in values if values.count(v) > 1}))
     unique("authors", frozen["authors"])
+    unique("authors (case folded)", [a.casefold() for a in frozen["authors"]])
     unique("document.includes", frozen["document"]["includes"])
     for e in frozen["elements"]:
         unique(f"element {e['id']}.depends_on", [d["id"] for d in e["depends_on"]])
@@ -163,19 +164,31 @@ def _evaluate(frozen):
             elif d["version"] > target["version"]:
                 reasons.append(_reason("dependency_version_unknown", eid, f"{d['id']} has no version {d['version']}"))
             elif d["version"] == target["version"]:
-                if d["digest"] != real[d["id"]]:
-                    reasons.append(_reason("version_content_conflict", eid, f"{d['id']} version {d['version']} has two different contents"))
+                pass                       # a contradiction about this version is reported by the version registry below
             else:
                 past = {x["version"]: x["digest"] for x in target.get("lineage", [])}
                 if d["version"] < target["version"] and d["version"] in past and past[d["version"]] != d["digest"]:
                     reasons.append(_reason("lineage_inconsistent", eid, f"{d['id']} version {d['version']} has another digest in its lineage"))
                 if d["digest"] != real[d["id"]]:
                     reasons.append(_reason("dependency_stale", eid, f"derived from an older {d['id']}"))
+    # ---- claims (their needs are derived here; they are part of the approval policy below)
+    judgments_needed = {}
+    for cid, claim in sorted(claims.items()):
+        found, needed = science.evaluate_claim(claim, elements)
+        reasons += found
+        judgments_needed[cid] = needed
+    claim_needs = [(cid, frozen["mode"] == "independent" or bool(judgments_needed[cid]), judgments_needed[cid]) for cid in claims]
     for cid, claim in claims.items():
         real["claim:" + cid] = digest(claim)
     real["inventory:" + frozen["document"]["element_id"]] = inventory_digest(frozen["artifact_inventory"])
-    real["policy:" + frozen["document"]["element_id"]] = policy_digest(frozen["mode"], frozen["elements"], list(joints.values()),
-                                                                       frozen["rules"]["rules_version"])
+    real["policy:" + frozen["document"]["element_id"]] = policy_digest(
+        frozen["mode"], frozen["rules"]["min_spec_version"], frozen["elements"], list(joints.values()),
+        frozen["rules"]["rules_version"], claim_needs)
+    real["authors:" + frozen["case_id"]] = authors_digest(frozen["authors"])
+    if frozen["rules"]["min_spec_version"] < frozen["rules"]["trusted_min_spec_version"]:
+        reasons.append(_reason("min_spec_below_trusted", None,
+                               f"min_spec_version {frozen['rules']['min_spec_version']} is below the trusted minimum "
+                               f"{frozen['rules']['trusted_min_spec_version']}"))
     for jid, j in joints.items():
         real["joint:" + jid] = joint_digest(j, frozen["rules"]["rules_version"])
     state = {}
@@ -231,12 +244,6 @@ def _evaluate(frozen):
         else:
             reasons.append(_reason("unsupported_joint_rule", jid, str(j["rule"])[:64]))
 
-    # ---- claims
-    judgments_needed = {}
-    for cid, claim in sorted(claims.items()):
-        found, needed = science.evaluate_claim(claim, elements)
-        reasons += found
-        judgments_needed[cid] = needed
 
     # ---- every C element the document stands on has exactly one claim record, and no C element has two
     ctx = ap.Context(case_id=frozen["case_id"], target=frozen["target"], authors=authors, authors_cf=authors_cf, now=now, elements=elements,
@@ -252,13 +259,31 @@ def _evaluate(frozen):
 
     # ---- approvals, signatures
     records = {aid: ap.evaluate(a, ctx) for aid, a in sorted(approvals.items())}
-    for aid, a in sorted(approvals.items()):
-        if a["case_id"] != frozen["case_id"]:
-            continue
-        for b in a["bound"]:
-            e = elements.get(b["id"])
-            if e is not None and b["version"] == e["version"] and b["digest"] != real[b["id"]]:
-                reasons.append(_reason("version_content_conflict", b["id"], f"approval {aid} records another content for version {b['version']}"))
+    # ---- the version registry: one (element id, version) has one content
+    # Every explicit statement about the content of a version is collected: the element itself (current version), its lineage,
+    # the dependency records, and what the approvals of this case are bound to. Two different contents for one version are a
+    # contradiction, wherever they come from and whatever the current version is. A version that is merely not mentioned
+    # (missing history) is not a contradiction. Pseudo ids are not elements and have no versions (SPEC section 3.1).
+    registry = {}
+
+    def note(element_id, version, content_digest, source):
+        registry.setdefault((element_id, version), {}).setdefault(content_digest, set()).add(source)
+    for eid, e in elements.items():
+        note(eid, e["version"], real[eid], "element")
+        for x in e.get("lineage", []):
+            note(eid, x["version"], x["digest"], "lineage")
+        for d in e["depends_on"]:
+            note(d["id"], d["version"], d["digest"], f"dependency of {eid}")
+    for aid, a in approvals.items():
+        if a["case_id"] == frozen["case_id"]:
+            for b in a["bound"]:
+                if not ap.is_pseudo(b["id"]):
+                    note(b["id"], b["version"], b["digest"], f"approval {aid}")
+    for (eid, version), contents in sorted(registry.items()):
+        if len(contents) > 1:
+            sources = sorted(src for srcs in contents.values() for src in srcs)
+            code = "lineage_inconsistent" if "lineage" in sources else "version_content_conflict"
+            reasons.append(_reason(code, eid, f"version {version} has {len(contents)} different contents ({', '.join(sources)})"))
     for sid, s in sorted(signatures.items()):
         if s["verification"] == "failed":
             reasons.append(_reason("signature_not_authentic", sid, "the outside verifier rejected it"))
@@ -324,8 +349,7 @@ def _evaluate(frozen):
                          applicability={aid: records[aid]["signature"]["applicability"]
                                         for aid, a in sorted(approvals.items()) if a["signature_id"] == sid})
                for sid, s in sorted(signatures.items())}
-    history = [dict(approval_id=aid, kind="invalidated_by_combined_change",
-                    note="record this in revocation_history to make the invalidation permanent")
+    history = [dict(approval_id=aid, kind="invalidated_by_combined_change")
                for aid, rec in sorted(records.items()) if rec["invalidation_basis"] == "current_state"]
     return _finish(frozen, reasons, records, sig_out, requirements, claim_out, history)
 

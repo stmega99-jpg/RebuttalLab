@@ -7,7 +7,8 @@ import copy
 import re
 
 from refeval import approval_core_digest, digest, element_digest
-from refeval.canon import edge_digest, inventory_digest, joint_digest, policy_digest
+from refeval import science
+from refeval.canon import authors_digest, edge_digest, inventory_digest, joint_digest, policy_digest
 
 NOW = 1000
 GRANTED = 500
@@ -41,7 +42,7 @@ class Case:
         self.inp = dict(
             schema="refeval-input/1", case_id="CASE-A", target=dict(venue="V1", submission_version="SUB-1"),
             authors=["P-author"], mode=mode, evaluation_time=NOW,
-            rules=dict(rules_version="ref-rules-1", min_spec_version=2), elements=[],
+            rules=dict(rules_version="ref-rules-1", min_spec_version=2, trusted_min_spec_version=2), elements=[],
             document=dict(element_id="D1", includes=["C1", "E1", "S1", "R1", "X1"]),
             claims=[], approvals=[], signatures=[], artifact_inventory=[], joint_conditions=[],
             impact_judgements=[], revocation_history=[], warnings=[])
@@ -119,10 +120,20 @@ class Case:
         self.inp["artifact_inventory"] = copy.deepcopy(entries)
         self.keep_inventory = True
 
-    def policy_digest(self):
-        return policy_digest(self.inp["mode"], self.inp["elements"], self.inp["joint_conditions"], self.inp["rules"]["rules_version"])
+    def claim_needs(self):
+        """[(claim id, needs its own approval, judgements it needs)] derived from the claim records, as the evaluator does."""
+        elements = {e["id"]: e for e in self.inp["elements"]}
+        needs = []
+        for c in self.inp["claims"]:
+            judgments = science.evaluate_claim(c, elements)[1]
+            needs.append((c["claim_id"], self.inp["mode"] == "independent" or bool(judgments), judgments))
+        return needs
 
-    def bound_for(self, kind, subject):
+    def policy_digest(self):
+        return policy_digest(self.inp["mode"], self.inp["rules"]["min_spec_version"], self.inp["elements"],
+                             self.inp["joint_conditions"], self.inp["rules"]["rules_version"], self.claim_needs())
+
+    def bound_for(self, kind, subject, level="self"):
         """What an approval given NOW is bound to (the same normalisation as SPEC.md section 6)."""
         items, edges = {}, True
         if kind == "element":
@@ -143,6 +154,8 @@ class Case:
             j = next(j for j in self.inp["joint_conditions"] if j["id"] == subject)
             nodes, edges = {m for m in j["members"] if any(e["id"] == m for e in self.inp["elements"])}, False
             items["joint:" + subject] = (1, joint_digest(j, self.inp["rules"]["rules_version"]))
+        if level == "independent":
+            items["authors:" + self.inp["case_id"]] = (1, authors_digest(self.inp["authors"]))
         for i in nodes:
             items[i] = (self.el(i)["version"], element_digest(self.el(i)["kind"], self.el(i)["content"]))
         if edges:
@@ -160,7 +173,7 @@ class Case:
         """Add an approval bound to the CURRENT versions (and a signature over it when signed)."""
         a = dict(approval_id=approval_id, case_id="CASE-A", target=dict(venue="V1", submission_version="SUB-1"), kind=kind,
                  subject=subject, level=level, approver=approver, granted_at=granted_at, rules_version="ref-rules-1",
-                 spec_version=spec, bound=self.bound_for(kind, subject), signature_id=None)
+                 spec_version=spec, bound=self.bound_for(kind, subject, level), signature_id=None)
         a.update(extra)
         signed = (level == "independent") if signed is None else signed
         if signed:

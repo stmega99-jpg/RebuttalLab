@@ -89,19 +89,28 @@ class EdgesAreBoundOneByOne(unittest.TestCase):                                #
 
 
 class PolicyIsPartOfTheDocumentApproval(unittest.TestCase):                    # A-38
-    def test_the_policy_digest_covers_mode_required_elements_and_joint_definitions(self):
+    def test_the_policy_digest_covers_mode_format_required_elements_joint_definitions_and_claim_needs(self):
         from refeval.canon import policy_digest
         joints = [dict(id="J1", members=["E1", "R1"], rule="equal_field", params={"field": "metric"}, requires_approval=True, min_changed_members=1)]
         elements = [dict(id="E1", requires_approval=True), dict(id="R1")]
-        base = policy_digest("independent", elements, joints, "ref-rules-1")
-        for variant in (policy_digest("self_confirmed", elements, joints, "ref-rules-1"),
-                        policy_digest("independent", [dict(id="E1"), dict(id="R1")], joints, "ref-rules-1"),
-                        policy_digest("independent", elements, [], "ref-rules-1"),
-                        policy_digest("independent", elements, [dict(joints[0], requires_approval=False)], "ref-rules-1"),
-                        policy_digest("independent", elements, [dict(joints[0], params={"field": "split"})], "ref-rules-1"),
-                        policy_digest("independent", elements, joints, "ref-rules-2")):
-            self.assertNotEqual(base, variant)
-        self.assertEqual(base, policy_digest("independent", list(reversed(elements)), joints, "ref-rules-1"))
+        needs = [("CL1", True, ["population"]), ("CL2", False, [])]
+
+        def digest_of(mode="independent", spec=2, els=elements, jts=joints, rules="ref-rules-1", claims=needs):
+            return policy_digest(mode, spec, els, jts, rules, claims)
+        base = digest_of()
+        for name, variant in (
+                ("mode", digest_of(mode="self_confirmed")), ("minimum format", digest_of(spec=1)),
+                ("required element", digest_of(els=[dict(id="E1"), dict(id="R1")])), ("joint removed", digest_of(jts=[])),
+                ("joint requirement", digest_of(jts=[dict(joints[0], requires_approval=False)])),
+                ("joint parameters", digest_of(jts=[dict(joints[0], params={"field": "split"})])), ("rules version", digest_of(rules="ref-rules-2")),
+                ("claim needs approval", digest_of(claims=[("CL1", False, ["population"]), ("CL2", False, [])])),
+                ("claim judgement", digest_of(claims=[("CL1", True, ["estimand"]), ("CL2", False, [])])),
+                ("claim judgement dropped", digest_of(claims=[("CL1", True, []), ("CL2", False, [])])),
+                ("claim removed", digest_of(claims=[("CL1", True, ["population"])]))):
+            with self.subTest(change=name):
+                self.assertNotEqual(base, variant)
+        self.assertEqual(base, digest_of(els=list(reversed(elements)), claims=list(reversed(needs))))
+        self.assertEqual(base, digest_of(claims=[("CL1", True, ["population", "population"][:1]), ("CL2", False, [])]))
 
     def test_the_policy_is_the_documents_own_and_cannot_be_judged_away(self):
         from .controls import CONTROLS
