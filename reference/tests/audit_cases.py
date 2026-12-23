@@ -25,7 +25,7 @@ def show(label, data):
 def run_all():
     out = {}
     # A-24
-    c = ready_case("independent"); d0 = old(c, "D1"); c.set_content("D1", dict(text="A different document."))
+    c = ready_case("independent"); d0 = old(c, "D1"); c.set_content("D1", dict(c.el("D1")["content"], note="A different document."))
     s1 = show("D1 changed", c.finish()); c.judge("AP-doc", "D1", d0, old(c, "D1")); s2 = show("no_impact judged for D1", c.finish())
     out["A-24"] = [s1, s2]
     # A-25
@@ -43,7 +43,7 @@ def run_all():
     c = Case(); c.add("E2", "E", dict(metric="accuracy", dataset="example-set", split="test", value="74.84")); c.claim()["cites"].append("E2")
     c.standard_approvals(); s1 = show("E2 cited, approved", c.finish()); c.set_content("E2", dict(c.el("E2")["content"], value="61.00"))
     s2 = show("cited E2 changed to 61.00", c.finish())
-    c = Case("independent"); c.inp["claims"] = []; c.approve("document", "D1", "AP-doc", level="independent", approver="P-rev")
+    c = Case("independent"); c.inp["claims"] = []; c.set_content("D1", dict(text="", claim_spans=[])); c.refresh_deps(); c.approve("document", "D1", "AP-doc", level="independent", approver="P-rev")
     out["A-27"] = [s1, s2, show("claims=[] but C1 present", c.finish())]
     # A-28
     c = ready_case("independent"); c.el("C1")["depends_on"][0]["version"] = 999

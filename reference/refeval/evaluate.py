@@ -7,7 +7,7 @@ blocked if any reason is of severity 'block', else draft_only if any reason is '
 from types import SimpleNamespace
 
 from . import approval as ap
-from . import evidence, facts as factlib, legacy, science, vocab
+from . import document, evidence, facts as factlib, legacy, science, vocab
 from .canon import (authors_digest, claim_digest, digest, element_digest, inventory_digest, joint_digest, numeric_digest,
                     policy_digest, rules_digest, same_json)
 from .schema import problems as schema_problems
@@ -27,7 +27,7 @@ def _reason(code, subject=None, detail=""):
     return dict(code=code, subject=subject, detail=detail)
 
 
-def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None, claims=None, history=None, gate=()):
+def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None, claims=None, history=None, gate=(), checks=None):
     unique = {}
     for r in reasons:
         unique[(r["code"], r["subject"] or "", r["detail"])] = r
@@ -45,7 +45,7 @@ def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None,
     return dict(result_schema=vocab.SCHEMA_RESULT, evaluator_version=vocab.EVALUATOR_VERSION, input_digest=input_digest,
                 submission=state, reasons=ordered, reason_codes=sorted({r["code"] for r in ordered}),
                 approvals=approvals or {}, signatures=signatures or {}, requirements=requirements or [],
-                claims=claims or {}, history_to_record=history or [], not_evaluated=list(NOT_EVALUATED))
+                claims=claims or {}, history_to_record=history or [], not_evaluated=list(NOT_EVALUATED), checks=checks or {})
 
 
 def evaluate(frozen):
@@ -253,8 +253,15 @@ def _evaluate(frozen):
     for eid in sorted(elements):
         visit(eid, frozenset())
 
-    # ---- document and artifact inventory
+    # ---- the final text and the claims it states (needs every sentence; otherwise the check is not evaluated)
     doc = frozen["document"]
+    texts = {cid: science.claim_text(c, elements) for cid, c in claims.items()}
+    doc_record = "not_evaluated: a claim sentence cannot be determined (unusable rendering)"
+    if doc["element_id"] in elements and elements[doc["element_id"]]["kind"] == "D" and None not in texts.values():
+        reasons += document.check_document(elements[doc["element_id"]], texts, doc["element_id"])
+        doc_record = "evaluated"
+    document_check = doc_record
+    # ---- document and artifact inventory
     doc_ids = {doc["element_id"], *doc["includes"]}
     for ref in sorted(doc_ids):
         if ref not in elements:
@@ -413,7 +420,7 @@ def _evaluate(frozen):
                for sid, s in sorted(signatures.items())}
     history = [dict(approval_id=aid, kind="invalidated_by_combined_change")
                for aid, rec in sorted(records.items()) if rec["invalidation_basis"] == "current_state"]
-    return _finish(frozen, reasons, records, sig_out, requirements, claim_out, history, gate)
+    return _finish(frozen, reasons, records, sig_out, requirements, claim_out, history, gate, dict(document=document_check))
 
 
 _ABSENT = object()

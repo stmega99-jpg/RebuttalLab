@@ -267,6 +267,11 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `numeric_competing_candidate` | hold | numeric | いいえ | 値が異なり、同一観測かどうかを決められない別の事実がある（観測の同一性が不明） |
 | `numeric_selection_undisclosed` | hold | numeric | いいえ | 同じ指標に値の異なる別の観測があるのに、選択の開示がない、または開示を確認できない（事前選択の申告は確認できないので解除しない） |
 | `numeric_condition_unreviewed` | hold | numeric | いいえ | 文に出ないデータ版・設定・母集団・時点の差で、値が異なる別の事実があり、文がそれを区別していない |
+| `claim_template_mismatch` | block | template | いいえ | テンプレートが主張の型に合わない（`value_statement` は `descriptive_estimate` または `literature_report` を含む主張、`plan_statement` は `procedural_report` だけの主張）。自由記述の分類を持つ描画付きの主張 |
+| `document_claim_text_missing` | block | document | いいえ | 主張の文が文書の本文の範囲にない、または範囲の本文が独立に再描画した主張の文と違う（部分文字列の含有では足りない） |
+| `document_span_invalid` | block | document | いいえ | 本文範囲が不正（範囲外、重複、ダイジェスト不一致、存在しない主張、同じ主張に複数） |
+| `unsupported_free_text` | hold | template | いいえ | 科学的な主張の自由記述、または分類のない手続き的な自由記述。承認だけでは機械確認済みの数値結果にならない |
+| `document_unclaimed_text` | hold | document | いいえ | 本文範囲の外に空白以外の本文がある（下書きの保存は妨げない） |
 | `p1b1_checks_incomplete` | block | input | いいえ | 必須の v2 検査がすべて実装される前の評価器。未完成の v2 入力を ready にしないための門（実装完了後は出ない） |
 | `legacy_input_not_submittable` | block | input | いいえ | `refeval-input/1` の入力。閲覧と移行だけで提出できない |
 | `rules_version_below_trusted` | block | input | いいえ | 規則版が信頼済みの最低版より古い（降格の防止） |
@@ -433,3 +438,14 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 - 検査ごとに前提条件を持つ。実行できる検査は常に実行する。描画が不正でも、出所・版・登録簿・競合・事実の内部の整合・本文範囲の構造は実行する。比較に必要な入力が使えない検査（描画できない文と事実の比較など）は実行せず、`claims.<id>.checks` に `not_evaluated: <理由>` を残す。不一致を作り出さない。
 - 総合状態の優先順位: `blocked`（block の理由が一つでもある）＞ `draft_only`（hold の理由が一つ以上）＞ `ready`。理由の集合は、承認の理由の有無や他の理由で変わらない。
+
+### 13.9 最終本文（`D.content.claim_spans`）
+
+- `claim_spans` は `[{claim_id, start, end, text_digest}]`（Unicode のコードポイント位置、`text_digest = digest({"text": 範囲の本文})`）。評価器がすべての主張を独立に再描画（自由記述は C 要素の本文）し、範囲の本文が一致しなければ `document_claim_text_missing`。範囲外の空白以外の本文は `document_unclaimed_text`（hold）。範囲が壊れていれば `document_span_invalid` で、そのとき範囲外の本文は判定しない。
+- 主張の文が一つでも決められない（描画できない）ときは、本文の検査は**実施しない**（`checks.document` に未評価と理由）。壊れた描画の理由が先に出るため。
+- 文書本文の文字列から数値を探さない。注記は `D.content.note` などの別のキーに置く（本文の変更は文書要素の変更で、承認を失効させる）。
+
+### 13.10 テンプレートと自由記述
+
+- `value_statement` は閉じた語句の表（`refeval/render.py`、`tests/test_render.py`）で、指標の変種（standard、balanced、binary、micro、macro、weighted、per_class）、クラス名、集約（single、mean、median、max、min）、実行回数 k、選択の開示、出所（自己実験、原典報告。原典からの再計算は語句だけあり、検査は `unsupported_numeric_rule`）、条件の限定句（データ版、設定、母集団、時点）を述べる。**強さ、優越性、因果、再現性は述べない**（試験で禁止語を検査）。
+- 科学的な型の自由記述は `unsupported_free_text`（hold）。`procedural_report` だけの自由記述は `free_text_class`（commitment、pointer、reference_candidate）と、主張の承認の `judgment_for` に `rendering` と `free_text_class` が必要。承認があっても、自由記述が数値の機械確認済みの結果になることはない。

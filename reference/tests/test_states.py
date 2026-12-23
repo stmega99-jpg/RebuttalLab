@@ -124,7 +124,7 @@ class Binding(unittest.TestCase):
 
     def test_stale_approval_is_ignored_when_a_fresh_one_exists(self):
         case = ready_case("self_confirmed")
-        case.set_content("D1", dict(text="The accuracy of ours was 74.8 on the example-set test split. Added."))
+        case.set_content("D1", dict(case.el("D1")["content"], note="Added."))
         case.approve("document", "D1", "AP-doc-2", granted_at=800)
         r = evaluate(case.finish())
         self.assertEqual(r["submission"], "ready")

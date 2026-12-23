@@ -394,5 +394,39 @@
 | N92 | two populations, the sentence does not say which (A-67) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
 | N93 | two populations, the sentence names the one it is about (A-67) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N94 | the sentence names a population the fact is not about (A-67) | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
+| N95 | free-text claim judged by a person (original construction) [P1a No.11] | twin_b | 11 | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N96 | plan template (original construction) [P1a No.15] | twin_b | 15 | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N97 | document changed (independent) (original construction) [P1a No.33] | twin_b | 33 | draft_only | draft_only | `approval_impact_pending`, `document_unclaimed_text`, `signature_not_applicable` | `approval_impact_pending`, `document_unclaimed_text`, `signature_not_applicable` | はい |
+| N98 | document changed (self) (original construction) [P1a No.34] | twin_b | 34 | draft_only | draft_only | `approval_impact_pending`, `document_unclaimed_text` | `approval_impact_pending`, `document_unclaimed_text` | はい |
+| N99 | free-text claim without approval (original construction) [P1a No.59] | twin_b | 59 | draft_only | draft_only | `approval_missing`, `human_judgment_required`, `unsupported_free_text` | `approval_missing`, `human_judgment_required`, `unsupported_free_text` | はい |
+| N100 | causal claim needs rules that are not implemented (original construction) [P1a No.81] | twin_b | 81 | blocked | blocked | `claim_template_mismatch`, `unsupported_rule_required` | `claim_template_mismatch`, `unsupported_rule_required` | はい |
+| N101 | comparison claim needs rules that are not implemented (original construction) [P1a No.82] | twin_b | 82 | blocked | blocked | `claim_template_mismatch`, `unsupported_rule_required` | `claim_template_mismatch`, `unsupported_rule_required` | はい |
+| N102 | unknown claim type (original construction) [P1a No.86] | twin_b | 86 | blocked | blocked | `claim_template_mismatch`, `unsupported_claim_type` | `claim_template_mismatch`, `unsupported_claim_type` | はい |
+| N103 | document change judged no_impact is not enough (independent) (original construction) [P1a No.123] | twin_b | 123 | blocked | blocked | `approval_impact_pending`, `document_span_invalid`, `signature_not_applicable` | `approval_impact_pending`, `document_span_invalid`, `signature_not_applicable` | はい |
+| N104 | document change judged no_impact is not enough (self) (original construction) [P1a No.124] | twin_b | 124 | blocked | blocked | `approval_impact_pending`, `document_span_invalid` | `approval_impact_pending`, `document_span_invalid` | はい |
+| N105 | C element present, no claim record (original construction) [P1a No.140] | twin_b | 140 | blocked | blocked | `document_unclaimed_text`, `structural_conflict` | `document_unclaimed_text`, `structural_conflict` | はい |
+| N106 | two claim records for one C element (original construction) [P1a No.141] | twin_b | 141 | blocked | blocked | `document_claim_text_missing`, `structural_conflict` | `document_claim_text_missing`, `structural_conflict` | はい |
+| N107 | pseudo items with other digests in an old and a new approval are history (original construction) [P1a No.287] | twin_b | 287 | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
+| N108 | a document that states the claim sentence and a bibliography number outside the claim spans | anomaly |  | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
+| N109 | a document with whitespace and line breaks around the claim sentence | normal |  | ready | ready | （なし） | （なし） | はい |
+| N110 | the claim sentence is contained in the document but its span covers more | anomaly |  | blocked | blocked | `document_claim_text_missing` | `document_claim_text_missing` | はい |
+| N111 | a document whose claim sentence says 61.0% while the claim says 74.8% | anomaly |  | blocked | blocked | `document_claim_text_missing` | `document_claim_text_missing` | はい |
+| N112 | a span with a wrong digest | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N113 | a span outside the text | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N114 | two spans that overlap | anomaly |  | blocked | blocked | `document_claim_text_missing`, `document_span_invalid`, `structural_conflict` | `document_claim_text_missing`, `document_span_invalid`, `structural_conflict` | はい |
+| N115 | a claim with no span in the document | anomaly |  | blocked | blocked | `document_claim_text_missing`, `document_unclaimed_text` | `document_claim_text_missing`, `document_unclaimed_text` | はい |
+| N116 | a span for a claim that does not exist | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N117 | full-width spaces before the claim sentence: positions are code points, not bytes | normal |  | ready | ready | （なし） | （なし） | はい |
+| N118 | a claim sentence that cannot be rendered: the document structure is not evaluated | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
+| N119 | a procedural free text classified as a pointer and judged | normal |  | ready | ready | （なし） | （なし） | はい |
+| N120 | a procedural free text classified and judged by an independent person | normal |  | ready | ready | （なし） | （なし） | はい |
+| N121 | a procedural free text without a class | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N122 | a procedural free text whose class nobody judged | anomaly |  | draft_only | draft_only | `human_judgment_required` | `human_judgment_required` | はい |
+| N123 | a procedural free text with a class outside the closed list | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N124 | a scientific free text is never machine-confirmed by an approval | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N125 | a scientific free text classified as a pointer is still held | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N126 | a free-text class on a claim that has a template | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N127 | a plan statement for a descriptive estimate | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N128 | a value statement for a procedural report | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
 
-追加 94 件（twin_b 19、normal 20、anomaly 55）。期待と実測の一致 94 件。
+追加 128 件（twin_b 32、normal 24、anomaly 72）。期待と実測の一致 128 件。

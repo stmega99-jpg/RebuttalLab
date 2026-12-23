@@ -58,6 +58,19 @@ def attr(state, value=None, **extra):
     return out
 
 
+def span(claim_id, text, start, end):
+    """A claim span of a document text (code point positions) with the digest of the text it covers."""
+    return dict(claim_id=claim_id, start=start, end=end, text_digest=digest({"text": text[start:end]}))
+
+
+def procedural_attributes():
+    """The frame of a procedural_report: only population and evidence_basis apply."""
+    na = lambda why: attr("not_applicable", basis=why)
+    return {"estimand": na("no estimate is made"), "population": attr("declared", "sample"), "comparator": na("no comparison"),
+            "inference_mode": na("no inference"), "multiplicity": na("no test"), "design": na("no causal statement"),
+            "evidence_basis": attr("declared", "own_experiment")}
+
+
 def descriptive_attributes():
     return {
         "estimand": attr("declared", "proportion"), "population": attr("declared", "sample"),

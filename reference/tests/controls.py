@@ -7,7 +7,7 @@ import copy
 
 from refeval import digest, element_digest
 
-from .fixtures import SLOTS, Case, VALUE_TEXT, attr, base_fact, descriptive_attributes, ready_case
+from .fixtures import SLOTS, Case, VALUE_TEXT, attr, base_fact, descriptive_attributes, procedural_attributes, ready_case, span
 
 CONTROLS = []
 
@@ -121,9 +121,9 @@ def _():
 @control("free-text claim judged by a person", "ready")
 def _():
     case = Case("self_confirmed")
-    case.claim()["rendering"] = None
+    case.claim().update(rendering=None, claim_types=["procedural_report"], attributes=procedural_attributes(), free_text_class="pointer")
     case.approve("document", "D1", "AP-doc")
-    case.approve("claim", "CL1", "AP-claim", judgment_for=["rendering"])
+    case.approve("claim", "CL1", "AP-claim", judgment_for=["rendering", "free_text_class"])
     return case.finish()
 
 
@@ -160,6 +160,7 @@ def _():
     case.set_content("C1", dict(text=text))
     case.set_content("D1", dict(text=text))
     case.refresh_deps()
+    case.claim().update(claim_types=["procedural_report"], attributes=procedural_attributes(), numeric_bindings=[])
     slots = {k: v for k, v in SLOTS.items() if k != "value"}
     case.claim()["rendering"] = dict(template_id="plan_statement", slots=slots, text=text)
     return case.standard_approvals().finish()
@@ -304,14 +305,14 @@ def _():
 @control("document changed (independent)", "draft_only", "approval_impact_pending", "signature_not_applicable")
 def _():
     case = ready_case("independent")
-    case.set_content("D1", dict(text=VALUE_TEXT + " Added sentence."))
+    case.set_content("D1", dict(case.el("D1")["content"], note="Added sentence."))
     return case.finish()
 
 
 @control("document changed (self)", "draft_only", "approval_impact_pending")
 def _():
     case = ready_case("self_confirmed")
-    case.set_content("D1", dict(text=VALUE_TEXT + " Added sentence."))
+    case.set_content("D1", dict(case.el("D1")["content"], note="Added sentence."))
     return case.finish()
 
 
@@ -508,7 +509,7 @@ def _():
 @control("free-text claim without approval", "draft_only", "human_judgment_required", "approval_missing")
 def _():
     case = Case("self_confirmed")
-    case.claim()["rendering"] = None
+    case.claim().update(rendering=None, claim_types=["procedural_report"], attributes=procedural_attributes(), free_text_class="pointer")
     return case.standard_approvals().finish()
 
 
@@ -689,7 +690,7 @@ def _():
 @control("causal claim needs rules that are not implemented", "blocked", "unsupported_rule_required")
 def _():
     case = Case("self_confirmed")
-    case.claim()["claim_types"] = ["causal"]
+    case.claim()["claim_types"] = ["causal", "descriptive_estimate"]
     attrs = case.claim()["attributes"]
     attrs.update(comparator=attr("declared", "control"), design=attr("declared", "randomized"),
                  inference_mode=attr("declared", "estimation_only"))
@@ -699,7 +700,7 @@ def _():
 @control("comparison claim needs rules that are not implemented", "blocked", "unsupported_rule_required")
 def _():
     case = Case("independent")
-    case.claim()["claim_types"] = ["comparison"]
+    case.claim()["claim_types"] = ["comparison", "descriptive_estimate"]
     case.claim()["attributes"].update(comparator=attr("declared", "baseline"), inference_mode=attr("declared", "estimation_only"))
     return case.standard_approvals().finish()
 
@@ -730,7 +731,7 @@ def _():
 @control("unknown claim type", "blocked", "unsupported_claim_type")
 def _():
     case = Case("self_confirmed")
-    case.claim()["claim_types"] = ["mystery"]
+    case.claim()["claim_types"] = ["mystery", "descriptive_estimate"]
     return case.standard_approvals().finish()
 
 
@@ -902,7 +903,7 @@ invalid("only the schema key is left", lambda d: d.clear() or d.update(schema="r
 def _():
     case = ready_case("independent")
     before = old_digest(case, "D1")
-    case.set_content("D1", dict(text="A different document."))
+    case.set_content("D1", dict(case.el("D1")["content"], note="A different document."))
     case.judge("AP-doc", "D1", before, old_digest(case, "D1"))
     return case.finish()
 
@@ -911,7 +912,7 @@ def _():
 def _():
     case = ready_case("self_confirmed")
     before = old_digest(case, "D1")
-    case.set_content("D1", dict(text="A different document."))
+    case.set_content("D1", dict(case.el("D1")["content"], note="A different document."))
     case.judge("AP-doc", "D1", before, old_digest(case, "D1"), level="self", by="P-author")
     return case.finish()
 
@@ -1066,6 +1067,8 @@ def _():
 def _():
     case = Case("independent")
     case.inp["claims"] = []
+    case.set_content("D1", dict(text="", claim_spans=[]))                 # nothing is said that no claim stands behind
+    case.refresh_deps()
     case.approve("document", "D1", "AP-doc", level="independent", approver="P-rev")
     return case.finish()
 
@@ -1076,6 +1079,10 @@ def _():
     second = copy.deepcopy(case.claim())
     second["claim_id"] = "CL2"
     case.inp["claims"].append(second)
+    both = VALUE_TEXT + " " + VALUE_TEXT
+    n = len(VALUE_TEXT)
+    case.set_content("D1", dict(text=both, claim_spans=[span("CL1", both, 0, n), span("CL2", both, n + 1, 2 * n + 1)]))
+    case.refresh_deps()
     return case.standard_approvals().finish()
 
 
@@ -2071,6 +2078,6 @@ def _():
 @control("pseudo items with other digests in an old and a new approval are history", "ready")
 def _():
     case = ready_case("self_confirmed")
-    case.set_content("D1", dict(text=VALUE_TEXT + " Added sentence."))
+    case.set_content("D1", dict(case.el("D1")["content"], note="Added sentence."))
     case.approve("document", "D1", "AP-doc-2", granted_at=800)
     return case.finish()

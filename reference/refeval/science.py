@@ -10,6 +10,23 @@ def reason(code, subject, detail):
     return dict(code=code, subject=subject, detail=detail)
 
 
+SCIENTIFIC_TYPES = frozenset(vocab.CLAIM_TYPES) - {"procedural_report"}
+
+
+def claim_text(claim, elements):
+    """The sentence a claim contributes to the document: the independent rendering, or (free text) the text of its C element.
+    None when it cannot be determined (an unusable rendering)."""
+    rendering = claim.get("rendering")
+    if rendering is None:
+        element = elements.get(claim["element_id"])
+        text = None if element is None else element["content"].get("text")
+        return text if isinstance(text, str) else None
+    try:
+        return render(rendering["template_id"], rendering["slots"])
+    except RenderError:
+        return None
+
+
 def applicable(name, claim_types):
     return any(t in vocab.APPLIES_TO[name] for t in claim_types)
 
@@ -68,9 +85,23 @@ def evaluate_claim(claim, elements):
             out.append(reason("structural_conflict", cid, "a literature report cannot rest on own experiment only"))
 
     rendering = claim.get("rendering")
+    free_class = claim.get("free_text_class")
     if rendering is None:
         judgments.add("rendering")                         # free text: a person has to judge it
+        if any(t in SCIENTIFIC_TYPES or t not in vocab.CLAIM_TYPES for t in types) or not types:
+            out.append(reason("unsupported_free_text", cid, "a scientific claim has no free text: it needs a template"))
+        elif free_class in vocab.FREE_TEXT_CLASSES:
+            judgments.add("free_text_class")               # the class of a procedural sentence is a person's judgement as well
+        else:
+            out.append(reason("unsupported_free_text", cid, "a procedural free text needs a free_text_class"))
     else:
+        if free_class is not None:
+            out.append(reason("claim_template_mismatch", cid, "a free-text class belongs to a claim without a rendering"))
+        allowed = {"value_statement": lambda ts: bool({"descriptive_estimate", "literature_report"} & set(ts)),
+                   "plan_statement": lambda ts: bool(ts) and set(ts) == {"procedural_report"}}.get(rendering["template_id"])
+        if allowed is not None and not allowed(types):
+            out.append(reason("claim_template_mismatch", cid, f"template {rendering['template_id']} does not fit claim types "
+                                                              f"{','.join(types) or 'none'}"))
         try:
             text = render(rendering["template_id"], rendering["slots"])
         except RenderError as exc:

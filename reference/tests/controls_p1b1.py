@@ -711,3 +711,272 @@ def _():
     restate(case, SLOTS["value"], "The accuracy of ours was 74.8% on the example-set test split (population: POP-B).",
             qualifiers=dict(population_id="POP-B"))
     return finished(case)
+
+
+# ======================================================================================================================
+# document structure, claim templates, free text (A-54, A-55, A-67, A-70). Twin B: the ORIGINAL construction of 13 P1a controls.
+# ======================================================================================================================
+from .fixtures import descriptive_attributes, procedural_attributes, span  # noqa: E402
+
+
+def twin(number, state, *codes):
+    """Register the original construction of P1a control `number`, written out here as P1a built it."""
+    def register(fn):
+        NEW.append((f"{p1a.CONTROLS[number - 1][0]} (original construction) [P1a No.{number}]", "twin_b", fn, state, frozenset(codes), number))
+        return fn
+    return register
+
+
+@twin(11, "draft_only", "unsupported_free_text")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["rendering"] = None
+    case.approve("document", "D1", "AP-doc")
+    case.approve("claim", "CL1", "AP-claim", judgment_for=["rendering"])
+    return case.finish()
+
+
+@twin(15, "blocked", "claim_template_mismatch")
+def _():
+    case = Case("self_confirmed")
+    text = "We plan to report the accuracy of ours on the example-set test split."
+    case.set_content("C1", dict(text=text))
+    case.set_content("D1", dict(text=text))
+    case.refresh_deps()
+    slots = {k: v for k, v in SLOTS.items() if k != "value"}
+    case.claim()["rendering"] = dict(template_id="plan_statement", slots=slots, text=text)
+    return case.standard_approvals().finish()
+
+
+def appended(mode, number, state, *codes):
+    @twin(number, state, *codes)
+    def _():
+        case = ready_case(mode)
+        text = VALUE_TEXT + " Added sentence."
+        case.set_content("D1", dict(text=text, claim_spans=[span("CL1", text, 0, len(VALUE_TEXT))]))
+        return case.finish()
+
+
+appended("independent", 33, "draft_only", "approval_impact_pending", "signature_not_applicable", "document_unclaimed_text")
+appended("self_confirmed", 34, "draft_only", "approval_impact_pending", "document_unclaimed_text")
+
+
+@twin(59, "draft_only", "approval_missing", "human_judgment_required", "unsupported_free_text")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["rendering"] = None
+    return case.standard_approvals().finish()
+
+
+def with_types(number, types, *codes):
+    @twin(number, "blocked", *codes)
+    def _():
+        case = Case("independent" if number == 82 else "self_confirmed")
+        case.claim()["claim_types"] = types
+        if types == ["causal"]:
+            case.claim()["attributes"].update(comparator=attr("declared", "control"), design=attr("declared", "randomized"),
+                                              inference_mode=attr("declared", "estimation_only"))
+        if types == ["comparison"]:
+            case.claim()["attributes"].update(comparator=attr("declared", "baseline"), inference_mode=attr("declared", "estimation_only"))
+        return case.standard_approvals().finish()
+
+
+from .fixtures import attr  # noqa: E402
+with_types(81, ["causal"], "unsupported_rule_required", "claim_template_mismatch")
+with_types(82, ["comparison"], "unsupported_rule_required", "claim_template_mismatch")
+with_types(86, ["mystery"], "unsupported_claim_type", "claim_template_mismatch")
+
+
+def replaced(mode, number, *codes):
+    @twin(number, "blocked", *codes)
+    def _():
+        case = ready_case(mode)
+        before = case.el("D1")["content"]
+        case.set_content("D1", dict(text="A different document.", claim_spans=before["claim_spans"]))      # old spans, new text
+        return case.finish()
+
+
+replaced("independent", 123, "approval_impact_pending", "signature_not_applicable", "document_span_invalid")
+replaced("self_confirmed", 124, "approval_impact_pending", "document_span_invalid")
+
+
+@twin(140, "blocked", "structural_conflict", "document_unclaimed_text")
+def _():
+    case = Case("independent")
+    case.inp["claims"] = []
+    case.set_content("D1", dict(text=VALUE_TEXT, claim_spans=[]))
+    case.refresh_deps()
+    case.approve("document", "D1", "AP-doc", level="independent", approver="P-rev")
+    return case.finish()
+
+
+@twin(141, "blocked", "structural_conflict", "document_claim_text_missing")
+def _():
+    case = Case("self_confirmed")
+    import copy
+    second_claim = copy.deepcopy(case.claim())
+    second_claim["claim_id"] = "CL2"
+    case.inp["claims"].append(second_claim)
+    return case.standard_approvals().finish()
+
+
+@twin(287, "draft_only", "document_unclaimed_text")
+def _():
+    case = ready_case("self_confirmed")
+    text = VALUE_TEXT + " Added sentence."
+    case.set_content("D1", dict(text=text, claim_spans=[span("CL1", text, 0, len(VALUE_TEXT))]))
+    case.approve("document", "D1", "AP-doc-2", granted_at=800)
+    return case.finish()
+
+
+# ---- the document stands on its claims (A-54, A-55) -------------------------------------------------------------------------
+def doc(case, text, spans):
+    case.set_content("D1", dict(text=text, claim_spans=spans))
+    case.refresh_deps()
+    return case
+
+
+@new("a document that states the claim sentence and a bibliography number outside the claim spans", "anomaly", "draft_only",
+     "document_unclaimed_text")
+def _():
+    text = VALUE_TEXT + " See [12] on page 3, 2024-05-01."
+    return finished(doc(Case(), text, [span("CL1", text, 0, len(VALUE_TEXT))]))
+
+
+@new("a document with whitespace and line breaks around the claim sentence", "normal", "ready")
+def _():
+    text = "\n  " + VALUE_TEXT + "  \n"
+    return finished(doc(Case(), text, [span("CL1", text, 3, 3 + len(VALUE_TEXT))]))
+
+
+@new("the claim sentence is contained in the document but its span covers more", "anomaly", "blocked", "document_claim_text_missing")
+def _():
+    text = VALUE_TEXT + " Extra."
+    return finished(doc(Case(), text, [span("CL1", text, 0, len(text))]))
+
+
+@new("a document whose claim sentence says 61.0% while the claim says 74.8%", "anomaly", "blocked", "document_claim_text_missing")
+def _():
+    text = VALUE_TEXT.replace("74.8", "61.0")
+    return finished(doc(Case(), text, [span("CL1", text, 0, len(text))]))
+
+
+@new("a span with a wrong digest", "anomaly", "blocked", "document_span_invalid")
+def _():
+    s = span("CL1", VALUE_TEXT, 0, len(VALUE_TEXT))
+    s["text_digest"] = "c" * 64
+    return finished(doc(Case(), VALUE_TEXT, [s]))
+
+
+@new("a span outside the text", "anomaly", "blocked", "document_span_invalid")
+def _():
+    s = span("CL1", VALUE_TEXT, 0, len(VALUE_TEXT))
+    s["end"] += 5
+    return finished(doc(Case(), VALUE_TEXT, [s]))
+
+
+@new("two spans that overlap", "anomaly", "blocked", "document_span_invalid", "document_claim_text_missing", "structural_conflict")
+def _():
+    case = Case()
+    import copy
+    other = copy.deepcopy(case.claim())
+    other["claim_id"], other["element_id"] = "CL2", "C1"
+    text = VALUE_TEXT
+    case.inp["claims"].append(other)
+    return finished(doc(case, text, [span("CL1", text, 0, len(text)), span("CL2", text, 5, len(text))]))
+
+
+@new("a claim with no span in the document", "anomaly", "blocked", "document_claim_text_missing", "document_unclaimed_text")
+def _():
+    return finished(doc(Case(), VALUE_TEXT, []))
+
+
+@new("a span for a claim that does not exist", "anomaly", "blocked", "document_span_invalid")
+def _():
+    return finished(doc(Case(), VALUE_TEXT, [span("CL1", VALUE_TEXT, 0, len(VALUE_TEXT)), span("CL9", VALUE_TEXT, 0, 3)]))
+
+
+@new("full-width spaces before the claim sentence: positions are code points, not bytes", "normal", "ready")
+def _():
+    text = "\u3000\u3000" + VALUE_TEXT
+    return finished(doc(Case(), text, [span("CL1", text, 2, len(text))]))
+
+
+@new("a claim sentence that cannot be rendered: the document structure is not evaluated", "anomaly", "blocked", "template_slot_invalid")
+def _():
+    case = Case()
+    case.claim()["rendering"]["slots"]["metric"] = "bleu"
+    return finished(case)
+
+
+# ---- free text and templates (A-55, A-67) ---------------------------------------------------------------------------------------
+def free_text(types, attributes, free_class, judged=("rendering", "free_text_class"), mode="self_confirmed"):
+    case = Case(mode)
+    case.claim().update(rendering=None, claim_types=types, attributes=attributes, numeric_bindings=[])
+    if free_class is not None:
+        case.claim()["free_text_class"] = free_class
+    if mode == "independent":
+        case.approve("document", "D1", "AP-doc", level="independent", approver="P-rev")
+        case.approve("claim", "CL1", "AP-claim", level="independent", approver="P-rev", judgment_for=list(judged))
+    else:
+        case.approve("document", "D1", "AP-doc")
+        case.approve("claim", "CL1", "AP-claim", judgment_for=list(judged))
+    return case.finish()
+
+
+@new("a procedural free text classified as a pointer and judged", "normal", "ready")
+def _():
+    return free_text(["procedural_report"], procedural_attributes(), "pointer")
+
+
+@new("a procedural free text classified and judged by an independent person", "normal", "ready")
+def _():
+    return free_text(["procedural_report"], procedural_attributes(), "commitment", mode="independent")
+
+
+@new("a procedural free text without a class", "anomaly", "draft_only", "unsupported_free_text")
+def _():
+    return free_text(["procedural_report"], procedural_attributes(), None, judged=("rendering",))
+
+
+@new("a procedural free text whose class nobody judged", "anomaly", "draft_only", "human_judgment_required")
+def _():
+    return free_text(["procedural_report"], procedural_attributes(), "reference_candidate", judged=("rendering",))
+
+
+@new("a procedural free text with a class outside the closed list", "anomaly", "draft_only", "unsupported_free_text")
+def _():
+    return free_text(["procedural_report"], procedural_attributes(), "result", judged=("rendering",))
+
+
+@new("a scientific free text is never machine-confirmed by an approval", "anomaly", "draft_only", "unsupported_free_text")
+def _():
+    return free_text(["descriptive_estimate"], descriptive_attributes(), None, judged=("rendering",))
+
+
+@new("a scientific free text classified as a pointer is still held", "anomaly", "draft_only", "unsupported_free_text")
+def _():
+    return free_text(["descriptive_estimate"], descriptive_attributes(), "pointer", judged=("rendering", "free_text_class"))
+
+
+@new("a free-text class on a claim that has a template", "anomaly", "blocked", "claim_template_mismatch")
+def _():
+    case = Case()
+    case.claim()["free_text_class"] = "pointer"
+    return finished(case)
+
+
+@new("a plan statement for a descriptive estimate", "anomaly", "blocked", "claim_template_mismatch")
+def _():
+    case = Case()
+    text = "We plan to report the accuracy of ours on the example-set test split."
+    case.claim()["rendering"] = dict(template_id="plan_statement", slots={k: v for k, v in SLOTS.items() if k != "value"}, text=text)
+    case.set_content("C1", dict(text=text))
+    return finished(doc(case, text, [span("CL1", text, 0, len(text))]))
+
+
+@new("a value statement for a procedural report", "anomaly", "blocked", "claim_template_mismatch")
+def _():
+    case = Case()
+    case.claim().update(claim_types=["procedural_report"], attributes=procedural_attributes())
+    return finished(case)

@@ -21,11 +21,13 @@ class P1b1Controls(unittest.TestCase):
         self.assertEqual(len(set(names)), len(names))
         self.assertFalse(set(names) & {c[0] for c in CONTROLS})
 
-    def test_the_19_original_constructions_are_all_present(self):
+    def test_the_original_constructions_are_all_present(self):
         twins = sorted(c[5] for c in NEW if c[1] == "twin_b")
-        self.assertEqual(twins, [6, 27, 28, 29, 30, 31, 32, 62, 63, 64, 65, 145, 146, 153, 154, 165, 242, 282, 283])
-        self.assertEqual({c[3] for c in NEW if c[1] == "twin_b"}, {"blocked"})
-        self.assertTrue(all("numeric_source_changed" in c[4] for c in NEW if c[1] == "twin_b"))
+        boundfact = [6, 27, 28, 29, 30, 31, 32, 62, 63, 64, 65, 145, 146, 153, 154, 165, 242, 282, 283]
+        others = [11, 15, 33, 34, 59, 81, 82, 86, 123, 124, 140, 141, 287]            # commit 5; 16, 70, 77, 83, 137, 138 follow
+        self.assertEqual(twins[:len(boundfact) + len(others)], sorted(boundfact + others))
+        self.assertTrue(all("numeric_source_changed" in c[4] for c in NEW if c[1] == "twin_b" and c[5] in boundfact))
+        self.assertEqual(len(twins), len(set(twins)))
 
     def test_both_kinds_of_inputs_exist_in_every_state(self):
         for kind in ("normal", "anomaly"):

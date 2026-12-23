@@ -48,7 +48,7 @@ class SignatureAndApprovalStayApart(unittest.TestCase):                   # A-24
     def test_a_no_impact_judgement_never_restores_the_signature_of_a_changed_document(self):
         case = ready_case("independent")
         before = old_digest(case, "D1")
-        case.set_content("D1", dict(text="A different document."))
+        case.set_content("D1", dict(case.el("D1")["content"], note="A different document."))
         case.judge("AP-doc", "D1", before, old_digest(case, "D1"))
         r = evaluate(case.finish())
         record = r["approvals"]["AP-doc"]
