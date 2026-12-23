@@ -135,6 +135,8 @@ class Case:
                 core=evidence.core_dict(f.core)))
 
     def register(self):
+        if getattr(self, "register_override", None) is not None:
+            return copy.deepcopy(self.register_override)
         self.log_register()
         return [self.reg_log[k] for k in sorted(self.reg_log)]
 
@@ -145,6 +147,17 @@ class Case:
         c["numeric_bindings"] = [b for b in c["numeric_bindings"] if b["slot"] != slot] + [dict(
             slot=slot, source=dict(element_id=element_id, fact_id=fact_id, version=f.version, fact_digest=f.digest),
             scale_conversion=conversion, basis=basis)]
+
+    def reset_fact(self, **over):
+        """Build E1 with another fact from the start (version 1, a fresh register): a case that never had the old fact."""
+        e = self.el("E1")
+        e["content"] = dict(facts=[base_fact(**over)])
+        e["content_digest"] = element_digest("E", e["content"])
+        e["version"] = 1
+        self.reg_log = {}
+        self.log_register()
+        self.refresh_deps()
+        self.rebind()
 
     def rebind(self):
         """Bring every binding to the current version and digest of its fact (what an author does after editing a fact)."""

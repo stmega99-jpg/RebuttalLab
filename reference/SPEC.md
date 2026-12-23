@@ -257,6 +257,16 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `numeric_condition_unknown` | hold | numeric | いいえ | 事実の条件（データ版、設定、母集団、時点）が `unknown`。`not_applicable` とは区別する |
 | `numeric_display_ambiguous` | hold | numeric | いいえ | 桁を減らした表示が、報告値の許容区間の全体で同じにならない。または丸め方法が不明で桁を減らした |
 | `numeric_source_version_unverified` | hold | numeric | いいえ | 過去の版への束縛を、系譜の記録で確認できない |
+| `numeric_fact_contradiction` | block | numeric | いいえ | 同じ核キー（対象・指標・データ・分割）の関連事実の集合 A の内部で、同一観測・同一統計量の事実が明示的に矛盾している。どの事実を束縛しても、引用を外しても、選択を開示しても残る |
+| `numeric_source_retired` | block | numeric | いいえ | 束縛した事実が、廃止または訂正の記録で除かれている |
+| `numeric_selection_conflict` | block | numeric | いいえ | 選択の開示（唯一の結果、k 回中の最大）が、登録された実行と食い違う |
+| `evidence_register_entry_missing` | block | evidence | いいえ | 現在の事実に対応する信頼済み登録簿の行（要素、事実、版、ダイジェスト）がない |
+| `evidence_register_conflict` | block | evidence | いいえ | 登録簿の行が、同じ版の事実のダイジェスト・識別・核キーと食い違う、または同じ版に二つの行がある |
+| `evidence_change_unrecorded` | block | evidence | いいえ | 過去の登録行の識別が変わった、または事実が消えたのに、廃止・訂正・関連性変更の記録がない |
+| `evidence_resolution_invalid` | block | evidence | いいえ | 訂正記録が不正（対象が登録簿にない、自己参照、循環、訂正先がない・存在しない、同じ行への複数の記録、廃止した事実の再利用） |
+| `numeric_competing_candidate` | hold | numeric | いいえ | 値が異なり、同一観測かどうかを決められない別の事実がある（観測の同一性が不明） |
+| `numeric_selection_undisclosed` | hold | numeric | いいえ | 同じ指標に値の異なる別の観測があるのに、選択の開示がない、または開示を確認できない（事前選択の申告は確認できないので解除しない） |
+| `numeric_condition_unreviewed` | hold | numeric | いいえ | 文に出ないデータ版・設定・母集団・時点の差で、値が異なる別の事実があり、文がそれを区別していない |
 | `p1b1_checks_incomplete` | block | input | いいえ | 必須の v2 検査がすべて実装される前の評価器。未完成の v2 入力を ready にしないための門（実装完了後は出ない） |
 | `legacy_input_not_submittable` | block | input | いいえ | `refeval-input/1` の入力。閲覧と移行だけで提出できない |
 | `rules_version_below_trusted` | block | input | いいえ | 規則版が信頼済みの最低版より古い（降格の防止） |
@@ -397,3 +407,29 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 - 文が描画できない（スロットが閉じた語彙の外）ときは、文脈・尺度・値の比較は**実施しない**（`checks` に未評価と理由を残し、不一致を作り出さない）。出所・版・事実の内部の整合は、描画の成否にかかわらず実施する。
 - 束縛した事実の内容が束縛の後に変わったとき（`numeric_source_changed`）は、更新されていない束縛と現在の事実の値を比較しない。
 - 結果の `claims.<id>.checks` に、検査ごとの `evaluated` または `not_evaluated: <理由>` を残す。
+
+### 13.5 三つの集合（A、B、C）と観測の同一性
+
+- **A**: 案件に登録された E・S の事実のうち、主張の核キー（対象、指標、データ、分割）が一致するすべて。**引用とは無関係**に作る（引用を外しても A から消えない）。**B**: 主張が束縛した事実。**C**: 主張の引用（`cites`）。B は C から到達できなければならない（`numeric_source_not_cited`）。
+- 分類（2 事実の対）: `SAME`（同一の記録）、`COMPATIBLE`（同一観測の互換表現。値が同じ表記違い、または正確な値が丸めた値の許容区間に入る、または丸めた値の区間が重なる）、`DISTINCT`（別の観測や条件。独立性そのものは未評価）、`CONFLICT`（同一観測の矛盾）、`UNKNOWN`（同一性を決められない）。同一観測を別の ID・別の要素として登録しても補強・実行数・k は増えない。
+- 観測の同一性: E は `run_id`、`seed`、`protocol_id`、統計量の役割、集約、実行群。S は `study_id`、`source_version`、`locator`、統計量の役割。`run_id` だけでは同一観測とも別観測とも決めない（別の `run_id` で、プロトコルも種も違うと分かるときだけ `DISTINCT`、そうでなければ `UNKNOWN`）。E と S は別の族で `DISTINCT`。
+- 矛盾は、核キーごとの A の内部で、同じ指標（変種・集約・条件まで同じ）の事実の対を調べる。計算量は、指標ごとの群の大きさ m の二乗の和（全事実 400 件の上限で最大 16 万対）で、群が小さい入力では線形に近い。関連しない核キーの矛盾は、他の主張を止めない。
+- `UNKNOWN` で値が異なるとき `numeric_competing_candidate`（hold）。値が等しいときは理由を出さず、`claims.<id>.checks.notes` に `same_value_identity_unconfirmed` を記録するだけ（独立した補強としては数えない）。
+
+### 13.6 信頼済み登録簿と訂正記録
+
+- `trusted_evidence_register`（必須）: `{element_id, fact_id, version, fact_digest, identity_digest, core}`。現在のすべての事実に、その版の行がなければ `evidence_register_entry_missing`。行は増える一方（単調）で、過去の行が残る。**登録簿が信頼済みで外部から与えられること、入力ごと過去に戻ることは保証対象外**（P1a と同じ）。
+- 過去の行の識別（測るもの、条件、観測の同一性）が次の版で変わった、または事実が消えたとき、その行を対象とする `evidence_resolutions` の記録が必要（`evidence_change_unrecorded`）。値だけの変更は同じ識別の新しい版で、記録は要らない（要素の変更として承認が失効する）。
+- 記録は `{resolution_id, kind: retired|corrected|relevance_changed, reason（閉じた語彙）, target（要素・事実・版・ダイジェスト）, corrected_to（訂正先または null）, recorded_by, at}`。`retired` と `corrected` は対象の事実を A から除く（唯一の除去の経路）。不正な記録は適用されない。
+- `evidence_set:<claim>` が登録簿の行と記録を含むので、記録を足しても旧承認は有効なままにならない（独立モードでは、その後の独立承認が必要）。
+
+### 13.7 選択の開示
+
+- `selection` は `none`、`only_result`、`best_of_runs`、`preselected_run`、`group_statistic`。同じ指標に値の異なる別の観測があるのに `none` なら `numeric_selection_undisclosed`（hold）。
+- `only_result`: 別の観測があれば `numeric_selection_conflict`。`best_of_runs`: 同じ実行群の重複しない実行を数え、`k` と食い違えば（多い: block、少ない: hold）、報告値が最大でなければ block、丸めで最大を決められなければ hold。実行群のない事実は hold。`preselected_run`: 選択規則の内容を機械確認しないので、必要な選択の停止を**解除しない**（自己記録の限界。外部の時刻証明は要求しない）。`group_statistic`: 集約値は単回結果と別の役割で、登録された構成員の平均などの**再計算は実装しない**（未評価）。構成員が `k` を超えれば block。
+- 文に出ない条件（データ版、設定、母集団、時点）が違う事実で値が異なるとき、文が `qualifiers` で区別していなければ `numeric_condition_unreviewed`（hold）。一般の文の解析は追加しない。
+
+### 13.8 検査の独立性と総合状態
+
+- 検査ごとに前提条件を持つ。実行できる検査は常に実行する。描画が不正でも、出所・版・登録簿・競合・事実の内部の整合・本文範囲の構造は実行する。比較に必要な入力が使えない検査（描画できない文と事実の比較など）は実行せず、`claims.<id>.checks` に `not_evaluated: <理由>` を残す。不一致を作り出さない。
+- 総合状態の優先順位: `blocked`（block の理由が一つでもある）＞ `draft_only`（hold の理由が一つ以上）＞ `ready`。理由の集合は、承認の理由の有無や他の理由で変わらない。

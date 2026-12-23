@@ -17,7 +17,7 @@ LEGACY_RULES_VERSIONS = frozenset({RULES_V1})
 # (the gate reason below); IMPLEMENTED_V2_CHECKS grows with the commits and equals V2_REQUIRED_CHECKS at the end.
 V2_REQUIRED_CHECKS = ("schema", "numeric_binding", "evidence_registry", "competition", "selection", "document", "free_text",
                       "literature", "pseudo_bindings", "downgrade")
-IMPLEMENTED_V2_CHECKS = ("schema", "pseudo_bindings", "numeric_binding")
+IMPLEMENTED_V2_CHECKS = ("schema", "pseudo_bindings", "numeric_binding", "evidence_registry", "competition", "selection")
 MAX_SPEC_VERSION = 2            # the newest approval/signature format this evaluator understands
 
 KINDS = ("E", "S", "C", "R", "X", "T", "D")
@@ -89,6 +89,16 @@ REASONS = {
     "numeric_binding_unknown_slot": (BLOCK, "numeric", False),
     "numeric_source_mode_mismatch": (BLOCK, "numeric", False),
     "unsupported_numeric_rule": (BLOCK, "numeric", False),
+    "numeric_fact_contradiction": (BLOCK, "numeric", False),
+    "numeric_source_retired": (BLOCK, "numeric", False),
+    "numeric_selection_conflict": (BLOCK, "numeric", False),
+    "evidence_register_entry_missing": (BLOCK, "evidence", False),
+    "evidence_register_conflict": (BLOCK, "evidence", False),
+    "evidence_change_unrecorded": (BLOCK, "evidence", False),
+    "evidence_resolution_invalid": (BLOCK, "evidence", False),
+    "numeric_competing_candidate": (HOLD, "numeric", False),
+    "numeric_selection_undisclosed": (HOLD, "numeric", False),
+    "numeric_condition_unreviewed": (HOLD, "numeric", False),
     "numeric_binding_missing": (HOLD, "numeric", False),
     "numeric_fact_incomplete": (HOLD, "numeric", False),
     "numeric_condition_unknown": (HOLD, "numeric", False),

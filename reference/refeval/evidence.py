@@ -209,3 +209,185 @@ def check_claim_numbers(claim, ctx):
     out += [_r(code, cid, detail) for code, detail in found]
     rec["value"] = "evaluated"
     return out, rec
+
+
+# ======================================================================================================================
+# trusted register, resolutions, competition and selection (SPEC 13.5 - 13.7)
+# ======================================================================================================================
+def _ref(ref):
+    return (ref["element_id"], ref["fact_id"], ref["version"], ref["fact_digest"])
+
+
+def check_registry(facts, register, resolutions, elements, now):
+    """Reasons about the trusted register and the evidence resolutions, and the set of excluded facts (retired or corrected).
+
+    Every current fact needs the register row of its version (same digests, same core). A fact whose identity changed from one
+    version to the next, or that is gone, leaves an old row that must be the target of a resolution; a resolution names a closed
+    reason, a target row and, for a correction, an existing row to correct to. Self-reference, a cycle, two resolutions of one row,
+    a missing correction target and the reuse of a retired fact id are refused."""
+    out = []
+    rows = {}
+    for r in register:
+        key = (r["element_id"], r["fact_id"], r["version"])
+        if key in rows and _ref(rows[key]) != _ref(r) or key in rows and rows[key]["identity_digest"] != r["identity_digest"]:
+            out.append(_r("evidence_register_conflict", None, f"two register rows for {key[0]}/{key[1]} version {key[2]}"))
+        rows.setdefault(key, r)
+    by_ref = {_ref(r): r for r in rows.values()}
+    for f in facts:
+        row = rows.get((f.eid, f.id, f.version))
+        if row is None:
+            out.append(_r("evidence_register_entry_missing", f.eid, f"{f.id} version {f.version} is not in the trusted register"))
+        elif row["fact_digest"] != f.digest or row["identity_digest"] != f.identity_digest() or row["core"] != core_dict(f.core):
+            out.append(_r("evidence_register_conflict", f.eid, f"{f.id} version {f.version} differs from its register row"))
+    # ---- resolutions
+    targets, bad = {}, set()
+    for x in resolutions:
+        rid, t, c = x["resolution_id"], _ref(x["target"]), x["corrected_to"]
+        if t not in by_ref:
+            out.append(_r("evidence_resolution_invalid", rid, "the target is not a row of the trusted register"))
+            bad.add(rid)
+        if t in targets:
+            out.append(_r("evidence_resolution_invalid", rid, f"two resolutions of {t[0]}/{t[1]} version {t[2]}"))
+            bad.add(rid)
+        targets.setdefault(t, x)
+        problem = None
+        if x["at"] > now:
+            problem = "recorded after the evaluation time"
+        elif x["kind"] == "retired" and c is not None:
+            problem = "a retirement has no correction target"
+        elif x["kind"] != "retired":
+            if c is None:
+                problem = "a correction needs its target"
+            elif _ref(c) == t:
+                problem = "a resolution points at itself"
+            elif _ref(c) not in by_ref:
+                problem = "the correction target is not a row of the trusted register"
+            elif not any(_ref(c) == (f.eid, f.id, f.version, f.digest) for f in facts):
+                problem = "the correction target is not a current fact"
+        if problem:
+            out.append(_r("evidence_resolution_invalid", rid, problem))
+            bad.add(rid)
+    for x in resolutions:                                     # cycles through corrected_to
+        seen, cur = set(), _ref(x["target"])
+        while cur in targets and targets[cur]["corrected_to"] is not None and cur not in seen:
+            seen.add(cur)
+            cur = _ref(targets[cur]["corrected_to"])
+        if cur in seen:
+            out.append(_r("evidence_resolution_invalid", x["resolution_id"], "the corrections form a cycle"))
+            bad.add(x["resolution_id"])
+    valid = {t: x for t, x in targets.items() if x["resolution_id"] not in bad}
+    # ---- history: a change of identity, or a disappearance, must be recorded
+    current = {(f.eid, f.id): f for f in facts}
+    history = {}
+    for r in rows.values():
+        history.setdefault((r["element_id"], r["fact_id"]), []).append(r)
+    for key, entries in sorted(history.items()):
+        entries.sort(key=lambda r: r["version"])
+        now_fact = current.get(key)
+        for i, r in enumerate(entries):
+            nxt = entries[i + 1] if i + 1 < len(entries) else None
+            if nxt is not None:
+                changed = r["identity_digest"] != nxt["identity_digest"] or r["core"] != nxt["core"]
+            else:
+                changed = now_fact is None or (now_fact.version != r["version"] and (
+                    r["identity_digest"] != now_fact.identity_digest() or r["core"] != core_dict(now_fact.core)))
+            if changed and _ref(r) not in targets:
+                out.append(_r("evidence_change_unrecorded", key[0],
+                              f"{key[1]} version {r['version']} was relevant to {r['core']} and its identity changed or it is gone, "
+                              "without a recorded resolution"))
+        retired = [r for r in entries if _ref(r) in targets and targets[_ref(r)]["kind"] == "retired"]
+        if retired and now_fact is not None and now_fact.version > min(r["version"] for r in retired):
+            out.append(_r("evidence_resolution_invalid", key[0], f"the retired fact {key[1]} is used again in a later version"))
+    excluded = {(f.eid, f.id) for f in facts if (f.eid, f.id, f.version, f.digest) in valid
+                and valid[(f.eid, f.id, f.version, f.digest)]["kind"] in ("retired", "corrected")}
+    return out, excluded
+
+
+def _differs(a, b):
+    """The values of two facts cannot be the same value (their intervals of possible true values do not meet)."""
+    return not factlib.overlap(a, b)
+
+
+def check_competition(claim, facts, excluded, record):
+    """A-63, A-65, A-66, A-67: contradictions inside A, other candidates, the selection that has to be disclosed and the conditions
+    that the sentence does not show. `facts` are all current facts; A is built from the claim's core key, never from its citations."""
+    cid, out = claim["claim_id"], []
+    core = claim_core(claim)
+    slots = value_slots(claim)
+    if core is None or slots is None:
+        return out
+    a = [f for f in relevant_facts(core, facts) if (f.eid, f.id) not in excluded]
+    record["competition"] = "evaluated"
+    notes = []
+    by_measure = {}
+    for f in a:
+        by_measure.setdefault((f.family, f.measure), []).append(f)
+    for _key, group in sorted(by_measure.items(), key=lambda kv: repr(kv[0])):
+        for i, f in enumerate(group):
+            for g in group[i + 1:]:
+                label, why = factlib.classify(f, g)
+                if label == "CONFLICT":
+                    out.append(_r("numeric_fact_contradiction", cid, f"{f.eid}/{f.id} and {g.eid}/{g.id}: {why}"))
+                elif label == "UNKNOWN":
+                    if _differs(f, g) or not factlib.same_value(f, g) and False:
+                        out.append(_r("numeric_competing_candidate", cid, f"{f.eid}/{f.id} and {g.eid}/{g.id}: values differ and it is not "
+                                                                          "known whether they are one observation"))
+                    else:
+                        notes.append(f"same_value_identity_unconfirmed: {f.eid}/{f.id} {g.eid}/{g.id}")
+    record["notes"] = sorted(notes)
+    b = next((x for x in claim.get("numeric_bindings", []) if x["slot"] == "value"), None)
+    bound = None if b is None else next((f for f in a if (f.eid, f.id) == (b["source"]["element_id"], b["source"]["fact_id"])), None)
+    if b is not None and bound is None and (b["source"]["element_id"], b["source"]["fact_id"]) in excluded:
+        out.append(_r("numeric_source_retired", cid, f"{b['source']['element_id']}/{b['source']['fact_id']} was retired or corrected"))
+    if bound is None:
+        record["selection"] = "not_evaluated: no usable bound fact"
+        return out
+    # ---- conditions the sentence does not show (A-67)
+    qualifiers = slots.get("qualifiers", {}) if isinstance(slots.get("qualifiers", {}), dict) else {}
+    for g in a:
+        if g is bound or g.family != bound.family:
+            continue
+        same_what = (g.measure[:7] == bound.measure[:7])
+        hidden = [k for k in factlib.CONDITION_KEYS if g.d[k] != bound.d[k] and k not in qualifiers]
+        if same_what and hidden and _differs(bound, g):
+            out.append(_r("numeric_condition_unreviewed", cid, f"{g.eid}/{g.id} differs in {','.join(hidden)}, which the sentence does not show"))
+    # ---- selection (A-66)
+    others = [g for g in a if g is not bound and g.family == bound.family and g.measure == bound.measure
+              and factlib.observation_relation(bound, g) == "distinct"]
+    differing = [g for g in others if _differs(bound, g)]
+    selection = slots.get("selection", "none")
+    k = slots.get("k")
+    record["selection"] = "evaluated"
+    if selection == "only_result" and others:
+        out.append(_r("numeric_selection_conflict", cid, f"declared the only result, but {len(others)} other observation(s) are registered"))
+    elif selection == "best_of_runs":
+        group = [g for g in others if g.group_id is not None and g.group_id == bound.group_id and g.d["aggregation"] == "single"]
+        members = 1 + len(group)
+        outside = [g for g in differing if g not in group]
+        if bound.group_id is None:
+            out.append(_r("numeric_selection_undisclosed", cid, "best_of_runs needs a run group; the fact has none"))
+        elif members > k:
+            out.append(_r("numeric_selection_conflict", cid, f"{members} runs of the group are registered, the sentence says {k}"))
+        elif members < k:
+            out.append(_r("numeric_selection_undisclosed", cid, f"only {members} of the {k} runs are registered"))
+        elif any(g.interval()[0] > bound.interval()[1] for g in group):
+            out.append(_r("numeric_selection_conflict", cid, "a registered run of the group has a higher value than the one reported"))
+        elif any(g.interval()[1] > bound.interval()[0] and not bound.interval()[0] >= g.interval()[1] for g in group):
+            out.append(_r("numeric_selection_undisclosed", cid, "the maximum cannot be decided from the rounded values"))
+        for g in outside:
+            out.append(_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another observation outside the run group"))
+    elif selection == "preselected_run":
+        if differing:
+            out.append(_r("numeric_selection_undisclosed", cid, "a preselection is a declaration the evaluator cannot verify; it does not "
+                                                                  "lift the need for a disclosed selection"))
+    elif selection == "group_statistic":
+        record["selection"] = "evaluated; the statistic is not recomputed from its members"
+        members = [g for g in a if g.family == bound.family and g.d["aggregation"] == "single" and g.group_id == bound.group_id
+                   and g.measure[:4] + g.measure[5:] == bound.measure[:4] + bound.measure[5:]]
+        if len(members) > bound.k:
+            out.append(_r("numeric_selection_conflict", cid, f"{len(members)} runs of the group are registered, the statistic says {bound.k}"))
+        for g in differing:
+            out.append(_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another statistic with another value"))
+    elif differing:                                           # no selection disclosed
+        out.append(_r("numeric_selection_undisclosed", cid, f"{len(differing)} other observation(s) of the same measure have other values"))
+    return out

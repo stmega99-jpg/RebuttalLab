@@ -353,5 +353,46 @@
 | N51 | the displayed number cannot be rendered: no number mismatch is invented | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
 | N52 | an old flag instead of display_unit is not accepted | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
 | N53 | the binding names observed counts that the fact does not have | anomaly |  | draft_only | draft_only | `numeric_fact_incomplete` | `numeric_fact_incomplete` | はい |
+| N54 | one observation reported twice with different values (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N55 | the contradiction stays when the citation is removed (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N56 | the contradiction stays when a third fact is bound instead (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | はい |
+| N57 | the contradiction stays when the elements are listed in another order (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N58 | the contradiction stays under independent approvals (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N59 | the contradiction stays when a best_of_runs selection is declared (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | はい |
+| N60 | a contradiction about another estimand does not stop an unrelated claim (A-63) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N61 | a fact is moved to another split under the same id without a record (A-64) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
+| N62 | the same move with a recorded relevance change (A-64) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N63 | a duplicate registration retired with a record (A-64) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N64 | a retired fact is bound (A-64) | anomaly |  | blocked | blocked | `numeric_source_retired` | `numeric_source_retired` | はい |
+| N65 | a resolution after the approval leaves the approval pending (A-64) | anomaly |  | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| N66 | a resolution after an independent approval cannot be judged away (A-64) | anomaly |  | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| N67 | a resolution of a row that is not in the register (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
+| N68 | a resolution that corrects a fact to itself (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
+| N69 | a correction without a correction target (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
+| N70 | a correction to a row that does not exist (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
+| N71 | two resolutions of one row (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
+| N72 | corrections that form a cycle (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N73 | a retired fact id is used again in a later version (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
+| N74 | a fact that is not in the trusted register (A-64) | anomaly |  | blocked | blocked | `evidence_register_entry_missing` | `evidence_register_entry_missing` | はい |
+| N75 | a register row with another digest for the same version (A-64) | anomaly |  | blocked | blocked | `evidence_register_conflict` | `evidence_register_conflict` | はい |
+| N76 | the same observation registered twice under two ids (A-65) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N77 | equal values of two runs that might be one observation are only recorded (A-65, D-4) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N78 | other values of two runs that might be one observation hold the claim (A-65) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N79 | an exact value and a rounded value of one observation are compatible (A-65) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N80 | an exact value outside the interval of the rounded value of one observation (A-65) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N81 | the same observation with different counts (A-65) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N82 | two runs with different values and no selection disclosed (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N83 | an uncited run with another value still needs a disclosure (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N84 | declared the only result while another run exists (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N85 | best of two runs with both runs registered and the maximum reported (A-66) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N86 | best of three runs when two are registered (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N87 | best of one run when two are registered (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N88 | best of two runs but the reported value is not the maximum (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N89 | best of runs with no run group (A-66) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N90 | a preselection declared by name does not lift the hold (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N91 | a mean over registered runs of one group (A-66) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N92 | two populations, the sentence does not say which (A-67) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N93 | two populations, the sentence names the one it is about (A-67) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N94 | the sentence names a population the fact is not about (A-67) | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
 
-追加 53 件（twin_b 19、normal 11、anomaly 23）。期待と実測の一致 53 件。
+追加 94 件（twin_b 19、normal 20、anomaly 55）。期待と実測の一致 94 件。

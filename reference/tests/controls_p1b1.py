@@ -75,10 +75,9 @@ def restate(case, value_slot, text, **slot_extra):
 
 
 def with_fact(case, **over):
-    """Replace the fact F1 of E1 (a new version) and bind to it."""
-    case.set_content("E1", dict(facts=[base_fact(**over)]))
-    case.refresh_deps()
-    case.rebind()
+    """The case is built with another fact F1 in E1 from the start (not an edit: an edit that changes what the fact is about needs
+    an evidence resolution, see the evidence controls)."""
+    case.reset_fact(**over)
 
 
 def exact_ratio(n, d):
@@ -263,11 +262,8 @@ def _():
 @new("counts on a mean over runs", "anomaly", "blocked", "numeric_fact_inconsistent", "numeric_context_mismatch")
 def _():
     case = Case()
-    fact = base_fact(aggregation="mean", observed_counts=dict(numerator=7484, denominator=10000))
-    fact["run"] = dict(run_id="RUN-G", seed=None, protocol_id="PROT-1", statistic_role="aggregate", group_id="GRP-1", k=3)
-    case.set_content("E1", dict(facts=[fact]))
-    case.refresh_deps()
-    case.rebind()
+    run = dict(run_id="RUN-G", seed=None, protocol_id="PROT-1", statistic_role="aggregate", group_id="GRP-1", k=3)
+    case.reset_fact(aggregation="mean", observed_counts=dict(numerator=7484, denominator=10000), run=run)
     return finished(case)
 
 
@@ -377,4 +373,341 @@ def _():
 def _():
     case = Case()
     case.claim()["numeric_bindings"][0]["basis"] = "observed_counts"
+    return finished(case)
+
+
+# ======================================================================================================================
+# evidence: contradictions, the register, resolutions, same observation, selection, conditions (A-63 .. A-67)
+# ======================================================================================================================
+def second(case, eid="E2", fact_id="F2", cite=True, **over):
+    """Another E element with one fact of the same core key. By default another run (RUN-2, seed 2) with the base value."""
+    over.setdefault("run_id", "RUN-2")
+    over.setdefault("seed", 2)
+    case.add(eid, "E", dict(facts=[base_fact(fact_id, **over)]))
+    if cite:
+        case.claim()["cites"].append(eid)
+    return case
+
+
+def conflicting(case, cite=True):
+    """E2 reports 61.00 for the SAME observation as E1 (run, seed, protocol): an explicit contradiction."""
+    return second(case, run_id="RUN-1", seed=1, value="61.00", cite=cite)
+
+
+def entry_of(case, eid, fid, version=None):
+    rows = [r for r in case.register() if r["element_id"] == eid and r["fact_id"] == fid]
+    return max(rows, key=lambda r: r["version"]) if version is None else next(r for r in rows if r["version"] == version)
+
+
+def ref_of(row):
+    return dict(element_id=row["element_id"], fact_id=row["fact_id"], version=row["version"], fact_digest=row["fact_digest"])
+
+
+def resolve(case, rid, kind, target_row, corrected_row=None, reason="data_entry_error", by="P-rev", at=400):
+    case.inp["evidence_resolutions"].append(dict(
+        resolution_id=rid, kind=kind, reason=reason, target=ref_of(target_row),
+        corrected_to=None if corrected_row is None else ref_of(corrected_row), recorded_by=by, at=at))
+
+
+@new("one observation reported twice with different values (A-63)", "anomaly", "blocked", "numeric_fact_contradiction")
+def _():
+    return finished(conflicting(Case()))
+
+
+@new("the contradiction stays when the citation is removed (A-63)", "anomaly", "blocked", "numeric_fact_contradiction")
+def _():
+    return finished(conflicting(Case(), cite=False))
+
+
+@new("the contradiction stays when a third fact is bound instead (A-63)", "anomaly", "blocked", "numeric_fact_contradiction",
+     "numeric_selection_undisclosed")
+def _():
+    case = conflicting(Case())
+    second(case, "E3", "F3", run_id="RUN-3", seed=3)
+    case.bind("CL1", "E3", "F3")
+    return finished(case)
+
+
+@new("the contradiction stays when the elements are listed in another order (A-63)", "anomaly", "blocked", "numeric_fact_contradiction")
+def _():
+    case = conflicting(Case())
+    case.inp["elements"].reverse()
+    return finished(case)
+
+
+@new("the contradiction stays under independent approvals (A-63)", "anomaly", "blocked", "numeric_fact_contradiction")
+def _():
+    return finished(conflicting(Case("independent")))
+
+
+@new("the contradiction stays when a best_of_runs selection is declared (A-63)", "anomaly", "blocked", "numeric_fact_contradiction",
+     "numeric_selection_undisclosed")
+def _():
+    case = conflicting(Case())
+    case.claim()["rendering"]["slots"].update(selection="best_of_runs", k=2)
+    restate(case, SLOTS["value"], "The accuracy of ours was 74.8% on the example-set test split (best of 2 runs).")
+    case.claim()["rendering"]["slots"].update(selection="best_of_runs", k=2)
+    return finished(case)
+
+
+@new("a contradiction about another estimand does not stop an unrelated claim (A-63)", "normal", "ready")
+def _():
+    case = Case()
+    case.add("E2", "E", dict(facts=[base_fact("F2", entity="other", run_id="RUN-1", seed=1, value="61.00"),
+                                    base_fact("F3", entity="other", run_id="RUN-1", seed=1, value="80.00")]))
+    return finished(case)
+
+
+@new("a fact is moved to another split under the same id without a record (A-64)", "anomaly", "blocked", "evidence_change_unrecorded")
+def _():
+    case = conflicting(Case())
+    case.set_content("E2", dict(facts=[base_fact("F2", run_id="RUN-1", seed=1, value="61.00", split="dev")]))
+    case.inp["claims"][0]["cites"].remove("E2")
+    return finished(case)
+
+
+@new("the same move with a recorded relevance change (A-64)", "normal", "ready")
+def _():
+    case = conflicting(Case())
+    old_row = entry_of(case, "E2", "F2")
+    case.set_content("E2", dict(facts=[base_fact("F2", run_id="RUN-1", seed=1, value="61.00", split="dev")]))
+    resolve(case, "RES-1", "relevance_changed", old_row, entry_of(case, "E2", "F2"), reason="relevance_changed")
+    return finished(case)
+
+
+@new("a duplicate registration retired with a record (A-64)", "normal", "ready")
+def _():
+    case = conflicting(Case())
+    resolve(case, "RES-1", "retired", entry_of(case, "E2", "F2"), reason="duplicate_registration")
+    return finished(case)
+
+
+@new("a retired fact is bound (A-64)", "anomaly", "blocked", "numeric_source_retired")
+def _():
+    case = Case()
+    resolve(case, "RES-1", "retired", entry_of(case, "E1", "F1"), reason="withdrawn_by_source")
+    return finished(case)
+
+
+@new("a resolution after the approval leaves the approval pending (A-64)", "anomaly", "draft_only", "approval_impact_pending")
+def _():
+    case = conflicting(Case())
+    case.standard_approvals()
+    resolve(case, "RES-1", "retired", entry_of(case, "E2", "F2"), reason="duplicate_registration")
+    return case.finish()
+
+
+@new("a resolution after an independent approval cannot be judged away (A-64)", "anomaly", "draft_only", "approval_impact_pending",
+     "signature_not_applicable")
+def _():
+    case = conflicting(Case("independent"))
+    case.standard_approvals()
+    resolve(case, "RES-1", "retired", entry_of(case, "E2", "F2"), reason="duplicate_registration")
+    return case.finish()
+
+
+@new("a resolution of a row that is not in the register (A-64)", "anomaly", "blocked", "evidence_resolution_invalid")
+def _():
+    case = Case()
+    row = dict(entry_of(case, "E1", "F1"), fact_digest="a" * 64)
+    resolve(case, "RES-1", "retired", row)
+    return finished(case)
+
+
+@new("a resolution that corrects a fact to itself (A-64)", "anomaly", "blocked", "evidence_resolution_invalid")
+def _():
+    case = Case()
+    row = entry_of(case, "E1", "F1")
+    resolve(case, "RES-1", "corrected", row, row)
+    return finished(case)
+
+
+@new("a correction without a correction target (A-64)", "anomaly", "blocked", "evidence_resolution_invalid")
+def _():
+    case = Case()
+    resolve(case, "RES-1", "corrected", entry_of(case, "E1", "F1"))
+    return finished(case)
+
+
+@new("a correction to a row that does not exist (A-64)", "anomaly", "blocked", "evidence_resolution_invalid")
+def _():
+    case = Case()
+    resolve(case, "RES-1", "corrected", entry_of(case, "E1", "F1"), dict(entry_of(case, "E1", "F1"), version=9))
+    return finished(case)
+
+
+@new("two resolutions of one row (A-64)", "anomaly", "blocked", "evidence_resolution_invalid")
+def _():
+    case = conflicting(Case())
+    row = entry_of(case, "E2", "F2")
+    resolve(case, "RES-1", "retired", row, reason="duplicate_registration")
+    resolve(case, "RES-2", "retired", row, reason="data_entry_error")
+    return finished(case)
+
+
+@new("corrections that form a cycle (A-64)", "anomaly", "blocked", "evidence_resolution_invalid", "numeric_fact_contradiction")
+def _():
+    case = conflicting(Case())
+    a, b = entry_of(case, "E1", "F1"), entry_of(case, "E2", "F2")
+    resolve(case, "RES-1", "corrected", a, b)
+    resolve(case, "RES-2", "corrected", b, a)
+    return finished(case)
+
+
+@new("a retired fact id is used again in a later version (A-64)", "anomaly", "blocked", "evidence_resolution_invalid")
+def _():
+    case = Case()
+    resolve(case, "RES-1", "retired", entry_of(case, "E1", "F1"), reason="withdrawn_by_source")
+    case.set_content("E1", dict(case.el("E1")["content"], note="used again"))
+    case.refresh_deps()
+    return finished(case)
+
+
+@new("a fact that is not in the trusted register (A-64)", "anomaly", "blocked", "evidence_register_entry_missing")
+def _():
+    case = Case()
+    case.register_override = []
+    return finished(case)
+
+
+@new("a register row with another digest for the same version (A-64)", "anomaly", "blocked", "evidence_register_conflict")
+def _():
+    case = Case()
+    case.register_override = [dict(case.register()[0], fact_digest="b" * 64)]
+    return finished(case)
+
+
+@new("the same observation registered twice under two ids (A-65)", "normal", "ready")
+def _():
+    return finished(second(Case(), run_id="RUN-1", seed=1))
+
+
+@new("equal values of two runs that might be one observation are only recorded (A-65, D-4)", "normal", "ready")
+def _():
+    return finished(second(Case(), run_id="RUN-2", seed=1))
+
+
+@new("other values of two runs that might be one observation hold the claim (A-65)", "anomaly", "draft_only", "numeric_competing_candidate")
+def _():
+    return finished(second(Case(), run_id="RUN-2", seed=1, value="61.00"))
+
+
+@new("an exact value and a rounded value of one observation are compatible (A-65)", "normal", "ready")
+def _():
+    exact = dict(original_string="74.84", scale="percent", exactness="exact_decimal")
+    return finished(second(Case(), run_id="RUN-1", seed=1, value_object=exact))
+
+
+@new("an exact value outside the interval of the rounded value of one observation (A-65)", "anomaly", "blocked", "numeric_fact_contradiction")
+def _():
+    exact = dict(original_string="74.90", scale="percent", exactness="exact_decimal")
+    return finished(second(Case(), run_id="RUN-1", seed=1, value_object=exact))
+
+
+@new("the same observation with different counts (A-65)", "anomaly", "blocked", "numeric_fact_contradiction")
+def _():
+    case = Case()
+    case.reset_fact(value="70/100", value_object=exact_ratio(70, 100), observed_counts=dict(numerator=70, denominator=100))
+    second(case, run_id="RUN-1", seed=1, value="70/100", value_object=exact_ratio(70, 100),
+           observed_counts=dict(numerator=7, denominator=10))
+    case.bind("CL1", "E1", "F1", conversion="proportion_to_percent")
+    restate(case, pct(0, ratio=[70, 100]), "The accuracy of ours was 70% on the example-set test split.")
+    return finished(case)
+
+
+@new("two runs with different values and no selection disclosed (A-66)", "anomaly", "draft_only", "numeric_selection_undisclosed")
+def _():
+    return finished(second(Case(), value="61.00"))
+
+
+@new("an uncited run with another value still needs a disclosure (A-66)", "anomaly", "draft_only", "numeric_selection_undisclosed")
+def _():
+    return finished(second(Case(), value="61.00", cite=False))
+
+
+@new("declared the only result while another run exists (A-66)", "anomaly", "blocked", "numeric_selection_conflict")
+def _():
+    case = second(Case(), value="61.00")
+    restate(case, SLOTS["value"], "The accuracy of ours was 74.8% on the example-set test split (the only run).", selection="only_result")
+    return finished(case)
+
+
+def best_of(k_said, bound_value="80.00", other_value="74.84", group="GRP-1"):
+    run1 = dict(run_id="RUN-1", seed=1, protocol_id="PROT-1", statistic_role="single_run", group_id=group, k=None)
+    run2 = dict(run_id="RUN-2", seed=2, protocol_id="PROT-1", statistic_role="single_run", group_id=group, k=None)
+    case = Case()
+    case.reset_fact(value=bound_value, run=run1)
+    second(case, value=other_value, run=run2)
+    text = f"The accuracy of ours was {bound_value[:2]}.{bound_value[3:4]}% on the example-set test split (best of {k_said} runs)."
+    restate(case, pct(1, decimal=bound_value), text, selection="best_of_runs", k=k_said)
+    return finished(case)
+
+
+@new("best of two runs with both runs registered and the maximum reported (A-66)", "normal", "ready")
+def _():
+    return best_of(2)
+
+
+@new("best of three runs when two are registered (A-66)", "anomaly", "draft_only", "numeric_selection_undisclosed")
+def _():
+    return best_of(3)
+
+
+@new("best of one run when two are registered (A-66)", "anomaly", "blocked", "numeric_selection_conflict")
+def _():
+    return best_of(1)
+
+
+@new("best of two runs but the reported value is not the maximum (A-66)", "anomaly", "blocked", "numeric_selection_conflict")
+def _():
+    return best_of(2, bound_value="74.84", other_value="80.00")
+
+
+@new("best of runs with no run group (A-66)", "anomaly", "draft_only", "numeric_selection_undisclosed", "numeric_competing_candidate")
+def _():
+    return best_of(2, group=None)
+
+
+@new("a preselection declared by name does not lift the hold (A-66)", "anomaly", "draft_only", "numeric_selection_undisclosed")
+def _():
+    case = second(Case(), value="61.00")
+    restate(case, SLOTS["value"], "The accuracy of ours was 74.8% on the example-set test split (a run selected before the evaluation).",
+            selection="preselected_run")
+    return finished(case)
+
+
+@new("a mean over registered runs of one group (A-66)", "normal", "ready")
+def _():
+    run = dict(run_id="RUN-G", seed=None, protocol_id="PROT-1", statistic_role="aggregate", group_id="GRP-1", k=3)
+    case = Case()
+    case.reset_fact(aggregation="mean", run=run)
+    restate(case, SLOTS["value"], "The accuracy of ours was 74.8% on the example-set test split (mean over 3 runs).",
+            aggregation="mean", selection="group_statistic", k=3)
+    return finished(case)
+
+
+@new("two populations, the sentence does not say which (A-67)", "anomaly", "draft_only", "numeric_condition_unreviewed")
+def _():
+    case = Case()
+    case.reset_fact(population_id="POP-A")
+    second(case, value="61.00", population_id="POP-B")
+    return finished(case)
+
+
+@new("two populations, the sentence names the one it is about (A-67)", "normal", "ready")
+def _():
+    case = Case()
+    case.reset_fact(population_id="POP-A")
+    second(case, value="61.00", population_id="POP-B")
+    restate(case, SLOTS["value"], "The accuracy of ours was 74.8% on the example-set test split (population: POP-A).",
+            qualifiers=dict(population_id="POP-A"))
+    return finished(case)
+
+
+@new("the sentence names a population the fact is not about (A-67)", "anomaly", "blocked", "numeric_context_mismatch")
+def _():
+    case = Case()
+    case.reset_fact(population_id="POP-A")
+    restate(case, SLOTS["value"], "The accuracy of ours was 74.8% on the example-set test split (population: POP-B).",
+            qualifiers=dict(population_id="POP-B"))
     return finished(case)

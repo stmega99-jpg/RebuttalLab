@@ -219,6 +219,10 @@ def _evaluate(frozen):
     for cid, claim in sorted(claims.items()):
         found, check_records[cid] = evidence.check_claim_numbers(claim, numctx)
         reasons += found
+    found, excluded = evidence.check_registry(all_facts, register, resolutions, elements, now)
+    reasons += found
+    for cid, claim in sorted(claims.items()):
+        reasons += evidence.check_competition(claim, all_facts, excluded, check_records.setdefault(cid, {}))
     real["rules:" + frozen["case_id"]] = rules_digest(frozen["rules"]["rules_version"], vocab.NUMERIC_RULES_VERSION,
                                                       vocab.EVALUATOR_VERSION)
     real["inventory:" + frozen["document"]["element_id"]] = inventory_digest(frozen["artifact_inventory"])
