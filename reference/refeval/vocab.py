@@ -17,7 +17,7 @@ LEGACY_RULES_VERSIONS = frozenset({RULES_V1})
 # (the gate reason below); IMPLEMENTED_V2_CHECKS grows with the commits and equals V2_REQUIRED_CHECKS at the end.
 V2_REQUIRED_CHECKS = ("schema", "numeric_binding", "evidence_registry", "competition", "selection", "document", "free_text",
                       "literature", "pseudo_bindings", "downgrade")
-IMPLEMENTED_V2_CHECKS = ("schema", "pseudo_bindings")
+IMPLEMENTED_V2_CHECKS = ("schema", "pseudo_bindings", "numeric_binding")
 MAX_SPEC_VERSION = 2            # the newest approval/signature format this evaluator understands
 
 KINDS = ("E", "S", "C", "R", "X", "T", "D")
@@ -76,6 +76,24 @@ REASONS = {
     "template_incomplete": (BLOCK, "template", False),
     "template_slot_invalid": (BLOCK, "template", False),
     "render_mismatch": (BLOCK, "template", False),
+    # numbers and evidence (P1b-1, SPEC 13)
+    "numeric_value_mismatch": (BLOCK, "numeric", False),
+    "numeric_source_changed": (BLOCK, "numeric", False),
+    "numeric_scale_mismatch": (BLOCK, "numeric", False),
+    "numeric_context_mismatch": (BLOCK, "numeric", False),
+    "numeric_precision_overstated": (BLOCK, "numeric", False),
+    "numeric_boundary_misrepresented": (BLOCK, "numeric", False),
+    "numeric_fact_inconsistent": (BLOCK, "numeric", False),
+    "numeric_source_not_found": (BLOCK, "numeric", False),
+    "numeric_source_not_cited": (BLOCK, "numeric", False),
+    "numeric_binding_unknown_slot": (BLOCK, "numeric", False),
+    "numeric_source_mode_mismatch": (BLOCK, "numeric", False),
+    "unsupported_numeric_rule": (BLOCK, "numeric", False),
+    "numeric_binding_missing": (HOLD, "numeric", False),
+    "numeric_fact_incomplete": (HOLD, "numeric", False),
+    "numeric_condition_unknown": (HOLD, "numeric", False),
+    "numeric_display_ambiguous": (HOLD, "numeric", False),
+    "numeric_source_version_unverified": (HOLD, "numeric", False),
     # approvals
     "approval_missing": (HOLD, "approval", False),
     "approval_withdrawn": (HOLD, "approval", False),

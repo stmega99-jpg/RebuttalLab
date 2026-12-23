@@ -4,6 +4,8 @@ A pure function of its argument: no clock, no network, no file access, no random
 The whole state is re-evaluated every time. Stop reasons are a set; the submission state is derived from the set only:
 blocked if any reason is of severity 'block', else draft_only if any reason is 'hold', else ready.
 """
+from types import SimpleNamespace
+
 from . import approval as ap
 from . import evidence, facts as factlib, legacy, science, vocab
 from .canon import (authors_digest, claim_digest, digest, element_digest, inventory_digest, joint_digest, numeric_digest,
@@ -211,6 +213,12 @@ def _evaluate(frozen):
                  for b in claim.get("numeric_bindings", [])]
         real["numeric:" + cid] = numeric_digest(claim, bound)
         real["evidence_set:" + cid] = evidence.set_digest(evidence.claim_core(claim), all_facts, register, resolutions)
+    numctx = SimpleNamespace(elements=elements, fact_by_ref=fact_by_ref,
+                             closure=lambda ref: ap.closure(ref, SimpleNamespace(elements=elements)))
+    check_records = {}
+    for cid, claim in sorted(claims.items()):
+        found, check_records[cid] = evidence.check_claim_numbers(claim, numctx)
+        reasons += found
     real["rules:" + frozen["case_id"]] = rules_digest(frozen["rules"]["rules_version"], vocab.NUMERIC_RULES_VERSION,
                                                       vocab.EVALUATOR_VERSION)
     real["inventory:" + frozen["document"]["element_id"]] = inventory_digest(frozen["artifact_inventory"])
@@ -382,6 +390,7 @@ def _evaluate(frozen):
             reasons.append(_reason("human_judgment_required", cid, name))
         # who provided each judgement, and who claimed to but does not count (and why)
         claim_out[cid] = dict(
+            checks=check_records.get(cid, {}),
             judgments_needed=sorted(needed), judgments_covered=sorted(needed & covered), sound_approvals=list(sound),
             judgment_providers={n: sorted(a for a in sound if n in approvals[a].get("judgment_for", [])) for n in sorted(needed)},
             judgment_excluded={n: {a: sorted(codes) for a, codes in sorted(excluded_by.get(("claim", cid), {}).items())

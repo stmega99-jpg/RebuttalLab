@@ -8,7 +8,7 @@ import json
 
 from refeval import digest, element_digest, evaluate, history_record
 
-from .fixtures import Case, attr, ready_case
+from .fixtures import Case, attr, original_edits, ready_case
 
 
 def old(case, eid):
@@ -77,7 +77,8 @@ def run_all():
     # A-34
     c = Case(); c.set_content("U1", {"verified": True, "ready": True}); c.standard_approvals(); out["A-34"] = [show("flags inside content", c.finish())]
     # P1b mandatory counterexample
-    c = Case("independent"); c.set_content("E1", dict(c.el("E1")["content"], value="61.00")); c.refresh_deps(); c.standard_approvals()
+    with original_edits():
+        c = Case("independent"); c.set_content("E1", dict(c.el("E1")["content"], value="61.00")); c.refresh_deps(); c.standard_approvals()
     out["P1b-1"] = [show("E1 value 61.00 before approval, text still says 74.8", c.finish())]
 
     # ---- second audit round: A-36 .. A-42 (built as reported; run against ee00188 they give the older answers)
@@ -155,7 +156,7 @@ def run_all():
     c.el("E1")["content"] = dict(c.el("E1")["content"], note="alternate"); c.el("E1")["content_digest"] = old(c, "E1"); c.el("E1")["version"] = 1; c.refresh_deps()
     d1 = old(c, "E1"); c.approve("claim", "CL1", "Claim", level="independent", approver="P-rev")
     s1 = show("two contents for E1 version 1", c.finish())
-    c.el("E1")["content"] = dict(c.el("E1")["content"], note="third"); c.el("E1")["content_digest"] = old(c, "E1"); c.el("E1")["version"] = 2; c.refresh_deps()
+    c.el("E1")["content"] = dict(c.el("E1")["content"], note="third"); c.el("E1")["content_digest"] = old(c, "E1"); c.el("E1")["version"] = 2; c.refresh_deps(); c.rebind()
     c.judge("Doc", "E1", d0, old(c, "E1")); c.judge("Claim", "E1", d1, old(c, "E1"))
     out["A-47"] = [s1, show("E1 version 2, both approvals judged no_impact", c.finish())]
     c = Case(); c.inp["joint_conditions"][0].update(requires_approval=True, min_changed_members=2); c.approve("joint", "J1", "AP-joint")

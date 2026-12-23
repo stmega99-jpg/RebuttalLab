@@ -13,6 +13,9 @@ from refeval.canon import (authors_digest, claim_digest, edge_digest, inventory_
                            rules_digest)
 from refeval.vocab import EVALUATOR_VERSION, NUMERIC_RULES_VERSION
 
+import contextlib
+
+ORIGINAL_EDITS = False        # see original_edits()
 NOW = 1000
 GRANTED = 500
 RULES = "ref-rules-2"
@@ -32,6 +35,19 @@ def base_fact(fact_id="F1", value="74.84", run_id="RUN-1", seed=1, value_object=
         run=dict(run_id=run_id, seed=seed, protocol_id="PROT-1", statistic_role="single_run", group_id=None, k=None))
     fact.update(over)
     return fact
+
+
+@contextlib.contextmanager
+def original_edits():
+    """Build a control the way P1a built it: an edit of the evidence VALUE really changes the fact, and nobody updates the claim's
+    binding. (The default construction keeps every control's purpose by editing a part of the element no number depends on; the twin
+    built inside this context is the original input, which the v2 evaluator must refuse for the new reason.)"""
+    global ORIGINAL_EDITS
+    ORIGINAL_EDITS = True
+    try:
+        yield
+    finally:
+        ORIGINAL_EDITS = False
 
 
 def attr(state, value=None, **extra):
@@ -150,7 +166,9 @@ class Case:
         content = copy.deepcopy(content)
         facts_ = content.setdefault("facts", copy.deepcopy(self.el(eid)["content"].get("facts", [])))
         for k, v in flat.items():
-            if k == "value":
+            if k == "value" and ORIGINAL_EDITS and facts_:
+                facts_[0]["value"] = dict(facts_[0]["value"], original_string=v)
+            elif k == "value":
                 content["recorded_value"] = v                        # a change of the element that no number depends on
             elif facts_:
                 facts_[0][k] = v
@@ -169,7 +187,7 @@ class Case:
         e["version"] += 1
         e["content_digest"] = element_digest(e["kind"], e["content"])
         self.log_register()
-        if rebind:
+        if rebind and not ORIGINAL_EDITS:
             self.rebind()
 
     def refresh_deps(self):

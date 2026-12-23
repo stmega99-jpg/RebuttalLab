@@ -176,6 +176,7 @@ def _():
     case.refresh_deps()
     case.claim()["rendering"] = dict(template_id="value_statement", text=text,
                                      slots=dict(SLOTS, value={"ratio": [60, 100], "places": 1, "display_unit": "percent"}))
+    case.bind("CL1", "E1", "F1", conversion="proportion_to_percent")
     return case.standard_approvals().finish()
 
 
@@ -601,7 +602,7 @@ def _():
 @control("joint condition violated (self)", "blocked", "joint_condition_violated")
 def _():
     case = Case("self_confirmed")
-    case.set_content("E1", dict(case.el("E1")["content"], metric="f1"))
+    case.set_content("R1", dict(case.el("R1")["content"], metric="f1"))        # the request asks for another metric than the evidence
     case.refresh_deps()
     return case.standard_approvals().finish()
 
@@ -794,10 +795,13 @@ def _():
 
 @control("rounding changed the shown number", "blocked", "render_mismatch")
 def _():
-    def change(claim):
-        claim["rendering"]["slots"]["value"] = {"decimal": "74.85", "places": 1, "display_unit": "percent"}     # half-even gives 74.8 ...
-        claim["rendering"]["text"] = "The accuracy of ours was 74.9% on the example-set test split."   # ... not 74.9
-    return claim_first(change)
+    case = Case("self_confirmed")
+    exact = dict(original_string="74.85", scale="percent", exactness="exact_decimal")
+    case.set_content("E1", dict(facts=[base_fact(value="74.85", value_object=exact)]))
+    case.refresh_deps()
+    case.claim()["rendering"]["slots"]["value"] = {"decimal": "74.85", "places": 1, "display_unit": "percent"}     # half-even gives 74.8 ...
+    case.claim()["rendering"]["text"] = "The accuracy of ours was 74.9% on the example-set test split."   # ... not 74.9
+    return case.standard_approvals().finish()
 
 
 @control("declared digest differs from the content", "blocked", "content_digest_mismatch")
@@ -1991,6 +1995,7 @@ def two_contents(third=False):
         case.el("E1")["content_digest"] = old_digest(case, "E1")
         case.el("E1")["version"] = 2
         case.refresh_deps()
+        case.rebind()
         case.judge("Doc", "E1", d0, old_digest(case, "E1"))
         case.judge("Claim", "E1", d1, old_digest(case, "E1"))
     return case

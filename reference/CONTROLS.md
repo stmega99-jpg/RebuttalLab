@@ -293,3 +293,65 @@
 | 287 | pseudo items with other digests in an old and a new approval are history | ready | ready | （なし） | （なし） | はい |
 
 合計 287 件（ready 58、draft_only 107、blocked 122）。期待と実測の一致 287 件。
+
+## P1b-1 の追加対照（上の 287 件は変更しない）
+
+種別: `twin_b` は P1a の対照の**元の構築**（根拠の値を本当に変える）、`normal` は正常入力、`anomaly` は新しい検査が止める入力。
+
+| # | 対照 | 種別 | P1a の元 | 期待の状態 | 実測の状態 | 期待の理由集合 | 実測の理由集合 | 一致 |
+|---|---|---|---|---|---|---|---|---|
+| N1 | evidence change judged no_impact by an independent person (original construction: the fact value really changes) [P1a No.6] | twin_b | 6 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N2 | evidence changed (self) (original construction: the fact value really changes) [P1a No.27] | twin_b | 27 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed` | `approval_impact_pending`, `numeric_source_changed` | はい |
+| N3 | evidence changed (independent) (original construction: the fact value really changes) [P1a No.28] | twin_b | 28 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N4 | evidence change judged by an author (original construction: the fact value really changes) [P1a No.29] | twin_b | 29 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N5 | evidence change judged at a lower level (original construction: the fact value really changes) [P1a No.30] | twin_b | 30 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N6 | evidence change judged as invalidating (original construction: the fact value really changes) [P1a No.31] | twin_b | 31 | blocked | blocked | `approval_invalidated`, `numeric_source_changed`, `signature_not_applicable` | `approval_invalidated`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N7 | judgement about another element does not cover (original construction: the fact value really changes) [P1a No.32] | twin_b | 32 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N8 | joint approval, one of two members changed, tolerance 2 (original construction: the fact value really changes) [P1a No.62] | twin_b | 62 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed` | `approval_impact_pending`, `numeric_source_changed` | はい |
+| N9 | joint approval, both members changed, tolerance 2 (original construction: the fact value really changes) [P1a No.63] | twin_b | 63 | blocked | blocked | `approval_impact_pending`, `approval_invalidated`, `numeric_source_changed` | `approval_impact_pending`, `approval_invalidated`, `numeric_source_changed` | はい |
+| N10 | joint approval, one member changed, tolerance 1 (original construction: the fact value really changes) [P1a No.64] | twin_b | 64 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed` | `approval_impact_pending`, `numeric_source_changed` | はい |
+| N11 | evidence changed, derived claim not regenerated (original construction: the fact value really changes) [P1a No.65] | twin_b | 65 | blocked | blocked | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed` | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed` | はい |
+| N12 | dependency recorded against a past version (original construction: the fact value really changes) [P1a No.145] | twin_b | 145 | blocked | blocked | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed` | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed` | はい |
+| N13 | dependency digest contradicts the lineage of its version (original construction: the fact value really changes) [P1a No.146] | twin_b | 146 | blocked | blocked | `dependency_stale`, `lineage_inconsistent`, `numeric_source_changed` | `dependency_stale`, `lineage_inconsistent`, `numeric_source_changed` | はい |
+| N14 | tolerated single-member change, document approved afterwards (original construction: the fact value really changes) [P1a No.153] | twin_b | 153 | blocked | blocked | `numeric_source_changed` | `numeric_source_changed` | はい |
+| N15 | two members changed beyond the tolerance (original construction: the fact value really changes) [P1a No.154] | twin_b | 154 | blocked | blocked | `approval_invalidated`, `numeric_source_changed` | `approval_invalidated`, `numeric_source_changed` | はい |
+| N16 | an author (case differs) judges the impact of a change (original construction: the fact value really changes) [P1a No.165] | twin_b | 165 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N17 | a normal version increase (original construction: the fact value really changes) [P1a No.242] | twin_b | 242 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed` | `approval_impact_pending`, `numeric_source_changed` | はい |
+| N18 | the lineage contradicts what an approval recorded for a version (original construction: the fact value really changes) [P1a No.282] | twin_b | 282 | blocked | blocked | `approval_invalidated`, `lineage_inconsistent`, `numeric_source_changed`, `signature_not_applicable` | `approval_invalidated`, `lineage_inconsistent`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N19 | a dependency record contradicts what an approval recorded for a version (original construction: the fact value really changes) [P1a No.283] | twin_b | 283 | blocked | blocked | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed`, `signature_not_applicable`, `version_content_conflict` | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed`, `signature_not_applicable`, `version_content_conflict` | はい |
+| N20 | exact ratio 7/10 shown as 70% | normal |  | ready | ready | （なし） | （なし） | はい |
+| N21 | observed counts 70/100 shown as 70% | normal |  | ready | ready | （なし） | （なし） | はい |
+| N22 | rounded 0.7 with a declared hundredths resolution shown as 70% | normal |  | ready | ready | （なし） | （なし） | はい |
+| N23 | exact ratio 2/3 rounded once from the exact value | normal |  | ready | ready | （なし） | （なし） | はい |
+| N24 | a printed 74.84% quoted with its two printed places | normal |  | ready | ready | （なし） | （なし） | はい |
+| N25 | a proportion fact shown as a proportion | normal |  | ready | ready | （なし） | （なし） | はい |
+| N26 | a very small exact ratio shown with enough places | normal |  | ready | ready | （なし） | （なし） | はい |
+| N27 | a per-class macro-free recall with its class named (independent) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N28 | binding updated to a changed fact, the sentence is stale | anomaly |  | blocked | blocked | `numeric_value_mismatch` | `numeric_value_mismatch` | はい |
+| N29 | the fact is in percent, the claim says identity but the sentence is a proportion | anomaly |  | blocked | blocked | `numeric_scale_mismatch` | `numeric_scale_mismatch` | はい |
+| N30 | the sentence is about another metric than the bound fact | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
+| N31 | more places than the printed value has | anomaly |  | blocked | blocked | `numeric_precision_overstated` | `numeric_precision_overstated` | はい |
+| N32 | a reduced display that is not the same over the reported interval | anomaly |  | draft_only | draft_only | `numeric_display_ambiguous` | `numeric_display_ambiguous` | はい |
+| N33 | an unknown rounding method with fewer digits than printed | anomaly |  | draft_only | draft_only | `numeric_display_ambiguous` | `numeric_display_ambiguous` | はい |
+| N34 | an unknown rounding method quoted verbatim | normal |  | ready | ready | （なし） | （なし） | はい |
+| N35 | 0.04 percent shown as 0.0 percent | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N36 | 9999/10000 shown as 100.0 percent | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N37 | observed counts that disagree with the value | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N38 | n_eval that disagrees with the counts | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N39 | counts on a mean over runs | anomaly |  | blocked | blocked | `numeric_context_mismatch`, `numeric_fact_inconsistent` | `numeric_context_mismatch`, `numeric_fact_inconsistent` | はい |
+| N40 | a ratio slot bound to the counts that is not the counts | anomaly |  | blocked | blocked | `numeric_value_mismatch` | `numeric_value_mismatch` | はい |
+| N41 | a binding to a fact that is not there | anomaly |  | blocked | blocked | `numeric_source_not_found` | `numeric_source_not_found` | はい |
+| N42 | a binding to a fact the claim does not cite | anomaly |  | blocked | blocked | `numeric_source_not_cited` | `numeric_source_not_cited` | はい |
+| N43 | a displayed number with no binding | anomaly |  | draft_only | draft_only | `numeric_binding_missing` | `numeric_binding_missing` | はい |
+| N44 | a binding to a slot that does not exist | anomaly |  | blocked | blocked | `numeric_binding_unknown_slot` | `numeric_binding_unknown_slot` | はい |
+| N45 | a condition of the fact that is not known | anomaly |  | draft_only | draft_only | `numeric_condition_unknown` | `numeric_condition_unknown` | はい |
+| N46 | a condition that is legitimately not applicable | normal |  | ready | ready | （なし） | （なし） | はい |
+| N47 | an own experiment said to be an original report | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N48 | a scale conversion that is not in the closed list | anomaly |  | blocked | blocked | `unsupported_numeric_rule` | `unsupported_numeric_rule` | はい |
+| N49 | the binding names an older version without a recorded history | anomaly |  | draft_only | draft_only | `numeric_source_version_unverified` | `numeric_source_version_unverified` | はい |
+| N50 | the binding names an older version and the lineage records that fact | normal |  | ready | ready | （なし） | （なし） | はい |
+| N51 | the displayed number cannot be rendered: no number mismatch is invented | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
+| N52 | an old flag instead of display_unit is not accepted | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
+| N53 | the binding names observed counts that the fact does not have | anomaly |  | draft_only | draft_only | `numeric_fact_incomplete` | `numeric_fact_incomplete` | はい |
+
+追加 53 件（twin_b 19、normal 11、anomaly 23）。期待と実測の一致 53 件。

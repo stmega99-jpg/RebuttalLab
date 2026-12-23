@@ -37,9 +37,11 @@ class ReportedCounterexamples(unittest.TestCase):
                 with self.subTest(finding=finding, step=step["step"]):
                     self.assertEqual((step["submission"], tuple(step["codes"])), (state, tuple(sorted(codes))))
 
-    def test_the_p1b_counterexample_is_recorded_as_it_is_today(self):
-        """Not a pass condition for the evaluator: it documents what P1a does (see test_known_limitations)."""
-        self.assertEqual(audit_cases.run_all()["P1b-1"][0]["submission"], "ready")
+    def test_the_p1b_counterexample_is_refused(self):
+        """P1a answered `ready` (the audit's mandatory counterexample); since P1b-1 the number is tied to the fact
+        (tests/test_p1b1_counterexample.py has the four stages)."""
+        step = audit_cases.run_all()["P1b-1"][0]
+        self.assertEqual((step["submission"], step["codes"]), ("blocked", ["numeric_source_changed"]))
 
 
 class SignatureAndApprovalStayApart(unittest.TestCase):                   # A-24

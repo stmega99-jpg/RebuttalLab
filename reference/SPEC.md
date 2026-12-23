@@ -240,6 +240,23 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `unknown_rule` | block | input | いいえ | R1〜R14 にない規則 ID が要求された |
 | `unsupported_rule_required` | block | input | いいえ | 主張が R1〜R14 の規則を要するが、P1a は実装していない（P1b） |
 | `evaluator_error` | block | input | いいえ | 評価器の内部の例外。決して ready にならない |
+| `numeric_value_mismatch` | block | numeric | いいえ | 表示した数の厳密な値が、束縛した事実の厳密な値と違う（丸める前に比べる）。観測件数の束縛では分子・分母が一致しない |
+| `numeric_source_changed` | block | numeric | いいえ | 束縛が指す事実の内容（ダイジェスト）が、束縛した後に変わった。更新されていない束縛と事実の数値を比べない |
+| `numeric_scale_mismatch` | block | numeric | いいえ | 尺度の変換が事実と表示単位に合わない（`identity` と明示的な変換だけを許す） |
+| `numeric_context_mismatch` | block | numeric | いいえ | 文が述べる指標・変種・集約・データ・分割・条件が、束縛した事実と違う |
+| `numeric_precision_overstated` | block | numeric | いいえ | 丸められた値の分解能より細かい桁で表示した。または事実の `display_places_max` を超えた |
+| `numeric_boundary_misrepresented` | block | numeric | いいえ | 0 でない値を 0 と、1 でない値を 100%（または 1）と表示した |
+| `numeric_fact_inconsistent` | block | numeric | いいえ | 事実の内部が食い違う（観測件数と値、`n_eval` と件数、単一の二値割合以外の件数） |
+| `numeric_source_not_found` | block | numeric | いいえ | 束縛の根拠要素または事実がない、または存在しない版を指す |
+| `numeric_source_not_cited` | block | numeric | いいえ | 束縛した根拠要素が、主張の引用から到達できない |
+| `numeric_binding_unknown_slot` | block | numeric | いいえ | 束縛が、数値でないスロットまたは存在しないスロットを指す |
+| `numeric_source_mode_mismatch` | block | numeric | いいえ | 文の出所の種別（自己実験・原典報告）と根拠要素の種類が合わない |
+| `unsupported_numeric_rule` | block | numeric | いいえ | P1b-1 が実装していない数値の規則（原典からの再計算、閉じた表にない尺度変換・基準） |
+| `numeric_binding_missing` | hold | numeric | いいえ | 数値スロットに束縛がない |
+| `numeric_fact_incomplete` | hold | numeric | いいえ | 束縛が要求する情報（観測件数など）が事実にない |
+| `numeric_condition_unknown` | hold | numeric | いいえ | 事実の条件（データ版、設定、母集団、時点）が `unknown`。`not_applicable` とは区別する |
+| `numeric_display_ambiguous` | hold | numeric | いいえ | 桁を減らした表示が、報告値の許容区間の全体で同じにならない。または丸め方法が不明で桁を減らした |
+| `numeric_source_version_unverified` | hold | numeric | いいえ | 過去の版への束縛を、系譜の記録で確認できない |
 | `p1b1_checks_incomplete` | block | input | いいえ | 必須の v2 検査がすべて実装される前の評価器。未完成の v2 入力を ready にしないための門（実装完了後は出ない） |
 | `legacy_input_not_submittable` | block | input | いいえ | `refeval-input/1` の入力。閲覧と移行だけで提出できない |
 | `rules_version_below_trusted` | block | input | いいえ | 規則版が信頼済みの最低版より古い（降格の防止） |
@@ -364,3 +381,19 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 - `evidence_set:<claim>`: 主張の核キーに関連する事実、登録簿の行、訂正記録。
 - `rules:<案件>`: 規則版、数値規則の版、評価器の版。すべての承認が持つ。
 - いずれも承認の**自分の対象**で、影響判断の `no_impact` で免除できない。`claim:<id>` は描画・束縛・自由記述の分類を除いた主張記録のダイジェストになった。
+
+### 13.3 事実（`content.facts`）と束縛
+
+- E と S の `content` は `facts`（最大 50 件、全体で 400 件）だけに測定値を置く。`metric`、`dataset`、`split`、`value`、`entity`、`scale`、`unit`、`setting`、`population_id`、`time_id` を `content` の直下に書くと入力不正。事実は閉じた形で、識別（指標、変種、クラス、集約、データ、データ版、分割、設定、母集団、時点）と観測の同一性（E は `run`、S は `source`）と値（`value`、`observed_counts`、`n_eval`）を別に持つ。
+- `value` は `original_string`（正式な原表記）、`scale`（`percent`/`proportion`）、`exactness`（`exact_decimal`/`exact_ratio`/`rounded`）、丸めた値の `rounding`（`nearest_even`/`nearest_away`/`nearest_unspecified`/`truncate`/`unknown`）と `resolution_places`、`display_places_max`。`fact_digest` は原表記・分解能・件数・識別をすべて含み、`verification` だけを含めない（74.84 と 74.840 は別のダイジェスト、値は同じ）。
+- 主張の `numeric_bindings` は `{slot: "value", source: {element_id, fact_id, version, fact_digest}, scale_conversion, basis}`。`basis` は `value` か `observed_counts`。
+
+### 13.4 数値の検査（`ref-numeric-1`）
+
+- 厳密な有理数（比率の単位は割合）で、丸める前に比べる（V1 と V2）。表示は厳密な値から**一度だけ**偶数丸め。
+- 丸めた報告値の許容区間は `nearest_*` のときだけ `[v−step/2, v+step/2]`（閉区間。同点では過剰に保留しうる）。桁を減らした表示は区間の両端が同じ文字列になるときだけ機械確認、そうでなければ `numeric_display_ambiguous`。丸め方法が不明（`truncate`、`unknown`）な値の印刷どおりの引用は許し、新しく桁を減らす表示は保留。
+- 表示桁が分解能より細かければ `numeric_precision_overstated`。0.7 の文字列だけで 70% を拒否せず、`resolution_places` の宣言と尺度変換で決める。
+- 観測件数の束縛では、比率スロットが分子・分母とそのまま（約分しない）一致する。
+- 文が描画できない（スロットが閉じた語彙の外）ときは、文脈・尺度・値の比較は**実施しない**（`checks` に未評価と理由を残し、不一致を作り出さない）。出所・版・事実の内部の整合は、描画の成否にかかわらず実施する。
+- 束縛した事実の内容が束縛の後に変わったとき（`numeric_source_changed`）は、更新されていない束縛と現在の事実の値を比較しない。
+- 結果の `claims.<id>.checks` に、検査ごとの `evaluated` または `not_evaluated: <理由>` を残す。
