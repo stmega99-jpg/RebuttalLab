@@ -980,3 +980,153 @@ def _():
     case = Case()
     case.claim().update(claim_types=["procedural_report"], attributes=procedural_attributes())
     return finished(case)
+
+
+# ======================================================================================================================
+# literature provenance (A-57) and the remaining twins (16, 70, 77, 83, 137, 138)
+# ======================================================================================================================
+@twin(16, "blocked", "numeric_value_mismatch")
+def _():
+    case = Case("self_confirmed")
+    text = "The accuracy of ours was 60.0% on the example-set test split."
+    case.set_content("C1", dict(text=text))
+    case.set_content("D1", dict(text=text))
+    case.refresh_deps()
+    case.claim()["rendering"] = dict(template_id="value_statement", text=text,
+                                     slots=dict(SLOTS, value={"ratio": [60, 100], "places": 1, "display_unit": "percent"}))
+    return case.standard_approvals().finish()
+
+
+@twin(70, "blocked", "joint_condition_violated", "numeric_context_mismatch", "evidence_change_unrecorded")
+def _():
+    case = Case("self_confirmed")
+    case.set_content("E1", dict(case.el("E1")["content"], metric="f1"))
+    case.refresh_deps()
+    return case.standard_approvals().finish()
+
+
+@twin(77, "blocked", "structural_conflict", "numeric_source_mode_mismatch")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["claim_types"] = ["literature_report"]
+    for name in ("estimand", "inference_mode"):
+        case.claim()["attributes"][name] = attr("not_applicable", basis="a literature report")
+    return case.standard_approvals().finish()
+
+
+@twin(83, "blocked", "structural_conflict", "unsupported_rule_required", "numeric_source_mode_mismatch")
+def _():
+    case = Case("self_confirmed")
+    case.claim()["claim_types"] = ["literature_report", "causal"]
+    case.claim()["attributes"].update(evidence_basis=attr("declared", "both"), inference_mode=attr("declared", "estimation_only"),
+                                      comparator=attr("declared", "control"))
+    return case.standard_approvals().finish()
+
+
+def cited_second(mode):
+    case = Case(mode)
+    case.add("E2", "E", dict(facts=[base_fact("F2", run_id="RUN-2", seed=2)]))
+    case.claim()["cites"].append("E2")
+    return case.standard_approvals()
+
+
+@twin(137, "draft_only", "approval_impact_pending", "numeric_selection_undisclosed")
+def _():
+    case = cited_second("self_confirmed")
+    with original_edits():
+        case.set_content("E2", dict(case.el("E2")["content"], value="61.00"))
+    return case.finish()
+
+
+@twin(138, "draft_only", "approval_impact_pending", "signature_not_applicable", "numeric_selection_undisclosed")
+def _():
+    case = cited_second("independent")
+    with original_edits():
+        case.set_content("E2", dict(case.el("E2")["content"], value="61.00"))
+    return case.finish()
+
+
+def lit(mode="self_confirmed", **kw):
+    case = Case(mode).literature(**kw)
+    return case
+
+
+@new("a published value with a recorded check that agrees", "normal", "ready")
+def _():
+    return finished(lit())
+
+
+@new("a published value checked by a non-author in an independent case", "normal", "ready")
+def _():
+    return finished(lit("independent"))
+
+
+@new("a secondary citation with a recorded check that agrees", "normal", "ready")
+def _():
+    return finished(lit(kind="secondary_citation"))
+
+
+@new("a published value declared but never checked", "anomaly", "draft_only", "numeric_source_unverified")
+def _():
+    return finished(lit(checked=False))
+
+
+@new("a secondary citation never checked", "anomaly", "draft_only", "numeric_source_unverified")
+def _():
+    return finished(lit(kind="secondary_citation", checked=False))
+
+
+@new("an author summary never checked", "anomaly", "draft_only", "numeric_source_unverified")
+def _():
+    return finished(lit(kind="author_summary", checked=False))
+
+
+@new("a figure reading never checked", "anomaly", "draft_only", "numeric_source_unverified")
+def _():
+    return finished(lit(kind="figure_reading", checked=False))
+
+
+@new("a check recorded as withdrawn", "anomaly", "draft_only", "numeric_source_unverified")
+def _():
+    return finished(lit(outcome="withdrawn"))
+
+
+@new("a check recorded as disagreeing", "anomaly", "draft_only", "numeric_source_unverified")
+def _():
+    return finished(lit(outcome="disagrees"))
+
+
+@new("a check made by an author in an independent case", "anomaly", "draft_only", "numeric_source_unverified")
+def _():
+    return finished(lit("independent", checked_by="P-author"))
+
+
+@new("a check record that is not among the citations", "anomaly", "draft_only", "numeric_source_unverified")
+def _():
+    return finished(lit(cite_check=False))
+
+
+@new("a check record that names another content of the fact", "anomaly", "blocked", "numeric_source_record_mismatch")
+def _():
+    case = Case().literature()
+    case.el("T1")["content"]["check"]["fact"]["fact_digest"] = "d" * 64
+    case.el("T1")["content_digest"] = digest({"kind": "T", "content": case.el("T1")["content"]})
+    case.refresh_deps()
+    return finished(case)
+
+
+@new("a check record for another locator than the fact's", "anomaly", "blocked", "numeric_source_record_mismatch")
+def _():
+    case = Case().literature()
+    case.el("T1")["content"]["check"]["source"]["locator"] = "Table-9"
+    case.el("T1")["content_digest"] = digest({"kind": "T", "content": case.el("T1")["content"]})
+    case.refresh_deps()
+    return finished(case)
+
+
+@new("a published value bound to a sentence that says own experiment", "anomaly", "blocked", "numeric_source_mode_mismatch")
+def _():
+    case = Case().literature()
+    case.claim()["claim_types"] = ["descriptive_estimate"]
+    case.claim()["attributes"] = descriptive_attributes()
+    return finished(case)

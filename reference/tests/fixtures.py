@@ -58,6 +58,17 @@ def attr(state, value=None, **extra):
     return out
 
 
+def s_fact(fact_id="FS1", value="74.84", source_kind="primary_text", check=None, **over):
+    """One S fact: the same statistic as base_fact, reported in a publication (study STUDY-1, Table-2)."""
+    fact = base_fact(fact_id, value)
+    del fact["run"]
+    fact["source"] = dict(study_id="STUDY-1", source_version="V1", locator="Table-2", statistic_role="single_run", source_kind=source_kind,
+                          group_id=None, k=None)
+    fact["source_check"] = check or dict(check_state="not_checked", check_element=None, checked_by=None, checked_version=None)
+    fact.update(over)
+    return fact
+
+
 def span(claim_id, text, start, end):
     """A claim span of a document text (code point positions) with the digest of the text it covers."""
     return dict(claim_id=claim_id, start=start, end=end, text_digest=digest({"text": text[start:end]}))
@@ -160,6 +171,35 @@ class Case:
         c["numeric_bindings"] = [b for b in c["numeric_bindings"] if b["slot"] != slot] + [dict(
             slot=slot, source=dict(element_id=element_id, fact_id=fact_id, version=f.version, fact_digest=f.digest),
             scale_conversion=conversion, basis=basis)]
+
+    def literature(self, kind="primary_text", checked=True, outcome="agrees", checked_by="P-rev", value="74.84", record=None, cite_check=True):
+        """The claim now reports a published value: S1 holds the S fact FS1 (and T1 the recorded check of it), the claim is a
+        literature_report bound to FS1 and quotes it as the original study's. The checker is not an author unless said so."""
+        check = dict(check_state="checked", check_element="T1", checked_by=checked_by, checked_version=1) if checked else None
+        fact = s_fact(value=value, source_kind=kind, check=check)
+        s1 = self.el("S1")
+        s1["content"] = dict(title="Example study", facts=[fact])
+        s1["content_digest"] = element_digest("S", s1["content"])
+        t1 = self.el("T1")
+        f = self.facts()[-1] if False else next(x for x in self.facts() if x.id == "FS1")
+        t1["content"] = dict(check=record or dict(fact=dict(element_id="S1", fact_id="FS1", fact_digest=f.digest),
+                                                  source=dict(study_id="STUDY-1", source_version="V1", locator="Table-2"),
+                                                  checked_by=checked_by, outcome=outcome))
+        t1["content_digest"] = element_digest("T", t1["content"])
+        self.reg_log = {}
+        self.log_register()
+        claim = self.claim()
+        claim["cites"] = ["S1"] + (["T1"] if cite_check else [])
+        claim["claim_types"] = ["literature_report"]
+        claim["attributes"] = dict(procedural_attributes(), evidence_basis=attr("declared", "literature"))
+        claim["rendering"]["slots"]["source_role"] = "original_report"
+        text = VALUE_TEXT[:-1] + " as reported in the original study."
+        claim["rendering"]["text"] = text
+        self.set_content("C1", dict(text=text))
+        self.set_content("D1", self.doc_content(text))
+        self.refresh_deps()
+        self.bind("CL1", "S1", "FS1")
+        return self
 
     def reset_fact(self, **over):
         """Build E1 with another fact from the start (version 1, a fresh register): a case that never had the old fact."""
@@ -275,7 +315,7 @@ class Case:
                  for b in claim.get("numeric_bindings", [])]
         cid = claim["claim_id"]
         return {"numeric:" + cid: (1, numeric_digest(claim, bound)),
-                "evidence_set:" + cid: (1, evidence.set_digest(evidence.claim_core(claim), self.facts(), self.register(),
+                "evidence_set:" + cid: (1, evidence.set_digest(evidence.claim_core(claim, by_ref), self.facts(), self.register(),
                                                                self.inp["evidence_resolutions"]))}
 
     def bound_for(self, kind, subject, level="self"):

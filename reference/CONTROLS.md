@@ -428,5 +428,25 @@
 | N126 | a free-text class on a claim that has a template | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
 | N127 | a plan statement for a descriptive estimate | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
 | N128 | a value statement for a procedural report | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N129 | percent rendering of a ratio (original construction) [P1a No.16] | twin_b | 16 | blocked | blocked | `numeric_value_mismatch` | `numeric_value_mismatch` | はい |
+| N130 | joint condition violated (self) (original construction) [P1a No.70] | twin_b | 70 | blocked | blocked | `evidence_change_unrecorded`, `joint_condition_violated`, `numeric_context_mismatch` | `evidence_change_unrecorded`, `joint_condition_violated`, `numeric_context_mismatch` | はい |
+| N131 | literature report resting on own experiment only (original construction) [P1a No.77] | twin_b | 77 | blocked | blocked | `numeric_source_mode_mismatch`, `structural_conflict` | `numeric_source_mode_mismatch`, `structural_conflict` | はい |
+| N132 | literature report and causal claim together keep both frames (original construction) [P1a No.83] | twin_b | 83 | blocked | blocked | `numeric_source_mode_mismatch`, `structural_conflict`, `unsupported_rule_required` | `numeric_source_mode_mismatch`, `structural_conflict`, `unsupported_rule_required` | はい |
+| N133 | a cited element changed after the document approval (original construction) [P1a No.137] | twin_b | 137 | draft_only | draft_only | `approval_impact_pending`, `numeric_selection_undisclosed` | `approval_impact_pending`, `numeric_selection_undisclosed` | はい |
+| N134 | a cited element changed (independent) (original construction) [P1a No.138] | twin_b | 138 | draft_only | draft_only | `approval_impact_pending`, `numeric_selection_undisclosed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_selection_undisclosed`, `signature_not_applicable` | はい |
+| N135 | a published value with a recorded check that agrees | normal |  | ready | ready | （なし） | （なし） | はい |
+| N136 | a published value checked by a non-author in an independent case | normal |  | ready | ready | （なし） | （なし） | はい |
+| N137 | a secondary citation with a recorded check that agrees | normal |  | ready | ready | （なし） | （なし） | はい |
+| N138 | a published value declared but never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N139 | a secondary citation never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N140 | an author summary never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N141 | a figure reading never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N142 | a check recorded as withdrawn | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N143 | a check recorded as disagreeing | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N144 | a check made by an author in an independent case | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N145 | a check record that is not among the citations | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N146 | a check record that names another content of the fact | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N147 | a check record for another locator than the fact's | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N148 | a published value bound to a sentence that says own experiment | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
 
-追加 128 件（twin_b 32、normal 24、anomaly 72）。期待と実測の一致 128 件。
+追加 148 件（twin_b 38、normal 27、anomaly 83）。期待と実測の一致 148 件。

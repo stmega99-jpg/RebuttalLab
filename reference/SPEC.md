@@ -272,6 +272,8 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `document_span_invalid` | block | document | いいえ | 本文範囲が不正（範囲外、重複、ダイジェスト不一致、存在しない主張、同じ主張に複数） |
 | `unsupported_free_text` | hold | template | いいえ | 科学的な主張の自由記述、または分類のない手続き的な自由記述。承認だけでは機械確認済みの数値結果にならない |
 | `document_unclaimed_text` | hold | document | いいえ | 本文範囲の外に空白以外の本文がある（下書きの保存は妨げない） |
+| `numeric_source_record_mismatch` | block | numeric | いいえ | 文献の確認記録が、事実の内容（ダイジェスト）、出所（研究・版・位置）、確認者、または記録自身の版と食い違う |
+| `numeric_source_unverified` | hold | numeric | いいえ | 文献の事実に、原典との確認記録がない（`primary_text` の申告だけ、`secondary_citation`、`author_summary`、`figure_reading`）、または記録が不一致・撤回、独立案件で確認者が著者、確認記録が引用から到達できない |
 | `p1b1_checks_incomplete` | block | input | いいえ | 必須の v2 検査がすべて実装される前の評価器。未完成の v2 入力を ready にしないための門（実装完了後は出ない） |
 | `legacy_input_not_submittable` | block | input | いいえ | `refeval-input/1` の入力。閲覧と移行だけで提出できない |
 | `rules_version_below_trusted` | block | input | いいえ | 規則版が信頼済みの最低版より古い（降格の防止） |
@@ -449,3 +451,9 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 - `value_statement` は閉じた語句の表（`refeval/render.py`、`tests/test_render.py`）で、指標の変種（standard、balanced、binary、micro、macro、weighted、per_class）、クラス名、集約（single、mean、median、max、min）、実行回数 k、選択の開示、出所（自己実験、原典報告。原典からの再計算は語句だけあり、検査は `unsupported_numeric_rule`）、条件の限定句（データ版、設定、母集団、時点）を述べる。**強さ、優越性、因果、再現性は述べない**（試験で禁止語を検査）。
 - 科学的な型の自由記述は `unsupported_free_text`（hold）。`procedural_report` だけの自由記述は `free_text_class`（commitment、pointer、reference_candidate）と、主張の承認の `judgment_for` に `rendering` と `free_text_class` が必要。承認があっても、自由記述が数値の機械確認済みの結果になることはない。
+
+### 13.11 文献の事実と確認記録
+
+- S の事実は `source`（`study_id`、`source_version`、`locator`、`statistic_role`、`source_kind`、`group_id`、`k`）と `source_check`（`check_state`: `not_checked`/`checked`、`check_element`、`checked_by`、`checked_version`）を持つ。`source_kind` は `primary_text`、`secondary_citation`、`author_summary`、`figure_reading`。E の事実には出所の確認がない（`not_evaluated`）。
+- 文献の事実を束縛した主張は、`source_check` が `checked` で、`check_element`（T 要素、主張の引用から到達できる）の `content.check = {fact: {element_id, fact_id, fact_digest}, source: {study_id, source_version, locator}, checked_by, outcome}` が事実の内容と出所に一致し、`outcome` が `agrees` のときだけ確認済み。独立案件では `checked_by` が著者でないこと。**評価器は原典を読まない**。記録の存在と整合だけを見る。記録の撤回・不一致は `numeric_source_unverified`（hold）、内容の食い違いは `numeric_source_record_mismatch`（block）。
+- `literature_report` を含む主張（`descriptive_estimate` を含まないもの）は S の事実、`descriptive_estimate` を含む主張は E の事実に束縛する。合わなければ `numeric_source_mode_mismatch`。複数の型を持つ主張はどちらでもよい。

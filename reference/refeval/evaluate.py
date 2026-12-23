@@ -212,8 +212,8 @@ def _evaluate(frozen):
         bound = [None if (f := fact_by_ref.get((b["source"]["element_id"], b["source"]["fact_id"]))) is None else f.digest
                  for b in claim.get("numeric_bindings", [])]
         real["numeric:" + cid] = numeric_digest(claim, bound)
-        real["evidence_set:" + cid] = evidence.set_digest(evidence.claim_core(claim), all_facts, register, resolutions)
-    numctx = SimpleNamespace(elements=elements, fact_by_ref=fact_by_ref,
+        real["evidence_set:" + cid] = evidence.set_digest(evidence.claim_core(claim, fact_by_ref), all_facts, register, resolutions)
+    numctx = SimpleNamespace(elements=elements, fact_by_ref=fact_by_ref, authors_cf=authors_cf, independent=frozen["mode"] == "independent",
                              closure=lambda ref: ap.closure(ref, SimpleNamespace(elements=elements)))
     check_records = {}
     for cid, claim in sorted(claims.items()):

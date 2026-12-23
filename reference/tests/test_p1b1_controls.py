@@ -24,8 +24,9 @@ class P1b1Controls(unittest.TestCase):
     def test_the_original_constructions_are_all_present(self):
         twins = sorted(c[5] for c in NEW if c[1] == "twin_b")
         boundfact = [6, 27, 28, 29, 30, 31, 32, 62, 63, 64, 65, 145, 146, 153, 154, 165, 242, 282, 283]
-        others = [11, 15, 33, 34, 59, 81, 82, 86, 123, 124, 140, 141, 287]            # commit 5; 16, 70, 77, 83, 137, 138 follow
-        self.assertEqual(twins[:len(boundfact) + len(others)], sorted(boundfact + others))
+        others = [11, 15, 33, 34, 59, 81, 82, 86, 123, 124, 140, 141, 287, 16, 70, 77, 83, 137, 138]
+        self.assertEqual(twins, sorted(boundfact + others))
+        self.assertEqual(len(twins), 38, "the 35 twins of the survey plus 81, 82 and 86 (claim_template_mismatch)")
         self.assertTrue(all("numeric_source_changed" in c[4] for c in NEW if c[1] == "twin_b" and c[5] in boundfact))
         self.assertEqual(len(twins), len(set(twins)))
 

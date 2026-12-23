@@ -8,8 +8,15 @@ B must be reachable from C. Removing a citation never removes a fact from A.
 from .canon import evidence_set_digest
 
 
-def claim_core(claim):
-    """(entity, metric, dataset, split) of a value statement, or None for any other claim (plan, free text, unusable slots)."""
+def claim_core(claim, fact_by_ref=None):
+    """(entity, metric, dataset, split) a value statement is about, or None for any other claim (plan, free text, unusable slots).
+    The core key of the BOUND fact wins when there is one: a sentence that cannot be rendered (or names another metric) must not
+    move the claim out of the set of facts it is bound to."""
+    if fact_by_ref:
+        b = next((x for x in claim.get("numeric_bindings", []) if x["slot"] == "value"), None)
+        f = None if b is None else fact_by_ref.get((b["source"]["element_id"], b["source"]["fact_id"]))
+        if f is not None and value_slots(claim) is not None:
+            return list(f.core)
     r = claim.get("rendering")
     if not (isinstance(r, dict) and r.get("template_id") == "value_statement" and isinstance(r.get("slots"), dict)):
         return None
@@ -159,6 +166,11 @@ def check_claim_numbers(claim, ctx):
     unknown = [k for k in factlib.CONDITION_KEYS if d[k] == factlib.UNKNOWN]
     if unknown:
         out.append(_r("numeric_condition_unknown", cid, "conditions not known: " + ",".join(unknown)))
+    types = set(claim["claim_types"])
+    allowed_kinds = {k for t, k in (("descriptive_estimate", "E"), ("literature_report", "S")) if t in types}
+    if allowed_kinds and f.kind not in allowed_kinds:
+        out.append(_r("numeric_source_mode_mismatch", cid, f"claim types {','.join(sorted(types))} do not rest on a fact of an element of kind {f.kind}"))
+    out += check_literature(claim, f, ctx)
     if not sentence_ok or not version_ok:
         why = "the sentence cannot be rendered" if not sentence_ok else "the binding names another content of the fact"
         rec.update(context="not_evaluated: " + why, value="not_evaluated: " + why)     # no mismatch is invented from what cannot be compared
@@ -312,7 +324,7 @@ def check_competition(claim, facts, excluded, record):
     """A-63, A-65, A-66, A-67: contradictions inside A, other candidates, the selection that has to be disclosed and the conditions
     that the sentence does not show. `facts` are all current facts; A is built from the claim's core key, never from its citations."""
     cid, out = claim["claim_id"], []
-    core = claim_core(claim)
+    core = claim_core(claim, {(f.eid, f.id): f for f in facts})
     slots = value_slots(claim)
     if core is None or slots is None:
         return out
@@ -390,4 +402,41 @@ def check_competition(claim, facts, excluded, record):
             out.append(_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another statistic with another value"))
     elif differing:                                           # no selection disclosed
         out.append(_r("numeric_selection_undisclosed", cid, f"{len(differing)} other observation(s) of the same measure have other values"))
+    return out
+
+
+CHECK_OUTCOMES = ("agrees", "disagrees", "withdrawn")
+
+
+def check_literature(claim, f, ctx):
+    """Provenance of a fact of a literature element (A-57). The evaluator compares the recorded check with the fact; it does not
+    read the publication. A fact is `numeric_source_unverified` (hold) unless a T element in the claim's citations records a check
+    of exactly this fact and source that agrees, made by a person who is not an author when the case is independent."""
+    cid = claim["claim_id"]
+    if f.kind != "S":
+        return []
+    sc, src = f.d["source_check"], f.d["source"]
+    if sc["check_state"] != "checked":
+        return [_r("numeric_source_unverified", cid, f"{f.eid}/{f.id} is a {src['source_kind']} with no recorded check against the original")]
+    check = ctx.elements.get(sc["check_element"])
+    reach = set()
+    for ref in claim["cites"]:
+        reach |= ctx.closure(ref)
+    if check is None or check["kind"] != "T" or sc["check_element"] not in reach:
+        return [_r("numeric_source_unverified", cid, "the check record is missing, not of kind T, or not reachable from the claim's citations")]
+    rec = check["content"].get("check")
+    shape = {"fact", "source", "checked_by", "outcome"}
+    if not (isinstance(rec, dict) and set(rec) == shape and isinstance(rec["fact"], dict) and isinstance(rec["source"], dict)):
+        return [_r("numeric_source_unverified", cid, "the check record has not the closed shape")]
+    out = []
+    if rec["fact"] != dict(element_id=f.eid, fact_id=f.id, fact_digest=f.digest) or sc["checked_version"] != check["version"]:
+        out.append(_r("numeric_source_record_mismatch", cid, "the check record names another content of the fact or another version of itself"))
+    if rec["source"] != {k: src[k] for k in ("study_id", "source_version", "locator")} or rec["checked_by"] != sc["checked_by"]:
+        out.append(_r("numeric_source_record_mismatch", cid, "the source or the checker in the check record differs from the fact"))
+    if rec["outcome"] not in CHECK_OUTCOMES:
+        out.append(_r("numeric_source_record_mismatch", cid, "the outcome of the check is outside its closed list"))
+    elif rec["outcome"] != "agrees":
+        out.append(_r("numeric_source_unverified", cid, f"the check was recorded as {rec['outcome']}"))
+    if ctx.independent and str(rec["checked_by"]).casefold() in ctx.authors_cf:
+        out.append(_r("numeric_source_unverified", cid, "in an independent case the check must be made by a person who is not an author"))
     return out

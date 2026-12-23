@@ -657,10 +657,8 @@ def _():
 
 @control("literature report resting on own experiment only", "blocked", "structural_conflict")
 def _():
-    case = Case("self_confirmed")
-    case.claim()["claim_types"] = ["literature_report"]
-    for name in ("estimand", "inference_mode"):
-        case.claim()["attributes"][name] = attr("not_applicable", basis="a literature report")
+    case = Case("self_confirmed").literature()
+    case.claim()["attributes"]["evidence_basis"] = attr("declared", "own_experiment")     # the conflict this control is about
     return case.standard_approvals().finish()
 
 
@@ -707,8 +705,9 @@ def _():
 
 @control("literature report and causal claim together keep both frames", "blocked", "unsupported_rule_required", "structural_conflict")
 def _():
-    case = Case("self_confirmed")
+    case = Case("self_confirmed").literature()
     case.claim()["claim_types"] = ["literature_report", "causal"]
+    case.claim()["attributes"] = descriptive_attributes()
     case.claim()["attributes"].update(evidence_basis=attr("declared", "both"), inference_mode=attr("declared", "estimation_only"),
                                       comparator=attr("declared", "control"))      # design stays not_applicable: wrong
     return case.standard_approvals().finish()

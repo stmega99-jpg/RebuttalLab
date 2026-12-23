@@ -129,13 +129,13 @@ def _source_problems(source, check, aggregation):
         out.append("source: an aggregate needs group_id and k")
     if source["statistic_role"] == "single_run" and source["k"] is not None:
         out.append("source.k: only for an aggregate")
-    if not (isinstance(check, dict) and set(check) == {"state", "check_element", "checked_by", "checked_version"}):
+    if not (isinstance(check, dict) and set(check) == {"check_state", "check_element", "checked_by", "checked_version"}):
         return out + ["source_check: bad_shape"]
-    if check["state"] not in ("not_checked", "checked"):
-        out.append("source_check.state: not_in_vocabulary")
-    elif check["state"] == "not_checked" and any(check[k] is not None for k in ("check_element", "checked_by", "checked_version")):
+    if check["check_state"] not in ("not_checked", "checked"):
+        out.append("source_check.check_state: not_in_vocabulary")
+    elif check["check_state"] == "not_checked" and any(check[k] is not None for k in ("check_element", "checked_by", "checked_version")):
         out.append("source_check: a not_checked record carries no check data")
-    elif check["state"] == "checked" and not (_id(check["check_element"]) and _id(check["checked_by"]) and _int(check["checked_version"])
+    elif check["check_state"] == "checked" and not (_id(check["check_element"]) and _id(check["checked_by"]) and _int(check["checked_version"])
                                               and check["checked_version"] >= 1):
         out.append("source_check: a checked record needs check_element, checked_by and checked_version")
     return out
