@@ -1,0 +1,1389 @@
+[
+{
+"codes": [
+"approval_impact_pending",
+"numeric_source_changed",
+"signature_not_applicable"
+],
+"kind": "twin_b",
+"name": "evidence change judged no_impact by an independent person (original construction: the fact value really changes) [P1a No.6]",
+"state": "blocked",
+"twin": 6
+},
+{
+"codes": [
+"approval_impact_pending",
+"numeric_source_changed"
+],
+"kind": "twin_b",
+"name": "evidence changed (self) (original construction: the fact value really changes) [P1a No.27]",
+"state": "blocked",
+"twin": 27
+},
+{
+"codes": [
+"approval_impact_pending",
+"numeric_source_changed",
+"signature_not_applicable"
+],
+"kind": "twin_b",
+"name": "evidence changed (independent) (original construction: the fact value really changes) [P1a No.28]",
+"state": "blocked",
+"twin": 28
+},
+{
+"codes": [
+"approval_impact_pending",
+"numeric_source_changed",
+"signature_not_applicable"
+],
+"kind": "twin_b",
+"name": "evidence change judged by an author (original construction: the fact value really changes) [P1a No.29]",
+"state": "blocked",
+"twin": 29
+},
+{
+"codes": [
+"approval_impact_pending",
+"numeric_source_changed",
+"signature_not_applicable"
+],
+"kind": "twin_b",
+"name": "evidence change judged at a lower level (original construction: the fact value really changes) [P1a No.30]",
+"state": "blocked",
+"twin": 30
+},
+{
+"codes": [
+"approval_invalidated",
+"numeric_source_changed",
+"signature_not_applicable"
+],
+"kind": "twin_b",
+"name": "evidence change judged as invalidating (original construction: the fact value really changes) [P1a No.31]",
+"state": "blocked",
+"twin": 31
+},
+{
+"codes": [
+"approval_impact_pending",
+"numeric_source_changed",
+"signature_not_applicable"
+],
+"kind": "twin_b",
+"name": "judgement about another element does not cover (original construction: the fact value really changes) [P1a No.32]",
+"state": "blocked",
+"twin": 32
+},
+{
+"codes": [
+"approval_impact_pending",
+"numeric_source_changed"
+],
+"kind": "twin_b",
+"name": "joint approval, one of two members changed, tolerance 2 (original construction: the fact value really changes) [P1a No.62]",
+"state": "blocked",
+"twin": 62
+},
+{
+"codes": [
+"approval_impact_pending",
+"approval_invalidated",
+"numeric_source_changed"
+],
+"kind": "twin_b",
+"name": "joint approval, both members changed, tolerance 2 (original construction: the fact value really changes) [P1a No.63]",
+"state": "blocked",
+"twin": 63
+},
+{
+"codes": [
+"approval_impact_pending",
+"numeric_source_changed"
+],
+"kind": "twin_b",
+"name": "joint approval, one member changed, tolerance 1 (original construction: the fact value really changes) [P1a No.64]",
+"state": "blocked",
+"twin": 64
+},
+{
+"codes": [
+"approval_impact_pending",
+"dependency_stale",
+"numeric_source_changed"
+],
+"kind": "twin_b",
+"name": "evidence changed, derived claim not regenerated (original construction: the fact value really changes) [P1a No.65]",
+"state": "blocked",
+"twin": 65
+},
+{
+"codes": [
+"approval_impact_pending",
+"dependency_stale",
+"numeric_source_changed"
+],
+"kind": "twin_b",
+"name": "dependency recorded against a past version (original construction: the fact value really changes) [P1a No.145]",
+"state": "blocked",
+"twin": 145
+},
+{
+"codes": [
+"dependency_stale",
+"lineage_inconsistent",
+"numeric_source_changed"
+],
+"kind": "twin_b",
+"name": "dependency digest contradicts the lineage of its version (original construction: the fact value really changes) [P1a No.146]",
+"state": "blocked",
+"twin": 146
+},
+{
+"codes": [
+"numeric_source_changed"
+],
+"kind": "twin_b",
+"name": "tolerated single-member change, document approved afterwards (original construction: the fact value really changes) [P1a No.153]",
+"state": "blocked",
+"twin": 153
+},
+{
+"codes": [
+"approval_invalidated",
+"numeric_source_changed"
+],
+"kind": "twin_b",
+"name": "two members changed beyond the tolerance (original construction: the fact value really changes) [P1a No.154]",
+"state": "blocked",
+"twin": 154
+},
+{
+"codes": [
+"approval_impact_pending",
+"numeric_source_changed",
+"signature_not_applicable"
+],
+"kind": "twin_b",
+"name": "an author (case differs) judges the impact of a change (original construction: the fact value really changes) [P1a No.165]",
+"state": "blocked",
+"twin": 165
+},
+{
+"codes": [
+"approval_impact_pending",
+"numeric_source_changed"
+],
+"kind": "twin_b",
+"name": "a normal version increase (original construction: the fact value really changes) [P1a No.242]",
+"state": "blocked",
+"twin": 242
+},
+{
+"codes": [
+"approval_invalidated",
+"lineage_inconsistent",
+"numeric_source_changed",
+"signature_not_applicable"
+],
+"kind": "twin_b",
+"name": "the lineage contradicts what an approval recorded for a version (original construction: the fact value really changes) [P1a No.282]",
+"state": "blocked",
+"twin": 282
+},
+{
+"codes": [
+"approval_impact_pending",
+"dependency_stale",
+"numeric_source_changed",
+"signature_not_applicable",
+"version_content_conflict"
+],
+"kind": "twin_b",
+"name": "a dependency record contradicts what an approval recorded for a version (original construction: the fact value really changes) [P1a No.283]",
+"state": "blocked",
+"twin": 283
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "exact ratio 7/10 shown as 70%",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "observed counts 70/100 shown as 70%",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "rounded 0.7 with a declared hundredths resolution shown as 70%",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "exact ratio 2/3 rounded once from the exact value",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a printed 74.84% quoted with its two printed places",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a proportion fact shown as a proportion",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a very small exact ratio shown with enough places",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a per-class macro-free recall with its class named (independent)",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"numeric_value_mismatch"
+],
+"kind": "anomaly",
+"name": "binding updated to a changed fact, the sentence is stale",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_scale_mismatch"
+],
+"kind": "anomaly",
+"name": "the fact is in percent, the claim says identity but the sentence is a proportion",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_context_mismatch"
+],
+"kind": "anomaly",
+"name": "the sentence is about another metric than the bound fact",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_precision_overstated"
+],
+"kind": "anomaly",
+"name": "more places than the printed value has",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_display_ambiguous"
+],
+"kind": "anomaly",
+"name": "a reduced display that is not the same over the reported interval",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_display_ambiguous"
+],
+"kind": "anomaly",
+"name": "an unknown rounding method with fewer digits than printed",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "an unknown rounding method quoted verbatim",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"numeric_boundary_misrepresented"
+],
+"kind": "anomaly",
+"name": "0.04 percent shown as 0.0 percent",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_boundary_misrepresented"
+],
+"kind": "anomaly",
+"name": "9999/10000 shown as 100.0 percent",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_inconsistent"
+],
+"kind": "anomaly",
+"name": "observed counts that disagree with the value",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_inconsistent"
+],
+"kind": "anomaly",
+"name": "n_eval that disagrees with the counts",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_context_mismatch",
+"numeric_fact_inconsistent"
+],
+"kind": "anomaly",
+"name": "counts on a mean over runs",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_value_mismatch"
+],
+"kind": "anomaly",
+"name": "a ratio slot bound to the counts that is not the counts",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_not_found"
+],
+"kind": "anomaly",
+"name": "a binding to a fact that is not there",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_not_cited"
+],
+"kind": "anomaly",
+"name": "a binding to a fact the claim does not cite",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_binding_missing"
+],
+"kind": "anomaly",
+"name": "a displayed number with no binding",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_binding_unknown_slot"
+],
+"kind": "anomaly",
+"name": "a binding to a slot that does not exist",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_condition_unknown"
+],
+"kind": "anomaly",
+"name": "a condition of the fact that is not known",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a condition that is legitimately not applicable",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_mode_mismatch"
+],
+"kind": "anomaly",
+"name": "an own experiment said to be an original report",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"unsupported_numeric_rule"
+],
+"kind": "anomaly",
+"name": "a scale conversion that is not in the closed list",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_version_unverified"
+],
+"kind": "anomaly",
+"name": "the binding names an older version without a recorded history",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "the binding names an older version and the lineage records that fact",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"template_slot_invalid"
+],
+"kind": "anomaly",
+"name": "the displayed number cannot be rendered: no number mismatch is invented",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"template_slot_invalid"
+],
+"kind": "anomaly",
+"name": "an old flag instead of display_unit is not accepted",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_incomplete"
+],
+"kind": "anomaly",
+"name": "the binding names observed counts that the fact does not have",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_contradiction"
+],
+"kind": "anomaly",
+"name": "one observation reported twice with different values (A-63)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_contradiction"
+],
+"kind": "anomaly",
+"name": "the contradiction stays when the citation is removed (A-63)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_contradiction",
+"numeric_selection_undisclosed"
+],
+"kind": "anomaly",
+"name": "the contradiction stays when a third fact is bound instead (A-63)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_contradiction"
+],
+"kind": "anomaly",
+"name": "the contradiction stays when the elements are listed in another order (A-63)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_contradiction"
+],
+"kind": "anomaly",
+"name": "the contradiction stays under independent approvals (A-63)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_contradiction",
+"numeric_selection_undisclosed"
+],
+"kind": "anomaly",
+"name": "the contradiction stays when a best_of_runs selection is declared (A-63)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a contradiction about another estimand does not stop an unrelated claim (A-63)",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"evidence_change_unrecorded"
+],
+"kind": "anomaly",
+"name": "a fact is moved to another split under the same id without a record (A-64)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "the same move with a recorded relevance change (A-64)",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a duplicate registration retired with a record (A-64)",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_retired"
+],
+"kind": "anomaly",
+"name": "a retired fact is bound (A-64)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"approval_impact_pending"
+],
+"kind": "anomaly",
+"name": "a resolution after the approval leaves the approval pending (A-64)",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"approval_impact_pending",
+"signature_not_applicable"
+],
+"kind": "anomaly",
+"name": "a resolution after an independent approval cannot be judged away (A-64)",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"evidence_resolution_invalid"
+],
+"kind": "anomaly",
+"name": "a resolution of a row that is not in the register (A-64)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"evidence_resolution_invalid"
+],
+"kind": "anomaly",
+"name": "a resolution that corrects a fact to itself (A-64)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"evidence_resolution_invalid"
+],
+"kind": "anomaly",
+"name": "a correction without a correction target (A-64)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"evidence_resolution_invalid"
+],
+"kind": "anomaly",
+"name": "a correction to a row that does not exist (A-64)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"evidence_resolution_invalid"
+],
+"kind": "anomaly",
+"name": "two resolutions of one row (A-64)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"evidence_resolution_invalid",
+"numeric_fact_contradiction"
+],
+"kind": "anomaly",
+"name": "corrections that form a cycle (A-64)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"evidence_resolution_invalid"
+],
+"kind": "anomaly",
+"name": "a retired fact id is used again in a later version (A-64)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"evidence_register_entry_missing"
+],
+"kind": "anomaly",
+"name": "a fact that is not in the trusted register (A-64)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"evidence_register_conflict"
+],
+"kind": "anomaly",
+"name": "a register row with another digest for the same version (A-64)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "the same observation registered twice under two ids (A-65)",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "equal values of two runs that might be one observation are only recorded (A-65, D-4)",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"numeric_competing_candidate"
+],
+"kind": "anomaly",
+"name": "other values of two runs that might be one observation hold the claim (A-65)",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "an exact value and a rounded value of one observation are compatible (A-65)",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_contradiction"
+],
+"kind": "anomaly",
+"name": "an exact value outside the interval of the rounded value of one observation (A-65)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_contradiction"
+],
+"kind": "anomaly",
+"name": "the same observation with different counts (A-65)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_selection_undisclosed"
+],
+"kind": "anomaly",
+"name": "two runs with different values and no selection disclosed (A-66)",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_selection_undisclosed"
+],
+"kind": "anomaly",
+"name": "an uncited run with another value still needs a disclosure (A-66)",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_selection_conflict"
+],
+"kind": "anomaly",
+"name": "declared the only result while another run exists (A-66)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "best of two runs with both runs registered and the maximum reported (A-66)",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"numeric_selection_undisclosed"
+],
+"kind": "anomaly",
+"name": "best of three runs when two are registered (A-66)",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_selection_conflict"
+],
+"kind": "anomaly",
+"name": "best of one run when two are registered (A-66)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_selection_conflict"
+],
+"kind": "anomaly",
+"name": "best of two runs but the reported value is not the maximum (A-66)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_competing_candidate",
+"numeric_selection_undisclosed"
+],
+"kind": "anomaly",
+"name": "best of runs with no run group (A-66)",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_selection_undisclosed"
+],
+"kind": "anomaly",
+"name": "a preselection declared by name does not lift the hold (A-66)",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a mean over registered runs of one group (A-66)",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"numeric_condition_unreviewed"
+],
+"kind": "anomaly",
+"name": "two populations, the sentence does not say which (A-67)",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "two populations, the sentence names the one it is about (A-67)",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"numeric_context_mismatch"
+],
+"kind": "anomaly",
+"name": "the sentence names a population the fact is not about (A-67)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"unsupported_free_text"
+],
+"kind": "twin_b",
+"name": "free-text claim judged by a person (original construction) [P1a No.11]",
+"state": "draft_only",
+"twin": 11
+},
+{
+"codes": [
+"claim_template_mismatch"
+],
+"kind": "twin_b",
+"name": "plan template (original construction) [P1a No.15]",
+"state": "blocked",
+"twin": 15
+},
+{
+"codes": [
+"approval_impact_pending",
+"document_unclaimed_text",
+"signature_not_applicable"
+],
+"kind": "twin_b",
+"name": "document changed (independent) (original construction) [P1a No.33]",
+"state": "draft_only",
+"twin": 33
+},
+{
+"codes": [
+"approval_impact_pending",
+"document_unclaimed_text"
+],
+"kind": "twin_b",
+"name": "document changed (self) (original construction) [P1a No.34]",
+"state": "draft_only",
+"twin": 34
+},
+{
+"codes": [
+"approval_missing",
+"human_judgment_required",
+"unsupported_free_text"
+],
+"kind": "twin_b",
+"name": "free-text claim without approval (original construction) [P1a No.59]",
+"state": "draft_only",
+"twin": 59
+},
+{
+"codes": [
+"claim_template_mismatch",
+"unsupported_rule_required"
+],
+"kind": "twin_b",
+"name": "causal claim needs rules that are not implemented (original construction) [P1a No.81]",
+"state": "blocked",
+"twin": 81
+},
+{
+"codes": [
+"claim_template_mismatch",
+"unsupported_rule_required"
+],
+"kind": "twin_b",
+"name": "comparison claim needs rules that are not implemented (original construction) [P1a No.82]",
+"state": "blocked",
+"twin": 82
+},
+{
+"codes": [
+"claim_template_mismatch",
+"unsupported_claim_type"
+],
+"kind": "twin_b",
+"name": "unknown claim type (original construction) [P1a No.86]",
+"state": "blocked",
+"twin": 86
+},
+{
+"codes": [
+"approval_impact_pending",
+"document_span_invalid",
+"signature_not_applicable"
+],
+"kind": "twin_b",
+"name": "document change judged no_impact is not enough (independent) (original construction) [P1a No.123]",
+"state": "blocked",
+"twin": 123
+},
+{
+"codes": [
+"approval_impact_pending",
+"document_span_invalid"
+],
+"kind": "twin_b",
+"name": "document change judged no_impact is not enough (self) (original construction) [P1a No.124]",
+"state": "blocked",
+"twin": 124
+},
+{
+"codes": [
+"document_unclaimed_text",
+"structural_conflict"
+],
+"kind": "twin_b",
+"name": "C element present, no claim record (original construction) [P1a No.140]",
+"state": "blocked",
+"twin": 140
+},
+{
+"codes": [
+"document_claim_text_missing",
+"structural_conflict"
+],
+"kind": "twin_b",
+"name": "two claim records for one C element (original construction) [P1a No.141]",
+"state": "blocked",
+"twin": 141
+},
+{
+"codes": [
+"document_unclaimed_text"
+],
+"kind": "twin_b",
+"name": "pseudo items with other digests in an old and a new approval are history (original construction) [P1a No.287]",
+"state": "draft_only",
+"twin": 287
+},
+{
+"codes": [
+"document_unclaimed_text"
+],
+"kind": "anomaly",
+"name": "a document that states the claim sentence and a bibliography number outside the claim spans",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a document with whitespace and line breaks around the claim sentence",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"document_claim_text_missing"
+],
+"kind": "anomaly",
+"name": "the claim sentence is contained in the document but its span covers more",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"document_claim_text_missing"
+],
+"kind": "anomaly",
+"name": "a document whose claim sentence says 61.0% while the claim says 74.8%",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"document_span_invalid"
+],
+"kind": "anomaly",
+"name": "a span with a wrong digest",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"document_span_invalid"
+],
+"kind": "anomaly",
+"name": "a span outside the text",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"document_claim_text_missing",
+"document_span_invalid",
+"structural_conflict"
+],
+"kind": "anomaly",
+"name": "two spans that overlap",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"document_claim_text_missing",
+"document_unclaimed_text"
+],
+"kind": "anomaly",
+"name": "a claim with no span in the document",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"document_span_invalid"
+],
+"kind": "anomaly",
+"name": "a span for a claim that does not exist",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "full-width spaces before the claim sentence: positions are code points, not bytes",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"template_slot_invalid"
+],
+"kind": "anomaly",
+"name": "a claim sentence that cannot be rendered: the document structure is not evaluated",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a procedural free text classified as a pointer and judged",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a procedural free text classified and judged by an independent person",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"unsupported_free_text"
+],
+"kind": "anomaly",
+"name": "a procedural free text without a class",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"human_judgment_required"
+],
+"kind": "anomaly",
+"name": "a procedural free text whose class nobody judged",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"unsupported_free_text"
+],
+"kind": "anomaly",
+"name": "a procedural free text with a class outside the closed list",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"unsupported_free_text"
+],
+"kind": "anomaly",
+"name": "a scientific free text is never machine-confirmed by an approval",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"unsupported_free_text"
+],
+"kind": "anomaly",
+"name": "a scientific free text classified as a pointer is still held",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"claim_template_mismatch"
+],
+"kind": "anomaly",
+"name": "a free-text class on a claim that has a template",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"claim_template_mismatch"
+],
+"kind": "anomaly",
+"name": "a plan statement for a descriptive estimate",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"claim_template_mismatch"
+],
+"kind": "anomaly",
+"name": "a value statement for a procedural report",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_value_mismatch"
+],
+"kind": "twin_b",
+"name": "percent rendering of a ratio (original construction) [P1a No.16]",
+"state": "blocked",
+"twin": 16
+},
+{
+"codes": [
+"evidence_change_unrecorded",
+"joint_condition_violated",
+"numeric_context_mismatch"
+],
+"kind": "twin_b",
+"name": "joint condition violated (self) (original construction) [P1a No.70]",
+"state": "blocked",
+"twin": 70
+},
+{
+"codes": [
+"numeric_source_mode_mismatch",
+"structural_conflict"
+],
+"kind": "twin_b",
+"name": "literature report resting on own experiment only (original construction) [P1a No.77]",
+"state": "blocked",
+"twin": 77
+},
+{
+"codes": [
+"numeric_source_mode_mismatch",
+"structural_conflict",
+"unsupported_rule_required"
+],
+"kind": "twin_b",
+"name": "literature report and causal claim together keep both frames (original construction) [P1a No.83]",
+"state": "blocked",
+"twin": 83
+},
+{
+"codes": [
+"approval_impact_pending",
+"numeric_selection_undisclosed"
+],
+"kind": "twin_b",
+"name": "a cited element changed after the document approval (original construction) [P1a No.137]",
+"state": "draft_only",
+"twin": 137
+},
+{
+"codes": [
+"approval_impact_pending",
+"numeric_selection_undisclosed",
+"signature_not_applicable"
+],
+"kind": "twin_b",
+"name": "a cited element changed (independent) (original construction) [P1a No.138]",
+"state": "draft_only",
+"twin": 138
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a published value with a recorded check that agrees",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a published value checked by a non-author in an independent case",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [],
+"kind": "normal",
+"name": "a secondary citation with a recorded check that agrees",
+"state": "ready",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_unverified"
+],
+"kind": "anomaly",
+"name": "a published value declared but never checked",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_unverified"
+],
+"kind": "anomaly",
+"name": "a secondary citation never checked",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_unverified"
+],
+"kind": "anomaly",
+"name": "an author summary never checked",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_unverified"
+],
+"kind": "anomaly",
+"name": "a figure reading never checked",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_unverified"
+],
+"kind": "anomaly",
+"name": "a check recorded as withdrawn",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_unverified"
+],
+"kind": "anomaly",
+"name": "a check recorded as disagreeing",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_unverified"
+],
+"kind": "anomaly",
+"name": "a check made by an author in an independent case",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_unverified"
+],
+"kind": "anomaly",
+"name": "a check record that is not among the citations",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_record_mismatch"
+],
+"kind": "anomaly",
+"name": "a check record that names another content of the fact",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_record_mismatch"
+],
+"kind": "anomaly",
+"name": "a check record for another locator than the fact's",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_source_mode_mismatch"
+],
+"kind": "anomaly",
+"name": "a published value bound to a sentence that says own experiment",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"rules_version_below_trusted"
+],
+"kind": "anomaly",
+"name": "the trusted minimum rules version is above the input's",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"legacy_input_not_submittable"
+],
+"kind": "anomaly",
+"name": "a ready P1a input is not submittable",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"approval_rules_version_changed"
+],
+"kind": "anomaly",
+"name": "an approval of the old rules version",
+"state": "draft_only",
+"twin": null
+},
+{
+"codes": [
+"numeric_fact_contradiction"
+],
+"kind": "anomaly",
+"name": "two exact values of one observation that differ (A-50)",
+"state": "blocked",
+"twin": null
+},
+{
+"codes": [
+"numeric_competing_candidate"
+],
+"kind": "anomaly",
+"name": "one run id with another seed: it is not known whether it is one observation (A-50)",
+"state": "draft_only",
+"twin": null
+}
+]

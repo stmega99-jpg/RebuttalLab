@@ -1179,14 +1179,14 @@ def _():
     case.add("S2", "S", dict(title="The original", facts=[s_fact("FP1", source_kind="primary_text", source=dict(
         study_id="STUDY-0", source_version="V1", locator="Table-1", statistic_role="single_run", source_kind="primary_text",
         group_id=None, k=None, cited_primary=None))]))
-    case.literature(kind="secondary_citation", cited_primary=dict(element_id="S2", fact_id="FP1"))
+    case.literature(kind="secondary_citation", cited_primary=case.primary_ref("S2", "FP1"))
     case.claim()["cites"].append("S2")
     return finished(case)
 
 
 @new("a secondary citation naming a primary fact that is not registered (A-74)", "anomaly", "blocked", "numeric_source_record_mismatch")
 def _():
-    return finished(lit(kind="secondary_citation", cited_primary=dict(element_id="S9", fact_id="FP9")))
+    return finished(lit(kind="secondary_citation", cited_primary=dict(element_id="S9", fact_id="FP9", version=1, fact_digest="0" * 64)))
 
 
 @new("an own experiment with evidence_basis literature (A-74)", "anomaly", "blocked", "numeric_source_mode_mismatch")
@@ -1805,3 +1805,234 @@ def _():
 @new("74.8 and 74.84 and nothing says they are one observation (A-80)", "anomaly", "draft_only", "numeric_competing_candidate")
 def _():
     return finished(second(Case(), run_id="RUN-2", seed=None, value="74.8"))
+
+
+# ======================================================================================================================
+# the second independent audit (A-83 .. A-90): the builders are those of tests/repro_audit2.py (they use the fixtures API only), so the
+# same inputs run against the audited commit and the corrected tree
+# ======================================================================================================================
+def _r2():
+    from . import repro_audit2
+    return repro_audit2
+
+
+def add(name, kind, state, codes, builder, twin=None):
+    NEW.append((name, kind, builder, state, frozenset(codes), twin))
+
+
+EXACT = lambda v: dict(original_string=v, scale="percent", exactness="exact_decimal")
+ROUND = lambda v, rule="nearest_even": dict(original_string=v, scale="percent", exactness="rounded", rounding=rule)
+
+# ---- A-83: the order of two reported values is decided by their intervals, ends included
+for _mode in ("self_confirmed", "independent"):
+    for _v, _state, _codes in (("74.83", "ready", ()), ("74.84", "ready", ()), ("74.85", "blocked", ("numeric_selection_conflict",)),
+                               ("74.86", "blocked", ("numeric_selection_conflict",))):
+        add(f"best of 2 runs, the bound 74.84 and the other run {_v} ({_mode}) (A-83)", "normal" if _state == "ready" else "anomaly", _state, _codes,
+            (lambda m=_mode, v=_v: _r2().best_of_pair(m, v)))
+
+
+def pair(name, bound, other, state, codes, rule=None, other_rule=None, kind=None):
+    bo = ROUND(bound, rule) if rule else None
+    oo = ROUND(other, other_rule or rule) if (other_rule or rule) else None
+    add(name, kind or ("normal" if state == "ready" else "anomaly"), state, codes,
+        lambda: _r2().best_of_pair("self_confirmed", other, bound=bound, bound_object=bo, other_object=oo))
+
+
+pair("an odd last digit: the bound 74.85 above the other run 74.84 (A-83)", "74.85", "74.84", "ready", ())
+pair("an odd last digit: the bound 74.85 below the other run 74.86 (A-83)", "74.85", "74.86", "blocked", ("numeric_selection_conflict",))
+pair("two exact values: the bound 74.84 below the other run 74.85 (A-83)", "74.84", "74.85", "blocked", ("numeric_selection_conflict",), rule=None)
+pair("rounded away from zero: the bound 74.84 and the other run 74.85 meet at an end that belongs to 74.85 only (A-83)", "74.84", "74.85",
+     "blocked", ("numeric_selection_conflict",), rule="nearest_away")
+pair("an unspecified tie rule: the bound 74.84 and the other run 74.85 may be one value, the order is undecidable (A-83)", "74.84", "74.85",
+     "draft_only", ("numeric_selection_undisclosed",), rule="nearest_unspecified")
+pair("truncated values: the bound 74.84 and the other run 74.85 do not meet (A-83)", "74.84", "74.85", "blocked", ("numeric_selection_conflict",), rule="truncate")
+pair("an unknown rounding: the bound 74.84 and the other run 74.85 overlap (A-83)", "74.84", "74.85", "draft_only", ("numeric_selection_undisclosed",), rule="unknown")
+pair("the same reported value twice: both are best (A-83)", "74.84", "74.84", "ready", ())
+pair("near zero: the bound 0.00 below the other run 0.01 (A-83)", "0.00", "0.01", "blocked", ("numeric_selection_conflict",))
+pair("near one hundred: the bound 100.00 above the other run 99.99 (A-83)", "100.00", "99.99", "ready", ())
+pair("near one hundred: the bound 99.99 below the other run 100.00 (A-83)", "99.99", "100.00", "blocked", ("numeric_selection_conflict",))
+
+# ---- A-84: every constituent run is sound on its own, and runs of another protocol are no members
+for _mode in ("self_confirmed", "independent"):
+    add(f"a constituent run of 61.00 with counts 98/100 ({_mode}) (A-84)", "anomaly", "blocked", ("numeric_fact_inconsistent", "numeric_selection_conflict"),
+        (lambda m=_mode: _r2().f2_counts(m, EXACT("61.00"), dict(numerator=98, denominator=100), 100)))
+    add(f"a constituent run of exact 61.23 over 100 items ({_mode}) (A-84)", "anomaly", "blocked", ("numeric_fact_inconsistent",),
+        (lambda m=_mode: _r2().f2_counts(m, EXACT("61.23"), None, 100, value="61.23")))
+    add(f"a constituent run under another protocol is no member ({_mode}) (A-84)", "anomaly", "draft_only",
+        ("numeric_selection_undisclosed", "numeric_competing_candidate"),
+        (lambda m=_mode: _r2().f2_counts(m, EXACT("61.00"), None, None, protocol="PROT-2")))
+add("a maximum over two runs, one with counts that contradict its value (A-84)", "anomaly", "blocked", ("numeric_fact_inconsistent", "numeric_selection_conflict"),
+    (lambda: _r2().max_group(True)))
+add("a maximum over two sound runs (A-84)", "normal", "ready", (), (lambda: _r2().max_group(False)))
+
+# ---- A-85: a duplicate record, or the id of a record, changes nothing
+add("best of 2 runs, the bound run registered a second time (A-85)", "normal", "ready", (), (lambda: _r2().dup_case("bound")))
+add("best of 2 runs, the other run registered a second time (A-85)", "normal", "ready", (), (lambda: _r2().dup_case("other")))
+add("a maximum over two runs; the exact record of run 1 has the id A and the rounded one Z (A-85)", "normal", "ready", (), (lambda: _r2().max_ids("A", "Z")))
+add("the same with the ids exchanged (A-85)", "normal", "ready", (), (lambda: _r2().max_ids("Z", "A")))
+for _ids in (("A", "Z"), ("Z", "A")):
+    add(f"the same, the rounded record listed before the exact one, ids {_ids} (A-85)", "normal", "ready", (),
+        (lambda i=_ids: _r2().max_ids(i[0], i[1], rounded_first=True)))
+
+# ---- A-86: a printed value, a value recomputed from counts and an own experiment are different derivations
+add("a printed 74.8 quoted as printed, original report (A-86)", "normal", "ready", (), (lambda: _r2().counts_original("value")))
+add("the recomputed 74.84 from the counts quoted as the original report (A-86)", "anomaly", "blocked", ("unsupported_numeric_rule",),
+    (lambda: _r2().counts_original("observed_counts")))
+
+# ---- A-87: the cited primary fact must be a live, current, cited fact of the same measure
+add("a secondary citation naming its primary fact, current and cited (A-87)", "normal", "ready", (), (lambda: _r2().secondary_with_primary("none")))
+add("the cited primary measures another metric (A-87)", "anomaly", "blocked", ("numeric_source_record_mismatch",), (lambda: _r2().secondary_with_primary("metric")))
+add("the cited primary is of another split (A-87)", "anomaly", "blocked", ("numeric_source_record_mismatch",), (lambda: _r2().secondary_with_primary("split")))
+add("the cited primary was retired (A-87)", "anomaly", "blocked", ("numeric_source_record_mismatch",),
+    (lambda: _r2().secondary_with_primary("retired")))
+add("the cited primary is not among the claim's citations (A-87)", "anomaly", "blocked", ("numeric_source_record_mismatch",),
+    (lambda: _r2().secondary_with_primary("uncited")))
+
+
+def check_dated(offset):
+    case = Case().literature()
+    case.el("T1")["content"]["check"]["checked_at"] = offset
+    case.el("T1")["content_digest"] = element_digest("T", case.el("T1")["content"])
+    case.refresh_deps()
+    return finished(case)
+
+
+add("a check dated before the evaluation (A-87)", "normal", "ready", (), (lambda: check_dated(999)))
+add("a check dated after the evaluation (A-87)", "anomaly", "blocked", ("numeric_source_record_mismatch",), (lambda: check_dated(1001)))
+add("a check record without checked_at (A-87)", "anomaly", "draft_only", ("numeric_source_unverified",), (lambda: _no_checked_at()))
+
+
+def _no_checked_at():
+    case = Case().literature()
+    del case.el("T1")["content"]["check"]["checked_at"]
+    case.el("T1")["content_digest"] = element_digest("T", case.el("T1")["content"])
+    case.refresh_deps()
+    return finished(case)
+
+
+# ---- A-88: a register key that is listed twice is trusted for nothing, in any order
+for _first, _name in ((False, "the sound row first"), (True, "the unsound row first")):
+    add(f"a duplicated register row, {_name}: the same stop reasons (A-88)", "anomaly", "blocked",
+        ("evidence_register_conflict", "evidence_resolution_invalid", "numeric_fact_contradiction"), (lambda f=_first: _r2().dup_register(f)))
+
+
+def triple_register(order):
+    case = conflicting(Case())
+    resolve(case, "RES-1", "retired", entry_of(case, "E2", "F2"), reason="duplicate_registration")
+    rows = case.register()
+    target = next(r for r in rows if r["element_id"] == "E2" and r["fact_id"] == "F2")
+    copies = [dict(target), dict(target, fact_digest="0" * 64), dict(target)]
+    case.register_override = [r for r in rows if r is not target] + [copies[i] for i in order]
+    return finished(case)
+
+
+for _order in ((0, 1, 2), (1, 0, 2), (2, 1, 0)):
+    add(f"a register key listed three times, two of them identical, order {_order} (A-88)", "anomaly", "blocked",
+        ("evidence_register_conflict", "evidence_resolution_invalid", "numeric_fact_contradiction"), (lambda o=_order: triple_register(o)))
+
+
+def identical_duplicate():
+    case = Case()
+    rows = case.register()
+    case.register_override = rows + [dict(rows[0])]
+    return finished(case)
+
+
+add("a register row repeated unchanged (A-88)", "anomaly", "blocked", ("evidence_register_conflict",),
+    (lambda: identical_duplicate()))
+
+# ---- A-89: a correction names the successor of what changed, and survives a later note-only edit
+add("an in-place change of E2 explained by a correction to an unrelated fact E3 (A-89)", "anomaly", "blocked",
+    ("evidence_change_unrecorded", "evidence_resolution_invalid"), (lambda: _r2().corrected_elsewhere()))
+add("a legitimate correction to version 2, then a note-only version 3 (A-89)", "normal", "ready", (), (lambda: _r2().note_after_correction()))
+for _kind in ("secondary_citation", "author_summary", "figure_reading"):
+    add(f"a {_kind} changed to a primary text in place, without a record (A-89)", "anomaly", "blocked", ("evidence_change_unrecorded",),
+        (lambda k=_kind: _r2().source_kind_change(k)))
+add("the k of a registered maximum changed from 2 to 3 without a record (A-89)", "anomaly", "blocked", ("evidence_change_unrecorded",), (lambda: _r2().k_changed()))
+
+# ---- A-90: the counts of a record are a constraint of the observation
+for _n, _state, _codes in ((7481, "blocked", ("numeric_fact_contradiction",)), (7484, "ready", ()), (7485, "blocked", ("numeric_fact_contradiction",))):
+    add(f"one observation: counts {_n}/10000 printed 74.8, and an exact 74.84 (A-90)", "normal" if _state == "ready" else "anomaly", _state, _codes,
+        (lambda n=_n: _r2().counts_vs_exact(n)))
+
+# ---- A-91: the depth of the input is limited as a whole, at the boundary
+def nested_note(depth):
+    case = Case("independent")
+    note = "note"
+    for _ in range(depth):
+        note = [note]
+    case.set_content("U1", dict(note=note))
+    case.refresh_deps()
+    return case.standard_approvals().finish()
+
+
+for _depth, _state, _codes in ((10, "ready", ()), (12, "ready", ()), (13, "blocked", ("input_invalid",)), (14, "blocked", ("input_invalid",)),
+                               (15, "blocked", ("input_invalid",)), (16, "blocked", ("input_invalid",)), (18, "blocked", ("input_invalid",))):
+    add(f"a note nested {_depth} lists deep inside an unrelated element (A-91)", "normal" if _state == "ready" else "anomaly", _state, _codes,
+        (lambda d=_depth: nested_note(d)))
+
+
+def n_eval_pair(other):
+    """A printed 75 over 100 items, and an exact record of the same observation: 74.84 lies inside the interval of 75 but needs more than
+    100 items, so only the n_eval constraint (not the intervals) can tell."""
+    case = Case()
+    case.reset_fact(value="75", value_object=ROUND("75"), n_eval=100)
+    second(case, run_id="RUN-1", seed=1, value_object=EXACT(other))
+    restate(case, pct(0, decimal="75"), "The accuracy of ours was 75% on the example-set test split.")
+    return finished(case)
+
+
+add("one observation: 100 items and a record that needs more items for its exact value (A-90)", "anomaly", "blocked", ("numeric_fact_contradiction",),
+    (lambda: n_eval_pair("74.84")))
+add("one observation: 100 items and a record whose exact value fits (A-90)", "normal", "ready", (), (lambda: n_eval_pair("75.00")))
+
+
+def cited(change):
+    """A secondary citation of a primary fact; `change` damages the reference or the primary in one way."""
+    case = Case()
+    over = dict(value="61.00") if change == "value" else {}
+    primary = s_fact("FP1", source_kind="primary_text", source=dict(
+        study_id="STUDY-0", source_version="V1", locator="Table-1", statistic_role="single_run", source_kind="primary_text",
+        group_id=None, k=None, cited_primary=None), **over)
+    case.add("S2", "S", dict(title="The original", facts=[primary]))
+    ref = case.primary_ref("S2", "FP1")
+    if change == "version":
+        ref = dict(ref, version=ref["version"] + 1)
+    elif change == "digest":
+        ref = dict(ref, fact_digest="0" * 64)
+    case.literature(kind="secondary_citation", cited_primary=ref)
+    case.claim()["cites"].append("S2")
+    return finished(case)
+
+
+for _change, _text in (("version", "another version"), ("digest", "another content"), ("value", "another value")):
+    add(f"a cited primary with {_text} than the secondary citation names or says (A-87)", "anomaly", "blocked",
+        ("numeric_source_record_mismatch",) + (("numeric_selection_undisclosed",) if _change == "value" else ()), (lambda c=_change: cited(c)))
+
+
+def correction_to_a_changed_fact():
+    """E2/F2 contradicts E1 and is corrected to E3/F3 version 1, but E3/F3 has changed since (version 2, itself properly corrected): the
+    row it names no longer carries on, so the correction is not valid and the contradiction stays."""
+    case = conflicting(Case())
+    second(case, "E3", "F3", run_id="RUN-3", seed=3, value="33.00", split="dev", cite=False)
+    old_f3 = entry_of(case, "E3", "F3")
+    case.set_content("E3", dict(facts=[base_fact("F3", run_id="RUN-3", seed=3, value="34.00", split="dev")]))
+    resolve(case, "RES-1", "corrected", old_f3, entry_of(case, "E3", "F3"), reason="data_entry_error")
+    resolve(case, "RES-2", "corrected", entry_of(case, "E2", "F2"), old_f3, reason="duplicate_registration")
+    return finished(case)
+
+
+add("a correction to a row that no longer carries on (A-89)", "anomaly", "blocked", ("evidence_resolution_invalid", "numeric_fact_contradiction"),
+    (lambda: correction_to_a_changed_fact()))
+
+
+def counts_unknown_identity():
+    case = Case()
+    case.reset_fact(value="74.8", value_object=ROUND("74.8"), observed_counts=dict(numerator=7481, denominator=10000), n_eval=10000)
+    second(case, run_id="RUN-2", seed=1, value_object=ROUND("74.8"))
+    restate(case, pct(1, decimal="74.8"), "The accuracy of ours was 74.8% on the example-set test split.")
+    return finished(case)
+
+
+add("exact counts 74.81 against a printed 74.8 of a record whose identity is not known (A-90)", "anomaly", "draft_only", ("numeric_competing_candidate",),
+    (lambda: counts_unknown_identity()))

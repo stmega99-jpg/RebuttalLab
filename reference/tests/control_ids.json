@@ -1,0 +1,2096 @@
+{
+ "controls": [
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_source_changed",
+     "signature_not_applicable"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-001",
+   "kind": "twin_b",
+   "name": "evidence change judged no_impact by an independent person (original construction: the fact value really changes) [P1a No.6]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_source_changed"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-002",
+   "kind": "twin_b",
+   "name": "evidence changed (self) (original construction: the fact value really changes) [P1a No.27]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_source_changed",
+     "signature_not_applicable"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-003",
+   "kind": "twin_b",
+   "name": "evidence changed (independent) (original construction: the fact value really changes) [P1a No.28]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_source_changed",
+     "signature_not_applicable"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-004",
+   "kind": "twin_b",
+   "name": "evidence change judged by an author (original construction: the fact value really changes) [P1a No.29]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_source_changed",
+     "signature_not_applicable"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-005",
+   "kind": "twin_b",
+   "name": "evidence change judged at a lower level (original construction: the fact value really changes) [P1a No.30]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_invalidated",
+     "numeric_source_changed",
+     "signature_not_applicable"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-006",
+   "kind": "twin_b",
+   "name": "evidence change judged as invalidating (original construction: the fact value really changes) [P1a No.31]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_source_changed",
+     "signature_not_applicable"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-007",
+   "kind": "twin_b",
+   "name": "judgement about another element does not cover (original construction: the fact value really changes) [P1a No.32]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_source_changed"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-008",
+   "kind": "twin_b",
+   "name": "joint approval, one of two members changed, tolerance 2 (original construction: the fact value really changes) [P1a No.62]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "approval_invalidated",
+     "numeric_source_changed"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-009",
+   "kind": "twin_b",
+   "name": "joint approval, both members changed, tolerance 2 (original construction: the fact value really changes) [P1a No.63]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_source_changed"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-010",
+   "kind": "twin_b",
+   "name": "joint approval, one member changed, tolerance 1 (original construction: the fact value really changes) [P1a No.64]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "dependency_stale",
+     "numeric_source_changed"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-011",
+   "kind": "twin_b",
+   "name": "evidence changed, derived claim not regenerated (original construction: the fact value really changes) [P1a No.65]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "dependency_stale",
+     "numeric_source_changed"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-012",
+   "kind": "twin_b",
+   "name": "dependency recorded against a past version (original construction: the fact value really changes) [P1a No.145]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "dependency_stale",
+     "lineage_inconsistent",
+     "numeric_source_changed"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-013",
+   "kind": "twin_b",
+   "name": "dependency digest contradicts the lineage of its version (original construction: the fact value really changes) [P1a No.146]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "numeric_source_changed"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-014",
+   "kind": "twin_b",
+   "name": "tolerated single-member change, document approved afterwards (original construction: the fact value really changes) [P1a No.153]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_invalidated",
+     "numeric_source_changed"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-015",
+   "kind": "twin_b",
+   "name": "two members changed beyond the tolerance (original construction: the fact value really changes) [P1a No.154]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_source_changed",
+     "signature_not_applicable"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-016",
+   "kind": "twin_b",
+   "name": "an author (case differs) judges the impact of a change (original construction: the fact value really changes) [P1a No.165]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_source_changed"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-017",
+   "kind": "twin_b",
+   "name": "a normal version increase (original construction: the fact value really changes) [P1a No.242]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_invalidated",
+     "lineage_inconsistent",
+     "numeric_source_changed",
+     "signature_not_applicable"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-018",
+   "kind": "twin_b",
+   "name": "the lineage contradicts what an approval recorded for a version (original construction: the fact value really changes) [P1a No.282]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "dependency_stale",
+     "numeric_source_changed",
+     "signature_not_applicable",
+     "version_content_conflict"
+    ],
+    "state": "blocked"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-019",
+   "kind": "twin_b",
+   "name": "a dependency record contradicts what an approval recorded for a version (original construction: the fact value really changes) [P1a No.283]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-020",
+   "kind": "normal",
+   "name": "exact ratio 7/10 shown as 70%"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-021",
+   "kind": "normal",
+   "name": "observed counts 70/100 shown as 70%"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-022",
+   "kind": "anomaly",
+   "name": "a printed 0.7 shown as 70% (the printed resolution is a tenth)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-023",
+   "kind": "anomaly",
+   "name": "a finer resolution than the printed digits is not a thing a value can declare (A-79)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-024",
+   "kind": "normal",
+   "name": "a printed 0.7 shown as a proportion with its one printed place (A-79)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-025",
+   "kind": "normal",
+   "name": "exact ratio 2/3 rounded once from the exact value"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-026",
+   "kind": "normal",
+   "name": "a printed 74.84% quoted with its two printed places"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-027",
+   "kind": "normal",
+   "name": "a proportion fact shown as a proportion"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-028",
+   "kind": "normal",
+   "name": "a very small exact ratio shown with enough places"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-029",
+   "kind": "normal",
+   "name": "a per-class macro-free recall with its class named (independent)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-030",
+   "kind": "anomaly",
+   "name": "binding updated to a changed fact, the sentence is stale"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-031",
+   "kind": "anomaly",
+   "name": "the fact is in percent, the claim says identity but the sentence is a proportion"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-032",
+   "kind": "anomaly",
+   "name": "the sentence is about another metric than the bound fact"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-033",
+   "kind": "anomaly",
+   "name": "more places than the printed value has"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-034",
+   "kind": "anomaly",
+   "name": "a reduced display that is not the same over the reported interval"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-035",
+   "kind": "anomaly",
+   "name": "an unknown rounding method with fewer digits than printed"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-036",
+   "kind": "normal",
+   "name": "an unknown rounding method quoted verbatim"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-037",
+   "kind": "anomaly",
+   "name": "0.04 percent shown as 0.0 percent"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-038",
+   "kind": "anomaly",
+   "name": "9999/10000 shown as 100.0 percent"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-039",
+   "kind": "anomaly",
+   "name": "observed counts that disagree with the value"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-040",
+   "kind": "anomaly",
+   "name": "n_eval that disagrees with the counts"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-041",
+   "kind": "anomaly",
+   "name": "counts on a mean over runs"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-042",
+   "kind": "anomaly",
+   "name": "a ratio slot bound to the counts that is not the counts"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-043",
+   "kind": "anomaly",
+   "name": "a binding to a fact that is not there"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-044",
+   "kind": "anomaly",
+   "name": "a binding to a fact the claim does not cite"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-045",
+   "kind": "anomaly",
+   "name": "a displayed number with no binding"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-046",
+   "kind": "anomaly",
+   "name": "a binding to a slot that does not exist"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-047",
+   "kind": "anomaly",
+   "name": "a condition of the fact that is not known"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-048",
+   "kind": "normal",
+   "name": "a condition that is legitimately not applicable"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-049",
+   "kind": "anomaly",
+   "name": "an own experiment said to be an original report"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-050",
+   "kind": "anomaly",
+   "name": "a scale conversion that is not in the closed list"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-051",
+   "kind": "anomaly",
+   "name": "the binding names an older version without a recorded history"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-052",
+   "kind": "normal",
+   "name": "the binding names an older version and the lineage records that fact"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-053",
+   "kind": "anomaly",
+   "name": "the displayed number cannot be rendered: no number mismatch is invented"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-054",
+   "kind": "anomaly",
+   "name": "an old flag instead of display_unit is not accepted"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-055",
+   "kind": "anomaly",
+   "name": "the binding names observed counts that the fact does not have"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-056",
+   "kind": "anomaly",
+   "name": "one observation reported twice with different values (A-63)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-057",
+   "kind": "anomaly",
+   "name": "the contradiction stays when the citation is removed (A-63)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-058",
+   "kind": "anomaly",
+   "name": "the contradiction stays when a third fact is bound instead (A-63)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-059",
+   "kind": "anomaly",
+   "name": "the contradiction stays when the elements are listed in another order (A-63)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-060",
+   "kind": "anomaly",
+   "name": "the contradiction stays under independent approvals (A-63)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-061",
+   "kind": "anomaly",
+   "name": "the contradiction stays when a best_of_runs selection is declared (A-63)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-062",
+   "kind": "normal",
+   "name": "a contradiction about another estimand does not stop an unrelated claim (A-63)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-063",
+   "kind": "anomaly",
+   "name": "a fact is moved to another split under the same id without a record (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-064",
+   "kind": "normal",
+   "name": "the same move with a recorded relevance change (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-065",
+   "kind": "normal",
+   "name": "a duplicate registration retired with a record (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-066",
+   "kind": "anomaly",
+   "name": "a retired fact is bound (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-067",
+   "kind": "anomaly",
+   "name": "a resolution after the approval leaves the approval pending (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-068",
+   "kind": "anomaly",
+   "name": "a resolution after an independent approval cannot be judged away (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-069",
+   "kind": "anomaly",
+   "name": "a resolution of a row that is not in the register (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-070",
+   "kind": "anomaly",
+   "name": "a resolution that corrects a fact to itself (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-071",
+   "kind": "anomaly",
+   "name": "a correction without a correction target (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-072",
+   "kind": "anomaly",
+   "name": "a correction to a row that does not exist (A-64)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-073",
+   "kind": "anomaly",
+   "name": "two resolutions of one row: none is applied, the contradiction stays (A-64, A-73)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-074",
+   "kind": "anomaly",
+   "name": "corrections that form a cycle: every member is invalid, the contradiction stays (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-075",
+   "kind": "anomaly",
+   "name": "a retired fact id is used again in a later version (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-076",
+   "kind": "anomaly",
+   "name": "a fact that is not in the trusted register (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-077",
+   "kind": "anomaly",
+   "name": "a register row with another digest for the same version (A-64)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-078",
+   "kind": "normal",
+   "name": "the same observation registered twice under two ids (A-65)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-079",
+   "kind": "normal",
+   "name": "equal values of two runs that might be one observation are only recorded (A-65, D-4)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-080",
+   "kind": "anomaly",
+   "name": "other values of two runs that might be one observation hold the claim (A-65)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-081",
+   "kind": "normal",
+   "name": "an exact value and a rounded value of one observation are compatible (A-65)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-082",
+   "kind": "anomaly",
+   "name": "an exact value outside the interval of the rounded value of one observation (A-65)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-083",
+   "kind": "anomaly",
+   "name": "the same observation with different counts (A-65)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-084",
+   "kind": "anomaly",
+   "name": "two runs with different values and no selection disclosed (A-66)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-085",
+   "kind": "anomaly",
+   "name": "an uncited run with another value still needs a disclosure (A-66)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-086",
+   "kind": "anomaly",
+   "name": "declared the only result while another run exists (A-66)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-087",
+   "kind": "normal",
+   "name": "best of two runs with both runs registered and the maximum reported (A-66)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-088",
+   "kind": "anomaly",
+   "name": "best of three runs when two are registered (A-66)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-089",
+   "kind": "anomaly",
+   "name": "best of one run when two are registered (A-66): k below 2 is no selection, and the registered runs still say so"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-090",
+   "kind": "anomaly",
+   "name": "best of two runs but the reported value is not the maximum (A-66)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-091",
+   "kind": "anomaly",
+   "name": "best of runs with no run group (A-66)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-092",
+   "kind": "anomaly",
+   "name": "a preselection declared by name does not lift the hold (A-66)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-093",
+   "kind": "normal",
+   "name": "a mean over 3 runs with the 3 single runs registered (A-66, A-78)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-094",
+   "kind": "anomaly",
+   "name": "a mean over 3 runs with no single run registered (A-78; the old normal control)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-095",
+   "kind": "anomaly",
+   "name": "a mean over 3 runs with one single run registered (A-78)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-096",
+   "kind": "anomaly",
+   "name": "a mean over 3 runs with 4 single runs registered (A-78)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-097",
+   "kind": "anomaly",
+   "name": "a mean that lies outside its runs (A-78)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-098",
+   "kind": "normal",
+   "name": "a maximum that is the maximum of its 3 runs (A-78)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-099",
+   "kind": "anomaly",
+   "name": "a maximum that is not the maximum of its runs (A-78)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-100",
+   "kind": "anomaly",
+   "name": "a minimum that is not the minimum of its runs (A-78)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-101",
+   "kind": "normal",
+   "name": "a minimum that is the minimum of its runs (A-78)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-102",
+   "kind": "anomaly",
+   "name": "a mean over 3 runs whose single runs were made under another protocol (A-78)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-103",
+   "kind": "anomaly",
+   "name": "the same run registered twice does not make the 3 constituent runs (A-77, A-78)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-104",
+   "kind": "anomaly",
+   "name": "two populations, the sentence does not say which (A-67)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-105",
+   "kind": "normal",
+   "name": "two populations, the sentence names the one it is about (A-67)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-106",
+   "kind": "anomaly",
+   "name": "the sentence names a population the fact is not about (A-67)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-107",
+   "kind": "twin_b",
+   "name": "free-text claim judged by a person (original construction) [P1a No.11]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-108",
+   "kind": "twin_b",
+   "name": "plan template (original construction) [P1a No.15]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-109",
+   "kind": "twin_b",
+   "name": "document changed (independent) (original construction) [P1a No.33]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-110",
+   "kind": "twin_b",
+   "name": "document changed (self) (original construction) [P1a No.34]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-111",
+   "kind": "twin_b",
+   "name": "free-text claim without approval (original construction) [P1a No.59]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-112",
+   "kind": "twin_b",
+   "name": "causal claim needs rules that are not implemented (original construction) [P1a No.81]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-113",
+   "kind": "twin_b",
+   "name": "comparison claim needs rules that are not implemented (original construction) [P1a No.82]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-114",
+   "kind": "twin_b",
+   "name": "unknown claim type (original construction) [P1a No.86]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-115",
+   "kind": "twin_b",
+   "name": "document change judged no_impact is not enough (independent) (original construction) [P1a No.123]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-116",
+   "kind": "twin_b",
+   "name": "document change judged no_impact is not enough (self) (original construction) [P1a No.124]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-117",
+   "kind": "twin_b",
+   "name": "C element present, no claim record (original construction) [P1a No.140]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-118",
+   "kind": "twin_b",
+   "name": "two claim records for one C element (original construction) [P1a No.141]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-119",
+   "kind": "twin_b",
+   "name": "pseudo items with other digests in an old and a new approval are history (original construction) [P1a No.287]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-120",
+   "kind": "anomaly",
+   "name": "a document that states the claim sentence and a bibliography number outside the claim spans"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-121",
+   "kind": "normal",
+   "name": "a document with whitespace and line breaks around the claim sentence"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-122",
+   "kind": "anomaly",
+   "name": "the claim sentence is contained in the document but its span covers more"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-123",
+   "kind": "anomaly",
+   "name": "a document whose claim sentence says 61.0% while the claim says 74.8%"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-124",
+   "kind": "anomaly",
+   "name": "a span with a wrong digest"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-125",
+   "kind": "anomaly",
+   "name": "a span outside the text"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-126",
+   "kind": "anomaly",
+   "name": "two spans that overlap"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-127",
+   "kind": "anomaly",
+   "name": "a claim with no span in the document"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-128",
+   "kind": "anomaly",
+   "name": "a span for a claim that does not exist"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-129",
+   "kind": "normal",
+   "name": "full-width spaces before the claim sentence: positions are code points, not bytes"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-130",
+   "kind": "anomaly",
+   "name": "a claim sentence that cannot be rendered: the document structure is not evaluated"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-131",
+   "kind": "normal",
+   "name": "a procedural free text classified as a pointer and judged"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-132",
+   "kind": "normal",
+   "name": "a procedural free text classified and judged by an independent person"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-133",
+   "kind": "anomaly",
+   "name": "a procedural free text without a class"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-134",
+   "kind": "anomaly",
+   "name": "a procedural free text whose class nobody judged"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-135",
+   "kind": "anomaly",
+   "name": "a procedural free text with a class outside the closed list"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-136",
+   "kind": "anomaly",
+   "name": "a scientific free text is never machine-confirmed by an approval"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-137",
+   "kind": "anomaly",
+   "name": "a scientific free text classified as a pointer is still held"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-138",
+   "kind": "anomaly",
+   "name": "a free-text class on a claim that has a template"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-139",
+   "kind": "anomaly",
+   "name": "a plan statement for a descriptive estimate"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-140",
+   "kind": "anomaly",
+   "name": "a value statement for a procedural report"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-141",
+   "kind": "twin_b",
+   "name": "percent rendering of a ratio (original construction) [P1a No.16]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-142",
+   "kind": "twin_b",
+   "name": "joint condition violated (self) (original construction) [P1a No.70]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-143",
+   "kind": "twin_b",
+   "name": "literature report resting on own experiment only (original construction) [P1a No.77]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-144",
+   "kind": "twin_b",
+   "name": "literature report and causal claim together keep both frames (original construction) [P1a No.83]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_selection_undisclosed"
+    ],
+    "state": "draft_only"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-145",
+   "kind": "twin_b",
+   "name": "a cited element changed after the document approval (original construction) [P1a No.137]"
+  },
+  {
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "numeric_selection_undisclosed",
+     "signature_not_applicable"
+    ],
+    "state": "draft_only"
+   },
+   "first_in": "110b371",
+   "id": "P1B1-146",
+   "kind": "twin_b",
+   "name": "a cited element changed (independent) (original construction) [P1a No.138]"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-147",
+   "kind": "normal",
+   "name": "a published value with a recorded check that agrees"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-148",
+   "kind": "normal",
+   "name": "a published value checked by a non-author in an independent case"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-149",
+   "kind": "anomaly",
+   "name": "a secondary citation with a recorded check that agrees, quoted as an original report (A-74)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-150",
+   "kind": "normal",
+   "name": "a secondary citation with a recorded check, quoted as a secondary source"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-151",
+   "kind": "normal",
+   "name": "an author summary with a recorded check, quoted as an author summary"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-152",
+   "kind": "normal",
+   "name": "a figure reading with a recorded check, quoted as a figure reading"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-153",
+   "kind": "anomaly",
+   "name": "an author summary and a figure reading quoted as original reports (A-74)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-154",
+   "kind": "anomaly",
+   "name": "a primary text quoted as a secondary report (A-74)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-155",
+   "kind": "normal",
+   "name": "a secondary citation that names its primary fact, registered as a primary text (A-74)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-156",
+   "kind": "anomaly",
+   "name": "a secondary citation naming a primary fact that is not registered (A-74)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-157",
+   "kind": "anomaly",
+   "name": "an own experiment with evidence_basis literature (A-74)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-158",
+   "kind": "anomaly",
+   "name": "a literature fact bound by an own-experiment descriptive estimate (A-74)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-159",
+   "kind": "anomaly",
+   "name": "a published value declared but never checked"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-160",
+   "kind": "anomaly",
+   "name": "a secondary citation never checked"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-161",
+   "kind": "anomaly",
+   "name": "an author summary never checked"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-162",
+   "kind": "anomaly",
+   "name": "a figure reading never checked"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-163",
+   "kind": "anomaly",
+   "name": "a check recorded as withdrawn"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-164",
+   "kind": "anomaly",
+   "name": "a check recorded as disagreeing"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-165",
+   "kind": "anomaly",
+   "name": "a check made by an author in an independent case"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-166",
+   "kind": "anomaly",
+   "name": "a check record that is not among the citations"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-167",
+   "kind": "anomaly",
+   "name": "a check record that names another content of the fact"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-168",
+   "kind": "anomaly",
+   "name": "a check record for another locator than the fact's"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-169",
+   "kind": "anomaly",
+   "name": "a published value bound to a sentence that says own experiment"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-170",
+   "kind": "anomaly",
+   "name": "the trusted minimum rules version is above the input's"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-171",
+   "kind": "anomaly",
+   "name": "a ready P1a input is not submittable"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-172",
+   "kind": "anomaly",
+   "name": "an approval of the old rules version"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-173",
+   "kind": "anomaly",
+   "name": "two exact values of one observation that differ (A-50)"
+  },
+  {
+   "first_in": "110b371",
+   "id": "P1B1-174",
+   "kind": "anomaly",
+   "name": "one run id with another seed: it is not known whether it is one observation (A-50)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-175",
+   "kind": "anomaly",
+   "name": "no claim and a text of 99.99%, claim_spans absent (self_confirmed) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-176",
+   "kind": "anomaly",
+   "name": "no claim and a text of 99.99%, claim_spans null (self_confirmed) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-177",
+   "kind": "anomaly",
+   "name": "no claim and a text of 99.99%, claim_spans not a list (self_confirmed) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-178",
+   "kind": "anomaly",
+   "name": "no claim and a text of 99.99%, claim_spans an empty list (self_confirmed) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-179",
+   "kind": "normal",
+   "name": "no claim and an empty document (self_confirmed) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-180",
+   "kind": "normal",
+   "name": "no claim and a document of white space only (self_confirmed) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-181",
+   "kind": "anomaly",
+   "name": "no claim and a text of 99.99%, claim_spans absent (independent) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-182",
+   "kind": "anomaly",
+   "name": "no claim and a text of 99.99%, claim_spans null (independent) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-183",
+   "kind": "anomaly",
+   "name": "no claim and a text of 99.99%, claim_spans not a list (independent) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-184",
+   "kind": "anomaly",
+   "name": "no claim and a text of 99.99%, claim_spans an empty list (independent) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-185",
+   "kind": "normal",
+   "name": "no claim and an empty document (independent) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-186",
+   "kind": "normal",
+   "name": "no claim and a document of white space only (independent) (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-187",
+   "kind": "anomaly",
+   "name": "the document text is not a string (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-188",
+   "kind": "anomaly",
+   "name": "a claim and a document without claim_spans (A-71)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-189",
+   "kind": "anomaly",
+   "name": "a broken sentence and a document without claim_spans (A-71, A-81)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-190",
+   "kind": "anomaly",
+   "name": "a broken sentence and a span beyond the text: the span is still judged (A-81)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-191",
+   "kind": "anomaly",
+   "name": "a broken sentence and a literature source role that does not fit: both are reported (A-81)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-192",
+   "kind": "anomaly",
+   "name": "three anomalies: a broken sentence, a withdrawn check and a span beyond the text (A-81)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-193",
+   "kind": "anomaly",
+   "name": "the same three with the sentence repaired: the other two remain (A-81)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-194",
+   "kind": "anomaly",
+   "name": "an element rolled back to a saved version while the register keeps the newer row (self_confirmed) (A-72)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-195",
+   "kind": "anomaly",
+   "name": "an element rolled back to a saved version while the register keeps the newer row (independent) (A-72)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-196",
+   "kind": "anomaly",
+   "name": "a contradiction removed by changing the value only, without a record (self_confirmed) (A-72)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-197",
+   "kind": "normal",
+   "name": "the same change with a recorded correction of the old row (self_confirmed) (A-72)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-198",
+   "kind": "anomaly",
+   "name": "a contradiction removed by changing the value only, without a record (independent) (A-72)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-199",
+   "kind": "normal",
+   "name": "the same change with a recorded correction of the old row (independent) (A-72)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-200",
+   "kind": "normal",
+   "name": "a change of a note only leaves the facts and the register as they were (A-72)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-201",
+   "kind": "anomaly",
+   "name": "a correction to a fact that is retired itself: the correction is not applied, the contradiction stays (A-72)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-202",
+   "kind": "anomaly",
+   "name": "one resolution id for two retirements (A-73)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-203",
+   "kind": "anomaly",
+   "name": "a retirement and a self-referencing correction of one fact, retired first (A-73)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-204",
+   "kind": "anomaly",
+   "name": "a retirement and a self-referencing correction of one fact, selfref first (A-73)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-205",
+   "kind": "anomaly",
+   "name": "the lineage of version 1 gives the fact the digest of the current one, the register says otherwise (A-73)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-206",
+   "kind": "anomaly",
+   "name": "two lineage rows for one fact, the right row first (A-73)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-207",
+   "kind": "anomaly",
+   "name": "two lineage rows for one fact, the wrong row first (A-73)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-208",
+   "kind": "anomaly",
+   "name": "one fact listed twice with the same digest in a lineage row (A-73)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-209",
+   "kind": "normal",
+   "name": "a complete lineage that agrees with the register: an older version may be bound (A-73)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-210",
+   "kind": "anomaly",
+   "name": "an exact 74.84 percent of 100 items: no whole number of successes (A-75)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-211",
+   "kind": "normal",
+   "name": "an exact 74.84 percent of 10000 items (A-75)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-212",
+   "kind": "anomaly",
+   "name": "a rounded 74.8 percent of 100 items: 75 successes would print as 75.0 (A-75)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-213",
+   "kind": "normal",
+   "name": "a rounded 74.8 percent of 1000 items: 748 successes (A-75)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-214",
+   "kind": "normal",
+   "name": "a binary precision of 30 out of 40 predicted positives among 100 evaluated items (A-75)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-215",
+   "kind": "normal",
+   "name": "a binary recall of 30 out of 40 actual positives among 100 evaluated items (A-75)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-216",
+   "kind": "anomaly",
+   "name": "a binary precision with more predicted positives than evaluated items (A-75)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-217",
+   "kind": "anomaly",
+   "name": "precision with the variant standard is not a thing (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-218",
+   "kind": "anomaly",
+   "name": "precision binary without a positive class is not a thing (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-219",
+   "kind": "anomaly",
+   "name": "recall with the variant standard is not a thing (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-220",
+   "kind": "anomaly",
+   "name": "recall binary without a positive class is not a thing (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-221",
+   "kind": "anomaly",
+   "name": "f1 with the variant standard is not a thing (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-222",
+   "kind": "anomaly",
+   "name": "f1 binary without a positive class is not a thing (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-223",
+   "kind": "anomaly",
+   "name": "accuracy with the variant macro is not a thing (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-224",
+   "kind": "normal",
+   "name": "a binary recall names its positive class in the fact, the sentence and the key (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-225",
+   "kind": "anomaly",
+   "name": "the sentence names another positive class than the fact (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-226",
+   "kind": "anomaly",
+   "name": "a dataset version 'unspecified' is a state word, not an identifier (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-227",
+   "kind": "anomaly",
+   "name": "a state word with other separators is refused as well (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-228",
+   "kind": "anomaly",
+   "name": "a condition given as a bare word is not accepted: the state is stated by kind (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-229",
+   "kind": "anomaly",
+   "name": "an unknown condition is held and a not-applicable one is allowed (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-230",
+   "kind": "normal",
+   "name": "a concrete dataset version and population (A-76)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-231",
+   "kind": "anomaly",
+   "name": "best of 3 runs with two real runs and the second registered twice, in the same element (A-77)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-232",
+   "kind": "normal",
+   "name": "best of 2 runs with two real runs and a duplicate registration (element) (A-77)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-233",
+   "kind": "anomaly",
+   "name": "best of 3 runs with two real runs and the second registered again in another element (A-77)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-234",
+   "kind": "normal",
+   "name": "best of 2 runs with two real runs and a duplicate registration (another element) (A-77)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-235",
+   "kind": "anomaly",
+   "name": "a printed 74.8 shown as 74.80 (A-79)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-236",
+   "kind": "anomaly",
+   "name": "a rounded value with display_places_max 0 shown with one decimal (A-79)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-237",
+   "kind": "normal",
+   "name": "the same value shown without decimals, within display_places_max 0 (A-79)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-238",
+   "kind": "normal",
+   "name": "7485/10000 and a reported 74.8: the even rounding (A-80)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-239",
+   "kind": "anomaly",
+   "name": "7485/10000 and a reported 74.9: not what the rounding gives (A-80)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-240",
+   "kind": "normal",
+   "name": "7495/10000 and a reported 75.0: the even rounding (A-80)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-241",
+   "kind": "anomaly",
+   "name": "7495/10000 and a reported 74.9 (A-80)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-242",
+   "kind": "anomaly",
+   "name": "an exact 74.79 and a truncated 74.8 of one observation (A-80)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-243",
+   "kind": "normal",
+   "name": "an exact 74.85 and a truncated 74.8 of one observation (A-80)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-244",
+   "kind": "normal",
+   "name": "an exact 74.85 and a truncation of an unknown rounding rule: no half-step is assumed (A-80)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-245",
+   "kind": "anomaly",
+   "name": "two rounded values of one observation whose intervals only touch at an excluded end (A-80)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-246",
+   "kind": "anomaly",
+   "name": "the same two values, rounded half to even with 74.8 even: the touching end belongs to 74.8 only (A-80)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-247",
+   "kind": "normal",
+   "name": "the same two values with an unspecified tie rule: they may be one value (A-80)"
+  },
+  {
+   "first_in": "5a23fb0",
+   "id": "P1B1-248",
+   "kind": "anomaly",
+   "name": "74.8 and 74.84 and nothing says they are one observation (A-80)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-249",
+   "kind": "normal",
+   "name": "best of 2 runs, the bound 74.84 and the other run 74.83 (self_confirmed) (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-250",
+   "kind": "normal",
+   "name": "best of 2 runs, the bound 74.84 and the other run 74.84 (self_confirmed) (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-251",
+   "kind": "anomaly",
+   "name": "best of 2 runs, the bound 74.84 and the other run 74.85 (self_confirmed) (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-252",
+   "kind": "anomaly",
+   "name": "best of 2 runs, the bound 74.84 and the other run 74.86 (self_confirmed) (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-253",
+   "kind": "normal",
+   "name": "best of 2 runs, the bound 74.84 and the other run 74.83 (independent) (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-254",
+   "kind": "normal",
+   "name": "best of 2 runs, the bound 74.84 and the other run 74.84 (independent) (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-255",
+   "kind": "anomaly",
+   "name": "best of 2 runs, the bound 74.84 and the other run 74.85 (independent) (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-256",
+   "kind": "anomaly",
+   "name": "best of 2 runs, the bound 74.84 and the other run 74.86 (independent) (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-257",
+   "kind": "normal",
+   "name": "an odd last digit: the bound 74.85 above the other run 74.84 (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-258",
+   "kind": "anomaly",
+   "name": "an odd last digit: the bound 74.85 below the other run 74.86 (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-259",
+   "kind": "anomaly",
+   "name": "two exact values: the bound 74.84 below the other run 74.85 (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-260",
+   "kind": "anomaly",
+   "name": "rounded away from zero: the bound 74.84 and the other run 74.85 meet at an end that belongs to 74.85 only (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-261",
+   "kind": "anomaly",
+   "name": "an unspecified tie rule: the bound 74.84 and the other run 74.85 may be one value, the order is undecidable (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-262",
+   "kind": "anomaly",
+   "name": "truncated values: the bound 74.84 and the other run 74.85 do not meet (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-263",
+   "kind": "anomaly",
+   "name": "an unknown rounding: the bound 74.84 and the other run 74.85 overlap (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-264",
+   "kind": "normal",
+   "name": "the same reported value twice: both are best (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-265",
+   "kind": "anomaly",
+   "name": "near zero: the bound 0.00 below the other run 0.01 (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-266",
+   "kind": "normal",
+   "name": "near one hundred: the bound 100.00 above the other run 99.99 (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-267",
+   "kind": "anomaly",
+   "name": "near one hundred: the bound 99.99 below the other run 100.00 (A-83)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-268",
+   "kind": "anomaly",
+   "name": "a constituent run of 61.00 with counts 98/100 (self_confirmed) (A-84)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-269",
+   "kind": "anomaly",
+   "name": "a constituent run of exact 61.23 over 100 items (self_confirmed) (A-84)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-270",
+   "kind": "anomaly",
+   "name": "a constituent run under another protocol is no member (self_confirmed) (A-84)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-271",
+   "kind": "anomaly",
+   "name": "a constituent run of 61.00 with counts 98/100 (independent) (A-84)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-272",
+   "kind": "anomaly",
+   "name": "a constituent run of exact 61.23 over 100 items (independent) (A-84)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-273",
+   "kind": "anomaly",
+   "name": "a constituent run under another protocol is no member (independent) (A-84)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-274",
+   "kind": "anomaly",
+   "name": "a maximum over two runs, one with counts that contradict its value (A-84)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-275",
+   "kind": "normal",
+   "name": "a maximum over two sound runs (A-84)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-276",
+   "kind": "normal",
+   "name": "best of 2 runs, the bound run registered a second time (A-85)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-277",
+   "kind": "normal",
+   "name": "best of 2 runs, the other run registered a second time (A-85)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-278",
+   "kind": "normal",
+   "name": "a maximum over two runs; the exact record of run 1 has the id A and the rounded one Z (A-85)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-279",
+   "kind": "normal",
+   "name": "the same with the ids exchanged (A-85)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-280",
+   "kind": "normal",
+   "name": "the same, the rounded record listed before the exact one, ids ('A', 'Z') (A-85)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-281",
+   "kind": "normal",
+   "name": "the same, the rounded record listed before the exact one, ids ('Z', 'A') (A-85)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-282",
+   "kind": "normal",
+   "name": "a printed 74.8 quoted as printed, original report (A-86)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-283",
+   "kind": "anomaly",
+   "name": "the recomputed 74.84 from the counts quoted as the original report (A-86)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-284",
+   "kind": "normal",
+   "name": "a secondary citation naming its primary fact, current and cited (A-87)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-285",
+   "kind": "anomaly",
+   "name": "the cited primary measures another metric (A-87)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-286",
+   "kind": "anomaly",
+   "name": "the cited primary is of another split (A-87)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-287",
+   "kind": "anomaly",
+   "name": "the cited primary was retired (A-87)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-288",
+   "kind": "anomaly",
+   "name": "the cited primary is not among the claim's citations (A-87)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-289",
+   "kind": "normal",
+   "name": "a check dated before the evaluation (A-87)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-290",
+   "kind": "anomaly",
+   "name": "a check dated after the evaluation (A-87)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-291",
+   "kind": "anomaly",
+   "name": "a check record without checked_at (A-87)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-292",
+   "kind": "anomaly",
+   "name": "a duplicated register row, the sound row first: the same stop reasons (A-88)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-293",
+   "kind": "anomaly",
+   "name": "a duplicated register row, the unsound row first: the same stop reasons (A-88)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-294",
+   "kind": "anomaly",
+   "name": "a register key listed three times, two of them identical, order (0, 1, 2) (A-88)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-295",
+   "kind": "anomaly",
+   "name": "a register key listed three times, two of them identical, order (1, 0, 2) (A-88)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-296",
+   "kind": "anomaly",
+   "name": "a register key listed three times, two of them identical, order (2, 1, 0) (A-88)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-297",
+   "kind": "anomaly",
+   "name": "a register row repeated unchanged (A-88)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-298",
+   "kind": "anomaly",
+   "name": "an in-place change of E2 explained by a correction to an unrelated fact E3 (A-89)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-299",
+   "kind": "normal",
+   "name": "a legitimate correction to version 2, then a note-only version 3 (A-89)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-300",
+   "kind": "anomaly",
+   "name": "a secondary_citation changed to a primary text in place, without a record (A-89)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-301",
+   "kind": "anomaly",
+   "name": "a author_summary changed to a primary text in place, without a record (A-89)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-302",
+   "kind": "anomaly",
+   "name": "a figure_reading changed to a primary text in place, without a record (A-89)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-303",
+   "kind": "anomaly",
+   "name": "the k of a registered maximum changed from 2 to 3 without a record (A-89)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-304",
+   "kind": "anomaly",
+   "name": "one observation: counts 7481/10000 printed 74.8, and an exact 74.84 (A-90)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-305",
+   "kind": "normal",
+   "name": "one observation: counts 7484/10000 printed 74.8, and an exact 74.84 (A-90)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-306",
+   "kind": "anomaly",
+   "name": "one observation: counts 7485/10000 printed 74.8, and an exact 74.84 (A-90)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-307",
+   "kind": "normal",
+   "name": "a note nested 10 lists deep inside an unrelated element (A-91)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-308",
+   "kind": "normal",
+   "name": "a note nested 12 lists deep inside an unrelated element (A-91)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-309",
+   "kind": "anomaly",
+   "name": "a note nested 13 lists deep inside an unrelated element (A-91)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-310",
+   "kind": "anomaly",
+   "name": "a note nested 14 lists deep inside an unrelated element (A-91)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-311",
+   "kind": "anomaly",
+   "name": "a note nested 15 lists deep inside an unrelated element (A-91)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-312",
+   "kind": "anomaly",
+   "name": "a note nested 16 lists deep inside an unrelated element (A-91)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-313",
+   "kind": "anomaly",
+   "name": "a note nested 18 lists deep inside an unrelated element (A-91)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-314",
+   "kind": "anomaly",
+   "name": "one observation: 100 items and a record that needs more items for its exact value (A-90)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-315",
+   "kind": "normal",
+   "name": "one observation: 100 items and a record whose exact value fits (A-90)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-316",
+   "kind": "anomaly",
+   "name": "a cited primary with another version than the secondary citation names or says (A-87)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-317",
+   "kind": "anomaly",
+   "name": "a cited primary with another content than the secondary citation names or says (A-87)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-318",
+   "kind": "anomaly",
+   "name": "a cited primary with another value than the secondary citation names or says (A-87)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-319",
+   "kind": "anomaly",
+   "name": "a correction to a row that no longer carries on (A-89)"
+  },
+  {
+   "first_in": "second audit",
+   "id": "P1B1-320",
+   "kind": "anomaly",
+   "name": "exact counts 74.81 against a printed 74.8 of a record whose identity is not known (A-90)"
+  }
+ ],
+ "in_110b371_but_not_current": [
+  "rounded 0.7 with a declared hundredths resolution shown as 70%",
+  "two resolutions of one row (A-64)",
+  "corrections that form a cycle (A-64)",
+  "best of one run when two are registered (A-66)",
+  "a mean over registered runs of one group (A-66)",
+  "a secondary citation with a recorded check that agrees"
+ ],
+ "note": "stable identifiers of the P1b-1 controls; see tests/gen_control_ids.py"
+}

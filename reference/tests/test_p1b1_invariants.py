@@ -118,8 +118,8 @@ class OrderDoesNotMatter(unittest.TestCase):
                 shuffle_lists(shuffled, rng)
                 again = evaluate(shuffled)
                 self.assertEqual(again["submission"], base["submission"], name)
-                self.assertEqual(sorted((r["code"], r["subject"]) for r in again["reasons"]),
-                                 sorted((r["code"], r["subject"]) for r in base["reasons"]), name)
+                diagnostic = lambda result: sorted((r["code"], r["subject"] or "", json.dumps(r.get("refs", {}), sort_keys=True)) for r in result["reasons"])
+                self.assertEqual(diagnostic(again), diagnostic(base), name)          # code, subject and the structured refs (facts, versions, ids, counts)
                 self.assertEqual(again["checks"], base["checks"], name)
                 self.assertEqual({c: v["checks"] for c, v in again["claims"].items()}, {c: v["checks"] for c, v in base["claims"].items()}, name)
 

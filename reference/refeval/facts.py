@@ -5,6 +5,8 @@ observation) is kept apart from its value, so that two facts can be compared wit
 """
 import re
 
+from fractions import Fraction
+
 from . import numeric as nm
 from . import vocab
 from .canon import digest
@@ -146,8 +148,10 @@ def _source_problems(source, check, aggregation):
     if source["statistic_role"] == "aggregate" and (source["group_id"] is None or not (_int(source["k"]) and 2 <= source["k"] <= 1000)):
         out.append("source: an aggregate needs group_id and k of at least 2")
     cp = source["cited_primary"]
-    if not (cp is None or (isinstance(cp, dict) and set(cp) == {"element_id", "fact_id"} and _id(cp["element_id"]) and _id(cp["fact_id"]))):
-        out.append("source.cited_primary: null or {element_id, fact_id}")
+    if not (cp is None or (isinstance(cp, dict) and set(cp) == {"element_id", "fact_id", "version", "fact_digest"} and _id(cp["element_id"])
+                           and _id(cp["fact_id"]) and _int(cp["version"]) and cp["version"] >= 1
+                           and isinstance(cp["fact_digest"], str) and re.fullmatch(r"[0-9a-f]{64}", cp["fact_digest"]))):
+        out.append("source.cited_primary: null or {element_id, fact_id, version, fact_digest}")
     elif cp is not None and source["source_kind"] == "primary_text":
         out.append("source.cited_primary: a primary text cites no other primary")
     if source["statistic_role"] == "single_run" and source["k"] is not None:
@@ -247,11 +251,26 @@ class Fact:
         return digest({"value": self.d["value"], "observed_counts": self.d["observed_counts"], "n_eval": self.d["n_eval"]})
 
     def identity_digest(self):
-        """What the trusted register pins besides the value: measure, conditions and observation identity."""
-        return digest({"kind": self.kind, "measure": list(self.measure), "obs": list(self.obs)})
+        """What the trusted register pins besides the value: what is measured under which conditions (measure) and the WHOLE observation
+        record (run, or source with its kind, its cited primary and its k): changing any of them is another fact, not an edit.
+        Not covered, on purpose: the value, the counts and n_eval (value_digest), the optional `verification` annotation, and the
+        source_check (a check record: it changes when a person checks, bound to its record by digest, and is not science)."""
+        return digest({"kind": self.kind, "measure": list(self.measure), "observation": self.d["run" if self.kind == "E" else "source"]})
+
+    def count_point(self):
+        c = self.d["observed_counts"]
+        return None if c is None else Fraction(c["numerator"], c["denominator"])
+
+    def value_key(self):
+        """The exact value the fact stands for: the count ratio when there are counts, else the reported value."""
+        p = self.count_point()
+        return self.fv.exact if p is None else p
 
     def interval(self):
-        return self.fv.interval()
+        """What the true value can be: the exact count ratio when the fact has observed counts (a point), else the Interval of the
+        reported value under its rounding rule. (The faithful QUOTATION of the printed value is a separate constraint: numeric.compare_display.)"""
+        p = self.count_point()
+        return self.fv.interval() if p is None else nm.Interval(p, True, p, True)
 
 
 def collect(elements):
@@ -270,7 +289,11 @@ def overlap(a, b):
 
 
 def same_value(a, b):
-    return a.fv.exact == b.fv.exact
+    return a.value_key() == b.value_key()
+
+
+def _single_proportion(f):
+    return (f.d["metric"], f.d["metric_variant"]) == ("accuracy", "standard") and f.d["aggregation"] == "single"
 
 
 def observation_relation(a, b):
@@ -312,6 +335,9 @@ def classify(a, b):
     if (ca is not None and cb is not None and (ca["denominator"], ca["numerator"]) != (cb["denominator"], cb["numerator"])) or \
             (na is not None and nb is not None and na != nb):
         return "CONFLICT", "the same observation has different counts"
+    for x, y in ((a, b), (b, a)):                           # one observation has one number of items: the other record must allow it
+        if x.d["n_eval"] is not None and y.d["n_eval"] is None and _single_proportion(y) and not nm.successes_in(y.interval(), x.d["n_eval"]):
+            return "CONFLICT", "no whole number of successes out of the other record's n_eval gives this record's value"
     if same_value(a, b):
         return "COMPATIBLE", "same observation, same value, another notation"
     return ("COMPATIBLE", "the reported values of one observation can be one value") if overlap(a, b) else \

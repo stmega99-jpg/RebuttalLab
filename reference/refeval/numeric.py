@@ -95,14 +95,45 @@ class Interval:
     def contains(self, x):
         return (self.lo < x or (self.lo == x and self.lo_in)) and (x < self.hi or (x == self.hi and self.hi_in))
 
+    def intersection(self, other):
+        """The Interval of the values in both, or None when there is none."""
+        if (self.lo, not self.lo_in) > (other.lo, not other.lo_in):
+            lo, lo_in = self.lo, self.lo_in
+        elif (self.lo, not self.lo_in) < (other.lo, not other.lo_in):
+            lo, lo_in = other.lo, other.lo_in
+        else:
+            lo, lo_in = self.lo, self.lo_in and other.lo_in
+        if (self.hi, self.hi_in) < (other.hi, other.hi_in):
+            hi, hi_in = self.hi, self.hi_in
+        elif (self.hi, self.hi_in) > (other.hi, other.hi_in):
+            hi, hi_in = other.hi, other.hi_in
+        else:
+            hi, hi_in = self.hi, self.hi_in and other.hi_in
+        if lo < hi or (lo == hi and lo_in and hi_in):
+            return Interval(lo, lo_in, hi, hi_in)
+        return None
+
     def intersects(self, other):
-        lo, lo_in = (self.lo, self.lo_in) if (self.lo, not self.lo_in) > (other.lo, not other.lo_in) else (other.lo, other.lo_in)
-        if self.lo == other.lo:
-            lo_in = self.lo_in and other.lo_in
-        hi, hi_in = (self.hi, self.hi_in) if (self.hi, self.hi_in) < (other.hi, other.hi_in) else (other.hi, other.hi_in)
-        if self.hi == other.hi:
-            hi_in = self.hi_in and other.hi_in
-        return lo < hi or (lo == hi and lo_in and hi_in)
+        return self.intersection(other) is not None
+
+    def certainly_less(self, other):
+        """Every value of this is smaller than every value of the other: this ends before the other starts, or they touch at an end that
+        at least one of them does not contain. (Two closed ends that meet share a value: then neither is certainly smaller.)"""
+        return self.hi < other.lo or (self.hi == other.lo and not (self.hi_in and other.lo_in))
+
+    def certainly_at_most(self, other):
+        """No value of this is larger than a value of the other (touching ends are allowed)."""
+        return self.hi <= other.lo
+
+    def is_point(self):
+        return self.lo == self.hi
+
+    @staticmethod
+    def hull(intervals):
+        """The smallest Interval that holds all of them (an end is included when any interval holding that end value includes it)."""
+        lo = min(i.lo for i in intervals)
+        hi = max(i.hi for i in intervals)
+        return Interval(lo, any(i.lo == lo and i.lo_in for i in intervals), hi, any(i.hi == hi and i.hi_in for i in intervals))
 
 
 class FactValue:
@@ -262,12 +293,15 @@ def counts_consistent(fv, counts):
     return fv.interval().contains(Fraction(counts["numerator"], counts["denominator"]))
 
 
-def successes_possible(fv, n):
-    """Is there an integer number of successes k, 0 <= k <= n, whose share k/n prints as this value? (exact: n*v must be an integer;
-    rounded: some k/n lies in the Interval). Decided by the two nearest candidates; nothing is enumerated."""
-    iv = fv.interval()
+def successes_in(iv, n):
+    """Is there a whole number of successes k, 0 <= k <= n, with k/n in the Interval? (Two candidates are enough: no enumeration.)"""
     first = _ceil(iv.lo * n)
     return any(0 <= k <= n and iv.contains(Fraction(k, n)) for k in (first, first + 1))
+
+
+def successes_possible(fv, n):
+    """Is there a whole number of successes out of n items that prints as this value? (exact: n*v must be a whole number)."""
+    return successes_in(fv.interval(), n)
 
 
 def _ceil(x):

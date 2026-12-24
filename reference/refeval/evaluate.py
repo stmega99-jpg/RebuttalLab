@@ -206,7 +206,8 @@ def _evaluate(frozen):
         judgments_needed[cid] = needed
     claim_needs = [(cid, frozen["mode"] == "independent" or bool(judgments_needed[cid]), judgments_needed[cid]) for cid in claims]
     all_facts = factlib.collect(elements)
-    register, resolutions = frozen["trusted_evidence_register"], frozen.get("evidence_resolutions", [])
+    resolutions = frozen.get("evidence_resolutions", [])
+    register_rows, register_conflicts, register = evidence.trusted_register(frozen["trusted_evidence_register"])
     fact_by_ref = {(f.eid, f.id): f for f in all_facts}
     for cid, claim in claims.items():
         real["claim:" + cid] = claim_digest(claim)
@@ -214,17 +215,14 @@ def _evaluate(frozen):
                  for b in claim.get("numeric_bindings", [])]
         real["numeric:" + cid] = numeric_digest(claim, bound)
         real["evidence_set:" + cid] = evidence.set_digest(evidence.claim_core(claim, fact_by_ref), all_facts, register, resolutions)
-    register_rows = {}
-    for r in register:
-        register_rows.setdefault((r["element_id"], r["fact_id"], r["version"]), r)
-    numctx = SimpleNamespace(elements=elements, fact_by_ref=fact_by_ref, register_rows=register_rows, authors_cf=authors_cf, independent=frozen["mode"] == "independent",
+    found, excluded = evidence.check_registry(all_facts, register_rows, register_conflicts, resolutions, elements, now)
+    reasons += found
+    numctx = SimpleNamespace(elements=elements, fact_by_ref=fact_by_ref, register_rows=register_rows, excluded=excluded, now=now, authors_cf=authors_cf, independent=frozen["mode"] == "independent",
                              closure=lambda ref: ap.closure(ref, SimpleNamespace(elements=elements)))
     check_records = {}
     for cid, claim in sorted(claims.items()):
         found, check_records[cid] = evidence.check_claim_numbers(claim, numctx)
         reasons += found
-    found, excluded = evidence.check_registry(all_facts, register, resolutions, elements, now)
-    reasons += found
     competition_cache = {}
     for cid, claim in sorted(claims.items()):
         reasons += evidence.check_competition(claim, all_facts, excluded, check_records.setdefault(cid, {}), competition_cache)

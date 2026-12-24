@@ -205,7 +205,7 @@ class Case:
         f = self.facts()[-1] if False else next(x for x in self.facts() if x.id == "FS1")
         t1["content"] = dict(check=record or dict(fact=dict(element_id="S1", fact_id="FS1", fact_digest=f.digest),
                                                   source=dict(study_id="STUDY-1", source_version="V1", locator="Table-2"),
-                                                  checked_by=checked_by, outcome=outcome))
+                                                  checked_by=checked_by, checked_at=400, outcome=outcome))
         t1["content_digest"] = element_digest("T", t1["content"])
         self.reg_log = {}
         self.log_register()
@@ -223,6 +223,11 @@ class Case:
         self.refresh_deps()
         self.bind("CL1", "S1", "FS1")
         return self
+
+    def primary_ref(self, eid, fact_id):
+        """A cited_primary reference to the CURRENT version and digest of a fact."""
+        f = next(f for f in self.facts() if f.eid == eid and f.id == fact_id)
+        return dict(element_id=eid, fact_id=fact_id, version=f.version, fact_digest=f.digest)
 
     def reset_fact(self, **over):
         """Build E1 with another fact from the start (version 1, a fresh register): a case that never had the old fact."""
@@ -340,7 +345,7 @@ class Case:
                  for b in claim.get("numeric_bindings", [])]
         cid = claim["claim_id"]
         return {"numeric:" + cid: (1, numeric_digest(claim, bound)),
-                "evidence_set:" + cid: (1, evidence.set_digest(evidence.claim_core(claim, by_ref), self.facts(), self.register(),
+                "evidence_set:" + cid: (1, evidence.set_digest(evidence.claim_core(claim, by_ref), self.facts(), evidence.trusted_register(self.register())[2],
                                                                self.inp["evidence_resolutions"]))}
 
     def bound_for(self, kind, subject, level="self"):
