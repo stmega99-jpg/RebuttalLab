@@ -55,8 +55,8 @@ class EarlierInputs(unittest.TestCase):
         self.assertIsNone(legacy.migrate_v2_to_v3(row)["migrated"])
         self.assertEqual(legacy.migrate_v2_to_v3(row)["migration_gaps"][0]["item"], "origin_commit")
         self.assertIn("not guessed", legacy.migrate_v2_to_v3(row)["migration_gaps"][0]["need"], "a missing origin is named as missing")
-        self.assertIn("is not an origin", legacy.migrate_v2_to_v3(row, dict(origin_commit="deadbeef"))["migration_gaps"][0]["need"])
         self.assertIsNone(legacy.migrate_v2_to_v3(row, dict(origin_commit="deadbeef"))["migrated"])
+        self.assertIn("is not an origin", " ".join(g["need"] for g in legacy.migrate_v2_to_v3(row, dict(origin_commit="deadbeef"))["migration_gaps"]))
         self.assertIsNone(legacy.migrate_v2_to_v3(Case().finish(), dict(origin_commit="c8bd0da"))["migrated"], "only /2 inputs are migrated")
 
     def test_migration_of_the_current_shape_drops_every_approval(self):

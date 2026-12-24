@@ -35,5 +35,6 @@ class SyntheticControls(unittest.TestCase):
         # evaluator_error: an internal fault; the build gate has its own test (test_gate)
         # run_identity_contradiction and approval_record_order_unknown cannot be built with the current input form (SPEC.md 13.14):
         # they have their own tests on the functions (tests.test_identity_oracle, tests.test_audit3.OtherGuards)
-        dedicated = {"evaluator_error", "p1b1_checks_incomplete", "run_identity_contradiction", "approval_record_order_unknown"}
+        dedicated = {"evaluator_error", "p1b1_checks_incomplete", "run_identity_contradiction", "approval_record_order_unknown",
+                     "required_check_unknown"}   # the safety net of A-108: tests.test_scope
         self.assertEqual(set(REASONS) - reached - dedicated, set())

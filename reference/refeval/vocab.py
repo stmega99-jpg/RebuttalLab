@@ -108,6 +108,7 @@ REASONS = {
     "run_identity_contradiction": (BLOCK, "numeric", False),
     "numeric_rounding_boundary": (HOLD, "numeric", False),
     "numeric_sample_size_differs": (HOLD, "numeric", False),
+    "required_check_unknown": (HOLD, "numeric", False),
     "evidence_register_entry_missing": (BLOCK, "evidence", False),
     "evidence_register_conflict": (BLOCK, "evidence", False),
     "evidence_version_rollback": (BLOCK, "evidence", False),
@@ -198,3 +199,62 @@ TEMPLATES = {
 # ---- P1b-1: evidence resolutions (SPEC section 9)
 RESOLUTION_KINDS = ("retired", "corrected", "relevance_changed")
 RESOLUTION_REASONS = ("duplicate_registration", "data_entry_error", "protocol_change", "relevance_changed", "withdrawn_by_source")
+
+
+# ---- A-107, A-108: what a result means. Fixed by the evaluator version; no input field can change it.
+CHECK_STATUSES = ("pass", "fail", "unknown", "not_applicable")
+# the reasons that decide each per-claim check (a block reason: fail; a hold reason: unknown; none: pass when the check ran)
+CHECK_REASONS = {
+    "source": ("numeric_source_not_found", "numeric_source_not_cited", "numeric_binding_unknown_slot", "numeric_binding_missing"),
+    "version": ("numeric_source_changed", "numeric_source_version_unverified", "numeric_source_retired"),
+    "literature": ("numeric_source_record_mismatch", "numeric_source_unverified"),
+    "mode": ("numeric_source_mode_mismatch",),
+    "context": ("numeric_context_mismatch", "numeric_condition_unknown"),
+    "value": ("numeric_value_mismatch", "numeric_scale_mismatch", "numeric_precision_overstated", "numeric_boundary_misrepresented",
+              "numeric_display_ambiguous", "unsupported_numeric_rule", "numeric_fact_inconsistent", "numeric_fact_incomplete"),
+    "competition": ("numeric_fact_contradiction", "numeric_competing_candidate", "numeric_condition_unreviewed", "numeric_rounding_boundary"),
+    "selection": ("numeric_selection_conflict", "numeric_selection_undisclosed", "run_identity_contradiction", "numeric_sample_size_differs"),
+    "register": ("evidence_register_entry_missing", "evidence_register_conflict", "evidence_version_rollback", "evidence_change_unrecorded",
+                 "evidence_resolution_invalid", "evidence_correction_unresolved"),
+    "document": ("document_claim_text_missing", "document_span_invalid", "document_unclaimed_text"),
+}
+NOT_APPLICABLE_RECORDS = ("not_evaluated: not a literature fact",)
+EVALUATION_SCOPE = dict(
+    evaluator_version=EVALUATOR_VERSION, input_schema=SCHEMA_INPUT, result_schema=SCHEMA_RESULT, rules_version="ref-rules-2",
+    numeric_rules_version=NUMERIC_RULES_VERSION,
+    ready_means=("within what this evaluator version handles, every required machine check passed on the given input snapshot under "
+                 "the stated assumptions, the recorded approval conditions hold, and no stop reason remains"),
+    product_gate="this is the reference evaluator's verdict on one input snapshot; it is not the product's submission gate and not a "
+                 "permission to submit",
+    assumptions=(
+        "the input is the trusted snapshot handed over by the caller (trusted_evidence_register, rules.trusted_min_rules_version and the "
+        "author set come from outside the input and are not authenticated here)",
+        "the input reached evaluate() as Python values parsed by a trusted boundary: duplicate keys refused, no non-finite numbers, UTF-8 "
+        "text, the canonical JSON of refeval.canon used by the evaluator, the display and the signer alike",
+        "signature verification states are given by an outside verifier",
+        "person identifiers stand for persons as the input says; times are the recorded integers"),
+    guarantees=(
+        "the bound numbers, their facts and the trusted register agree under exact rational arithmetic and the declared rounding rules",
+        "the records proven to be one observation are satisfiable together; the registered runs of a group agree with the stated count, "
+        "order and statistic as far as section 13.14 of SPEC.md computes them",
+        "approvals are bound to the current content, given after the records they cover, and not revoked or impacted",
+        "the document text is exactly the rendered claims within their spans",
+        "the verdict is a function of the input: the order of arrays, approvals added, signatures added or no_impact judgements never lift a "
+        "numeric, evidence or document reason"),
+    out_of_scope=(
+        "scientific truth, reproducibility, strength or causal meaning of any number",
+        "that the experiments were really run, and that every run or result was registered (only the registered group is checked)",
+        "that a publication really says what its record says (only the recorded check is compared)",
+        "that a person identifier is the real person; independence of persons beyond the declared author set",
+        "statistical independence of runs or samples",
+        "authenticity of times (no external timestamp) and of the history as a whole",
+        "cryptographic signature verification",
+        "byte identity with the file finally submitted",
+        "permission to submit in the product",
+        "content rules R1..R14 (P1b-2): claims that need them are refused as unsupported_rule_required",
+        "recomputation of a mean of runs with different or unknown numbers of items, of a weighted mean, of a median of values that are not "
+        "single numbers (held, not passed)",
+        "field-level relevance of a change (any change of a bound element counts as a change)",
+        "semantics of T elements beyond schema, digest and dependency checks",
+        "finite-model exhaustive checking"),
+)

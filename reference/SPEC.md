@@ -262,6 +262,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `run_identity_contradiction` | block | numeric | いいえ | `same` の閉包の中に、互いに別の実行と分かる記録がある（識別情報の構造矛盾）。現在の識別規則では入力から作れない（§13.14） |
 | `numeric_rounding_boundary` | hold | numeric | いいえ | 丸めの実装が不明（`nearest_unspecified`）な値で、成立する真の値が丸め区間の端点だけ（計算経路の確認待ち） |
 | `numeric_sample_size_differs` | hold | numeric | いいえ | 同じデータ・分割・版を主張する実行群の評価件数が違う（標本の違いの説明が要る）。順位・集計の判定は別に行い、その理由も残す |
+| `required_check_unknown` | hold | numeric | いいえ | 主張に必要な検査が成立を確認できない（`check_status` が unknown）のに他の停止理由がない（安全網。現在の評価器では、unknown の検査は必ず自身の停止理由を伴う） |
 | `numeric_selection_conflict` | block | numeric | いいえ | 選択の開示（唯一の結果、k 回中の最大）が、登録された実行と食い違う |
 | `evidence_register_entry_missing` | block | evidence | いいえ | 現在の事実に対応する信頼済み登録簿の行（要素、事実、版、ダイジェスト）がない |
 | `evidence_register_conflict` | block | evidence | いいえ | 登録簿の行が、同じ版の事実のダイジェスト・識別・核キーと食い違う、または同じ版に二つの行がある |
@@ -547,3 +548,12 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 - 原典の不整合を指摘する帰属専用の主張は実装しない（不整合の明示と数量的利用の禁止を構造で保証できないため）。`original_report`・`secondary_report` の指定で数値矛盾は免除されない。文献の件数からの再計算を原典報告に昇格させない（A-86）。
 
 **対象外（記録のみ）**: precision・recall・accuracy・F1 の連立整数制約、多クラスの指標間の恒等式、異なるモデル間の recall の分母の同一性、macro と balanced accuracy の完全な格子判定、一般の加重平均と未確定値を含む中央値の完全解、統計的有意差・優越性・信頼区間、図の読み取り誤差、原典不整合専用のテンプレート、訂正履歴と承認時刻の有限状態探索、製品接続、実署名、正式 7 属性、R1〜R14。
+
+### 13.15 ready の意味、検査の状態、入力境界、試験の分類（A-107〜A-110）
+
+- **ready の意味**: この評価器版が扱う範囲で、与えられた入力のスナップショット、規則版、明示した前提の下で、必要な機械検査と記録上の承認条件が成立し、停止理由が残っていない。科学的真理、実験の実施、全結果の登録、原典の内容、人物の本人性、統計的独立性、外部時刻、暗号署名、最終ファイルとのバイト一致、製品での提出許可、再現性は含まない。参照評価器の判定は製品の提出ゲートではない。3 状態の名前は変えない。
+- **結果の欄（`refeval-result/3`）**: `evaluation_scope`（`evaluator_version`、`input_schema`、`result_schema`、`rules_version`、`numeric_rules_version`、`ready_means`、`product_gate`、`assumptions`、`guarantees`、`out_of_scope`）は評価器の定数（`vocab.EVALUATION_SCOPE`）で、入力から緩めも狭めもできない（入力の閉じた形に同名の欄はなく、置けば入力不正）。`not_evaluated` は従来の固定一覧（互換のため残す）。`claims.<id>.checks` は検査を実行したかどうかの記録、`claims.<id>.check_status` は各検査の `pass`・`fail`・`unknown`・`not_applicable`（`vocab.CHECK_REASONS` の理由で決める: block の理由は fail、hold の理由は unknown、実行できなかった検査は unknown、適用されない検査は not_applicable）。
+- **判定規則**: 必須検査の fail は重大度に従って止める。unknown は ready にしない（他の停止理由がなければ `required_check_unknown`）。not_applicable だけでは止めない。out_of_scope は合格と扱わない。入力から対象外を宣言して検査を回避する道はない。承認・署名・`no_impact` は `check_status` を変えない。
+- **入力境界の契約**: `evaluate(frozen)` は Python の値を受け取る。信頼できる境界が、重複キーを拒否し、NaN・無限大などの非有限数と JSON にない値を拒否し、UTF-8 の文字列を渡し、`refeval.canon` の正準 JSON（キーの整列、区切り、`ensure_ascii` の規約）を評価器・表示・署名で同じに使うことを前提とする。変換済みの辞書から重複キーは復元できない。評価器は非有限数・浮動小数を入力不正とする。`reference/` に生 JSON を受け取る公開 API はない。
+- **信頼境界の 8 事例**（自己申告の実験、登録前の除外、同じ `protocol_id` での前処理の変更、test への訓練データの混入、未確認の `primary_text`、別 ID の同一人物、評価後の別ファイルの提出、生 JSON の重複キー）は入力から区別できず、保証範囲に含まない。拒否条件は足さない（表は `P1B1-NUMERIC.md` §10.6）。
+- **試験の分類**: 手書きの期待の回帰試験、凍結回帰試験（退行の検出で、旧い判定の正しさは示さない）、変異試験、独立の意味論照合（`tests/test_numeric_oracle.py`、`tests/test_identity_oracle.py`。評価器の丸め・成功数・同一性の関数を使わない）を分ける。共有する関数と前提は `P1B1-NUMERIC.md` §10.7。

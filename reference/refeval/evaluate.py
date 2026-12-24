@@ -1,3 +1,4 @@
+import json
 """The reference evaluator: evaluate(frozen_input) -> result.
 
 A pure function of its argument: no clock, no network, no file access, no randomness, no input mutation.
@@ -14,7 +15,7 @@ from .schema import problems as schema_problems
 
 NOT_EVALUATED = (
     "content rules R1..R14 (P1b-2): claims that need them are refused as unsupported_rule_required",
-    "recomputation of aggregated statistics (a mean, median, max or min is not recomputed from its members)",
+    "recomputation of a mean of runs with different or unknown numbers of items, of a weighted mean and of a median of values that are not single numbers (held)",
     "checks of a statistic against the original publication itself (only the recorded check is compared)",
     "scientific correctness, reproducibility, strength or causal meaning of any number",
     "cryptographic signature verification (abstract input from the outside verifier)",
@@ -36,6 +37,15 @@ def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None,
         ordered.append(dict(code="p1b1_checks_incomplete", subject=None, detail="required v2 checks not implemented: " + ",".join(gate)))
     for r in ordered:
         r["severity"] = vocab.REASONS[r["code"]][0]
+    status = {cid: check_status(cid, c, ordered) for cid, c in (claims or {}).items() if isinstance(c, dict) and isinstance(c.get("checks"), dict)}
+    if not {r["severity"] for r in ordered} and any("unknown" in st.values() for st in status.values()):
+        # A-108: a required check that could not be established never gives ready (a safety net: every unknown check of the current
+        # evaluator already comes with its own stop reason)
+        cid = next(c for c, st in sorted(status.items()) if "unknown" in st.values())
+        ordered.append(dict(code="required_check_unknown", subject=cid, detail="a required check could not be established",
+                            severity=vocab.REASONS["required_check_unknown"][0]))
+    for cid, st in status.items():
+        claims[cid]["check_status"] = st
     severities = {r["severity"] for r in ordered}
     state = "blocked" if vocab.BLOCK in severities else "draft_only" if vocab.HOLD in severities else "ready"
     try:
@@ -45,7 +55,34 @@ def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None,
     return dict(result_schema=vocab.SCHEMA_RESULT, evaluator_version=vocab.EVALUATOR_VERSION, input_digest=input_digest,
                 submission=state, reasons=ordered, reason_codes=sorted({r["code"] for r in ordered}),
                 approvals=approvals or {}, signatures=signatures or {}, requirements=requirements or [],
-                claims=claims or {}, history_to_record=history or [], not_evaluated=list(NOT_EVALUATED), checks=checks or {})
+                claims=claims or {}, history_to_record=history or [], not_evaluated=list(NOT_EVALUATED), checks=checks or {},
+                evaluation_scope=json.loads(json.dumps(vocab.EVALUATION_SCOPE)))
+
+
+def check_status(cid, claim, reasons):
+    """A-108: pass, fail, unknown or not_applicable for every check of one claim. A check that ran is not a check that passed: a block
+    reason of the check gives fail, a hold reason unknown, none pass. A check that did not run is unknown (it is required and could not
+    be established) unless its record says it does not apply to this claim. Out-of-scope matters are listed once in evaluation_scope and
+    never counted as passed. Approvals, signatures and judgements do not enter."""
+    out = {}
+    records = claim["checks"]
+    case_wide = {"register", "document"}
+    for name, codes in vocab.CHECK_REASONS.items():
+        mine = [r for r in reasons if r["code"] in codes and (name in case_wide or r["subject"] == cid)]
+        rec = records.get(name) if name not in case_wide else "evaluated"
+        if name == "document":
+            rec = "evaluated"
+        if rec is None:
+            continue
+        if isinstance(rec, str) and rec in vocab.NOT_APPLICABLE_RECORDS:
+            out[name] = "not_applicable"
+        elif any(r["severity"] == vocab.BLOCK for r in mine):
+            out[name] = "fail"
+        elif mine or (isinstance(rec, str) and rec.startswith("not_evaluated")):
+            out[name] = "unknown"
+        else:
+            out[name] = "pass"
+    return out
 
 
 def evaluate(frozen):

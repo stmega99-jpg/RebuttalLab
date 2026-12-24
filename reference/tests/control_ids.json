@@ -2747,6 +2747,78 @@
    "id": "P1B1-423",
    "kind": "normal",
    "name": "evidence of another core key added after the approvals (independent) (DOTS)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-424",
+   "kind": "normal",
+   "name": "mean 50 of runs printed 20 and 80 over 1000 items each: every combination gives 50 (self_confirmed) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-425",
+   "kind": "anomaly",
+   "name": "mean 50.0 of runs printed 20 and 80 over 1000 items each: only some combinations give 50.0 (self_confirmed) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-426",
+   "kind": "anomaly",
+   "name": "mean 52.0 of runs printed 20 and 80 over 1000 items each: no combination gives it (self_confirmed) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-427",
+   "kind": "normal",
+   "name": "mean 50 of runs printed 20 and 80 over 1000 items each: every combination gives 50 (independent) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-428",
+   "kind": "anomaly",
+   "name": "mean 50.0 of runs printed 20 and 80 over 1000 items each: only some combinations give 50.0 (independent) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-429",
+   "kind": "anomaly",
+   "name": "mean 52.0 of runs printed 20 and 80 over 1000 items each: no combination gives it (independent) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-430",
+   "kind": "anomaly",
+   "name": "mean 90.0 of runs printed 70.0 and 79.7 with no numbers of items: outside their range (A-78, A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-431",
+   "kind": "anomaly",
+   "name": "mean 75.0 of runs printed 70.0 and 79.7 with no numbers of items: not recomputed, held (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-432",
+   "kind": "anomaly",
+   "name": "a mean over 99 runs cited from a primary mean over 2 runs (A-96)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-433",
+   "kind": "anomaly",
+   "name": "a mean over 2 runs cited from a primary mean over 2 runs: group_id is a local name (A-96)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-434",
+   "kind": "anomaly",
+   "name": "a correction of another fact to a version that no longer carries on (A-89, DOTS)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-435",
+   "kind": "anomaly",
+   "name": "a citation 74.9 (truncated) of a primary 75 over 701 items: not one measurement (A-106)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -2768,8 +2840,8 @@
   "second audit / anomaly / blocked": 44,
   "second audit / anomaly / draft_only": 10,
   "second audit / normal / ready": 18,
-  "third audit / anomaly / blocked": 32,
-  "third audit / anomaly / draft_only": 21,
-  "third audit / normal / ready": 50
+  "third audit / anomaly / blocked": 38,
+  "third audit / anomaly / draft_only": 25,
+  "third audit / normal / ready": 52
  }
 }

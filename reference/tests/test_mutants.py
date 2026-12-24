@@ -20,7 +20,7 @@ MODULES = ["tests.test_controls", "tests.test_states", "tests.test_render", "tes
            "tests.test_audit_round2", "tests.test_audit_round3", "tests.test_p1b1_controls", "tests.test_numeric", "tests.test_evidence",
            "tests.test_independent_checks", "tests.test_legacy_migration", "tests.test_p1b1_counterexample", "tests.test_p1b1_invariants",
            "tests.legacy.test_legacy", "tests.test_audit2", "tests.test_audit3",
-           "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle"]
+           "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope"]
 CODE = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x'] + %r)" % (MODULES,)
 
 MUTANTS = [
@@ -208,8 +208,7 @@ MUTANTS = [
      'found, document_check = ([], "skipped") if None in texts.values() else document.check_document(elements[doc["element_id"]], texts, doc["element_id"])'),
     ("A-81: the source role is not compared while the sentence is unusable", "evidence.py", "elif isinstance(role, str) and role in ROLE_SOURCE:", "elif isinstance(role, str) and role in ROLE_SOURCE and sentence_ok:"),
     ("A-72: a version rolled back behind the register is accepted", "evidence.py", 'if eid in elements and elements[eid]["version"] < version:', "if False:"),
-    ("A-72: a change of the value alone needs no record", "evidence.py",
-     'differs = node(r) != node(nxt)', 'differs = node(r)[:3] + node(r)[4:] != node(nxt)[:3] + node(nxt)[4:]'),
+    ('A-72: a change of the value alone needs no record', 'evidence.py', 'return (row["element_id"], row["fact_id"], row["identity_digest"], row["value_digest"], json.dumps(row["core"], sort_keys=True))', 'return (row["element_id"], row["fact_id"], row["identity_digest"], json.dumps(row["core"], sort_keys=True))'),
     ('A-72: a correction to a retired fact is accepted', 'evidence.py', 'terminal[n] = "retired" if cur in valid else "active" if cur in live else "unresolved"', 'terminal[n] = "active" if cur in valid or cur in live else "unresolved"'),
     ("A-73: a fact listed twice in a lineage row is accepted", "evidence.py", "for dup in sorted({i for i in ids if ids.count(i) > 1}):", "for dup in []:"),
     ("A-73: the lineage may disagree with the register", "evidence.py", 'if row is not None and row["fact_digest"] != y["fact_digest"]:', "if False:"),
@@ -255,7 +254,6 @@ MUTANTS = [
     ("A-87: the cited primary may be retired", "evidence.py", "elif (target.eid, target.id) in ctx.excluded:", "elif False:"),
     ("A-87: the cited primary need not be cited", "evidence.py", "elif target.eid not in reach:", "elif False:"),
     ("A-87: the cited primary may measure something else", "evidence.py", "elif target.what != f.what or any(target.cond(k) != f.cond(k) for k in factlib.CONDITION_KEYS):", "elif False:"),
-    ("A-87: the cited primary may have another value", "evidence.py", "elif _differs(f, target):", "elif False:"),
     ("A-87: a check may be dated after the evaluation", "evidence.py", 'if rec["checked_at"] > ctx.now:', "if False:"),
     ("A-87: a check record needs no date", "evidence.py", 'RECORD_KEYS = {"fact", "source", "checked_by", "checked_at", "outcome"}', 'RECORD_KEYS = {"fact", "source", "checked_by", "outcome"}'),
     ("A-88: a register key listed twice is trusted", "evidence.py", "rows = {k: g[0] for k, g in groups.items() if len(g) == 1}", "rows = {k: g[0] for k, g in groups.items()}"),
@@ -263,14 +261,14 @@ MUTANTS = [
      'elif nxt is not None and cn != nxt:', "elif False:"),
     ('A-89: a correction may name a fact that does not carry on', 'evidence.py', 'elif nxt is None and ((cn[0], cn[1]) == (tn[0], tn[1]) or cn not in live):', 'elif False:'),
     ("A-89: the observation record is not part of the identity", "facts.py", '"observation": self.d["run" if self.kind == "E" else "source"]})', '"observation": list(self.obs)})'),
-    ('A-90: the counts do not constrain the true value', 'facts.py', '        if p is not None:\n            return nm.Interval(p, True, p, True)\n        iv = self.fv.interval()', '        iv = self.fv.interval()'),
+    ('A-90: the counts do not constrain the true value', 'facts.py', 'own = nm.Interval(p, True, p, True) if p is not None else f.fv.interval()', 'own = f.fv.interval()'),
     ("A-90: the counts are not the value of a record", "facts.py", "return self.fv.exact if p is None else p", "return self.fv.exact"),
     ("A-90: n_eval of one record does not constrain the other", "facts.py",
      'if den is not None and _single_proportion(y) and y.eval_denominator() is None and not nm.successes_in(y.fv.interval(), den):', "if False:"),
     ("A-91: the depth of the input as a whole is not limited", "schema.py", 'return ["$: too_deep"]', "return []"),
-    ('A-93: the printed interval is not narrowed to whole successes', 'numeric.py', '    return Interval(Fraction(min(ks), n), True, Fraction(max(ks_hi), n), True)', '    return iv'),
+    ('A-93: the printed interval is not narrowed to whole successes', 'facts.py', 'hull = nm.Interval(Fraction(ks[0], den), True, Fraction(ks[1], den), True)', 'hull = iv'),
     ('A-93: touching ends are certainly ordered', 'numeric.py', 'return self.hi <= other.lo', 'return self.hi < other.lo + 1'),
-    ("A-93: a fact's true value ignores the number of items", 'facts.py', 'if den and _single_proportion(self):', 'if False:'),
+    ("A-93: a fact's true value ignores the number of items", 'facts.py', '    if all(_single_proportion(f) for f in records):\n', '    if False:\n'),
     ('A-93: runs of one observation do not share the number of items', 'facts.py', '    ks = _k_range(iv, den)\n', '    ks = _k_range(iv, den) if len(records) == 1 else (0, den)\n'),
     ('A-93: equal printed values are a tie', 'evidence.py', 'elif iv.certainly_at_most(biv):', 'elif iv.certainly_at_most(biv) or iv.intersects(biv):'),
     ('A-94: records of unknown identity join one run', 'evidence.py', 'return components(members, ("same",), relation)', 'return components(members, ("same", "unknown"), relation)'),
@@ -279,9 +277,7 @@ MUTANTS = [
     ('A-94: fewer classes than k are not reported', 'evidence.py', '    if upper < k:', '    if False:'),
     ('A-94: an only result with unknown-identity others is accepted', 'evidence.py', 'elif selection == "only_result" and unknown_others:', 'elif False:'),
     ('A-95: n_eval is not the number of items of a record without counts', 'facts.py', 'return c["denominator"] if c is not None else self.d["n_eval"]', 'return c["denominator"] if c is not None else None'),
-    ('A-95: one observation may have two numbers of items', 'facts.py', 'if da is not None and db is not None and da != db:\n        return', 'if False:\n        return'),
     ('A-96: a cited primary is not checked on its own', 'evidence.py', 'out += [dict(r, subject=cid, detail="cited primary: " + r["detail"]) for r in fact_consistency(target, cid)]', 'pass'),
-    ('A-96: a citation may count other items than its primary', 'evidence.py', 'if da is not None and db is not None and da != db:\n                out.append(', 'if False:\n                out.append('),
     ('A-96: a citation may count other runs than its primary', 'evidence.py', 'if f.k != target.k:', 'if False:'),
     ('A-96: a local group_id is taken for a shared group', 'evidence.py', '                else:\n                    out.append(_r("numeric_source_unverified", cid, "a group_id is a local name', '                elif False:\n                    out.append(_r("numeric_source_unverified", cid, "a group_id is a local name'),
     ('A-96: a citation of itself is accepted', 'evidence.py', 'if tuple(f.d["source"][k] for k in ("study_id", "source_version", "locator")) == tuple(', 'if False and tuple(f.d["source"][k] for k in ("study_id", "source_version", "locator")) == tuple('),
@@ -296,8 +292,8 @@ MUTANTS = [
     ('A-98: the check record has no time', 'evaluate.py', 'rows.append((rec["checked_at"], f.d["source_check"]["check_element"]))', 'pass'),
     ('A-99: an input of the earlier schema is evaluated', 'evaluate.py', 'if isinstance(frozen, dict) and frozen.get("schema") in vocab.SCHEMA_INPUT_SUPERSEDED:', 'if False:'),
     ('A-99: a migration needs no named origin', 'legacy.py', '    if origin is None:\n', '    if False:\n'),
-    ('A-99: a migration guesses an unknown origin', 'legacy.py', '    if origin not in SHAPE_OF_ORIGIN:\n', '    SHAPE_OF_ORIGIN.setdefault(origin, "current")\n    if origin not in SHAPE_OF_ORIGIN:\n'),
-    ('DOTS: the lower bound of runs is a greedy pass in one order', 'evidence.py', '        return _max_matching([(c[0].d["run"]["run_id"], c[0].d["run"]["seed"]) for c in classes if c[0].d["run"]["seed"] is not None])\n', '        pass\n'),
+    ('A-99: a migration guesses an unknown origin', 'legacy.py', '    if origin not in SHAPE_OF_ORIGIN:\n', '    origin = origin if origin in SHAPE_OF_ORIGIN else "c8bd0da"\n    if origin not in SHAPE_OF_ORIGIN:\n'),
+    ('DOTS: the lower bound of runs is a greedy pass in one order', 'evidence.py', '        return _max_matching([(c[0].d["run"]["run_id"], c[0].d["run"]["seed"]) for c in classes if c[0].d["run"]["seed"] is not None])\n', '        reps_, chosen = [c[0] for c in classes], []\n        for r in reps_:\n            if all(factlib.observation_relation(r, x) == "distinct" for x in chosen):\n                chosen.append(r)\n        return len(chosen)\n'),
     ('DOTS: an augmenting path is not followed', 'evidence.py', 'if right not in owner or augment(owner[right], seen):', 'if right not in owner:'),
     ('DOTS: a same closure with a distinct pair is not refused', 'evidence.py', '    if pairs:\n        return "contradiction", pairs', '    if False:\n        return "contradiction", pairs'),
     ('DOTS: a correction ending in a retired fact resolves what it corrects', 'evidence.py', '        if terminal[n] != "active":\n', '        if False:\n'),
@@ -305,10 +301,9 @@ MUTANTS = [
     ('DOTS: X, Y, X is one node', 'evidence.py', 'nodes.append(content(r) + (len(nodes),))', 'nodes.append(content(r) + (0,))'),
     ('DOTS: the same time is ordered by any binding', 'approval.py', 'if t == approval["granted_at"] and not (holder in bound and holder in ctx.digest and bound[holder].get("digest") == ctx.digest[holder]):', 'if False:'),
     ('A-101: the records of one observation are checked pair by pair only', 'evidence.py', '            if fe.empty and len(cls) > 1:', '            if False:'),
-    ('A-101: whole successes are not required of the intersection', 'facts.py', '    if ks is None:\n        return Feasible(True,', '    if False:\n        return Feasible(True,'),
+    ('A-101: whole successes are not required of the intersection', 'facts.py', '    ks = _k_range(iv, den)\n', '    ks = _k_range(iv, den) or (0, den)\n'),
     ('A-101: an open end of an interval is a possible value', 'facts.py', 'k_lo = -((-lo.numerator) // lo.denominator) if iv.lo_in else lo.numerator // lo.denominator + 1', 'k_lo = -((-lo.numerator) // lo.denominator)'),
     ('A-102: n_eval of another record does not bound the positives', 'facts.py', 'if cdens and nevals and next(iter(cdens)) > next(iter(nevals)):', 'if False:'),
-    ('A-102: two n_eval of one observation are accepted', 'facts.py', '        if len(nevals) > 1:\n', '        if False:\n'),
     ('A-103: different samples need no explanation', 'evidence.py', '    if len(dens) > 1:\n        return [_r("numeric_sample_size_differs"', '    if False:\n        return [_r("numeric_sample_size_differs"'),
     ('A-104: a mean is not recomputed from exact runs', 'evidence.py', '            stat = sum(values) / k', '            stat = reported.lo'),
     ('A-104: a median is not recomputed from exact runs', 'evidence.py', 'stat = values[k // 2] if k % 2 else (values[k // 2 - 1] + values[k // 2]) / 2', 'stat = reported.lo'),
@@ -323,6 +318,17 @@ MUTANTS = [
 
 # Mutants judged on FROZEN inputs: the inputs (approvals, signatures, registers, digests) are built by the unmutated tree; only the
 # evaluator is mutated. A mutation of a function the fixtures also use (a digest, the signature core, a binding) is then seen, not followed.
+# Mutants that the third audit found to change no stop reason because a second, deliberately kept rule gives the SAME code for the
+# same inputs (the pair rule and the rule over the whole observation, A-101): they differ only in the diagnostics. They are not run as
+# detections; they are listed here, counted separately ("diagnostic only") and must stay out of MUTANTS (tests below).
+DIAGNOSTIC_ONLY = [
+    ("A-87: the cited primary may have another value", "evidence.py", "elif _differs(f, target):", "elif False:"),
+    ('A-95: one observation may have two numbers of items', 'facts.py', 'if da is not None and db is not None and da != db:\n        return', 'if False:\n        return'),
+    ('A-96: a citation may count other items than its primary', 'evidence.py', 'if da is not None and db is not None and da != db:\n                out.append(', 'if False:\n                out.append('),
+    ('A-102: two n_eval of one observation are accepted', 'facts.py', '        if len(nevals) > 1:\n', '        if False:\n'),
+]
+
+
 FROZEN_MUTANTS = [
     ("frozen: the signed core includes the signature reference", "canon.py", 'core = {k: v for k, v in approval.items() if k != "signature_id"}', "core = dict(approval)"),
     ("frozen: the signed core keeps the order of the bound rows", "canon.py", 'core["bound"] = sorted(core["bound"], key=lambda b: (b["id"], b["version"], b["digest"]))', "pass"),
@@ -335,11 +341,14 @@ FROZEN_MUTANTS = [
     ("frozen: the inventory is not part of the policy", "approval.py", 'for prefix in ("inventory:", "policy:"):', 'for prefix in ("policy:",):'),
     ("frozen: the claim digest ignores the attributes", "canon.py", 'return digest({k: v for k, v in claim.items() if k not in ("rendering", "numeric_bindings", "free_text_class")})',
      'return digest({k: v for k, v in claim.items() if k not in ("rendering", "numeric_bindings", "free_text_class", "attributes")})'),
+    ("frozen A-98: an approval may predate the record it covers", "approval.py", '            return "after"\n', '            pass\n'),
+    ("frozen A-101: the records of one observation are not satisfied together", "evidence.py", "            if fe.empty and len(cls) > 1:", "            if False:"),
 ]
 
 
 def run_frozen(target, path):
-    code = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x', 'tests.test_frozen'])"
+    # only the comparison of the pre-generated inputs runs in a mutated tree (A-100.3); the build and coverage test is a normal test
+    code = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x', 'tests.test_frozen.FrozenInputs.test_a_frozen_set_of_inputs_gets_the_verdicts_it_was_frozen_with'])"
     return run_python(["-c", code], cwd=target, env=child_env(REFEVAL_STANDALONE_CHILD="1", REFEVAL_FROZEN=path), timeout=300)
 
 
@@ -384,6 +393,28 @@ def scratch(tmp):
     target = Path(tmp) / "reference"
     shutil.copytree(ROOT, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     return target
+
+
+class MutantTable(unittest.TestCase):
+    """A-100.2: the table itself. One replacement is one defect: a (file, old, new) triple is listed once; a mutation point is unique in
+    the tree; the diagnostic-only mutants are kept out of the detections. Frozen mutants may repeat a normal one on purpose (they run
+    against frozen inputs instead of fixtures); that overlap is counted separately."""
+
+    def test_no_replacement_is_listed_twice(self):
+        triples = [(f, o, n) for _, f, o, n in MUTANTS]
+        self.assertEqual(len(triples), len(set(triples)))
+        frozen = [(f, o, n) for _, f, o, n in FROZEN_MUTANTS]
+        self.assertEqual(len(frozen), len(set(frozen)))
+        names = [m[0] for m in MUTANTS + FROZEN_MUTANTS + DIAGNOSTIC_ONLY]
+        self.assertEqual(len(names), len(set(names)))
+
+    def test_every_mutation_point_is_unique_in_the_tree(self):
+        for name, filename, old, new in MUTANTS + FROZEN_MUTANTS:
+            with self.subTest(mutant=name):
+                self.assertEqual((ROOT / "refeval" / filename).read_text(encoding="utf-8").count(old), 1)
+
+    def test_diagnostic_only_mutants_are_not_counted_as_detections(self):
+        self.assertFalse({(f, o, n) for _, f, o, n in DIAGNOSTIC_ONLY} & {(f, o, n) for _, f, o, n in MUTANTS})
 
 
 class Mutants(unittest.TestCase):

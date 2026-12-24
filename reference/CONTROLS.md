@@ -723,5 +723,17 @@
 | N421 | P1B1-421 | a correction to another observation does not remove the original one (DOTS) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
 | N422 | P1B1-422 | evidence of another core key added after the approvals (self_confirmed) (DOTS) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N423 | P1B1-423 | evidence of another core key added after the approvals (independent) (DOTS) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N424 | P1B1-424 | mean 50 of runs printed 20 and 80 over 1000 items each: every combination gives 50 (self_confirmed) (A-104) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N425 | P1B1-425 | mean 50.0 of runs printed 20 and 80 over 1000 items each: only some combinations give 50.0 (self_confirmed) (A-104) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N426 | P1B1-426 | mean 52.0 of runs printed 20 and 80 over 1000 items each: no combination gives it (self_confirmed) (A-104) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N427 | P1B1-427 | mean 50 of runs printed 20 and 80 over 1000 items each: every combination gives 50 (independent) (A-104) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N428 | P1B1-428 | mean 50.0 of runs printed 20 and 80 over 1000 items each: only some combinations give 50.0 (independent) (A-104) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N429 | P1B1-429 | mean 52.0 of runs printed 20 and 80 over 1000 items each: no combination gives it (independent) (A-104) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N430 | P1B1-430 | mean 90.0 of runs printed 70.0 and 79.7 with no numbers of items: outside their range (A-78, A-104) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N431 | P1B1-431 | mean 75.0 of runs printed 70.0 and 79.7 with no numbers of items: not recomputed, held (A-104) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N432 | P1B1-432 | a mean over 99 runs cited from a primary mean over 2 runs (A-96) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N433 | P1B1-433 | a mean over 2 runs cited from a primary mean over 2 runs: group_id is a local name (A-96) | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N434 | P1B1-434 | a correction of another fact to a version that no longer carries on (A-89, DOTS) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N435 | P1B1-435 | a citation 74.9 (truncated) of a primary 75 over 701 items: not one measurement (A-106) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch`, `numeric_source_unverified` | `numeric_source_record_mismatch`, `numeric_source_unverified` | はい |
 
-追加 423 件（twin_b 38、normal 122、anomaly 263）。期待と実測の一致 423 件。
+追加 435 件（twin_b 38、normal 124、anomaly 273）。期待と実測の一致 435 件。

@@ -2244,3 +2244,82 @@ def unrelated_evidence_after_approval(mode):
 for _mode in ("self_confirmed", "independent"):
     add(f"evidence of another core key added after the approvals ({_mode}) (DOTS)", "normal", "ready", (),
         (lambda m=_mode: unrelated_evidence_after_approval(m)))
+
+
+# ---- controls added after the mutation run of the third audit (each names the mutant it separates from the evaluator)
+for _mode in ("self_confirmed", "independent"):
+    # A-104: the mean of runs that share 1000 items, each printed without decimals (20 -> 195..205 successes, 80 -> 795..805): the
+    # mean is S/2000 for S in 990..1010 (not the 1/1000 lattice of one run)
+    add(f"mean 50 of runs printed 20 and 80 over 1000 items each: every combination gives 50 ({_mode}) (A-104)", "normal", "ready", (),
+        (lambda m=_mode: _r4().statistic(m, "mean", "50", ("20", "80"), 1000)))
+    add(f"mean 50.0 of runs printed 20 and 80 over 1000 items each: only some combinations give 50.0 ({_mode}) (A-104)", "anomaly",
+        "draft_only", ("numeric_selection_undisclosed",), (lambda m=_mode: _r4().statistic(m, "mean", "50.0", ("20", "80"), 1000)))
+    add(f"mean 52.0 of runs printed 20 and 80 over 1000 items each: no combination gives it ({_mode}) (A-104)", "anomaly", "blocked",
+        ("numeric_selection_conflict",), (lambda m=_mode: _r4().statistic(m, "mean", "52.0", ("20", "80"), 1000)))
+# A-78: a mean outside the range of runs whose numbers of items are not known is refused (the mean itself is not recomputed)
+add("mean 90.0 of runs printed 70.0 and 79.7 with no numbers of items: outside their range (A-78, A-104)", "anomaly", "blocked",
+    ("numeric_selection_conflict",), (lambda: _r4().statistic("self_confirmed", "mean", "90.0", ("70.0", "79.7"), None)))
+add("mean 75.0 of runs printed 70.0 and 79.7 with no numbers of items: not recomputed, held (A-104)", "anomaly", "draft_only",
+    ("numeric_selection_undisclosed",), (lambda: _r4().statistic("self_confirmed", "mean", "75.0", ("70.0", "79.7"), None)))
+
+
+def _r3():
+    from . import repro_audit3
+    return repro_audit3
+
+
+# A-96: the number of runs of a cited aggregate
+add("a mean over 99 runs cited from a primary mean over 2 runs (A-96)", "anomaly", "blocked", ("numeric_source_record_mismatch",),
+    (lambda: _r3().cited_aggregate(99)))
+add("a mean over 2 runs cited from a primary mean over 2 runs: group_id is a local name (A-96)", "anomaly", "draft_only",
+    ("numeric_source_unverified",), (lambda: _r3().cited_aggregate(2)))
+
+
+def correction_to_a_stale_version():
+    """E2/F2 (61.00, the observation of E1) is corrected to E3/F3 version 1, the same observation; E3/F3 has since changed to version 2
+    (its own correction recorded). The row named is not live: the correction is invalid and the contradiction stays (A-89)."""
+    case = conflicting(Case())
+    second(case, "E3", "F3", run_id="RUN-1", seed=1, value="74.80", cite=False)
+    old = entry_of(case, "E3", "F3")
+    case.set_content("E3", dict(facts=[base_fact("F3", run_id="RUN-1", seed=1, value="74.84")]))
+    resolve(case, "RES-1", "corrected", old, entry_of(case, "E3", "F3"))
+    resolve(case, "RES-2", "corrected", entry_of(case, "E2", "F2"), old)
+    return finished(case)
+
+
+add("a correction of another fact to a version that no longer carries on (A-89, DOTS)", "anomaly", "blocked",
+    ("evidence_resolution_invalid", "numeric_fact_contradiction"), correction_to_a_stale_version)
+
+
+def cited_lattice():
+    """A-106: the primary prints 75 over 701 items; the citation prints 74.9 (truncated). Each alone is possible and their intervals meet,
+    but no whole number of successes of 701 truncates to 74.9: one measurement cannot be both."""
+    case = Case()
+    primary = s_fact("FP1", value="75", source_kind="primary_text", n_eval=701, source=dict(
+        study_id="STUDY-0", source_version="V1", locator="Table-1", statistic_role="single_run", source_kind="primary_text",
+        group_id=None, k=None, cited_primary=None))
+    case.add("S2", "S", dict(title="The original", facts=[primary]))
+    case.literature(kind="secondary_citation", cited_primary=case.primary_ref("S2", "FP1"), value="74.9")
+    s1 = case.el("S1")
+    s1["content"]["facts"][0]["value"] = ROUND("74.9", "truncate")
+    from refeval import element_digest
+    s1["content_digest"] = element_digest("S", s1["content"])
+    case.reg_log = {}
+    case.log_register()
+    now = next(f for f in case.facts() if f.id == "FS1")
+    case.el("T1")["content"]["check"]["fact"]["fact_digest"] = now.digest
+    case.el("T1")["content_digest"] = element_digest("T", case.el("T1")["content"])
+    case.refresh_deps()
+    case.rebind()
+    case.claim()["cites"].append("S2")
+    case.claim()["rendering"]["slots"]["value"] = dict(case.claim()["rendering"]["slots"]["value"], decimal="74.9")
+    text = case.claim()["rendering"]["text"].replace("74.8%", "74.9%")
+    case.claim()["rendering"]["text"] = text
+    case.set_content("C1", dict(text=text))
+    case.set_content("D1", Case.doc_content(text))
+    case.refresh_deps()
+    return finished(case)
+
+
+add("a citation 74.9 (truncated) of a primary 75 over 701 items: not one measurement (A-106)", "anomaly", "blocked",
+    ("numeric_source_record_mismatch", "numeric_source_unverified"), cited_lattice)

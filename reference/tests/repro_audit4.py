@@ -175,7 +175,8 @@ def statistic(mode, aggregation, claimed, members, n_eval):
         second(c, f"E{i + 2}", f"F{i + 2}", run_id=f"RUN-{i + 1}", seed=i + 1, run=run("G", i + 1, f"RUN-{i + 1}"), value_object=ROUND(v),
                n_eval=n_eval, cite=False)
     word = dict(mean="mean", median="median")[aggregation]
-    restate(c, pct(1, decimal=claimed), f"The accuracy of ours was {claimed}% on the example-set test split ({word} over {len(members)} runs).",
+    places = len(claimed.split(".")[1]) if "." in claimed else 0
+    restate(c, pct(places, decimal=claimed), f"The accuracy of ours was {claimed}% on the example-set test split ({word} over {len(members)} runs).",
             aggregation=aggregation, selection="group_statistic", k=len(members))
     return finished(c)
 

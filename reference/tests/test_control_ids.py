@@ -42,7 +42,7 @@ class ControlIds(unittest.TestCase):
         current = {e["name"]: e for e in registry["controls"]}
         kept = [r for r in base if r["name"] in current]
         self.assertEqual(len(kept), 319, "one control of c8bd0da is renamed (P1B1-264), every other one keeps its name")
-        self.assertEqual([e["id"] for e in registry["controls"] if e["first_in"] == "third audit"].__len__(), 103)
+        self.assertEqual([e["id"] for e in registry["controls"] if e["first_in"] == "third audit"].__len__(), 115)
         # the counts of the second-round controls at c8bd0da, from the baseline file itself (A-100.1): normal 22, anomaly 50 (44 blocked + 6 draft_only)
         second = [r for r in base if r["name"] not in {x["name"] for x in g.load("p1b1_controls_5a23fb0.json")}]
         self.assertEqual(len(second), 72)

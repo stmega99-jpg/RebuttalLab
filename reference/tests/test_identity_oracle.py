@@ -111,6 +111,8 @@ class IdentityOracle(unittest.TestCase):
         self.assertGreater(result["conditions"], 18000)
         self.assertEqual(result["wrong_pass"], [])
         self.assertEqual(result["wrong_refusal"], [])
+        # the lower bound is exact under the current rule (the distinct graph is perfect), so there is no safe hold either
+        self.assertEqual(result["safe_hold"], 0)
 
     def test_a_count_that_the_evaluator_passes_reaches_ready_only_when_the_judge_confirms_it(self):
         """Through evaluate: the bound run R0/0 is 74.84, every other record is 61.00, best of k runs. A ready verdict needs the count."""

@@ -850,7 +850,7 @@ def group_statistic(cid, bound, a, differing, record, cache):
     certainly below a member nor certainly above all of them, and is machine-confirmed only when it equals a member exactly; a mean or
     median must lie within the range of the members (it is NOT recomputed). A literature aggregate has no registered members."""
     out = []
-    record["selection"] = "evaluated; the statistic is not recomputed from its members"
+    record["selection"] = "evaluated"
     if bound.kind != "E":
         record["selection"] = "not_evaluated: a literature aggregate has no registered members"
         return out
