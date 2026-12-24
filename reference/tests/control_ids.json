@@ -593,10 +593,35 @@
    "name": "corrections that form a cycle: every member is invalid, the contradiction stays (A-64)"
   },
   {
+   "changed_since_c8bd0da": {
+    "codes": [
+     "evidence_resolution_invalid"
+    ],
+    "kind": "anomaly",
+    "state": "blocked"
+   },
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "evidence_resolution_invalid"
+    ],
+    "state": "blocked"
+   },
+   "expectation_changed_since_5a23fb0": {
+    "codes": [
+     "evidence_resolution_invalid"
+    ],
+    "state": "blocked"
+   },
    "first_in": "110b371",
    "id": "P1B1-075",
    "kind": "anomaly",
    "name": "a retired fact id is used again in a later version (A-64)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-321",
+   "kind": "anomaly",
+   "name": "a retired fact id is reused for another content in a later version (A-64, A-97)"
   },
   {
    "first_in": "110b371",
@@ -1658,9 +1683,14 @@
    "name": "best of 2 runs, the bound 74.84 and the other run 74.83 (self_confirmed) (A-83)"
   },
   {
+   "changed_since_c8bd0da": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
    "first_in": "second audit",
    "id": "P1B1-250",
-   "kind": "normal",
+   "kind": "anomaly",
    "name": "best of 2 runs, the bound 74.84 and the other run 74.84 (self_confirmed) (A-83)"
   },
   {
@@ -1682,9 +1712,14 @@
    "name": "best of 2 runs, the bound 74.84 and the other run 74.83 (independent) (A-83)"
   },
   {
+   "changed_since_c8bd0da": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
    "first_in": "second audit",
    "id": "P1B1-254",
-   "kind": "normal",
+   "kind": "anomaly",
    "name": "best of 2 runs, the bound 74.84 and the other run 74.84 (independent) (A-83)"
   },
   {
@@ -1742,10 +1777,28 @@
    "name": "an unknown rounding: the bound 74.84 and the other run 74.85 overlap (A-83)"
   },
   {
+   "changed_since_c8bd0da": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "earlier_name": "the same reported value twice: both are best (A-83)",
    "first_in": "second audit",
    "id": "P1B1-264",
+   "kind": "anomaly",
+   "name": "the same reported value twice: the true order is not known (A-83, A-93)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-322",
    "kind": "normal",
-   "name": "the same reported value twice: both are best (A-83)"
+   "name": "the same EXACT value twice: a true tie, both are best (self_confirmed) (A-93)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-323",
+   "kind": "normal",
+   "name": "the same EXACT value twice: a true tie, both are best (independent) (A-93)"
   },
   {
    "first_in": "second audit",
@@ -1892,16 +1945,160 @@
    "name": "the cited primary is not among the claim's citations (A-87)"
   },
   {
+   "changed_since_c8bd0da": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
    "first_in": "second audit",
    "id": "P1B1-289",
-   "kind": "normal",
+   "kind": "anomaly",
    "name": "a check dated before the evaluation (A-87)"
   },
   {
+   "changed_since_c8bd0da": {
+    "codes": [
+     "numeric_source_record_mismatch"
+    ],
+    "kind": "anomaly",
+    "state": "blocked"
+   },
    "first_in": "second audit",
    "id": "P1B1-290",
    "kind": "anomaly",
    "name": "a check dated after the evaluation (A-87)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-324",
+   "kind": "normal",
+   "name": "a check dated 400, approvals given at 500 (self_confirmed) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-325",
+   "kind": "normal",
+   "name": "a check dated 500, approvals given at 500: the same time is allowed (self_confirmed) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-326",
+   "kind": "anomaly",
+   "name": "a check dated 501, approvals given at 500 (self_confirmed) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-327",
+   "kind": "anomaly",
+   "name": "a check dated 999, approvals given at 500 (self_confirmed) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-328",
+   "kind": "normal",
+   "name": "a check dated 999, approvals given afterwards at 999 (self_confirmed) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-329",
+   "kind": "normal",
+   "name": "a check dated 999, new approvals at 1000 next to the old ones at 500 (self_confirmed) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-330",
+   "kind": "anomaly",
+   "name": "a check dated 1001, after the evaluation, approvals given at 1000 (self_confirmed) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-331",
+   "kind": "normal",
+   "name": "a check dated 400, approvals given at 500 (independent) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-332",
+   "kind": "normal",
+   "name": "a check dated 500, approvals given at 500: the same time is allowed (independent) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-333",
+   "kind": "anomaly",
+   "name": "a check dated 501, approvals given at 500 (independent) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-334",
+   "kind": "anomaly",
+   "name": "a check dated 999, approvals given at 500 (independent) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-335",
+   "kind": "normal",
+   "name": "a check dated 999, approvals given afterwards at 999 (independent) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-336",
+   "kind": "normal",
+   "name": "a check dated 999, new approvals at 1000 next to the old ones at 500 (independent) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-337",
+   "kind": "anomaly",
+   "name": "a check dated 1001, after the evaluation, approvals given at 1000 (independent) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-338",
+   "kind": "anomaly",
+   "name": "a retirement recorded at 900, approvals given at 500 (self_confirmed) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-339",
+   "kind": "normal",
+   "name": "a retirement recorded at 400, approvals given at 500 (self_confirmed) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-340",
+   "kind": "normal",
+   "name": "a retirement recorded at 900, approvals given afterwards at 950 (self_confirmed) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-341",
+   "kind": "normal",
+   "name": "a later retirement of an unrelated fact does not touch the approvals (self_confirmed) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-342",
+   "kind": "anomaly",
+   "name": "a retirement recorded at 900, approvals given at 500 (independent) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-343",
+   "kind": "normal",
+   "name": "a retirement recorded at 400, approvals given at 500 (independent) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-344",
+   "kind": "normal",
+   "name": "a retirement recorded at 900, approvals given afterwards at 950 (independent) (A-98)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-345",
+   "kind": "normal",
+   "name": "a later retirement of an unrelated fact does not touch the approvals (independent) (A-98)"
   },
   {
    "first_in": "second audit",
@@ -2000,6 +2197,12 @@
    "name": "one observation: counts 7485/10000 printed 74.8, and an exact 74.84 (A-90)"
   },
   {
+   "first_in": "third audit",
+   "id": "P1B1-346",
+   "kind": "anomaly",
+   "name": "an input of the earlier schema refeval-input/2 that was ready is identified and not evaluated (A-99)"
+  },
+  {
    "first_in": "second audit",
    "id": "P1B1-307",
    "kind": "normal",
@@ -2082,6 +2285,468 @@
    "id": "P1B1-320",
    "kind": "anomaly",
    "name": "exact counts 74.81 against a printed 74.8 of a record whose identity is not known (A-90)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-347",
+   "kind": "anomaly",
+   "name": "three distinct runs, best of 2 (self_confirmed) (DOTS-1)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-348",
+   "kind": "anomaly",
+   "name": "three distinct runs and an unknown bridge, best of 2 (self_confirmed, (0, 1, 2)) (DOTS-1)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-349",
+   "kind": "anomaly",
+   "name": "three distinct runs and an unknown bridge, best of 2 (independent, (2, 1, 0)) (DOTS-1)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-350",
+   "kind": "normal",
+   "name": "the only run (self_confirmed) (DOTS-3)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-351",
+   "kind": "anomaly",
+   "name": "the only run, and an equal value of unknown identity (self_confirmed) (DOTS-3)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-352",
+   "kind": "anomaly",
+   "name": "the only run, and an equal value of unknown identity (independent) (DOTS-3)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-353",
+   "kind": "anomaly",
+   "name": "A corrected to B v1, a note-only v2 of B, B v2 retired (self_confirmed) (DOTS-5)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-354",
+   "kind": "anomaly",
+   "name": "A corrected to B v1, a note-only v2 of B, B v2 retired (independent) (DOTS-5)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-355",
+   "kind": "anomaly",
+   "name": "X approved, corrected to Y and back to X: the old approval does not come back (self_confirmed) (DOTS-7)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-356",
+   "kind": "anomaly",
+   "name": "X approved, corrected to Y and back to X: the old approval does not come back (independent) (DOTS-7)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-357",
+   "kind": "normal",
+   "name": "X, Y, X with the corrections recorded and approved again (self_confirmed) (DOTS-7)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-358",
+   "kind": "normal",
+   "name": "X, Y, X with the corrections recorded and approved again (independent) (DOTS-7)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-359",
+   "kind": "anomaly",
+   "name": "74.8 nearest_even, 74.8 truncate, 75 over 701 items: no whole success fits all (self_confirmed, order (0, 1), cited True) (A-101)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-360",
+   "kind": "anomaly",
+   "name": "74.8 nearest_even, 74.8 truncate, 75 over 701 items: no whole success fits all (self_confirmed, order (1, 0), cited False) (A-101)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-361",
+   "kind": "normal",
+   "name": "the same over 1000 items: 748 successes fit all (self_confirmed) (A-101)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-362",
+   "kind": "anomaly",
+   "name": "best 66.7 over 3 items (2/3) next to 66.7 over 1000 (667/1000): the other is higher (self_confirmed) (A-103)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-363",
+   "kind": "anomaly",
+   "name": "best 66.7 over 1000 next to 66.7 over 3: higher, but the samples differ (self_confirmed) (A-103)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-364",
+   "kind": "anomaly",
+   "name": "best 74.8 over 5000 next to 74.8 over 4000: the order is not known (self_confirmed) (A-103)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-365",
+   "kind": "anomaly",
+   "name": "14.37 over 160 items, decimal nearest_even (23/160 = 14.375 rounds to 14.38) (self_confirmed) (A-105)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-366",
+   "kind": "anomaly",
+   "name": "14.37 over 160 items, rounding implementation not known: only the end 14.375 fits (self_confirmed) (A-105)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-367",
+   "kind": "normal",
+   "name": "14.38 over 160 items, nearest_even (self_confirmed) (A-105)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-368",
+   "kind": "normal",
+   "name": "0.00 over 160 items, implementation not known (self_confirmed) (A-105)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-369",
+   "kind": "normal",
+   "name": "100.00 over 160 items, implementation not known (self_confirmed) (A-105)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-370",
+   "kind": "anomaly",
+   "name": "primary 74.8, citation 74.84 (self_confirmed) (A-106)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-371",
+   "kind": "normal",
+   "name": "primary 74.84, citation 74.8 (self_confirmed) (A-106)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-372",
+   "kind": "anomaly",
+   "name": "precision 60/120 and n_eval 100, split over two records (self_confirmed) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-373",
+   "kind": "normal",
+   "name": "precision 30/40 and n_eval 100, 75.0, split over two records (self_confirmed) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-374",
+   "kind": "anomaly",
+   "name": "precision 60/120 and n_eval 100, in one record (self_confirmed) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-375",
+   "kind": "normal",
+   "name": "precision 30/40 and n_eval 100, 75.0, in one record (self_confirmed) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-376",
+   "kind": "anomaly",
+   "name": "recall 60/120 and n_eval 100, split over two records (self_confirmed) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-377",
+   "kind": "normal",
+   "name": "recall 30/40 and n_eval 100, 75.0, split over two records (self_confirmed) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-378",
+   "kind": "anomaly",
+   "name": "recall 60/120 and n_eval 100, in one record (self_confirmed) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-379",
+   "kind": "normal",
+   "name": "recall 30/40 and n_eval 100, 75.0, in one record (self_confirmed) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-380",
+   "kind": "anomaly",
+   "name": "mean 41.7 of 1/3 (33.3) and 2/3 (66.7) over 3 items (self_confirmed) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-381",
+   "kind": "anomaly",
+   "name": "mean 49.9 of 1/3 (33.3) and 2/3 (66.7) over 3 items (self_confirmed) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-382",
+   "kind": "normal",
+   "name": "mean 50.0 of 1/3 (33.3) and 2/3 (66.7) over 3 items (self_confirmed) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-383",
+   "kind": "anomaly",
+   "name": "mean 45.0 of 2/10 and 8/10 (self_confirmed) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-384",
+   "kind": "normal",
+   "name": "mean 50.0 of 2/10 and 8/10 (self_confirmed) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-385",
+   "kind": "anomaly",
+   "name": "median 60.0 of 2/10, 5/10 and 8/10 (self_confirmed) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-386",
+   "kind": "normal",
+   "name": "median 50.0 of 2/10, 5/10 and 8/10 (self_confirmed) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-387",
+   "kind": "anomaly",
+   "name": "74.8 nearest_even, 74.8 truncate, 75 over 701 items: no whole success fits all (independent, order (0, 1), cited True) (A-101)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-388",
+   "kind": "anomaly",
+   "name": "74.8 nearest_even, 74.8 truncate, 75 over 701 items: no whole success fits all (independent, order (1, 0), cited False) (A-101)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-389",
+   "kind": "normal",
+   "name": "the same over 1000 items: 748 successes fit all (independent) (A-101)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-390",
+   "kind": "anomaly",
+   "name": "best 66.7 over 3 items (2/3) next to 66.7 over 1000 (667/1000): the other is higher (independent) (A-103)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-391",
+   "kind": "anomaly",
+   "name": "best 66.7 over 1000 next to 66.7 over 3: higher, but the samples differ (independent) (A-103)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-392",
+   "kind": "anomaly",
+   "name": "best 74.8 over 5000 next to 74.8 over 4000: the order is not known (independent) (A-103)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-393",
+   "kind": "anomaly",
+   "name": "14.37 over 160 items, decimal nearest_even (23/160 = 14.375 rounds to 14.38) (independent) (A-105)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-394",
+   "kind": "anomaly",
+   "name": "14.37 over 160 items, rounding implementation not known: only the end 14.375 fits (independent) (A-105)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-395",
+   "kind": "normal",
+   "name": "14.38 over 160 items, nearest_even (independent) (A-105)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-396",
+   "kind": "normal",
+   "name": "0.00 over 160 items, implementation not known (independent) (A-105)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-397",
+   "kind": "normal",
+   "name": "100.00 over 160 items, implementation not known (independent) (A-105)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-398",
+   "kind": "anomaly",
+   "name": "primary 74.8, citation 74.84 (independent) (A-106)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-399",
+   "kind": "normal",
+   "name": "primary 74.84, citation 74.8 (independent) (A-106)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-400",
+   "kind": "anomaly",
+   "name": "precision 60/120 and n_eval 100, split over two records (independent) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-401",
+   "kind": "normal",
+   "name": "precision 30/40 and n_eval 100, 75.0, split over two records (independent) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-402",
+   "kind": "anomaly",
+   "name": "precision 60/120 and n_eval 100, in one record (independent) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-403",
+   "kind": "normal",
+   "name": "precision 30/40 and n_eval 100, 75.0, in one record (independent) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-404",
+   "kind": "anomaly",
+   "name": "recall 60/120 and n_eval 100, split over two records (independent) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-405",
+   "kind": "normal",
+   "name": "recall 30/40 and n_eval 100, 75.0, split over two records (independent) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-406",
+   "kind": "anomaly",
+   "name": "recall 60/120 and n_eval 100, in one record (independent) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-407",
+   "kind": "normal",
+   "name": "recall 30/40 and n_eval 100, 75.0, in one record (independent) (A-102)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-408",
+   "kind": "anomaly",
+   "name": "mean 41.7 of 1/3 (33.3) and 2/3 (66.7) over 3 items (independent) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-409",
+   "kind": "anomaly",
+   "name": "mean 49.9 of 1/3 (33.3) and 2/3 (66.7) over 3 items (independent) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-410",
+   "kind": "normal",
+   "name": "mean 50.0 of 1/3 (33.3) and 2/3 (66.7) over 3 items (independent) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-411",
+   "kind": "anomaly",
+   "name": "mean 45.0 of 2/10 and 8/10 (independent) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-412",
+   "kind": "normal",
+   "name": "mean 50.0 of 2/10 and 8/10 (independent) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-413",
+   "kind": "anomaly",
+   "name": "median 60.0 of 2/10, 5/10 and 8/10 (independent) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-414",
+   "kind": "normal",
+   "name": "median 50.0 of 2/10, 5/10 and 8/10 (independent) (A-104)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-415",
+   "kind": "anomaly",
+   "name": "a record of the same run without its seed: identity unknown (DOTS)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-416",
+   "kind": "normal",
+   "name": "the seed recorded with a correction: the record is the same observation (self_confirmed) (DOTS)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-417",
+   "kind": "normal",
+   "name": "the seed recorded with a correction: the record is the same observation (independent) (DOTS)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-418",
+   "kind": "normal",
+   "name": "best of 2 runs, run 2 also reports another metric (balanced accuracy 90.00): still 2 runs (self_confirmed) (DOTS)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-419",
+   "kind": "normal",
+   "name": "best of 2 runs, run 2 also reports another metric (balanced accuracy 90.00): still 2 runs (independent) (DOTS)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-420",
+   "kind": "normal",
+   "name": "two different wrong records corrected to the same live fact: a legitimate merge (DOTS)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-421",
+   "kind": "anomaly",
+   "name": "a correction to another observation does not remove the original one (DOTS)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-422",
+   "kind": "normal",
+   "name": "evidence of another core key added after the approvals (self_confirmed) (DOTS)"
+  },
+  {
+   "first_in": "third audit",
+   "id": "P1B1-423",
+   "kind": "normal",
+   "name": "evidence of another core key added after the approvals (independent) (DOTS)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -2092,5 +2757,19 @@
   "a mean over registered runs of one group (A-66)",
   "a secondary citation with a recorded check that agrees"
  ],
- "note": "stable identifiers of the P1b-1 controls; see tests/gen_control_ids.py"
+ "note": "stable identifiers of the P1b-1 controls; see tests/gen_control_ids.py",
+ "summary": {
+  "110b371 / anomaly / blocked": 87,
+  "110b371 / anomaly / draft_only": 36,
+  "110b371 / normal / ready": 24,
+  "5a23fb0 / anomaly / blocked": 61,
+  "5a23fb0 / anomaly / draft_only": 10,
+  "5a23fb0 / normal / ready": 30,
+  "second audit / anomaly / blocked": 44,
+  "second audit / anomaly / draft_only": 10,
+  "second audit / normal / ready": 18,
+  "third audit / anomaly / blocked": 32,
+  "third audit / anomaly / draft_only": 21,
+  "third audit / normal / ready": 50
+ }
 }

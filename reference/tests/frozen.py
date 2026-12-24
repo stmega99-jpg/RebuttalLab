@@ -31,13 +31,16 @@ def build(path):
     # the same inputs with the rows of every approval's `bound` and `judgment_for` written in the reverse order: the verdict must not change
     for row in list(rows):
         data = json.loads(json.dumps(row["input"]))
-        if not isinstance(data, dict) or not isinstance(data.get("approvals"), list) or data.get("schema") != "refeval-input/2":
+        if not isinstance(data, dict) or not isinstance(data.get("approvals"), list) or data.get("schema") != "refeval-input/3":
             continue
         changed = False
         for a in data["approvals"]:
-            if isinstance(a, dict) and isinstance(a.get("bound"), list) and len(a["bound"]) > 1:
-                a["bound"] = a["bound"][::-1]
-                changed = True
+            if not isinstance(a, dict):
+                continue
+            for key in ("bound", "judgment_for"):
+                if isinstance(a.get(key), list) and len(a[key]) > 1:
+                    a[key] = a[key][::-1]
+                    changed = True
         if changed:
             rows.append(dict(name=row["name"] + " [approval rows reversed]", input=data, expected=row["expected"]))
     with open(path, "w", encoding="utf-8") as handle:

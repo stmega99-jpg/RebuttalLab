@@ -17,7 +17,7 @@ def evaluate_v1(frozen):
     old = view(frozen)
     reasons = [dict(r) for r in old["reasons"]] + [dict(
         code="legacy_input_not_submittable", subject=None, severity=vocab.BLOCK,
-        detail="refeval-input/1 can be viewed and migrated, not submitted; build a refeval-input/2 input")]
+        detail="refeval-input/1 can be viewed and migrated, not submitted; build a refeval-input/3 input")]
     reasons.sort(key=lambda r: (r["code"], r["subject"] or "", r["detail"]))
     return dict(result_schema=vocab.SCHEMA_RESULT, evaluator_version=vocab.EVALUATOR_VERSION, input_digest=old["input_digest"],
                 submission="blocked", reasons=reasons, reason_codes=sorted({r["code"] for r in reasons}),
@@ -29,7 +29,7 @@ RESERVED_FLAT_KEYS = ("metric", "dataset", "split", "value", "entity", "scale", 
 
 
 def migrate_v1_to_v2(frozen, supplied=None):
-    """A draft refeval-input/2 from a refeval-input/1 input, and the list of what the migration could not know.
+    """A draft refeval-input/3 from a refeval-input/1 input, and the list of what the migration could not know.
 
     Nothing is inferred. Facts, display units, bindings, free-text classes, document spans, the trusted register and the trusted
     minimum rules version come from `supplied` or stay a named gap. Approvals, signatures, impact judgements and revocations of
@@ -94,6 +94,47 @@ def migrate_v1_to_v2(frozen, supplied=None):
         out["trusted_evidence_register"] = []
         gap("trusted_evidence_register", "the trusted register comes from outside the input")
     out["evidence_resolutions"] = copy.deepcopy(supplied.get("evidence_resolutions", []))
+    dropped = {k: len(out.get(k, [])) for k in ("approvals", "signatures", "impact_judgements", "revocation_history")}
+    out["approvals"], out["signatures"], out["impact_judgements"], out["revocation_history"] = [], [], [], []
+    return dict(migrated=out, migration_gaps=gaps, dropped=dropped)
+
+
+# The shape of the earlier /2 inputs depends on the commit that built them: they all say refeval-input/2 and mean different things
+# (the register rows, the identity digest, cited_primary and the check record changed between them). Nothing in the input says which; the
+# caller has to name the origin, and a /2 input of an unknown or unhandled origin is not guessed at.
+SHAPE_OF_ORIGIN = {"c8bd0da": "current", "5a23fb0": "older", "110b371": "older"}
+
+
+def migrate_v2_to_v3(frozen, supplied=None):
+    """A draft refeval-input/3 from a refeval-input/2 input, and what could not be done. Nothing is inferred.
+
+    * `supplied["origin_commit"]` names the commit that built the input. Without it: no migration (the gap says so).
+    * an input of an unknown origin: no migration.
+    * origin c8bd0da (the same shape as /3): the input is copied with the new schema name. Approvals, signatures, impact judgements and
+      revocations are NOT carried over: an approval binds rules:<case>, whose digest contains the numeric rules version, and was given
+      under other rules; it is never reused as an approval under the new ones (`dropped` counts them).
+    * an older origin (5a23fb0, 110b371): the shape differs (register rows, identity digest, cited_primary with version and digest, check
+      records with checked_at). Those parts cannot be derived: they are named gaps, the register comes from `supplied` or stays empty.
+    Pure; the result is a draft for a person to complete and approve again."""
+    import copy
+    supplied = supplied or {}
+    if not (isinstance(frozen, dict) and frozen.get("schema") in vocab.SCHEMA_INPUT_SUPERSEDED):
+        return dict(migrated=None, migration_gaps=[dict(item="input", need="a refeval-input/2 input")], dropped={})
+    origin = supplied.get("origin_commit")
+    if origin is None:
+        return dict(migrated=None, migration_gaps=[dict(item="origin_commit", need="the commit that built this refeval-input/2 input: its shape is not "
+                                                                                       "recorded in it and is not guessed")], dropped={})
+    if origin not in SHAPE_OF_ORIGIN:
+        return dict(migrated=None, migration_gaps=[dict(item="origin_commit", need=f"{str(origin)[:40]!r} is not an origin this migration handles")], dropped={})
+    out, gaps = copy.deepcopy(frozen), []
+    out["schema"] = vocab.SCHEMA_INPUT
+    if SHAPE_OF_ORIGIN[origin] == "older":
+        gaps.append(dict(item="trusted_evidence_register", need="rows with identity_digest, value_digest and core in the current definition"))
+        gaps.append(dict(item="source.cited_primary", need="references with version and fact_digest"))
+        gaps.append(dict(item="check records", need="checked_at"))
+        out["trusted_evidence_register"] = copy.deepcopy(supplied.get("trusted_evidence_register", []))
+        if "trusted_evidence_register" in supplied:
+            gaps.pop(0)
     dropped = {k: len(out.get(k, [])) for k in ("approvals", "signatures", "impact_judgements", "revocation_history")}
     out["approvals"], out["signatures"], out["impact_judgements"], out["revocation_history"] = [], [], [], []
     return dict(migrated=out, migration_gaps=gaps, dropped=dropped)

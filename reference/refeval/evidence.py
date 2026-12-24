@@ -67,6 +67,8 @@ def set_digest(core, facts, register, resolutions):
 # ======================================================================================================================
 # numeric checks of one claim (SPEC 13.4): the displayed number against the bound fact. Every check that can run, runs.
 # ======================================================================================================================
+import json
+
 from . import facts as factlib  # noqa: E402
 from . import numeric as nm  # noqa: E402
 from .render import RenderError, render  # noqa: E402
@@ -203,7 +205,7 @@ def check_claim_numbers(claim, ctx):
     if role == "recomputed":
         out.append(_r("unsupported_numeric_rule", cid, "recomputation from an original report is not implemented"))
         rec["mode"] = "evaluated"
-    elif role in ROLE_SOURCE:
+    elif isinstance(role, str) and role in ROLE_SOURCE:
         want_kind, want_source = ROLE_SOURCE[role]
         if f.kind != want_kind or (want_source is not None and d["source"]["source_kind"] != want_source):
             have = f.kind if f.kind == "E" else f"S/{d['source']['source_kind']}"
@@ -329,21 +331,53 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
                     out.append(_r("lineage_inconsistent", eid, f"version {x['version']}: the lineage and the register disagree on {y['fact_id']}",
                                   fact=[eid, y["fact_id"], x["version"]]))
 
-    def carries_on(ref):
-        """The row is the current fact, or a past version of a fact that is still the same fact (identity, value, core) today."""
-        row = by_ref.get(ref)
-        f = None if row is None else current.get((row["element_id"], row["fact_id"]))
-        return f is not None and (row["identity_digest"], row["value_digest"], row["core"]) == (f.identity_digest(), f.value_digest(), core_dict(f.core))
-    # ---- resolutions: structure first, then the whole set, then application
+    def content(row):
+        return (row["element_id"], row["fact_id"], row["identity_digest"], row["value_digest"], json.dumps(row["core"], sort_keys=True))
+
+    def fact_content(f):
+        return (f.eid, f.id, f.identity_digest(), f.value_digest(), json.dumps(core_dict(f.core), sort_keys=True))
+    # A node is one STRETCH of a fact's history: consecutive versions with the same identity and numeric content (a note-only edit is the
+    # same node). A later return to an earlier content (X, Y, X) is a NEW node: the path X -> Y -> X is a chain, not a cycle, and what
+    # was recorded about the first X (a retirement, an approval) is not about the second.
+    history, segment, chain = {}, {}, {}
+    for r in rows.values():
+        history.setdefault((r["element_id"], r["fact_id"]), []).append(r)
+    for key, entries in history.items():
+        entries.sort(key=lambda r: r["version"])
+        nodes = []
+        for r in entries:
+            if not nodes or nodes[-1][:-1] != content(r):
+                nodes.append(content(r) + (len(nodes),))
+            segment[(r["element_id"], r["fact_id"], r["version"])] = len(nodes) - 1
+        chain[key] = nodes
+
+    def node(row):
+        """What a row IS, apart from its version and notes: the fact, its identity, its numeric content and its stretch of history.
+        A resolution about any row of a node is about the node."""
+        return content(row) + (segment[(row["element_id"], row["fact_id"], row["version"])],)
+
+    def fact_node(f):
+        idx = segment.get((f.eid, f.id, f.version))
+        if idx is None:                                   # an unregistered version: the last stretch when it continues it, else new
+            nodes = chain.get((f.eid, f.id), [])
+            idx = nodes[-1][-1] if nodes and nodes[-1][:-1] == fact_content(f) else -1
+        return fact_content(f) + (idx,)
+    live = {fact_node(f) for f in facts}
+
+    def successor(n):
+        nodes = chain.get((n[0], n[1]), [])
+        return nodes[n[-1] + 1] if 0 <= n[-1] < len(nodes) - 1 and nodes[n[-1]] == n else None
+    # ---- resolutions: structure first, then the whole set, then application. A resolution is about the NODE of its target row.
     groups = {}
     for x in resolutions:
-        groups.setdefault(_ref(x["target"]), []).append(x)
+        t = _ref(x["target"])
+        groups.setdefault(node(by_ref[t]) if t in by_ref else ("?",) + t, []).append(x)
     bad = set()
-    for t, group in groups.items():
+    for n, group in groups.items():
         if len(group) > 1:                                   # the resolution ids are unique (checked with the input)
             for x in group:
-                out.append(_r("evidence_resolution_invalid", x["resolution_id"], f"{len(group)} resolutions of {t[0]}/{t[1]} version {t[2]}: none is applied",
-                              resolution=x["resolution_id"], fact=[t[0], t[1], t[2]]))
+                out.append(_r("evidence_resolution_invalid", x["resolution_id"], f"{len(group)} resolutions of {n[0]}/{n[1]}: none is applied",
+                              resolution=x["resolution_id"], fact=[n[0], n[1]]))
                 bad.add(x["resolution_id"])
     for x in resolutions:
         rid, t, c = x["resolution_id"], _ref(x["target"]), x["corrected_to"]
@@ -355,70 +389,84 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
         elif x["kind"] == "retired" and c is not None:
             problem = "a retirement has no correction target"
         elif x["kind"] != "retired":
+            tn = node(by_ref[t])
             if c is None:
                 problem = "a correction needs its target"
             elif _ref(c) == t:
                 problem = "a resolution points at itself"
             elif _ref(c) not in by_ref:
                 problem = "the correction target is not a row of the trusted register"
-            elif not carries_on(_ref(c)):
-                problem = "the correction target is not a live fact"
-            elif any(k[:2] == t[:2] and k[2] > t[2] for k in rows) and not (c["element_id"], c["fact_id"]) == (t[0], t[1]):
-                problem = "the fact continues in a later version: a correction of it names that later version"
-            elif (c["element_id"], c["fact_id"]) == (t[0], t[1]) and c["version"] <= t[2]:
-                problem = "a correction names a later version of the same fact"
+            else:
+                cn, nxt = node(by_ref[_ref(c)]), successor(tn)
+                if cn == tn:
+                    problem = "a correction names the same fact content it corrects"
+                elif nxt is not None and cn != nxt:
+                    problem = "the fact continues with a changed content: a correction names that next content, and every change has its own record"
+                elif nxt is None and ((cn[0], cn[1]) == (tn[0], tn[1]) or cn not in live):
+                    problem = "the correction target is not another live fact"
+                elif nxt is None and cn[2] != tn[2]:
+                    problem = ("the correction target is another observation or measure (identity differs): a replacement by another "
+                               "observation does not remove the original one")
         if problem:
             out.append(_r("evidence_resolution_invalid", rid, problem, resolution=rid, fact=[t[0], t[1], t[2]]))
             bad.add(rid)
-    valid = {t: g[0] for t, g in groups.items() if g[0]["resolution_id"] not in bad}      # a repeated target is in `bad` entirely
+    valid = {n: g[0] for n, g in groups.items() if g[0]["resolution_id"] not in bad and n[0] != "?"}      # a repeated target is in `bad` entirely
     changed = True
-    while changed:                                            # a correction must end in a live fact: remove until stable
+    while changed:                                            # every member of a cycle is invalid, whichever comes first: remove until stable
         changed = False
-        for t, x in sorted(valid.items()):
+        for n, x in sorted(valid.items()):
             if x["kind"] == "retired":
                 continue
-            cur, trail = _ref(x["corrected_to"]), {t}
-            while cur in valid and valid[cur]["kind"] != "retired" and cur not in trail and valid[cur]["corrected_to"] is not None:
+            cur, trail = node(by_ref[_ref(x["corrected_to"])]), {n}
+            while cur in valid and valid[cur]["kind"] != "retired" and cur not in trail:
                 trail.add(cur)
-                cur = _ref(valid[cur]["corrected_to"])
-            if cur in trail:                                  # every member of a cycle is invalid, whichever comes first
+                cur = node(by_ref[_ref(valid[cur]["corrected_to"])])
+            if cur in trail:
                 for member in sorted(trail):
                     out.append(_r("evidence_resolution_invalid", valid[member]["resolution_id"], "the corrections form a cycle",
                                   resolution=valid[member]["resolution_id"]))
                     del valid[member]
                 changed = True
                 break
-            if cur in valid and valid[cur]["kind"] == "retired":
-                out.append(_r("evidence_resolution_invalid", x["resolution_id"], "the correction ends in a retired fact", resolution=x["resolution_id"]))
-                del valid[t]
-                changed = True
-                break
+    # ---- the terminal of every valid path (A-97): active (a live fact that is not retired), retired, unresolved (a content that is
+    # neither live nor resolved: changed or gone without a record). Invalid paths were removed above. Only an active terminal resolves
+    # what the path corrects; otherwise the old record is NOT revived as true (it stays out of A), and the effect of the correction is
+    # reported as unresolved (hold). The explicit retirement of the old record itself is a different operation (kind retired).
+    terminal = {}
+    for n, x in sorted(valid.items()):
+        if x["kind"] == "retired":
+            terminal[n] = "retired"
+            continue
+        cur, trail = node(by_ref[_ref(x["corrected_to"])]), {n}
+        while cur in valid and valid[cur]["kind"] != "retired" and cur not in trail:
+            trail.add(cur)
+            cur = node(by_ref[_ref(valid[cur]["corrected_to"])])
+        terminal[n] = "retired" if cur in valid else "active" if cur in live else "unresolved"
+        if terminal[n] != "active":
+            out.append(_r("evidence_correction_unresolved", x["resolution_id"],
+                          f"the correction path ends in a {terminal[n]} fact: what it corrects is not resolved (the old record is not revived)",
+                          resolution=x["resolution_id"], terminal=terminal[n]))
     # ---- history: a change of identity or of the numeric content, or a disappearance, must be recorded
-    history = {}
-    for r in rows.values():
-        history.setdefault((r["element_id"], r["fact_id"]), []).append(r)
     for key, entries in sorted(history.items()):
-        entries.sort(key=lambda r: r["version"])
         now_fact = current.get(key)
         for i, r in enumerate(entries):
             nxt = entries[i + 1] if i + 1 < len(entries) else None
             if nxt is not None:
-                differs = (r["identity_digest"], r["value_digest"], r["core"]) != (nxt["identity_digest"], nxt["value_digest"], nxt["core"])
+                differs = node(r) != node(nxt)
             elif now_fact is None:
                 differs = True
             elif now_fact.version != r["version"]:
-                differs = (r["identity_digest"], r["value_digest"], r["core"]) != (now_fact.identity_digest(), now_fact.value_digest(), core_dict(now_fact.core))
+                differs = node(r) != fact_node(now_fact)
             else:
                 differs = False
-            if differs and _row_ref(r) not in valid:
+            if differs and node(r) not in valid:
                 out.append(_r("evidence_change_unrecorded", key[0],
                               f"{key[1]} version {r['version']} was registered and its identity or numeric content changed (or it is gone) "
                               "without a recorded resolution", fact=[key[0], key[1], r["version"]]))
-        retired = [r for r in entries if _row_ref(r) in valid and valid[_row_ref(r)]["kind"] == "retired"]
-        if retired and now_fact is not None and now_fact.version > min(r["version"] for r in retired):
+        retired = [r for r in entries if node(r) in valid and valid[node(r)]["kind"] == "retired"]
+        if retired and now_fact is not None and fact_node(now_fact) not in valid and now_fact.version > min(r["version"] for r in retired):
             out.append(_r("evidence_resolution_invalid", key[0], f"the retired fact {key[1]} is used again in a later version", fact=[key[0], key[1]]))
-    excluded = {(f.eid, f.id) for f in facts if (f.eid, f.id, f.version, f.digest) in valid
-                and valid[(f.eid, f.id, f.version, f.digest)]["kind"] in ("retired", "corrected")}
+    excluded = {(f.eid, f.id) for f in facts if fact_node(f) in valid and valid[fact_node(f)]["kind"] in ("retired", "corrected")}
     return out, excluded
 
 
@@ -427,10 +475,10 @@ def _differs(a, b):
     return not factlib.overlap(a, b)
 
 
-def components(members, relations=("same", "unknown")):
-    """Groups of facts that are one observation or, with the default relations, MAY be one (same or unknown), by union-find, so that the
-    count does not depend on the order. Registering an observation again never adds a member; a row whose identity is unknown is never
-    counted as an independent run. With relations=("same",) only the facts proven to be one observation are joined."""
+def components(members, relations, relation=None):
+    """Groups of facts joined by the given relations (union-find, so that the groups do not depend on the order). Only `same` is used
+    for counting (observation_classes): it is an equivalence. `unknown` is neither transitive nor evidence and never joins."""
+    relation = relation or factlib.observation_relation
     parent = list(range(len(members)))
 
     def find(i):
@@ -440,7 +488,7 @@ def components(members, relations=("same", "unknown")):
         return i
     for i in range(len(members)):
         for j in range(i + 1, len(members)):
-            if factlib.observation_relation(members[i], members[j]) in relations:
+            if relation(members[i], members[j]) in relations:
                 parent[find(i)] = find(j)
     groups = {}
     for i, m in enumerate(members):
@@ -448,19 +496,122 @@ def components(members, relations=("same", "unknown")):
     return sorted(groups.values(), key=lambda g: min((x.eid, x.id) for x in g))
 
 
-def component_interval(comp):
-    """What the value of one counted run can be. Records PROVEN to be one observation (relation same) must all hold, so their Intervals
-    are intersected (an exact record makes it a point); records that only may be one are not intersected: the hull of the parts is used.
-    Returns (Interval, value_key or None): the value key is given only when every record agrees on one value."""
-    parts = []
-    for strict in components(comp, ("same",)):
-        iv = strict[0].interval()
-        for f in strict[1:]:
-            iv = iv.intersection(f.interval()) or iv        # an empty intersection is a contradiction, reported elsewhere
-        parts.append(iv)
-    hull = nm.Interval.hull(parts)
-    keys = {f.value_key() for f in comp}
-    return hull, (hull.lo if hull.is_point() else next(iter(keys)) if len(keys) == 1 else None)
+def observation_classes(members, relation=None):
+    """The classes of records PROVEN to be one observation (relation `same`), closed transitively. A run gives one observation per
+    measure; the members of one group all have one measure, so within a group a class is one run (A-94)."""
+    return components(members, ("same",), relation)
+
+
+def component_interval(cls):
+    """What the true value of one counted run can be: every record of the class is PROVEN to be one observation, so all their
+    constraints hold at once (factlib.feasible, A-101): the exact hull of the possible values, with the whole successes of the number of
+    items the class agrees on. Records of unknown identity are never in one class, so no hull of unknown records justifies a value.
+    Returns (Interval, point or None). An empty class (a contradiction, reported by core_findings) falls back to its first record."""
+    fe = factlib.feasible(cls)
+    if fe.empty:
+        return cls[0].interval(), None
+    return fe.interval, fe.point
+
+
+def identity_contradictions(classes, relation=None):
+    """Pairs that the `same` closure puts into one observation although they are known distinct: a structural contradiction of the
+    identity records (blocked). With the current identity rule `same` is equality of the whole observation record and `distinct` needs
+    two different run ids, so it cannot happen through evaluate; the check is kept for any relation (tests use injected ones)."""
+    relation = relation or factlib.observation_relation
+    out = []
+    for c in classes:
+        for i, x in enumerate(c):
+            for y in c[i + 1:]:
+                if relation(x, y) == "distinct":
+                    out.append(sorted([[x.eid, x.id, x.version], [y.eid, y.id, y.version]]))
+    return sorted(out)
+
+
+def _max_matching(edges):
+    """The size of a maximum matching of a bipartite graph given as (left, right) edges (augmenting paths; independent of the order)."""
+    adj = {}
+    for left, right in edges:
+        adj.setdefault(left, set()).add(right)
+    owner = {}
+
+    def augment(left, seen):
+        for right in sorted(adj[left], key=repr):
+            if right in seen:
+                continue
+            seen.add(right)
+            if right not in owner or augment(owner[right], seen):
+                owner[right] = left
+                return True
+        return False
+    return sum(1 for left in sorted(adj, key=repr) if augment(left, set()))
+
+
+def _max_clique(n, adjacent):
+    """The exact size of a largest set of pairwise adjacent vertices (Bron-Kerbosch with a pivot) for small n only."""
+    best = 0
+
+    def expand(r, p, x):
+        nonlocal best
+        if not p and not x:
+            best = max(best, r)
+            return
+        if r + len(p) <= best:
+            return
+        pivot = max(p | x, key=lambda u: len(p & adjacent[u]))
+        for v in sorted(p - adjacent[pivot]):
+            expand(r + 1, p & adjacent[v], x & adjacent[v])
+            p = p - {v}
+            x = x | {v}
+    expand(0, set(range(n)), set())
+    return best
+
+
+GENERAL_CLIQUE_LIMIT = 24
+
+
+def distinct_lower_bound(classes, relation=None):
+    """L: the largest number of classes that are pairwise KNOWN distinct; at least that many runs exist. Exact (not a heuristic):
+    * own experiments of one protocol under the current identity rule: two classes are distinct exactly when their run ids differ and
+      both seeds are known and differ. A pairwise distinct set is therefore a set of classes with known seeds and pairwise different run
+      ids and seeds: a matching of the bipartite graph run id x seed whose edges are the classes. L is the size of a maximum matching.
+    * literature: distinct exactly when the study ids differ, so L is the number of different study ids.
+    * any other relation (tests): an exact clique search up to GENERAL_CLIQUE_LIMIT classes, else the largest of the greedy cliques from
+      every start (still a valid lower bound, documented as not exact).
+    Adding a fact never lowers L (a set that was pairwise distinct stays so), so a proven excess is never lost by adding records."""
+    reps = [c[0] for c in classes]
+    if relation is None and reps and all(r.kind == "E" for r in reps) and len({r.d["run"]["protocol_id"] for r in reps}) == 1:
+        return _max_matching([(c[0].d["run"]["run_id"], c[0].d["run"]["seed"]) for c in classes if c[0].d["run"]["seed"] is not None])
+    if relation is None and reps and all(r.kind == "S" for r in reps):
+        return len({r.d["source"]["study_id"] for r in reps})
+    rel = relation or factlib.observation_relation
+    n = len(reps)
+    adjacent = {i: {j for j in range(n) if j != i and rel(reps[i], reps[j]) == "distinct"} for i in range(n)}
+    if n <= GENERAL_CLIQUE_LIMIT:
+        return _max_clique(n, adjacent)
+    best = 0
+    for start in range(n):
+        chosen = [start]
+        for j in range(n):
+            if j != start and all(j in adjacent[i] for i in chosen):
+                chosen.append(j)
+        best = max(best, len(chosen))
+    return best
+
+
+def run_count(classes, k, relation=None):
+    """What can be said about the NUMBER of runs of one group from its `same` classes (A-94): ('contradiction', pairs), ('excess', L),
+    ('fewer', U), ('ok', k) or ('ambiguous', (L, U)). L = distinct_lower_bound, U = the number of classes (an upper bound of the runs
+    REGISTERED in the group). The evaluator never knows that the registered runs are all runs (exhaustiveness is not established by any
+    input field), so U < k is held (draft_only), not refused. L > k is refused. L = U = k satisfies the count; everything else is held."""
+    pairs = identity_contradictions(classes, relation)
+    if pairs:
+        return "contradiction", pairs
+    lower, upper = distinct_lower_bound(classes, relation), len(classes)
+    if lower > k:
+        return "excess", lower
+    if upper < k:
+        return "fewer", upper
+    return ("ok", k) if lower == upper == k else ("ambiguous", (lower, upper))
 
 
 def core_findings(a):
@@ -484,8 +635,20 @@ def core_findings(a):
                         candidates.append((f"{names}: values differ and it is not known whether they are one observation", refs))
                     else:
                         notes.append(f"same_value_identity_unconfirmed: {pair[0].eid}/{pair[0].id} {pair[1].eid}/{pair[1].id}")
+    # ---- A-101, A-102: every class of records PROVEN to be one observation must be satisfiable as a whole, not only pair by pair
+    boundary = []
+    for _key, group in sorted(by_measure.items(), key=lambda kv: repr(kv[0])):
+        for cls in observation_classes(group):
+            fe = factlib.feasible(cls)
+            names = ", ".join(f"{x.eid}/{x.id}" for x in sorted(cls, key=lambda x: (x.eid, x.id)))
+            refs = dict(facts=sorted([x.eid, x.id, x.version] for x in cls))
+            if fe.empty and len(cls) > 1:
+                contradictions.append((f"{names}: {fe.why}", refs))
+            elif not fe.empty and fe.boundary:
+                boundary.append((f"{names}: the value is possible only on an end of a rounding interval whose implementation is not known "
+                                 "(nearest_unspecified): the computation path must be confirmed", refs))
     key = lambda item: item[0]
-    return sorted(contradictions, key=key), sorted(candidates, key=key), sorted(notes)
+    return sorted(contradictions, key=key), sorted(candidates, key=key), sorted(notes), sorted(boundary, key=key)
 
 
 MAX_DETAILS = 20
@@ -538,12 +701,13 @@ def check_competition(claim, facts, excluded, record, cache=None):
     record["competition"] = "evaluated"
     key = (tuple(core), tuple(sorted((f.eid, f.id) for f in a)))
     if cache is not None and ("core",) + key in cache:
-        contradictions, candidates, notes = cache[("core",) + key]
+        contradictions, candidates, notes, boundary = cache[("core",) + key]
     else:
-        contradictions, candidates, notes = core_findings(a)
+        contradictions, candidates, notes, boundary = core_findings(a)
         if cache is not None:
-            cache[("core",) + key] = (contradictions, candidates, notes)
+            cache[("core",) + key] = (contradictions, candidates, notes, boundary)
     out += _capped("numeric_fact_contradiction", cid, contradictions)
+    out += _capped("numeric_rounding_boundary", cid, boundary)
     out += _capped("numeric_competing_candidate", cid, candidates)
     record["notes"] = list(notes)
     b = next((x for x in claim.get("numeric_bindings", []) if x["slot"] == "value"), None)
@@ -570,8 +734,13 @@ def check_competition(claim, facts, excluded, record, cache=None):
     selection = slots.get("selection", "none")
     k = slots.get("k")
     record["selection"] = "evaluated"
+    unknown_others = [g for g in a if g is not bound and g.family == bound.family and g.measure == bound.measure
+                      and factlib.observation_relation(bound, g) == "unknown"]
     if selection == "only_result" and others:
         out.append(_r("numeric_selection_conflict", cid, f"declared the only result, but {len(others)} other observation(s) are registered", others=len(others)))
+    elif selection == "only_result" and unknown_others:
+        out.append(_r("numeric_selection_undisclosed", cid, "declared the only result, but records of unknown identity may be other observations",
+                      others=len(unknown_others)))
     elif selection == "best_of_runs":
         out += best_of_runs(cid, bound, a, k, differing, cache)
     elif selection == "preselected_run":
@@ -585,41 +754,93 @@ def check_competition(claim, facts, excluded, record, cache=None):
     return out
 
 
+def sample_size_differs(cid, classes):
+    """A-103: the runs of one group claim one dataset, split and version; when their numbers of evaluated items differ, the difference of
+    the samples needs an explanation (hold). This is a separate reason: the order of the values is still decided and reported."""
+    dens = sorted({factlib.feasible(c).den for c in classes} - {None})
+    if len(dens) > 1:
+        return [_r("numeric_sample_size_differs", cid, f"the runs of the group were evaluated on {dens} items: the difference of the samples is not explained",
+                   items=dens[:MAX_DETAILS])]
+    return []
+
+
 def best_of_runs(cid, bound, a, k, differing, cache):
-    """`k` runs of the group are counted as distinct observations, each member is sound on its own, and the reported value is not
-    certainly below any other run (A-83: the order of two reported values is decided by their Intervals, ends included)."""
+    """`k` runs of the group are counted from the classes of records proven to be one observation (A-94: an unknown identity joins
+    nothing), each member is sound on its own, and the reported value is not certainly below any other run (A-83: the order of two
+    values is decided by their Intervals, ends included, and narrowed by whole successes, A-93). A tie is accepted only when both
+    true values are the same single number: equal PRINTED values are not a tie."""
     out = []
     cands = members_of(bound, a) if bound.group_id is not None else []
-    comps = components(cands) if bound.group_id is not None else []
-    members = len(comps)
-    in_group = {id(g) for c in comps for g in c}
     out += member_consistency(cid, cands, cache)
     if bound.group_id is None:
         out.append(_r("numeric_selection_undisclosed", cid, "best_of_runs needs a run group; the fact has none"))
         out += [_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another observation outside the run group", fact=[g.eid, g.id, g.version]) for g in differing]
         return out
-    if members > k:
-        out.append(_r("numeric_selection_conflict", cid, f"{members} distinct runs of the group are registered, the sentence says {k}", registered=members, k=k))
-    elif members < k:
-        out.append(_r("numeric_selection_undisclosed", cid, f"only {members} distinct run(s) of the {k} are registered", registered=members, k=k))
-    else:
-        mine = next(c for c in comps if any(g is bound for g in c))
-        biv, bkey = component_interval(mine)
-        for c in comps:
+    classes = observation_classes(cands)
+    in_group = {id(g) for c in classes for g in c}
+    state, n = run_count(classes, k)
+    refs = dict(registered=n if state == "excess" else len(classes), k=k)
+    if state == "contradiction":
+        out.append(_r("run_identity_contradiction", cid, "records joined as one observation are also known to be distinct runs", pairs=n[:MAX_DETAILS]))
+    elif state == "excess":
+        out.append(_r("numeric_selection_conflict", cid, f"at least {n} distinct runs of the group are registered, the sentence says {k}", **refs))
+    elif state == "fewer":
+        out.append(_r("numeric_selection_undisclosed", cid, f"only {n} run(s) of the {k} are registered (the registered group is the scope; other runs are not known)", **refs))
+    elif state == "ambiguous":
+        out.append(_r("numeric_selection_undisclosed", cid, "the number of distinct runs cannot be fixed: some records have an unknown identity", **refs))
+    out += sample_size_differs(cid, classes)
+    if state in ("ok", "ambiguous"):
+        mine = next(c for c in classes if any(g is bound for g in c))
+        biv, bpoint = component_interval(mine)
+        for c in classes:
             if c is mine:
                 continue
-            iv, key = component_interval(c)
+            iv, point = component_interval(c)
+            names = [[g.eid, g.id, g.version] for g in c]
             if biv.certainly_less(iv):
-                out.append(_r("numeric_selection_conflict", cid, "a registered run of the group has a higher value than the one reported",
-                              facts=[[g.eid, g.id, g.version] for g in c]))
-            elif iv.certainly_at_most(biv) or (bkey is not None and key == bkey):
-                continue                                      # certainly not higher, or the same value (a tie: both are best)
+                out.append(_r("numeric_selection_conflict", cid, "a registered run of the group has a higher value than the one reported", facts=names))
+            elif iv.certainly_at_most(biv):
+                continue                                      # certainly not higher; two equal single true values are a real tie
             else:
-                out.append(_r("numeric_selection_undisclosed", cid, "the maximum cannot be decided from the rounded values",
-                              facts=[[g.eid, g.id, g.version] for g in c]))
+                out.append(_r("numeric_selection_undisclosed", cid, "the true order of the runs cannot be decided from the recorded values", facts=names))
     for g in [g for g in differing if id(g) not in in_group]:
         out.append(_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another observation outside the run group", fact=[g.eid, g.id, g.version]))
     return out
+
+
+def recompute(aggregation, runs, reported):
+    """A-104: does the reported mean or median follow from the possible values of its constituent runs (each a Feasible)?
+    'confirmed' (every combination of possible values gives a statistic the reported value can stand for), 'impossible' (none does),
+    or why it is undecided. Rules, all exact:
+    * every run is one number: the arithmetic mean (sum / k), the median (the middle value, the mean of the two middle values for an
+      even k) is recomputed and compared with the Interval of the reported value;
+    * a mean of runs that share one number of items n, each with a contiguous range of whole successes, combined freely: the mean is
+      S/(k*n) for every whole S between the sums of the lowest and of the highest successes (the 1/n lattice of a single run is NOT
+      used for the mean);
+    * anything else (different numbers of items, a median of undetermined values, a run without a lattice) is not computed here
+      (P1b-2): undecided, held."""
+    k = len(runs)
+    if any(r.empty for r in runs):
+        return "a constituent run is itself contradictory"
+    if all(r.point is not None for r in runs):
+        values = sorted(r.point for r in runs)
+        if aggregation == "mean":
+            stat = sum(values) / k
+        else:
+            stat = values[k // 2] if k % 2 else (values[k // 2 - 1] + values[k // 2]) / 2
+        return "confirmed" if reported.contains(stat) else "impossible"
+    dens = {r.den for r in runs}
+    if aggregation == "mean" and all(r.lattice for r in runs) and len(dens) == 1:
+        n = dens.pop()
+        lo_sum, hi_sum = sum(r.ks[0] for r in runs), sum(r.ks[1] for r in runs)
+        total = k * n
+        ks = factlib._k_range(reported, total)
+        if ks is None or ks[1] < lo_sum or ks[0] > hi_sum:
+            return "impossible"
+        return "confirmed" if ks[0] <= lo_sum and hi_sum <= ks[1] else "some possible values of the runs give another mean"
+    if aggregation == "mean":
+        return "the runs have different or unknown numbers of items: the mean is not recomputed (P1b-2)"
+    return "a median of values that are not single numbers is not recomputed (P1b-2)"
 
 
 def group_statistic(cid, bound, a, differing, record, cache):
@@ -635,27 +856,40 @@ def group_statistic(cid, bound, a, differing, record, cache):
         return out
     cands = members_of(bound, a)
     out += member_consistency(cid, cands, cache)
-    comps = components(cands)
-    n, k = len(comps), bound.k
-    if n > k:
-        out.append(_r("numeric_selection_conflict", cid, f"{n} distinct runs of the group are registered, the statistic says {k}", registered=n, k=k))
-    elif n < k:
-        out.append(_r("numeric_selection_undisclosed", cid, f"only {n} of the {k} constituent runs are registered", registered=n, k=k))
-    else:
-        ivs = [component_interval(c) for c in comps]
+    classes = observation_classes(cands)
+    k = bound.k
+    state, n = run_count(classes, k)
+    if state == "contradiction":
+        out.append(_r("run_identity_contradiction", cid, "records joined as one observation are also known to be distinct runs", pairs=n[:MAX_DETAILS]))
+    elif state == "excess":
+        out.append(_r("numeric_selection_conflict", cid, f"at least {n} distinct runs of the group are registered, the statistic says {k}", registered=n, k=k))
+    elif state == "fewer":
+        out.append(_r("numeric_selection_undisclosed", cid, f"only {n} of the {k} constituent runs are registered (the registered group is the scope; other runs are not known)", registered=len(classes), k=k))
+    elif state == "ambiguous":
+        out.append(_r("numeric_selection_undisclosed", cid, "the number of constituent runs cannot be fixed: some records have an unknown identity", registered=len(classes), k=k))
+    out += sample_size_differs(cid, classes)
+    if state in ("ok", "ambiguous"):
+        ivs = [component_interval(c) for c in classes]
         biv = bound.interval()
-        bkey = biv.lo if biv.is_point() else bound.value_key()
+        bkey = biv.lo if biv.is_point() else None
         aggregation = bound.d["aggregation"]
         refs = dict(facts=[[g.eid, g.id, g.version] for g in cands])
         if aggregation in ("mean", "median"):
             if all(biv.certainly_less(iv) for iv, _ in ivs) or all(iv.certainly_less(biv) for iv, _ in ivs):
                 out.append(_r("numeric_selection_conflict", cid, f"the {aggregation} lies outside the range of its constituent runs", **refs))
+            else:
+                verdict = recompute(aggregation, [factlib.feasible(c) for c in classes], biv) if state == "ok" else "undecided"
+                if verdict == "impossible":
+                    out.append(_r("numeric_selection_conflict", cid, f"no possible values of the constituent runs give this {aggregation}", **refs))
+                elif verdict != "confirmed":
+                    out.append(_r("numeric_selection_undisclosed", cid, f"the {aggregation} cannot be confirmed from the constituent runs "
+                                                                         f"({verdict})", **refs))
         else:
             sign = (lambda x, y: x.certainly_less(y)) if aggregation == "max" else (lambda x, y: y.certainly_less(x))
             if any(sign(biv, iv) for iv, _ in ivs) or all(sign(iv, biv) for iv, _ in ivs):
                 out.append(_r("numeric_selection_conflict", cid, f"the {aggregation} is not the {aggregation} of its constituent runs", **refs))
             else:
-                confirmed = bound.fv.exactness != "rounded" and any(key == bkey for _, key in ivs) and \
+                confirmed = state == "ok" and bkey is not None and any(key == bkey for _, key in ivs) and \
                     all((iv.certainly_at_most(biv) if aggregation == "max" else biv.certainly_at_most(iv)) for iv, _ in ivs)
                 if not confirmed:
                     out.append(_r("numeric_selection_undisclosed", cid, f"the {aggregation} cannot be decided from the rounded values", **refs))
@@ -701,6 +935,32 @@ def check_literature(claim, f, ctx):
             problem = "the value of the secondary citation cannot be the value of the cited primary"
         if problem:
             out.append(_r("numeric_source_record_mismatch", cid, problem, cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
+        if target is not None and target.kind == "S" and target.d["source"]["source_kind"] == "primary_text":
+            # the primary must be sound on its own (a value its own counts contradict cannot back a citation), and the two records must
+            # agree on the explicit numbers of the one estimate: the items evaluated and, for an aggregate, the number of runs
+            out += [dict(r, subject=cid, detail="cited primary: " + r["detail"]) for r in fact_consistency(target, cid)]
+            joint = factlib.feasible([f, target]) if target.what == f.what else None
+            if joint is not None and joint.empty and problem is None:
+                out.append(_r("numeric_source_record_mismatch", cid, "the citation and its cited primary cannot be one measurement: " + joint.why,
+                              cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
+            mine, theirs = factlib.resolution_step(f), factlib.resolution_step(target)
+            if theirs is not None and (mine is None or mine < theirs):
+                # A-106: the resolution of each is computed in its own scale and compared in the proportion scale; digits the primary
+                # does not print cannot come from it, so the more precise citation is held until an independent basis is recorded
+                out.append(_r("numeric_source_unverified", cid, "the citation reports a finer value than its cited primary prints: the extra "
+                                                              "digits do not come from the primary", cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
+            da, db = f.eval_denominator(), target.eval_denominator()
+            if da is not None and db is not None and da != db:
+                out.append(_r("numeric_source_record_mismatch", cid, f"the citation says {da} evaluated items, the cited primary {db}", cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
+            if f.d["aggregation"] != "single":
+                if f.k != target.k:
+                    out.append(_r("numeric_source_record_mismatch", cid, f"the citation says {f.k} runs, the cited primary {target.k}", cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
+                else:
+                    out.append(_r("numeric_source_unverified", cid, "a group_id is a local name of its source: that two sources mean one group of runs "
+                                                                  "cannot be confirmed", cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
+            if tuple(f.d["source"][k] for k in ("study_id", "source_version", "locator")) == tuple(target.d["source"][k] for k in ("study_id", "source_version", "locator")):
+                out.append(_r("numeric_source_unverified", cid, "the citation and its cited primary have the same study, version and locator: "
+                                                              "that is no citation of another source and cannot be confirmed", cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
     sc, src = f.d["source_check"], f.d["source"]
     if sc["check_state"] != "checked":
         return out + [_r("numeric_source_unverified", cid, f"{f.eid}/{f.id} is a {src['source_kind']} with no recorded check against its source", fact=[f.eid, f.id])]

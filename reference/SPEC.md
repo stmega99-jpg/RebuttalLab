@@ -1,6 +1,6 @@
 # 独立参照評価器 仕様（P1a、P1b-1）
 
-> P1b-1（`p1b-1`、`ref-numeric-1`、入力 `refeval-input/2`、結果 `refeval-result/2`、規則 `ref-rules-2`）の追加は §13 と `P1B1-NUMERIC.md`。P1a の入力（`refeval-input/1`）は閲覧と移行だけで、提出できない（§13.1）。以下 §2〜§12 は P1a の記述で、v2 で変わった点は §13 に書く。
+> P1b-1（`p1b-1.3`、`ref-numeric-2`、入力 `refeval-input/3`、結果 `refeval-result/3`、規則 `ref-rules-2`）の追加は §13 と `P1B1-NUMERIC.md`。P1a の入力（`refeval-input/1`）は閲覧と移行だけで、提出できない（§13.1）。以下 §2〜§12 は P1a の記述で、v2 で変わった点は §13 に書く。
 
 - 基準コミット: `9b965d0a85b96201ec7f2cd30f54ed96ce927782`
 - 実装: `refeval/`（Python 標準ライブラリだけ）、試験: `tests/`（標準ライブラリの `unittest`）
@@ -13,7 +13,7 @@
 - 共有するのは、この仕様が定義するデータ仕様、閉じた語彙、規則表だけ（`refeval/vocab.py`。判定の処理を含まない）。ダイジェストの形式（§3）は製品の D1 と同じ形を**仕様として**定めたもので、実装は別に書いてある。
 - 検査（`tests/test_independence.py`）: import の静的検査（標準ライブラリと `refeval` だけ）、製品モジュール名の禁止、パッケージの時計・乱数・ネットワーク・ファイル・プロセスの各モジュールの禁止、動的コード・ファイルを開く呼び出しの禁止、製品の関数と AST が同一の関数がないこと（製品があるときだけ。最善の努力であり、改名したコピーは検出しない）、製品を含まない複製での全試験の通過、作業ディレクトリ・環境変数・タイムゾーンに依存しないこと。
 
-## 2. 凍結入力（P1a は `refeval-input/1`、P1b-1 は `refeval-input/2`。違いは §13）
+## 2. 凍結入力（P1a は `refeval-input/1`、P1b-1 は `refeval-input/3`。違いは §13）
 
 評価は `evaluate(frozen)` だけ。`frozen` は JSON の値（辞書、リスト、文字列、整数、真偽、null）。**浮動小数点は入力に現れてはならない**（数は整数、または十進文字列）。閉じたスキーマで、**未知のキーはすべて不正**。
 
@@ -259,11 +259,15 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `numeric_source_version_unverified` | hold | numeric | いいえ | 過去の版への束縛を、系譜の記録で確認できない |
 | `numeric_fact_contradiction` | block | numeric | いいえ | 同じ核キー（対象・指標・データ・分割）の関連事実の集合 A の内部で、同一観測・同一統計量の事実が明示的に矛盾している。どの事実を束縛しても、引用を外しても、選択を開示しても残る |
 | `numeric_source_retired` | block | numeric | いいえ | 束縛した事実が、廃止または訂正の記録で除かれている |
+| `run_identity_contradiction` | block | numeric | いいえ | `same` の閉包の中に、互いに別の実行と分かる記録がある（識別情報の構造矛盾）。現在の識別規則では入力から作れない（§13.14） |
+| `numeric_rounding_boundary` | hold | numeric | いいえ | 丸めの実装が不明（`nearest_unspecified`）な値で、成立する真の値が丸め区間の端点だけ（計算経路の確認待ち） |
+| `numeric_sample_size_differs` | hold | numeric | いいえ | 同じデータ・分割・版を主張する実行群の評価件数が違う（標本の違いの説明が要る）。順位・集計の判定は別に行い、その理由も残す |
 | `numeric_selection_conflict` | block | numeric | いいえ | 選択の開示（唯一の結果、k 回中の最大）が、登録された実行と食い違う |
 | `evidence_register_entry_missing` | block | evidence | いいえ | 現在の事実に対応する信頼済み登録簿の行（要素、事実、版、ダイジェスト）がない |
 | `evidence_register_conflict` | block | evidence | いいえ | 登録簿の行が、同じ版の事実のダイジェスト・識別・核キーと食い違う、または同じ版に二つの行がある |
 | `evidence_version_rollback` | block | evidence | いいえ | 要素の版が、信頼済み登録簿にある最新の行の版より古い（保存した旧版へ戻した） |
 | `evidence_change_unrecorded` | block | evidence | いいえ | 過去の登録行の識別が変わった、または事実が消えたのに、廃止・訂正・関連性変更の記録がない |
+| `evidence_correction_unresolved` | hold | evidence | いいえ | 訂正の経路の終端が廃止された事実、または記録なく変わった・消えた内容（unresolved）。訂正の対象は復活させず、訂正の効力が未解決として保留 |
 | `evidence_resolution_invalid` | block | evidence | いいえ | 訂正記録が不正（対象が登録簿にない、自己参照、循環、訂正先がない・存在しない、同じ行への複数の記録、廃止した事実の再利用） |
 | `numeric_competing_candidate` | hold | numeric | いいえ | 値が異なり、同一観測かどうかを決められない別の事実がある（観測の同一性が不明） |
 | `numeric_selection_undisclosed` | hold | numeric | いいえ | 同じ指標に値の異なる別の観測があるのに、選択の開示がない、または開示を確認できない（事前選択の申告は確認できないので解除しない） |
@@ -276,6 +280,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `numeric_source_record_mismatch` | block | numeric | いいえ | 文献の確認記録が、事実の内容（ダイジェスト）、出所（研究・版・位置）、確認者、または記録自身の版と食い違う |
 | `numeric_source_unverified` | hold | numeric | いいえ | 文献の事実に、原典との確認記録がない（`primary_text` の申告だけ、`secondary_citation`、`author_summary`、`figure_reading`）、または記録が不一致・撤回、独立案件で確認者が著者、確認記録が引用から到達できない |
 | `p1b1_checks_incomplete` | block | input | いいえ | 必須の v2 検査がすべて実装される前の評価器。未完成の v2 入力を ready にしないための門（実装完了後は出ない） |
+| `input_schema_superseded` | block | input | いいえ | `refeval-input/2`（P1b-1 の以前の版の入力）。識別だけで評価しない。意味が変わったため旧承認・旧署名を持ち越さない。`legacy.migrate_v2_to_v3` で移行する（§13.13） |
 | `legacy_input_not_submittable` | block | input | いいえ | `refeval-input/1` の入力。閲覧と移行だけで提出できない |
 | `rules_version_below_trusted` | block | input | いいえ | 規則版が信頼済みの最低版より古い（降格の防止） |
 | `content_digest_mismatch` | block | integrity | いいえ | 宣言された内容ダイジェストが、再計算した値と違う |
@@ -304,6 +309,8 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `approval_revoked` | hold | approval | いいえ | 承認が明示的に失効されている（失効履歴） |
 | `approval_impact_pending` | hold | approval | いいえ | 束縛した要素、辺、擬似項目（目録、方針、共同条件の定義、主張レコード）が変わり、有効な影響判定がない。承認の自身の変更は、影響判定でカバーできない |
 | `approval_invalidated` | hold | approval | いいえ | 影響判定が失効とした（最終）、共同承認の複合変更（記録がなければ現在の状態の性質）、記録された複合変更の失効（最終）、存在しない版・同じ版の別内容への束縛、共同承認の束縛の欠落（記録の欠陥） |
+| `approval_predates_record` | hold | approval | いいえ | 承認の `granted_at` が、承認の範囲にある確認記録の `checked_at` または訂正記録の `at` より前（承認はまだなかった記録を覆えない。同時刻は許す）。主張の承認はその主張の記録、文書の承認はすべての主張の記録だけを見る |
+| `approval_record_order_unknown` | hold | approval | いいえ | 範囲内の記録が承認と同時刻で、承認がその記録を持つ項目（確認の T 要素、`evidence_set:<主張>`）を現在のダイジェストで束縛していない（順序を確認できない）。配列順や ID の順は時間の証拠にしない |
 | `approval_rules_version_changed` | hold | approval | いいえ | 承認時の規則版と現在の規則版が違う |
 | `approval_expired` | hold | approval | いいえ | 承認の有効期限が評価時点以前 |
 | `approval_below_min_spec` | hold | approval | いいえ | 承認の形式の版が最低許容版より古い（旧形式への降格） |
@@ -389,7 +396,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 ### 13.1 入力の版と旧形式
 
-- 入力は `refeval-input/2`、結果は `refeval-result/2`。規則版は `ref-rules-2`（`rules.trusted_min_rules_version` を信頼済みの最低版として必須とし、下回れば `rules_version_below_trusted`）。数値規則の版は `ref-numeric-1`、評価器の版は `p1b-1`。
+- 入力は `refeval-input/3`、結果は `refeval-result/3`（`refeval-input/2` は旧形式。§13.13）。規則版は `ref-rules-2`（`rules.trusted_min_rules_version` を信頼済みの最低版として必須とし、下回れば `rules_version_below_trusted`）。数値規則の版は `ref-numeric-2`、評価器の版は `p1b-1.3`。
 - `refeval-input/1` は `refeval/p1a/`（基準コミット `ba88e28` の凍結複製）で評価した P1a の結果を `legacy_view` に付け、**必ず `blocked`（`legacy_input_not_submittable`）**とする。フォールバックはない。旧承認・旧署名は新しい形式の承認に自動では昇格しない。
 - 未完成の v2 検査がある間は `p1b1_checks_incomplete`（`block`）が付き、v2 入力は ready にならない（実装完了時に消える）。
 
@@ -408,7 +415,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 - `value` は `original_string`（正式な原表記）、`scale`（`percent`/`proportion`）、`exactness`（`exact_decimal`/`exact_ratio`/`rounded`）、丸めた値の `rounding`（`nearest_even`/`nearest_away`/`nearest_unspecified`/`truncate`/`unknown`）、`resolution_places`（**印刷された小数の桁数と等しいときだけ書ける**。それより細かい分解能は宣言できない。細かい値が要るときは正確な値か観測件数を登録する）、`display_places_max`（**すべての種類の値**に適用する表示の上限）。`fact_digest` は原表記・分解能・件数・識別をすべて含み、`verification` だけを含めない（74.84 と 74.840 は別のダイジェスト、値は同じ）。
 - 主張の `numeric_bindings` は `{slot: "value", source: {element_id, fact_id, version, fact_digest}, scale_conversion, basis}`。`basis` は `value` か `observed_counts`。
 
-### 13.4 数値の検査（`ref-numeric-1`）
+### 13.4 数値の検査（`ref-numeric-2`）
 
 - 厳密な有理数（比率の単位は割合）で、丸める前に比べる（V1 と V2）。表示は厳密な値から**一度だけ**偶数丸め。
 - 丸めた報告値の許容区間（`Interval`）は丸め規則ごとに端点を決める: `nearest_even` は両端を、報告値の最後の桁が偶数のときだけ含む。`nearest_away` は下端を含み上端を含まない。`nearest_unspecified`（同点の規則が不明）は両端を含む（保守的で、同点では過剰に保留しうる）。`truncate` は `[v, v+step)`。`unknown`（丸め規則が不明）は `[v−step, v+step]`（半刻み幅を仮定しない）。桁を減らした表示は、`nearest_*` で区間の両端が同じ文字列になるときだけ機械確認、そうでなければ `numeric_display_ambiguous`。丸め方法が不明（`truncate`、`unknown`）な値の印刷どおりの引用は許し、新しく桁を減らす表示は保留。
@@ -470,3 +477,73 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 - `legacy.migrate_v1_to_v2(frozen_v1, supplied)` は **何も推定しない**。事実、`display_unit`、束縛、自由記述の分類、本文範囲、信頼済み登録簿、信頼済みの最低規則版は `supplied` から使うか、名前付きの欠落（`migration_gaps`）として返す。旧 `percent` の真偽値、`value` などの平坦なキー、旧承認・旧署名・旧影響判断・旧取り消しは**読まない・持ち越さない**（`dropped` に件数を残す）。結果は人が完成させる下書きで、評価器はそれだけで ready にしない。`comparison.basis` は自動推定しない（`ATTRIBUTE-MIGRATION.md`）。
 - `spec_version` は 2 のまま据え置く。条件（すべて `tests/test_legacy_migration.py::Downgrade` で検査）: (1) v1 入力は常に blocked、(2) 承認が `rules:<案件>` を束縛していなければ有効でない、(3) 承認の規則版が `ref-rules-2` でなければ `approval_rules_version_changed`、(4) v2 入力で旧規則版は `rules_version_unsupported`、(5) `rules.trusted_min_rules_version` を下回れば `rules_version_below_trusted`（書式が違えば入力不正）、(6) 信頼済みの最低 `spec_version` の検査は変わらない、(7) 署名は `bound`（擬似 ID を含む）を覆い、ダイジェストは領域ごとに分離する（`claim:`、`numeric:`、`evidence_set:`、`rules:` は別のキーで包む）。旧承認・旧署名へのフォールバックはない。
+
+### 13.13 第 3 回独立監査の変更（A-93〜A-99）
+
+詳細と反例の前後は `P1B1-NUMERIC.md` §10。
+
+- **A-93 真の値と同点**: `Fact.interval(n)` が真の値の制約。件数があれば件数の比（点）、なければ報告値の `Interval` を、記録の評価件数（件数の分母、なければ `n_eval`。accuracy の standard・単独のみ）で**整数の成功数に絞る**（`numeric.refine_successes`。両端の近傍 2 候補から算術で求め、列挙しない）。一意の成功数なら点。同点は両方の真の値が**同じ一点**のときだけ（印刷値が同じでも同点ではなく、順位を決められないので `numeric_selection_undisclosed`）。順位が決まらなければ hold。
+- **A-94 同一性**: §13.14 の定義に従う。実行数は `same` だけで作る同値類で数え、`unknown` は何も結ばない。下限 L と上限 U で判定する（L > k は block、U < k は hold、L = U = k だけが件数の条件を満たす、それ以外は hold）。`only_result` は同一性が不明な他の記録があれば hold。同じ `run_id` で種が違う、同じ種で `run_id` が違う記録は `unknown`。同じ観測の正当な重複登録（A-85）は 1 実行のまま。
+- **A-95 評価件数**: 同一観測の記録は評価件数（件数の分母と `n_eval`）が一致しなければならない（accuracy の standard・単独のみ。他の観測、precision と recall の分母には課さない）。食い違えば `numeric_fact_contradiction`。
+- **A-96 孫引きの原典**: `cited_primary` の参照先は単独で整合し（`numeric_fact_inconsistent`）、評価件数が一致し、集約なら k が一致する。k が同じでも `group_id` は出所ごとの局所名で同一群の証拠にならず hold（`numeric_source_unverified`）。引用と原典が同じ study・版・locator（自己参照）も hold。原典自身の確認記録は要求しない（主張は孫引きの報告のまま）。
+- **A-97 訂正の連鎖**: 訂正記録は**内容の節点**（要素、事実、識別、値、核）を対象とし、注記だけの版は同じ節点。事実が続くなら訂正先はその次の節点で、飛ばすと無効。事実が続かないなら別の現在の事実。連鎖の終点は現在で廃止されていない事実、循環は全員無効、同じ節点への複数の記録は全部無効。廃止は注記だけの版を通しても続く（`numeric_source_retired`）。廃止した ID を別の内容で使うと `evidence_resolution_invalid`。記録の順序で結果は変わらない。
+- **A-98 承認と記録の時刻**: `approval_predates_record`（§9）。確認記録と訂正記録の時刻の最大が承認の `granted_at` を超えると hold。同時刻の扱いは §13.14。範囲は主張の承認ならその主張、文書の承認ならすべて。旧承認と新承認が併存するとき、旧承認だけが保留になる。
+- **A-99 版の役割**: `refeval-input/3`、結果 `refeval-result/3`、`ref-numeric-2`、評価器 `p1b-1.3`。`spec_version` は 2、規則版は `ref-rules-2` のまま。`refeval-input/2` は**識別するだけで評価しない**（`input_schema_superseded`、`checks.format` は `superseded:refeval-input/2`）。`legacy.migrate_v2_to_v3(frozen, supplied)` は `supplied["origin_commit"]`（`c8bd0da` が現在の形、`5a23fb0`、`110b371` は旧い形）を要し、無い・未知の起源は移行しない（推定しない）。旧承認・旧署名・影響判断・取り消しは持ち越さず `dropped` に件数を残す。旧い形は登録簿、`cited_primary` の版とダイジェスト、`checked_at` の欠落を `migration_gaps` に挙げる。
+
+### 13.14 第 3 回監査の補足指示（DOTS、A-101〜A-106）
+
+**実行と観測の同一性（A-94 補強）**
+
+- 区別する概念: 事実の記録 ID（`element_id`/`fact_id`。同一性ではない）、実行の同一性（E は `run_id`、`seed`、`protocol_id`、統計量の役割、集約、実行群）、観測の同一性（一つの実行の一つの測定 = 実行の同一性と測るもの）、報告された数値（観測の同一性に関係しない。同じ値を報告した別実行は同一実行にならない）。同じ実行の別の指標は別の測るもので、実行群の構成員に入らず実行数を増やさない（構成員は同じ測るものの単回実行だけ）。別実行であることから統計的独立性は推定しない（未評価）。
+- 関係: `same`（観測の記録全体が等しい）は同値関係で、推移的に閉じる。`distinct`（同じプロトコルで `run_id` が違い、両方の種が既知で違う。または別プロトコル。文献は別の `study_id`）は対称だが推移させない。`unknown` は推移させず統合の根拠にしない。`same` の閉包の中に `distinct` があれば `run_identity_contradiction`（block）。現在の規則では `same` は記録全体の等しさで `distinct` は `run_id` の違いを要するので、入力からは作れない（関数の単位で試験: `tests/test_identity_oracle.py`）。同じ `run_id` で種が違う、同じ種で `run_id` が違う記録は `unknown`（一律に同一とも矛盾ともしない）。
+- 実行数: 構成員の資格（同じ群・プロトコル・測るもの・単回）と同一性を分ける。L = 互いに `distinct` と確認できる同値類の最大数。同じプロトコルの自己実験では、互いに distinct な類の集合は「種が既知で `run_id` も種も互いに違う類」の集合と一致するので、`run_id`×種の二部グラフ（類が辺）の**最大マッチング**の大きさが L（厳密）。文献では異なる `study_id` の数。U = 同値類の数（登録された実行の上限）。L > k は block、U < k は hold、L = U = k だけが件数の必要条件を満たす、それ以外は hold。値・集約・丸め・順位は別に検査する。現在の規則では distinct のグラフは二部グラフの線グラフの補グラフ（完全グラフ）なので、L は成立しうる最小の実行数に等しい（`tests/test_identity_oracle.py` が 5 記録までの全集合分割で照合）。貪欲彩色の色数は使わない。注入した一般の関係（試験用）は 24 類まで厳密な最大クリーク、それ以上は全始点の貪欲クリーク（妥当な下限、厳密ではない）。
+- 既知の矛盾の保存: 事実を加えても L は下がらない（互いに distinct な集合は加えた後も互いに distinct）。確定した超過（block）は事実の追加で弱まらない（`tests/test_identity_oracle.py` で検査）。
+- **網羅性（採用方針: 登録済みの対象群に限定）**: 評価器は、登録された実行が実際の全実行であることを確認できない（著者の未申告の実行を機械は検出できない）。網羅性を構造化した入力（版付きの対象群、参加・除外条件、網羅性の根拠）は今回入れない。理由: 根拠の真正性を入力だけで確認できず、`complete=True` のような申告を信用すると未確認の事項を確認済みに昇格させるため。そのため `the only run`、`best of k runs`、`over k runs` の ready は**登録された対象群（同じ群・プロトコル・測るもの）について**件数・値・順位が整合することだけを意味し、未登録の実行が無いことは保証しない。U < k は網羅性が確定しないので block でなく hold（既存の構成員不足の保留と同じ）。主張自身の引用だけで対象群を閉じることはしない（A は引用と無関係に作る）。英文テンプレートの語句は変えていない（全対照の文面が変わり、旧入力との対応が崩れるため）。語句を「registered runs」に限定するかは後続工程の判断として残す。
+- 数値区間の交差は `same` の類の中だけで行い、`unknown` の外包で集約や最大値を正当化しない。
+
+**訂正の経路（A-97 補強）**
+
+- 関係の区別: CONTINUE（同じ事実の次の版で、識別と数値の内容が同じ = 同じ節点。注記だけの版）、CORRECT（`corrected` の記録）、RETIRE（`retired` の記録。後継なし）。内容のダイジェストの一致だけでは継続を推定しない: 節点は**同じ事実の連続する版**のうち内容が同じものの区間で、後で前と同じ内容に戻った版（X→Y→X）は**別の節点**。
+- 経路は登録簿の版の順、直前の行、記録の対象と訂正先で作る。事実が続くなら訂正先はその次の節点（飛ばすと `evidence_resolution_invalid`）。事実が続かないなら別の現在の事実で、**同じ識別（観測と測るもの）**でなければならない（別観測への置き換えで元の観測を消さない）。異なる元の記録から同じ訂正先への合流は許す。循環・分岐（同じ節点への複数の記録）・存在しない参照先・重複 ID は無効。
+- 終端: active（現在の事実で廃止されていない）、retired（廃止の記録で終わる）、unresolved（現在でも記録済みでもない内容: 記録なく変わった・消えた）、invalid（上の無効な経路。適用しない）。active だけが訂正の対象を解消する。retired・unresolved では旧記録を真として復活させない（A から除いたまま）が、`evidence_correction_unresolved`（hold）を残す。旧記録そのものの撤回は `retired` の記録で、これとは別。注記だけの更新を経ても廃止は失われない（同じ節点）。
+- X で承認し、Y へ訂正し、X に戻した場合、旧承認は復活しない（登録簿の行と記録が `evidence_set` に入り、事実の版が変わるので束縛が合わない。記録済みの失効も最終）。
+- 有限状態の網羅的な探索は後続工程。今回の不変条件: 記録の順序で結果が変わらない、注記の数で正当な履歴が壊れない、飛ばしは順序によらず拒否、循環の全員が無効（`tests/test_audit3.py`、`tests/repro_audit4.py`）。
+
+**承認の時点（A-98 補強）**
+
+- 承認の範囲（主張の承認はその主張、文書の承認はすべての主張）の確認記録と訂正記録について: (1) 記録の時刻が承認より後なら `approval_predates_record`（承認はその記録を見ていない）、(2) 同時刻なら、承認がその記録を持つ項目（確認の T 要素、訂正記録の `evidence_set:<主張>`）を**現在のダイジェストで束縛している**ときだけ順序を確認済みとし、そうでなければ `approval_record_order_unknown`（hold）。配列の順や ID の辞書順は使わない。(3) 承認が覆う版と内容、承認の後の実質的な変更・失効、現在の依存条件は従来の束縛（§6）で検査する。現在の入力形式では、承認の効力がある（束縛が有効）とき同時刻の記録は必ず束縛に含まれるので、順序不明は評価の経路では起きない（関数の単位で試験）。
+- 承認 500、必須の確認 999、評価 1000 は旧承認で ready にならない。承認 500、矛盾を解消する廃止 900 も同じ。矛盾が解消し履歴が正常なら再承認待ちの draft_only、履歴の構造矛盾は blocked。無関係な後の変更（別の核キーの証拠の追加、無関係な事実の廃止）は承認を失効させない（正常対照）。
+- 署名の真正性、現版への適用性、承認の効力、提出可否の 4 状態は分離したまま。外部の時刻証明、履歴の永続化、履歴全体の真正性は対象外で、入力だけで確認できない事項を確認済みにしない。
+
+**同一観測の制約の統合（A-101、A-102）**
+
+- `facts.feasible(records)` が同一観測と確定した記録のすべてを同時に満たす値を求める: (1) 測るもの（指標、変種、集約、観測単位）は呼び出し側が揃える、(2) percent と proportion を厳密な有理数（割合）に正規化、(3) 正確な値・印刷値（丸め規則ごとの端点）・観測件数の連続制約をすべて交差、(4) 評価件数を統合: accuracy（standard、単独）は件数の分母とすべての `n_eval` が一つの数、precision と recall（binary、per_class）は件数の分母が一つ、`n_eval` が一つ、分母は正で `n_eval` 以下、分子は分母以下（`n_eval` 自体を分母にしない）、(5) 確定した分母で整数の成功数（下限・上限を算術で求め列挙しない）。空なら `numeric_fact_contradiction`（block）。結果（可能な値の包と、成功数の範囲）をその後の順位・集約・比較に渡す。
+- 成功数が一意なら値はその有理数に絞れるが、原典がその精度で報告したことにはならない（表示の精度の検査は別に維持）。
+- 整数格子の上下限だけで足りる判定: 順位（包の端点は実際に成り立つ値なので、全組合せの大小は端点で決まる）、成立の有無。格子の離散性を保たなければならない判定: 平均の成功数の和（A-104）、同点（一点同士の一致）。
+- ペアごとの診断は残し、類全体の同時成立を別の必須検査にした（`core_findings`）。観測単位が比べられないときは推測で一致させない（同一性が `same` でなければ統合しない）。
+- `zero_division`（分母 0 の precision・recall）は未対応: 分母は正でなければならず、0 の分母は不整合として扱う。
+
+**順位と同点（A-103）**
+
+- 区別: 印刷上の同値（同点ではない）、最高の報告値、最高の実測値、単独最高の実測値、厳密な同点（両方の真の値が同じ一点）、統計的優越（未対応。テンプレートもない）。`best_of_runs` は同率首位を許す最大値の主張で、単独首位を意味しない。対応しない意味は既存テンプレートの ready に入れない。
+- 判定は可能な値の全組合せ: 全組合せで成り立てば数値条件を満たす、全組合せで成り立たなければ block、混在すれば draft_only。同じ印刷値・同じ桁・同じ `value_key` だけで同点としない。共通の値が存在する（gcd による共通格子）だけでは同点は確定しない（一点同士の一致だけ）。
+- 同じデータ・分割・版を主張する実行群の評価件数が違えば `numeric_sample_size_differs`（hold、標本の違いの説明が要る）。順位の判定とは別の理由で、順位の矛盾（block）は消さない。
+
+**平均と中央値（A-104）**
+
+- 構成実行がすべて一点なら厳密な有理数で再計算する（平均は単純算術平均、中央値は中央の値、偶数個なら中央二つの平均）。報告値の区間に入らなければ `numeric_selection_conflict`。
+- 一点でなくても、全実行が同じ評価件数 n で成功数が連続範囲なら、平均は S/(k·n)（S は成功数の和の下限から上限までの整数）。どの S も報告値に合わなければ block、すべての S が合えば確認、混在すれば hold。単一実行の 1/n 格子を平均に使わない。
+- それ以外（異なる n、未確定の値の中央値、格子のない実行）は再計算せず hold（P1b-2）。構成員の同一性が不明・不足のときも確認済みにしない。
+
+**丸めの端点と計算経路（A-105）**
+
+- 丸め規則が確定している値（`nearest_even`、`nearest_away`、`truncate`）は規則どおりの端点の包含を維持する（全閉区間にはしない）。23/160 = 14.375% は 10 進の `nearest_even` で 14.38%、`14.37`・`n_eval=160` は不整合（block）。
+- 計算経路・丸めの実装が不明な外部報告は `nearest_unspecified`（両端を含む）で表す。成立する真の値が区間の端点だけのとき `numeric_rounding_boundary`（hold）。0%、100%、正確な値は端点の扱いで保留にしない（範囲の切り詰めは端点ではない、正確な値は区間でない）。制限: 「規則は分かるが実装（浮動小数点など）が不明」を別に宣言する入力はなく、その場合は `nearest_unspecified` を使う。
+
+**孫引きの精度と原典の不整合（A-106）**
+
+- `cited_primary` で結んだ孫引きと原典は、一つの測定として `facts.feasible` で同時に成立しなければならない（不成立は `numeric_source_record_mismatch`）。原典の内部の整合（不整合なら block を維持）、測るもの・条件、評価件数、集約と k、版・訂正・廃止・確認記録は従来どおり。
+- 孫引きの解像度（割合の尺度に直した 1 桁の幅。正確な値は無限に細かい）が原典より細かければ `numeric_source_unverified`（hold）: 原典にない桁は原典から導けない。逆（原典 74.84、孫引き 74.8）は正常。
+- 原典の不整合を指摘する帰属専用の主張は実装しない（不整合の明示と数量的利用の禁止を構造で保証できないため）。`original_report`・`secondary_report` の指定で数値矛盾は免除されない。文献の件数からの再計算を原典報告に昇格させない（A-86）。
+
+**対象外（記録のみ）**: precision・recall・accuracy・F1 の連立整数制約、多クラスの指標間の恒等式、異なるモデル間の recall の分母の同一性、macro と balanced accuracy の完全な格子判定、一般の加重平均と未確定値を含む中央値の完全解、統計的有意差・優越性・信頼区間、図の読み取り誤差、原典不整合専用のテンプレート、訂正履歴と承認時刻の有限状態探索、製品接続、実署名、正式 7 属性、R1〜R14。

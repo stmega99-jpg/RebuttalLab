@@ -1,0 +1,5658 @@
+{
+"inputs": [
+{
+"evaluated_at_origin": {
+"codes": [],
+"state": "ready"
+},
+"group": "p1a",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+},
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"id": "D1",
+"version": 1
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"id": "R1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "4c3e2278fae6bbb908413cb0b18c31c5db023cc4eeb59c4e83b862624a696620",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "12f9884fe8169ea336668042780390f73f24bcb30d65ed1c45b8a0776e80ce40",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "ac6a0bff2054811021e83d3c20df169c5cb1b95c7303465d45bb0f578dc3e9c1",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "2b5053e7348b53a5574c55d3ac0c98194ce238241a99af72320e4ad597e9d034",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "74373f167d4542cfbe11ff9952e6091ba0dbd85a7a8e29c404f16663472aca70",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison is made",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"declaration": "declared",
+"value": "proportion"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "own_experiment"
+},
+"inference_mode": {
+"declaration": "declared",
+"value": "descriptive_only"
+},
+"multiplicity": {
+"basis": "no test is made",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"E1",
+"S1"
+],
+"claim_id": "CL1",
+"claim_types": [
+"descriptive_estimate"
+],
+"element_id": "C1",
+"numeric_bindings": [
+{
+"basis": "value",
+"scale_conversion": "identity",
+"slot": "value",
+"source": {
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"version": 1
+}
+}
+],
+"rendering": {
+"slots": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test",
+"value": {
+"decimal": "74.84",
+"display_unit": "percent",
+"places": 1
+}
+},
+"template_id": "value_statement",
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 1
+},
+{
+"content": {
+"finding": "Example A report an accuracy of 74.8%.",
+"title": "Example study"
+},
+"content_digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "accuracy",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 1
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "log reference"
+},
+"content_digest": "e3a836a096d50a38087233bd1b7247b47ea591076cd06cce29316c7e3a868fee",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"depends_on": [
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 1
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 61,
+"start": 0,
+"text_digest": "a7de40747a6c8002d1d147fdfbccfe09486b3cd81d82f6aa10dc156a2b734d8f"
+}
+],
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"depends_on": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 1
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+}
+],
+"warnings": []
+},
+"name": "normal self-confirmation"
+},
+{
+"evaluated_at_origin": {
+"codes": [],
+"state": "ready"
+},
+"group": "p1a",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-rev",
+"bound": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+},
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"id": "D1",
+"version": 1
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"id": "R1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "1d6485b9c7500f3e2479b53f95ab21c8d5e6003ee7d80b9e8de740101864b3d1",
+"id": "authors:CASE-A",
+"version": 1
+},
+{
+"digest": "4c3e2278fae6bbb908413cb0b18c31c5db023cc4eeb59c4e83b862624a696620",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "12f9884fe8169ea336668042780390f73f24bcb30d65ed1c45b8a0776e80ce40",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "ac6a0bff2054811021e83d3c20df169c5cb1b95c7303465d45bb0f578dc3e9c1",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "2b5053e7348b53a5574c55d3ac0c98194ce238241a99af72320e4ad597e9d034",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "3e3345b4773512c40e786a1e8e71c09cef40330219790cc3f60505e404d946da",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "independent",
+"rules_version": "ref-rules-2",
+"signature_id": "SIG-AP-doc",
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+},
+{
+"approval_id": "AP-claim",
+"approver": "P-rev",
+"bound": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "1d6485b9c7500f3e2479b53f95ab21c8d5e6003ee7d80b9e8de740101864b3d1",
+"id": "authors:CASE-A",
+"version": 1
+},
+{
+"digest": "4c3e2278fae6bbb908413cb0b18c31c5db023cc4eeb59c4e83b862624a696620",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "12f9884fe8169ea336668042780390f73f24bcb30d65ed1c45b8a0776e80ce40",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "2b5053e7348b53a5574c55d3ac0c98194ce238241a99af72320e4ad597e9d034",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "claim",
+"level": "independent",
+"rules_version": "ref-rules-2",
+"signature_id": "SIG-AP-claim",
+"spec_version": 2,
+"subject": "CL1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison is made",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"declaration": "declared",
+"value": "proportion"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "own_experiment"
+},
+"inference_mode": {
+"declaration": "declared",
+"value": "descriptive_only"
+},
+"multiplicity": {
+"basis": "no test is made",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"E1",
+"S1"
+],
+"claim_id": "CL1",
+"claim_types": [
+"descriptive_estimate"
+],
+"element_id": "C1",
+"numeric_bindings": [
+{
+"basis": "value",
+"scale_conversion": "identity",
+"slot": "value",
+"source": {
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"version": 1
+}
+}
+],
+"rendering": {
+"slots": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test",
+"value": {
+"decimal": "74.84",
+"display_unit": "percent",
+"places": 1
+}
+},
+"template_id": "value_statement",
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 1
+},
+{
+"content": {
+"finding": "Example A report an accuracy of 74.8%.",
+"title": "Example study"
+},
+"content_digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "accuracy",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 1
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "log reference"
+},
+"content_digest": "e3a836a096d50a38087233bd1b7247b47ea591076cd06cce29316c7e3a868fee",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"depends_on": [
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 1
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 61,
+"start": 0,
+"text_digest": "a7de40747a6c8002d1d147fdfbccfe09486b3cd81d82f6aa10dc156a2b734d8f"
+}
+],
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"depends_on": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 1
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "independent",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [
+{
+"signature_id": "SIG-AP-doc",
+"signed_digest": "0cab77ac76b51c889fdd3956b95ce847762ff9eeb6b2d777eebc203437c4b5e1",
+"signer": "P-rev",
+"spec_version": 2,
+"verification": "verified"
+},
+{
+"signature_id": "SIG-AP-claim",
+"signed_digest": "91717b3a8a627a2927f05e74a369985413f4e15354af80cec4ae0a4b97f35c0e",
+"signer": "P-rev",
+"spec_version": 2,
+"verification": "verified"
+}
+],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+}
+],
+"warnings": []
+},
+"name": "normal independent confirmation"
+},
+{
+"evaluated_at_origin": {
+"codes": [],
+"state": "ready"
+},
+"group": "p1a",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+},
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"id": "D1",
+"version": 1
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"id": "R1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "e44a7e0b9fe584ce22e963e0e264dd2e74e181b6906d8b95bd5485b3b24b6823",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "1aab46bff4681b6b6c3dad66ba1534373cc91bfd3f26e6912c2e7d342a659f9c",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "ac6a0bff2054811021e83d3c20df169c5cb1b95c7303465d45bb0f578dc3e9c1",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "c84846135bd313fe605bef5004f105e57df805f256fb5cdfecb2d75068260262",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "e4d1520a947676a35027da94820bbc5d5b66ed77fac3a61d86f495df463826f1",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+},
+{
+"approval_id": "AP-claim",
+"approver": "P-author",
+"bound": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "e44a7e0b9fe584ce22e963e0e264dd2e74e181b6906d8b95bd5485b3b24b6823",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "1aab46bff4681b6b6c3dad66ba1534373cc91bfd3f26e6912c2e7d342a659f9c",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "c84846135bd313fe605bef5004f105e57df805f256fb5cdfecb2d75068260262",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"judgment_for": [
+"rendering",
+"free_text_class"
+],
+"kind": "claim",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "CL1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"basis": "no estimate is made",
+"declaration": "not_applicable"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "own_experiment"
+},
+"inference_mode": {
+"basis": "no inference",
+"declaration": "not_applicable"
+},
+"multiplicity": {
+"basis": "no test",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"E1",
+"S1"
+],
+"claim_id": "CL1",
+"claim_types": [
+"procedural_report"
+],
+"element_id": "C1",
+"free_text_class": "pointer",
+"numeric_bindings": [
+{
+"basis": "value",
+"scale_conversion": "identity",
+"slot": "value",
+"source": {
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"version": 1
+}
+}
+],
+"rendering": null,
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 1
+},
+{
+"content": {
+"finding": "Example A report an accuracy of 74.8%.",
+"title": "Example study"
+},
+"content_digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "accuracy",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 1
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "log reference"
+},
+"content_digest": "e3a836a096d50a38087233bd1b7247b47ea591076cd06cce29316c7e3a868fee",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"depends_on": [
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 1
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 61,
+"start": 0,
+"text_digest": "a7de40747a6c8002d1d147fdfbccfe09486b3cd81d82f6aa10dc156a2b734d8f"
+}
+],
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"depends_on": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 1
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+}
+],
+"warnings": []
+},
+"name": "free-text claim judged by a person"
+},
+{
+"evaluated_at_origin": {
+"codes": [],
+"state": "ready"
+},
+"group": "p1a",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "0ccb28f67b24786e36c07b9f7a317d448e2a40ef131731ed178e84b74194a564",
+"id": "C1",
+"version": 2
+},
+{
+"digest": "f4ce965939ea90c244604822e64206c300df0b6db3cebce47649775fb84c2a91",
+"id": "D1",
+"version": 2
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"id": "R1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "e44a7e0b9fe584ce22e963e0e264dd2e74e181b6906d8b95bd5485b3b24b6823",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "1aab46bff4681b6b6c3dad66ba1534373cc91bfd3f26e6912c2e7d342a659f9c",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "b8b7b86ab1ce1c437bd99d8c2a34cf4346f8b12fe065a00e6ede1a4f61ee7d20",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "d010076b2b1c1022898835f4111d43d8ba474c3d1e64f854ad84f3ffff9dece2",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "74373f167d4542cfbe11ff9952e6091ba0dbd85a7a8e29c404f16663472aca70",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "f4ce965939ea90c244604822e64206c300df0b6db3cebce47649775fb84c2a91",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"basis": "no estimate is made",
+"declaration": "not_applicable"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "own_experiment"
+},
+"inference_mode": {
+"basis": "no inference",
+"declaration": "not_applicable"
+},
+"multiplicity": {
+"basis": "no test",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"E1",
+"S1"
+],
+"claim_id": "CL1",
+"claim_types": [
+"procedural_report"
+],
+"element_id": "C1",
+"numeric_bindings": [],
+"rendering": {
+"slots": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"template_id": "plan_statement",
+"text": "We plan to report the accuracy of ours on the example-set test split."
+},
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 1
+},
+{
+"content": {
+"finding": "Example A report an accuracy of 74.8%.",
+"title": "Example study"
+},
+"content_digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "accuracy",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 1
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "log reference"
+},
+"content_digest": "e3a836a096d50a38087233bd1b7247b47ea591076cd06cce29316c7e3a868fee",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "We plan to report the accuracy of ours on the example-set test split."
+},
+"content_digest": "0ccb28f67b24786e36c07b9f7a317d448e2a40ef131731ed178e84b74194a564",
+"depends_on": [
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 2
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 69,
+"start": 0,
+"text_digest": "f23d1caf57252c595551c58293e13f1574819094cf69c89085385031cc25729c"
+}
+],
+"text": "We plan to report the accuracy of ours on the example-set test split."
+},
+"content_digest": "f4ce965939ea90c244604822e64206c300df0b6db3cebce47649775fb84c2a91",
+"depends_on": [
+{
+"digest": "0ccb28f67b24786e36c07b9f7a317d448e2a40ef131731ed178e84b74194a564",
+"id": "C1",
+"version": 2
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 2
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+}
+],
+"warnings": []
+},
+"name": "plan template"
+},
+{
+"evaluated_at_origin": {
+"codes": [
+"approval_impact_pending"
+],
+"state": "draft_only"
+},
+"group": "p1a",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+},
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"id": "D1",
+"version": 1
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"id": "R1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "4c3e2278fae6bbb908413cb0b18c31c5db023cc4eeb59c4e83b862624a696620",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "12f9884fe8169ea336668042780390f73f24bcb30d65ed1c45b8a0776e80ce40",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "ac6a0bff2054811021e83d3c20df169c5cb1b95c7303465d45bb0f578dc3e9c1",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "2b5053e7348b53a5574c55d3ac0c98194ce238241a99af72320e4ad597e9d034",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "74373f167d4542cfbe11ff9952e6091ba0dbd85a7a8e29c404f16663472aca70",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison is made",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"declaration": "declared",
+"value": "proportion"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "own_experiment"
+},
+"inference_mode": {
+"declaration": "declared",
+"value": "descriptive_only"
+},
+"multiplicity": {
+"basis": "no test is made",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"E1",
+"S1"
+],
+"claim_id": "CL1",
+"claim_types": [
+"descriptive_estimate"
+],
+"element_id": "C1",
+"numeric_bindings": [
+{
+"basis": "value",
+"scale_conversion": "identity",
+"slot": "value",
+"source": {
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"version": 2
+}
+}
+],
+"rendering": {
+"slots": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test",
+"value": {
+"decimal": "74.84",
+"display_unit": "percent",
+"places": 1
+}
+},
+"template_id": "value_statement",
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+],
+"recorded_value": "75.10"
+},
+"content_digest": "97df0da4b2741dc3949743a60586ea91a5a537de215ff78b451d5c2cc5e3eaf8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 2
+},
+{
+"content": {
+"finding": "Example A report an accuracy of 74.8%.",
+"title": "Example study"
+},
+"content_digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "accuracy",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 1
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "log reference"
+},
+"content_digest": "e3a836a096d50a38087233bd1b7247b47ea591076cd06cce29316c7e3a868fee",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"depends_on": [
+{
+"digest": "97df0da4b2741dc3949743a60586ea91a5a537de215ff78b451d5c2cc5e3eaf8",
+"id": "E1",
+"version": 2
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 1
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 61,
+"start": 0,
+"text_digest": "a7de40747a6c8002d1d147fdfbccfe09486b3cd81d82f6aa10dc156a2b734d8f"
+}
+],
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"depends_on": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 1
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+},
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 2
+}
+],
+"warnings": []
+},
+"name": "evidence changed (self)"
+},
+{
+"evaluated_at_origin": {
+"codes": [
+"joint_condition_violated"
+],
+"state": "blocked"
+},
+"group": "p1a",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+},
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"id": "D1",
+"version": 1
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "7b5bf6fd371661888c1395f8083da81dba86e962861523fc6f57aa3630906f70",
+"id": "R1",
+"version": 2
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "4c3e2278fae6bbb908413cb0b18c31c5db023cc4eeb59c4e83b862624a696620",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "12f9884fe8169ea336668042780390f73f24bcb30d65ed1c45b8a0776e80ce40",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "ac6a0bff2054811021e83d3c20df169c5cb1b95c7303465d45bb0f578dc3e9c1",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "2b5053e7348b53a5574c55d3ac0c98194ce238241a99af72320e4ad597e9d034",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "74373f167d4542cfbe11ff9952e6091ba0dbd85a7a8e29c404f16663472aca70",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison is made",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"declaration": "declared",
+"value": "proportion"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "own_experiment"
+},
+"inference_mode": {
+"declaration": "declared",
+"value": "descriptive_only"
+},
+"multiplicity": {
+"basis": "no test is made",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"E1",
+"S1"
+],
+"claim_id": "CL1",
+"claim_types": [
+"descriptive_estimate"
+],
+"element_id": "C1",
+"numeric_bindings": [
+{
+"basis": "value",
+"scale_conversion": "identity",
+"slot": "value",
+"source": {
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"version": 1
+}
+}
+],
+"rendering": {
+"slots": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test",
+"value": {
+"decimal": "74.84",
+"display_unit": "percent",
+"places": 1
+}
+},
+"template_id": "value_statement",
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 1
+},
+{
+"content": {
+"finding": "Example A report an accuracy of 74.8%.",
+"title": "Example study"
+},
+"content_digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "f1",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "7b5bf6fd371661888c1395f8083da81dba86e962861523fc6f57aa3630906f70",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 2
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "log reference"
+},
+"content_digest": "e3a836a096d50a38087233bd1b7247b47ea591076cd06cce29316c7e3a868fee",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"depends_on": [
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 1
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 61,
+"start": 0,
+"text_digest": "a7de40747a6c8002d1d147fdfbccfe09486b3cd81d82f6aa10dc156a2b734d8f"
+}
+],
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"depends_on": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 1
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+}
+],
+"warnings": []
+},
+"name": "joint condition violated (self)"
+},
+{
+"evaluated_at_origin": {
+"codes": [],
+"state": "ready"
+},
+"group": "p1b1",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "4e9fb453126339c905124062f5907ffeace84c6933f4bcfcdcc7adb7c20e1b68",
+"id": "C1",
+"version": 2
+},
+{
+"digest": "614631706878958da72dd562cb2855f0bc67faa36ac7b833e456f71bedd7a324",
+"id": "D1",
+"version": 2
+},
+{
+"digest": "fb6dc8d97309fefc7a8fb42e0de28ec3ee4dafe812c3b9210258d11e7c7877a8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"id": "R1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "4c3e2278fae6bbb908413cb0b18c31c5db023cc4eeb59c4e83b862624a696620",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "72249dade21643612115c8be5f39ab8304db121b21ed8742446460c78eec79e6",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "fb25f4c73cf14af3c4e6123d5da65cb6f2055a2cb86b1499cf02274ff0c24803",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "5fc630c19c023e3e1d6a4cbfab00e329370229ee33c4d01fcd9ed95a63267b5f",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "74373f167d4542cfbe11ff9952e6091ba0dbd85a7a8e29c404f16663472aca70",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "614631706878958da72dd562cb2855f0bc67faa36ac7b833e456f71bedd7a324",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison is made",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"declaration": "declared",
+"value": "proportion"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "own_experiment"
+},
+"inference_mode": {
+"declaration": "declared",
+"value": "descriptive_only"
+},
+"multiplicity": {
+"basis": "no test is made",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"E1",
+"S1"
+],
+"claim_id": "CL1",
+"claim_types": [
+"descriptive_estimate"
+],
+"element_id": "C1",
+"numeric_bindings": [
+{
+"basis": "value",
+"scale_conversion": "proportion_to_percent",
+"slot": "value",
+"source": {
+"element_id": "E1",
+"fact_digest": "42f299df09f34f6ada147759c0e2444dc22779d51a42756b30ea298dd88089f4",
+"fact_id": "F1",
+"version": 1
+}
+}
+],
+"rendering": {
+"slots": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test",
+"value": {
+"display_unit": "percent",
+"places": 0,
+"ratio": [
+7,
+10
+]
+}
+},
+"template_id": "value_statement",
+"text": "The accuracy of ours was 70% on the example-set test split."
+},
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "exact_ratio",
+"original_string": "7/10",
+"ratio": [
+7,
+10
+],
+"scale": "proportion"
+}
+}
+]
+},
+"content_digest": "fb6dc8d97309fefc7a8fb42e0de28ec3ee4dafe812c3b9210258d11e7c7877a8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 1
+},
+{
+"content": {
+"finding": "Example A report an accuracy of 74.8%.",
+"title": "Example study"
+},
+"content_digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "accuracy",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 1
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "log reference"
+},
+"content_digest": "e3a836a096d50a38087233bd1b7247b47ea591076cd06cce29316c7e3a868fee",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "The accuracy of ours was 70% on the example-set test split."
+},
+"content_digest": "4e9fb453126339c905124062f5907ffeace84c6933f4bcfcdcc7adb7c20e1b68",
+"depends_on": [
+{
+"digest": "fb6dc8d97309fefc7a8fb42e0de28ec3ee4dafe812c3b9210258d11e7c7877a8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 2
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 59,
+"start": 0,
+"text_digest": "9a6ffb7838e9a2b723f260c88676d44390fe0e7b3229a1c4e1ba81a9546f0413"
+}
+],
+"text": "The accuracy of ours was 70% on the example-set test split."
+},
+"content_digest": "614631706878958da72dd562cb2855f0bc67faa36ac7b833e456f71bedd7a324",
+"depends_on": [
+{
+"digest": "4e9fb453126339c905124062f5907ffeace84c6933f4bcfcdcc7adb7c20e1b68",
+"id": "C1",
+"version": 2
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 2
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "42f299df09f34f6ada147759c0e2444dc22779d51a42756b30ea298dd88089f4",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "11b7a32ead529eb221693ad655e06c834ed418db1b6b89efab8ab5c44fc9383a",
+"version": 1
+}
+],
+"warnings": []
+},
+"name": "exact ratio 7/10 shown as 70%"
+},
+{
+"evaluated_at_origin": {
+"codes": [
+"numeric_fact_contradiction"
+],
+"state": "blocked"
+},
+"group": "p1b1",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+},
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"id": "D1",
+"version": 1
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "0c9f3e2e2ee22461fcaa1481156097096a137cb037532aa80ed20a41f8b1e3d3",
+"id": "E2",
+"version": 1
+},
+{
+"digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"id": "R1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "f67abc9c8e28fd8266bc35e9fcb059e9f8c5f1adc31a294362e5896f8f215f62",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "e6ccec1097dec15822fdcd115049574be45e930dddb2a3e95fd7805159e7d98b",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "ac6a0bff2054811021e83d3c20df169c5cb1b95c7303465d45bb0f578dc3e9c1",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "2b5053e7348b53a5574c55d3ac0c98194ce238241a99af72320e4ad597e9d034",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "74373f167d4542cfbe11ff9952e6091ba0dbd85a7a8e29c404f16663472aca70",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison is made",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"declaration": "declared",
+"value": "proportion"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "own_experiment"
+},
+"inference_mode": {
+"declaration": "declared",
+"value": "descriptive_only"
+},
+"multiplicity": {
+"basis": "no test is made",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"E1",
+"S1",
+"E2"
+],
+"claim_id": "CL1",
+"claim_types": [
+"descriptive_estimate"
+],
+"element_id": "C1",
+"numeric_bindings": [
+{
+"basis": "value",
+"scale_conversion": "identity",
+"slot": "value",
+"source": {
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"version": 1
+}
+}
+],
+"rendering": {
+"slots": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test",
+"value": {
+"decimal": "74.84",
+"display_unit": "percent",
+"places": 1
+}
+},
+"template_id": "value_statement",
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 1
+},
+{
+"content": {
+"finding": "Example A report an accuracy of 74.8%.",
+"title": "Example study"
+},
+"content_digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "accuracy",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 1
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "log reference"
+},
+"content_digest": "e3a836a096d50a38087233bd1b7247b47ea591076cd06cce29316c7e3a868fee",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"depends_on": [
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 1
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 61,
+"start": 0,
+"text_digest": "a7de40747a6c8002d1d147fdfbccfe09486b3cd81d82f6aa10dc156a2b734d8f"
+}
+],
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"depends_on": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 1
+},
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F2",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "61.00",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "0c9f3e2e2ee22461fcaa1481156097096a137cb037532aa80ed20a41f8b1e3d3",
+"depends_on": [],
+"id": "E2",
+"kind": "E",
+"version": 1
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+},
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E2",
+"fact_digest": "eaffd0cdb3886f05440479a1fc914c4b85c37103252a6c92c41191cca41f06b0",
+"fact_id": "F2",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "2ac220fbaa2bd50430ba06358b26d5563bd9e7f27c035dd40c8212e1ae0f659c",
+"version": 1
+}
+],
+"warnings": []
+},
+"name": "one observation reported twice with different values (A-63)"
+},
+{
+"evaluated_at_origin": {
+"codes": [],
+"state": "ready"
+},
+"group": "p1b1",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "c6f9229977cb02e99c89f42bbf567a2c95a27bf367e374b9dfee4c6107f7b398",
+"id": "C1",
+"version": 2
+},
+{
+"digest": "3ff280fd464c13d13894bd01148d65573797560290446452c4dab80eabf4216b",
+"id": "D1",
+"version": 2
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"id": "R1",
+"version": 1
+},
+{
+"digest": "0635c169c6acb4466c306cc188bc158a0b63e59703626bdb3b24abdd74245d12",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "4a834ceac3d204f29ba65e2e616aa184d38f4fb6f5bf70b701b626cfb50ae02b",
+"id": "T1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "413c6ad28cecacc728709b07085b9241fc1d9188a78ffcc5ffb6b056b3939da3",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "df72b41f02ec36dc36bd0224653d7319d01bef1a7762a2f453bd9fbcc1139a87",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "59b9ae7c0213d5d1b9fb2e8dee2be901aecae8ac0770ceac6525489b4e8eb0b0",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "19e80c9d2c6851d421cac739cda08373206266d01d6cf56c259a073dc61c0016",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "74373f167d4542cfbe11ff9952e6091ba0dbd85a7a8e29c404f16663472aca70",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "3ff280fd464c13d13894bd01148d65573797560290446452c4dab80eabf4216b",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"basis": "no estimate is made",
+"declaration": "not_applicable"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "literature"
+},
+"inference_mode": {
+"basis": "no inference",
+"declaration": "not_applicable"
+},
+"multiplicity": {
+"basis": "no test",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"S1",
+"T1"
+],
+"claim_id": "CL1",
+"claim_types": [
+"literature_report"
+],
+"element_id": "C1",
+"numeric_bindings": [
+{
+"basis": "value",
+"scale_conversion": "identity",
+"slot": "value",
+"source": {
+"element_id": "S1",
+"fact_digest": "4ac298fcde5e609ff78a4e3b6baf38a47fab6e06b1d2a16584b2436508c1f0c3",
+"fact_id": "FS1",
+"version": 1
+}
+}
+],
+"rendering": {
+"slots": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"source_role": "original_report",
+"split": "test",
+"value": {
+"decimal": "74.84",
+"display_unit": "percent",
+"places": 1
+}
+},
+"template_id": "value_statement",
+"text": "The accuracy of ours was 74.8% on the example-set test split as reported in the original study."
+},
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 1
+},
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "FS1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"source": {
+"cited_primary": null,
+"group_id": null,
+"k": null,
+"locator": "Table-2",
+"source_kind": "primary_text",
+"source_version": "V1",
+"statistic_role": "single_run",
+"study_id": "STUDY-1"
+},
+"source_check": {
+"check_element": "T1",
+"check_state": "checked",
+"checked_by": "P-rev",
+"checked_version": 1
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+],
+"title": "Example study"
+},
+"content_digest": "0635c169c6acb4466c306cc188bc158a0b63e59703626bdb3b24abdd74245d12",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "accuracy",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 1
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"check": {
+"checked_at": 400,
+"checked_by": "P-rev",
+"fact": {
+"element_id": "S1",
+"fact_digest": "4ac298fcde5e609ff78a4e3b6baf38a47fab6e06b1d2a16584b2436508c1f0c3",
+"fact_id": "FS1"
+},
+"outcome": "agrees",
+"source": {
+"locator": "Table-2",
+"source_version": "V1",
+"study_id": "STUDY-1"
+}
+}
+},
+"content_digest": "4a834ceac3d204f29ba65e2e616aa184d38f4fb6f5bf70b701b626cfb50ae02b",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "The accuracy of ours was 74.8% on the example-set test split as reported in the original study."
+},
+"content_digest": "c6f9229977cb02e99c89f42bbf567a2c95a27bf367e374b9dfee4c6107f7b398",
+"depends_on": [
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "0635c169c6acb4466c306cc188bc158a0b63e59703626bdb3b24abdd74245d12",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 2
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 95,
+"start": 0,
+"text_digest": "5b9fc9c12be4ecf308235d827a27edd01853329f3ac298d16da93faaf10ac37a"
+}
+],
+"text": "The accuracy of ours was 74.8% on the example-set test split as reported in the original study."
+},
+"content_digest": "3ff280fd464c13d13894bd01148d65573797560290446452c4dab80eabf4216b",
+"depends_on": [
+{
+"digest": "c6f9229977cb02e99c89f42bbf567a2c95a27bf367e374b9dfee4c6107f7b398",
+"id": "C1",
+"version": 2
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 2
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+},
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "S1",
+"fact_digest": "4ac298fcde5e609ff78a4e3b6baf38a47fab6e06b1d2a16584b2436508c1f0c3",
+"fact_id": "FS1",
+"identity_digest": "89699664cfda4010ebec21f56086ec34628bf55ff505a92a12d9fb0bdbbf8164",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+}
+],
+"warnings": []
+},
+"name": "a published value with a recorded check that agrees"
+},
+{
+"evaluated_at_origin": {
+"codes": [],
+"state": "ready"
+},
+"group": "p1b1",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "615b21b0369a05be5458e91e24bc7dedbd3ff252ee3b99d08c0d0a5f3f2e4aad",
+"id": "D1",
+"version": 1
+},
+{
+"digest": "9a739d343822ec67a8a20c09aa6483f2581b8a3a3399c9a6071cc67f12ce4341",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "d39a361a63070cdec33b4afe3fa0387107e8f9a8ccf60d8658295dc05c94419a",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "615b21b0369a05be5458e91e24bc7dedbd3ff252ee3b99d08c0d0a5f3f2e4aad",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [],
+"document": {
+"element_id": "D1",
+"includes": []
+},
+"elements": [
+{
+"content": {
+"text": ""
+},
+"content_digest": "615b21b0369a05be5458e91e24bc7dedbd3ff252ee3b99d08c0d0a5f3f2e4aad",
+"depends_on": [],
+"id": "D1",
+"kind": "D",
+"version": 1
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [],
+"warnings": []
+},
+"name": "no claim and an empty document (self_confirmed) (A-71)"
+},
+{
+"evaluated_at_origin": {
+"codes": [
+"evidence_change_unrecorded",
+"evidence_version_rollback"
+],
+"state": "blocked"
+},
+"group": "p1b1",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+},
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"id": "D1",
+"version": 1
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"id": "R1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "4c3e2278fae6bbb908413cb0b18c31c5db023cc4eeb59c4e83b862624a696620",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "a0e4ebda44c78e47a2dba587ced9f5e650ab689dcbb0f78454f5ae64d92171a7",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "ac6a0bff2054811021e83d3c20df169c5cb1b95c7303465d45bb0f578dc3e9c1",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "2b5053e7348b53a5574c55d3ac0c98194ce238241a99af72320e4ad597e9d034",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "74373f167d4542cfbe11ff9952e6091ba0dbd85a7a8e29c404f16663472aca70",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison is made",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"declaration": "declared",
+"value": "proportion"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "own_experiment"
+},
+"inference_mode": {
+"declaration": "declared",
+"value": "descriptive_only"
+},
+"multiplicity": {
+"basis": "no test is made",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"E1",
+"S1"
+],
+"claim_id": "CL1",
+"claim_types": [
+"descriptive_estimate"
+],
+"element_id": "C1",
+"numeric_bindings": [
+{
+"basis": "value",
+"scale_conversion": "identity",
+"slot": "value",
+"source": {
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"version": 1
+}
+}
+],
+"rendering": {
+"slots": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test",
+"value": {
+"decimal": "74.84",
+"display_unit": "percent",
+"places": 1
+}
+},
+"template_id": "value_statement",
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 1
+},
+{
+"content": {
+"finding": "Example A report an accuracy of 74.8%.",
+"title": "Example study"
+},
+"content_digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "accuracy",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 1
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "log reference"
+},
+"content_digest": "e3a836a096d50a38087233bd1b7247b47ea591076cd06cce29316c7e3a868fee",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"depends_on": [
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 1
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 61,
+"start": 0,
+"text_digest": "a7de40747a6c8002d1d147fdfbccfe09486b3cd81d82f6aa10dc156a2b734d8f"
+}
+],
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"depends_on": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 1
+},
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F2",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "3db06545732a74dc2902b944ea087860aa957328c1823d83b903e93add86ff15",
+"depends_on": [],
+"id": "E2",
+"kind": "E",
+"version": 1
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+},
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E2",
+"fact_digest": "45c74a193b42caa984d5fab6208427894f8cc971fbf468ddcfc33b29701ca7f8",
+"fact_id": "F2",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+},
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E2",
+"fact_digest": "eaffd0cdb3886f05440479a1fc914c4b85c37103252a6c92c41191cca41f06b0",
+"fact_id": "F2",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "2ac220fbaa2bd50430ba06358b26d5563bd9e7f27c035dd40c8212e1ae0f659c",
+"version": 2
+}
+],
+"warnings": []
+},
+"name": "an element rolled back to a saved version while the register keeps the newer row (self_confirmed) (A-72)"
+},
+{
+"evaluated_at_origin": {
+"codes": [],
+"state": "ready"
+},
+"group": "p1b1",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "56873a82042cc02c0fb80bbafa4a4688b3baf5912c2da2f8db86ce57709f0715",
+"id": "C1",
+"version": 2
+},
+{
+"digest": "b321f7c403ddb70c8f82d5589863b1fa9900a86d328a474cdeecc38cf8268b4e",
+"id": "D1",
+"version": 2
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"id": "R1",
+"version": 1
+},
+{
+"digest": "26ba51c790c2796316e82dc5cacd0a48a290c7251eb45e2560bb9a5e859f291e",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "1390eae8d7615400353d30b6cc009614ae746b6f0c68cedd643c33dd08774e9c",
+"id": "S2",
+"version": 1
+},
+{
+"digest": "259a37bd5b5843a1b66a4081751a20981d48d7185b8dd8052ca21a791f50e473",
+"id": "T1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "998c356e5b67e3e6b964db1ed95897f12802d7755a946b07d1f5e7e6421b5b3b",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "c9ae8208d19b46e08ba11cac4627ec69d890b97bc4b240f9b05fcaa196846b72",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "21ca813973fa6d4cc9c03891726d20bab1bb8a9b0c26573bf3a3cefe092c55eb",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "c9f7dde1f8dd9a5eeea7269b7bf8af73999dd326d62bafcdd68340e596167110",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "74373f167d4542cfbe11ff9952e6091ba0dbd85a7a8e29c404f16663472aca70",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "b321f7c403ddb70c8f82d5589863b1fa9900a86d328a474cdeecc38cf8268b4e",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"basis": "no estimate is made",
+"declaration": "not_applicable"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "literature"
+},
+"inference_mode": {
+"basis": "no inference",
+"declaration": "not_applicable"
+},
+"multiplicity": {
+"basis": "no test",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"S1",
+"T1",
+"S2"
+],
+"claim_id": "CL1",
+"claim_types": [
+"literature_report"
+],
+"element_id": "C1",
+"numeric_bindings": [
+{
+"basis": "value",
+"scale_conversion": "identity",
+"slot": "value",
+"source": {
+"element_id": "S1",
+"fact_digest": "2c8b028458e7d37f9dc26320031877da0270b9507d7290677f167a64434ebf0c",
+"fact_id": "FS1",
+"version": 1
+}
+}
+],
+"rendering": {
+"slots": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"source_role": "secondary_report",
+"split": "test",
+"value": {
+"decimal": "74.84",
+"display_unit": "percent",
+"places": 1
+}
+},
+"template_id": "value_statement",
+"text": "The accuracy of ours was 74.8% on the example-set test split as cited from a secondary source."
+},
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 1
+},
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "FS1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"source": {
+"cited_primary": {
+"element_id": "S2",
+"fact_digest": "385c796aaa757b2a2504a05e4504694cc5604571c17d897f736b7ff3218e7c83",
+"fact_id": "FP1",
+"version": 1
+},
+"group_id": null,
+"k": null,
+"locator": "Table-2",
+"source_kind": "secondary_citation",
+"source_version": "V1",
+"statistic_role": "single_run",
+"study_id": "STUDY-1"
+},
+"source_check": {
+"check_element": "T1",
+"check_state": "checked",
+"checked_by": "P-rev",
+"checked_version": 1
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+],
+"title": "Example study"
+},
+"content_digest": "26ba51c790c2796316e82dc5cacd0a48a290c7251eb45e2560bb9a5e859f291e",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "accuracy",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 1
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"check": {
+"checked_at": 400,
+"checked_by": "P-rev",
+"fact": {
+"element_id": "S1",
+"fact_digest": "2c8b028458e7d37f9dc26320031877da0270b9507d7290677f167a64434ebf0c",
+"fact_id": "FS1"
+},
+"outcome": "agrees",
+"source": {
+"locator": "Table-2",
+"source_version": "V1",
+"study_id": "STUDY-1"
+}
+}
+},
+"content_digest": "259a37bd5b5843a1b66a4081751a20981d48d7185b8dd8052ca21a791f50e473",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "The accuracy of ours was 74.8% on the example-set test split as cited from a secondary source."
+},
+"content_digest": "56873a82042cc02c0fb80bbafa4a4688b3baf5912c2da2f8db86ce57709f0715",
+"depends_on": [
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "26ba51c790c2796316e82dc5cacd0a48a290c7251eb45e2560bb9a5e859f291e",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 2
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 94,
+"start": 0,
+"text_digest": "26a23be6757a7c410b85117a065384dd815e30ef993f10319c8ee00671d6350f"
+}
+],
+"text": "The accuracy of ours was 74.8% on the example-set test split as cited from a secondary source."
+},
+"content_digest": "b321f7c403ddb70c8f82d5589863b1fa9900a86d328a474cdeecc38cf8268b4e",
+"depends_on": [
+{
+"digest": "56873a82042cc02c0fb80bbafa4a4688b3baf5912c2da2f8db86ce57709f0715",
+"id": "C1",
+"version": 2
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 2
+},
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "FP1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"source": {
+"cited_primary": null,
+"group_id": null,
+"k": null,
+"locator": "Table-1",
+"source_kind": "primary_text",
+"source_version": "V1",
+"statistic_role": "single_run",
+"study_id": "STUDY-0"
+},
+"source_check": {
+"check_element": null,
+"check_state": "not_checked",
+"checked_by": null,
+"checked_version": null
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+],
+"title": "The original"
+},
+"content_digest": "1390eae8d7615400353d30b6cc009614ae746b6f0c68cedd643c33dd08774e9c",
+"depends_on": [],
+"id": "S2",
+"kind": "S",
+"version": 1
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+},
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "S1",
+"fact_digest": "2c8b028458e7d37f9dc26320031877da0270b9507d7290677f167a64434ebf0c",
+"fact_id": "FS1",
+"identity_digest": "24b397d932c404d0757422d179f53a40e3cf8241533d38005cea63b8c022f1fa",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+},
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "S2",
+"fact_digest": "385c796aaa757b2a2504a05e4504694cc5604571c17d897f736b7ff3218e7c83",
+"fact_id": "FP1",
+"identity_digest": "f987503ec873455404e7ffe4713e2897070e4d77c194d7462396cf29f544570a",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+}
+],
+"warnings": []
+},
+"name": "a secondary citation naming its primary fact, current and cited (A-87)"
+},
+{
+"evaluated_at_origin": {
+"codes": [],
+"state": "ready"
+},
+"group": "p1b1",
+"input": {
+"approvals": [
+{
+"approval_id": "AP-doc",
+"approver": "P-author",
+"bound": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+},
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"id": "D1",
+"version": 1
+},
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "1dff2e11e5ca513863869d97c110b373e7067d43ba73466f57a111ae37d884fa",
+"id": "E2",
+"version": 3
+},
+{
+"digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"id": "R1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+},
+{
+"digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"id": "X1",
+"version": 1
+},
+{
+"digest": "f67abc9c8e28fd8266bc35e9fcb059e9f8c5f1adc31a294362e5896f8f215f62",
+"id": "claim:CL1",
+"version": 1
+},
+{
+"digest": "e2227bf3e9c761058cbee1895bcdcf71a7fba19cf57fab7e3ab931a0cd5e0a37",
+"id": "edge:C1>E1",
+"version": 1
+},
+{
+"digest": "bff8c0125c74512bf8ef7c823fdb6f6fdd08f91428db579440953f077dbcc550",
+"id": "edge:C1>S1",
+"version": 1
+},
+{
+"digest": "dc7565f590fd0a37679ffc9efb01f8cafa7f4fa2e76d8ba2532e122460a0fbcc",
+"id": "edge:D1>C1",
+"version": 1
+},
+{
+"digest": "8b1656ae1e89af00dd9ddb69e40ff085dea88ffe2575820d632fad9277831b57",
+"id": "evidence_set:CL1",
+"version": 1
+},
+{
+"digest": "ac6a0bff2054811021e83d3c20df169c5cb1b95c7303465d45bb0f578dc3e9c1",
+"id": "inventory:D1",
+"version": 1
+},
+{
+"digest": "2b5053e7348b53a5574c55d3ac0c98194ce238241a99af72320e4ad597e9d034",
+"id": "numeric:CL1",
+"version": 1
+},
+{
+"digest": "74373f167d4542cfbe11ff9952e6091ba0dbd85a7a8e29c404f16663472aca70",
+"id": "policy:D1",
+"version": 1
+},
+{
+"digest": "7974b73590425e178cca9db8d2d292cd5acb7584b2c6603c1585f066e788ec59",
+"id": "rules:CASE-A",
+"version": 1
+}
+],
+"case_id": "CASE-A",
+"granted_at": 500,
+"kind": "document",
+"level": "self",
+"rules_version": "ref-rules-2",
+"signature_id": null,
+"spec_version": 2,
+"subject": "D1",
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+}
+}
+],
+"artifact_inventory": [
+{
+"digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"element_id": "D1",
+"name": "response.md"
+}
+],
+"authors": [
+"P-author"
+],
+"case_id": "CASE-A",
+"claims": [
+{
+"attributes": {
+"comparator": {
+"basis": "no comparison is made",
+"declaration": "not_applicable"
+},
+"design": {
+"basis": "no causal statement",
+"declaration": "not_applicable"
+},
+"estimand": {
+"declaration": "declared",
+"value": "proportion"
+},
+"evidence_basis": {
+"declaration": "declared",
+"value": "own_experiment"
+},
+"inference_mode": {
+"declaration": "declared",
+"value": "descriptive_only"
+},
+"multiplicity": {
+"basis": "no test is made",
+"declaration": "not_applicable"
+},
+"population": {
+"declaration": "declared",
+"value": "sample"
+}
+},
+"cites": [
+"E1",
+"S1",
+"E2"
+],
+"claim_id": "CL1",
+"claim_types": [
+"descriptive_estimate"
+],
+"element_id": "C1",
+"numeric_bindings": [
+{
+"basis": "value",
+"scale_conversion": "identity",
+"slot": "value",
+"source": {
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"version": 1
+}
+}
+],
+"rendering": {
+"slots": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test",
+"value": {
+"decimal": "74.84",
+"display_unit": "percent",
+"places": 1
+}
+},
+"template_id": "value_statement",
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"rules_required": []
+}
+],
+"document": {
+"element_id": "D1",
+"includes": [
+"C1",
+"E1",
+"S1",
+"R1",
+"X1"
+]
+},
+"elements": [
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F1",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+]
+},
+"content_digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"depends_on": [],
+"id": "E1",
+"kind": "E",
+"version": 1
+},
+{
+"content": {
+"finding": "Example A report an accuracy of 74.8%.",
+"title": "Example study"
+},
+"content_digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"depends_on": [],
+"id": "S1",
+"kind": "S",
+"version": 1
+},
+{
+"content": {
+"dataset": "example-set",
+"metric": "accuracy",
+"request": "Please report the accuracy.",
+"split": "test"
+},
+"content_digest": "b4a5ef3f6a9b3a5b9e7d8d828737db062e2790c3102178e7efd088737427f482",
+"depends_on": [],
+"id": "R1",
+"kind": "R",
+"version": 1
+},
+{
+"content": {
+"scope": "example-set test split"
+},
+"content_digest": "e1102dfc9393a2f91950c73e0b39a5015bf9c64bdc2839400e156d6d59129a59",
+"depends_on": [],
+"id": "X1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "unrelated exploration, not part of the document"
+},
+"content_digest": "1ea5505101e50df6b8cd75d8be359c138892c40d3f8b7b7924b5e1b285ba738e",
+"depends_on": [],
+"id": "U1",
+"kind": "X",
+"version": 1
+},
+{
+"content": {
+"note": "log reference"
+},
+"content_digest": "e3a836a096d50a38087233bd1b7247b47ea591076cd06cce29316c7e3a868fee",
+"depends_on": [],
+"id": "T1",
+"kind": "T",
+"version": 1
+},
+{
+"content": {
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"depends_on": [
+{
+"digest": "4652410d86affea1ccccfc8e50d1e9465173bad49c94c99dbdd7a22354c8b1d8",
+"id": "E1",
+"version": 1
+},
+{
+"digest": "8671413a864cebe404061f3f39a6a29c23b52f207c062084ec853d74bb82e263",
+"id": "S1",
+"version": 1
+}
+],
+"id": "C1",
+"kind": "C",
+"version": 1
+},
+{
+"content": {
+"claim_spans": [
+{
+"claim_id": "CL1",
+"end": 61,
+"start": 0,
+"text_digest": "a7de40747a6c8002d1d147fdfbccfe09486b3cd81d82f6aa10dc156a2b734d8f"
+}
+],
+"text": "The accuracy of ours was 74.8% on the example-set test split."
+},
+"content_digest": "f0de2f50f2e486d33ab6dfdb435235da57375ff3d038f25807ad54fbbb045185",
+"depends_on": [
+{
+"digest": "3e631059e6560803899e8e2e9ea3a47c8a6c2b677a07281c8114b886834b08cb",
+"id": "C1",
+"version": 1
+}
+],
+"id": "D1",
+"kind": "D",
+"version": 1
+},
+{
+"content": {
+"facts": [
+{
+"aggregation": "single",
+"class_name": null,
+"dataset": "example-set",
+"dataset_version": {
+"id": null,
+"kind": "not_applicable"
+},
+"entity": "ours",
+"fact_id": "F2",
+"metric": "accuracy",
+"metric_variant": "standard",
+"n_eval": null,
+"observed_counts": null,
+"population_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"positive_class": null,
+"run": {
+"group_id": null,
+"k": null,
+"protocol_id": "PROT-1",
+"run_id": "RUN-1",
+"seed": 1,
+"statistic_role": "single_run"
+},
+"setting": {
+"id": null,
+"kind": "not_applicable"
+},
+"split": "test",
+"time_id": {
+"id": null,
+"kind": "not_applicable"
+},
+"value": {
+"exactness": "rounded",
+"original_string": "74.84",
+"rounding": "nearest_even",
+"scale": "percent"
+}
+}
+],
+"note": "a note only"
+},
+"content_digest": "1dff2e11e5ca513863869d97c110b373e7067d43ba73466f57a111ae37d884fa",
+"depends_on": [],
+"id": "E2",
+"kind": "E",
+"version": 3
+}
+],
+"evaluation_time": 1000,
+"evidence_resolutions": [
+{
+"at": 400,
+"corrected_to": {
+"element_id": "E2",
+"fact_digest": "45c74a193b42caa984d5fab6208427894f8cc971fbf468ddcfc33b29701ca7f8",
+"fact_id": "F2",
+"version": 2
+},
+"kind": "corrected",
+"reason": "data_entry_error",
+"recorded_by": "P-rev",
+"resolution_id": "RES-1",
+"target": {
+"element_id": "E2",
+"fact_digest": "eaffd0cdb3886f05440479a1fc914c4b85c37103252a6c92c41191cca41f06b0",
+"fact_id": "F2",
+"version": 1
+}
+}
+],
+"impact_judgements": [],
+"joint_conditions": [
+{
+"id": "J1",
+"members": [
+"E1",
+"R1"
+],
+"min_changed_members": 1,
+"params": {
+"field": "metric",
+"resolvers": {
+"E1": "F1"
+}
+},
+"requires_approval": false,
+"rule": "equal_field"
+}
+],
+"mode": "self_confirmed",
+"revocation_history": [],
+"rules": {
+"min_spec_version": 2,
+"rules_version": "ref-rules-2",
+"trusted_min_rules_version": "ref-rules-2",
+"trusted_min_spec_version": 2
+},
+"schema": "refeval-input/2",
+"signatures": [],
+"target": {
+"submission_version": "SUB-1",
+"venue": "V1"
+},
+"trusted_evidence_register": [
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E1",
+"fact_digest": "be30e1ba09177f16cd01eabc417945e46dba48e380bc4ffedadca93df67531f6",
+"fact_id": "F1",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 1
+},
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E2",
+"fact_digest": "eaffd0cdb3886f05440479a1fc914c4b85c37103252a6c92c41191cca41f06b0",
+"fact_id": "F2",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "2ac220fbaa2bd50430ba06358b26d5563bd9e7f27c035dd40c8212e1ae0f659c",
+"version": 1
+},
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E2",
+"fact_digest": "45c74a193b42caa984d5fab6208427894f8cc971fbf468ddcfc33b29701ca7f8",
+"fact_id": "F2",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 2
+},
+{
+"core": {
+"dataset": "example-set",
+"entity": "ours",
+"metric": "accuracy",
+"split": "test"
+},
+"element_id": "E2",
+"fact_digest": "45c74a193b42caa984d5fab6208427894f8cc971fbf468ddcfc33b29701ca7f8",
+"fact_id": "F2",
+"identity_digest": "d3e496739853b967d2b5b55402e58ef7cef3e97e61d46822e81abeccf769bc52",
+"value_digest": "c0e19add5b085463563bda3a2ad453879db8a3d46036c521ec1854f3667f6023",
+"version": 3
+}
+],
+"warnings": []
+},
+"name": "a legitimate correction to version 2, then a note-only version 3 (A-89)"
+}
+],
+"note": "frozen inputs built and evaluated by the commit named here; kept unchanged",
+"origin_commit": "c8bd0da"
+}

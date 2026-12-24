@@ -5,11 +5,16 @@ Everything here is documented in SPEC.md; tests/test_spec_consistency.py keeps t
 """
 
 SCHEMA_INPUT_V1 = "refeval-input/1"            # P1a input: viewable and migratable, never submittable (SPEC section 12)
-SCHEMA_INPUT = "refeval-input/2"
+# Four different version numbers, four different roles (A-99):
+#   the INPUT schema (its shape and meaning),  the RESULT schema (the shape of what evaluate returns),
+#   the EVALUATOR version (the implementation), the NUMERIC rules version (how numbers are judged; bound by every approval via rules:),
+# and the approval/signature format (MAX_SPEC_VERSION, spec_version of approvals and signatures) which did not change and stays 2.
+SCHEMA_INPUT = "refeval-input/3"
+SCHEMA_INPUT_SUPERSEDED = ("refeval-input/2",)     # the P1b-1 input before the audit round that made /3: identified, never evaluated
 SCHEMA_RESULT_V1 = "refeval-result/1"
-SCHEMA_RESULT = "refeval-result/2"
-EVALUATOR_VERSION = "p1b-1"
-NUMERIC_RULES_VERSION = "ref-numeric-1"
+SCHEMA_RESULT = "refeval-result/3"
+EVALUATOR_VERSION = "p1b-1.3"
+NUMERIC_RULES_VERSION = "ref-numeric-2"
 RULES_V1 = "ref-rules-1"
 SUPPORTED_RULES_VERSIONS = frozenset({"ref-rules-2"})
 LEGACY_RULES_VERSIONS = frozenset({RULES_V1})
@@ -51,6 +56,7 @@ REASONS = {
     "evaluator_error": (BLOCK, "input", False),
     "p1b1_checks_incomplete": (BLOCK, "input", False),
     "legacy_input_not_submittable": (BLOCK, "input", False),
+    "input_schema_superseded": (BLOCK, "input", False),
     "rules_version_below_trusted": (BLOCK, "input", False),
     # integrity of the frozen input
     "content_digest_mismatch": (BLOCK, "integrity", False),
@@ -99,11 +105,15 @@ REASONS = {
     "numeric_fact_contradiction": (BLOCK, "numeric", False),
     "numeric_source_retired": (BLOCK, "numeric", False),
     "numeric_selection_conflict": (BLOCK, "numeric", False),
+    "run_identity_contradiction": (BLOCK, "numeric", False),
+    "numeric_rounding_boundary": (HOLD, "numeric", False),
+    "numeric_sample_size_differs": (HOLD, "numeric", False),
     "evidence_register_entry_missing": (BLOCK, "evidence", False),
     "evidence_register_conflict": (BLOCK, "evidence", False),
     "evidence_version_rollback": (BLOCK, "evidence", False),
     "evidence_change_unrecorded": (BLOCK, "evidence", False),
     "evidence_resolution_invalid": (BLOCK, "evidence", False),
+    "evidence_correction_unresolved": (HOLD, "evidence", False),
     "numeric_competing_candidate": (HOLD, "numeric", False),
     "numeric_selection_undisclosed": (HOLD, "numeric", False),
     "numeric_condition_unreviewed": (HOLD, "numeric", False),
@@ -122,6 +132,8 @@ REASONS = {
     "approval_expired": (HOLD, "approval", False),
     "approval_below_min_spec": (HOLD, "approval", False),
     "approval_target_mismatch": (HOLD, "approval", False),
+    "approval_predates_record": (HOLD, "approval", False),
+    "approval_record_order_unknown": (HOLD, "approval", False),
     "approval_not_independent": (HOLD, "approval", False),
     "approval_level_insufficient": (HOLD, "approval", False),
     "approval_signature_missing": (HOLD, "approval", False),

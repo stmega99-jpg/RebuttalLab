@@ -68,7 +68,7 @@ class StateFollowsReasons(unittest.TestCase):
                     for aid in (a["approval_id"], again["approval_id"]):
                         extra["impact_judgements"].append(dict(judgement_id=f"J-{aid}-{len(extra['impact_judgements'])}", approval_id=aid,
                                                                element_id=b["id"], from_digest=b["digest"], to_digest="e" * 64, outcome="no_impact",
-                                                               judged_by="P-extra", level="independent", at=900))
+                                                               judged_by="P-extra", level="independent", at=max(900, a["granted_at"])))
             r = evaluate(extra)
             self.assertTrue(wanted <= set(r["reason_codes"]), (name, wanted, r["reason_codes"]))
             kept += 1
@@ -111,7 +111,7 @@ class OrderDoesNotMatter(unittest.TestCase):
             rng = random.Random(seed)
             for name, kind, build, state, codes, twin in NEW:
                 data = build()
-                if data.get("schema") != "refeval-input/2":          # a v1 input goes to the frozen P1a evaluator, which is order-sensitive
+                if data.get("schema") != "refeval-input/3":          # a v1 input goes to the frozen P1a evaluator, which is order-sensitive
                     continue
                 base = evaluate(data)
                 shuffled = copy.deepcopy(data)

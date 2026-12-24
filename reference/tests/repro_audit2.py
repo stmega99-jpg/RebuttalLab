@@ -40,7 +40,8 @@ def best_of_pair(mode, other, k=2, bound="74.84", bound_object=None, other_objec
 
 # ---------------------------------------------------------------- A-83
 for _mode in ("self_confirmed", "independent"):
-    for _v, _exp in (("74.83", "ready"), ("74.84", "ready"), ("74.85", "blocked"), ("74.86", "blocked")):
+    for _v, _exp in (("74.83", "ready"), ("74.84", "not_ready"),  # A-93: equal printed values are not a proven tie
+                     ("74.85", "blocked"), ("74.86", "blocked")):
         case("A-83", f"best of 2 runs, the bound 74.84 and the other run {_v} ({_mode})", _exp)(lambda m=_mode, v=_v: best_of_pair(m, v))
 
 # ---------------------------------------------------------------- A-84
@@ -226,18 +227,6 @@ def source_kind_change(kind):
 
 for _kind in ("secondary_citation", "author_summary", "figure_reading"):
     case("A-89", f"a {_kind} fact changed to a primary text in place, without a record", "not_ready")(lambda k=_kind: source_kind_change(k))
-
-
-def counts_vs_exact(n):
-    c = Case()
-    c.reset_fact(value="74.8", value_object=RD("74.8"), observed_counts=dict(numerator=n, denominator=10000), n_eval=10000, run=run(None, 1, "RUN-1"))
-    second(c, "E2", "F2", run_id="RUN-1", seed=1, value_object=EX("74.84"), n_eval=10000, cite=False)
-    restate(c, pct(1, decimal="74.8"), "The accuracy of ours was 74.8% on the example-set test split.")
-    return finished(c)
-
-
-def dup_register_unused():
-    pass
 
 
 def k_changed():

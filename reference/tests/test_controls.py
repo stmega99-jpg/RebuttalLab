@@ -33,5 +33,7 @@ class SyntheticControls(unittest.TestCase):
         reached = set().union(*(c[3] for c in CONTROLS)) | set().union(*(c[4] for c in NEW))
         # evaluator_error is reachable only by an internal fault; it has its own test
         # evaluator_error: an internal fault; the build gate has its own test (test_gate)
-        dedicated = {"evaluator_error", "p1b1_checks_incomplete"}
+        # run_identity_contradiction and approval_record_order_unknown cannot be built with the current input form (SPEC.md 13.14):
+        # they have their own tests on the functions (tests.test_identity_oracle, tests.test_audit3.OtherGuards)
+        dedicated = {"evaluator_error", "p1b1_checks_incomplete", "run_identity_contradiction", "approval_record_order_unknown"}
         self.assertEqual(set(REASONS) - reached - dedicated, set())

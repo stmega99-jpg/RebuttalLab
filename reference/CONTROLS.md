@@ -374,251 +374,354 @@
 | N72 | P1B1-072 | a correction to a row that does not exist (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
 | N73 | P1B1-073 | two resolutions of one row: none is applied, the contradiction stays (A-64, A-73) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
 | N74 | P1B1-074 | corrections that form a cycle: every member is invalid, the contradiction stays (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
-| N75 | P1B1-075 | a retired fact id is used again in a later version (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
-| N76 | P1B1-076 | a fact that is not in the trusted register (A-64) | anomaly |  | blocked | blocked | `evidence_register_entry_missing` | `evidence_register_entry_missing` | はい |
-| N77 | P1B1-077 | a register row with another digest for the same version (A-64) | anomaly |  | blocked | blocked | `evidence_register_conflict` | `evidence_register_conflict` | はい |
-| N78 | P1B1-078 | the same observation registered twice under two ids (A-65) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N79 | P1B1-079 | equal values of two runs that might be one observation are only recorded (A-65, D-4) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N80 | P1B1-080 | other values of two runs that might be one observation hold the claim (A-65) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
-| N81 | P1B1-081 | an exact value and a rounded value of one observation are compatible (A-65) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N82 | P1B1-082 | an exact value outside the interval of the rounded value of one observation (A-65) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N83 | P1B1-083 | the same observation with different counts (A-65) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N84 | P1B1-084 | two runs with different values and no selection disclosed (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N85 | P1B1-085 | an uncited run with another value still needs a disclosure (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N86 | P1B1-086 | declared the only result while another run exists (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N87 | P1B1-087 | best of two runs with both runs registered and the maximum reported (A-66) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N88 | P1B1-088 | best of three runs when two are registered (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N89 | P1B1-089 | best of one run when two are registered (A-66): k below 2 is no selection, and the registered runs still say so | anomaly |  | blocked | blocked | `numeric_selection_conflict`, `template_slot_invalid` | `numeric_selection_conflict`, `template_slot_invalid` | はい |
-| N90 | P1B1-090 | best of two runs but the reported value is not the maximum (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N91 | P1B1-091 | best of runs with no run group (A-66) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
-| N92 | P1B1-092 | a preselection declared by name does not lift the hold (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N93 | P1B1-093 | a mean over 3 runs with the 3 single runs registered (A-66, A-78) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N94 | P1B1-094 | a mean over 3 runs with no single run registered (A-78; the old normal control) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N95 | P1B1-095 | a mean over 3 runs with one single run registered (A-78) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N96 | P1B1-096 | a mean over 3 runs with 4 single runs registered (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N97 | P1B1-097 | a mean that lies outside its runs (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N98 | P1B1-098 | a maximum that is the maximum of its 3 runs (A-78) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N99 | P1B1-099 | a maximum that is not the maximum of its runs (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N100 | P1B1-100 | a minimum that is not the minimum of its runs (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N101 | P1B1-101 | a minimum that is the minimum of its runs (A-78) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N102 | P1B1-102 | a mean over 3 runs whose single runs were made under another protocol (A-78) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N103 | P1B1-103 | the same run registered twice does not make the 3 constituent runs (A-77, A-78) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N104 | P1B1-104 | two populations, the sentence does not say which (A-67) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
-| N105 | P1B1-105 | two populations, the sentence names the one it is about (A-67) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N106 | P1B1-106 | the sentence names a population the fact is not about (A-67) | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
-| N107 | P1B1-107 | free-text claim judged by a person (original construction) [P1a No.11] | twin_b | 11 | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
-| N108 | P1B1-108 | plan template (original construction) [P1a No.15] | twin_b | 15 | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
-| N109 | P1B1-109 | document changed (independent) (original construction) [P1a No.33] | twin_b | 33 | draft_only | draft_only | `approval_impact_pending`, `document_unclaimed_text`, `signature_not_applicable` | `approval_impact_pending`, `document_unclaimed_text`, `signature_not_applicable` | はい |
-| N110 | P1B1-110 | document changed (self) (original construction) [P1a No.34] | twin_b | 34 | draft_only | draft_only | `approval_impact_pending`, `document_unclaimed_text` | `approval_impact_pending`, `document_unclaimed_text` | はい |
-| N111 | P1B1-111 | free-text claim without approval (original construction) [P1a No.59] | twin_b | 59 | draft_only | draft_only | `approval_missing`, `human_judgment_required`, `unsupported_free_text` | `approval_missing`, `human_judgment_required`, `unsupported_free_text` | はい |
-| N112 | P1B1-112 | causal claim needs rules that are not implemented (original construction) [P1a No.81] | twin_b | 81 | blocked | blocked | `claim_template_mismatch`, `unsupported_rule_required` | `claim_template_mismatch`, `unsupported_rule_required` | はい |
-| N113 | P1B1-113 | comparison claim needs rules that are not implemented (original construction) [P1a No.82] | twin_b | 82 | blocked | blocked | `claim_template_mismatch`, `unsupported_rule_required` | `claim_template_mismatch`, `unsupported_rule_required` | はい |
-| N114 | P1B1-114 | unknown claim type (original construction) [P1a No.86] | twin_b | 86 | blocked | blocked | `claim_template_mismatch`, `unsupported_claim_type` | `claim_template_mismatch`, `unsupported_claim_type` | はい |
-| N115 | P1B1-115 | document change judged no_impact is not enough (independent) (original construction) [P1a No.123] | twin_b | 123 | blocked | blocked | `approval_impact_pending`, `document_span_invalid`, `signature_not_applicable` | `approval_impact_pending`, `document_span_invalid`, `signature_not_applicable` | はい |
-| N116 | P1B1-116 | document change judged no_impact is not enough (self) (original construction) [P1a No.124] | twin_b | 124 | blocked | blocked | `approval_impact_pending`, `document_span_invalid` | `approval_impact_pending`, `document_span_invalid` | はい |
-| N117 | P1B1-117 | C element present, no claim record (original construction) [P1a No.140] | twin_b | 140 | blocked | blocked | `document_unclaimed_text`, `structural_conflict` | `document_unclaimed_text`, `structural_conflict` | はい |
-| N118 | P1B1-118 | two claim records for one C element (original construction) [P1a No.141] | twin_b | 141 | blocked | blocked | `document_claim_text_missing`, `structural_conflict` | `document_claim_text_missing`, `structural_conflict` | はい |
-| N119 | P1B1-119 | pseudo items with other digests in an old and a new approval are history (original construction) [P1a No.287] | twin_b | 287 | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
-| N120 | P1B1-120 | a document that states the claim sentence and a bibliography number outside the claim spans | anomaly |  | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
-| N121 | P1B1-121 | a document with whitespace and line breaks around the claim sentence | normal |  | ready | ready | （なし） | （なし） | はい |
-| N122 | P1B1-122 | the claim sentence is contained in the document but its span covers more | anomaly |  | blocked | blocked | `document_claim_text_missing` | `document_claim_text_missing` | はい |
-| N123 | P1B1-123 | a document whose claim sentence says 61.0% while the claim says 74.8% | anomaly |  | blocked | blocked | `document_claim_text_missing` | `document_claim_text_missing` | はい |
-| N124 | P1B1-124 | a span with a wrong digest | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N125 | P1B1-125 | a span outside the text | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N126 | P1B1-126 | two spans that overlap | anomaly |  | blocked | blocked | `document_claim_text_missing`, `document_span_invalid`, `structural_conflict` | `document_claim_text_missing`, `document_span_invalid`, `structural_conflict` | はい |
-| N127 | P1B1-127 | a claim with no span in the document | anomaly |  | blocked | blocked | `document_claim_text_missing`, `document_unclaimed_text` | `document_claim_text_missing`, `document_unclaimed_text` | はい |
-| N128 | P1B1-128 | a span for a claim that does not exist | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N129 | P1B1-129 | full-width spaces before the claim sentence: positions are code points, not bytes | normal |  | ready | ready | （なし） | （なし） | はい |
-| N130 | P1B1-130 | a claim sentence that cannot be rendered: the document structure is not evaluated | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
-| N131 | P1B1-131 | a procedural free text classified as a pointer and judged | normal |  | ready | ready | （なし） | （なし） | はい |
-| N132 | P1B1-132 | a procedural free text classified and judged by an independent person | normal |  | ready | ready | （なし） | （なし） | はい |
-| N133 | P1B1-133 | a procedural free text without a class | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
-| N134 | P1B1-134 | a procedural free text whose class nobody judged | anomaly |  | draft_only | draft_only | `human_judgment_required` | `human_judgment_required` | はい |
-| N135 | P1B1-135 | a procedural free text with a class outside the closed list | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
-| N136 | P1B1-136 | a scientific free text is never machine-confirmed by an approval | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
-| N137 | P1B1-137 | a scientific free text classified as a pointer is still held | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
-| N138 | P1B1-138 | a free-text class on a claim that has a template | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
-| N139 | P1B1-139 | a plan statement for a descriptive estimate | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
-| N140 | P1B1-140 | a value statement for a procedural report | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
-| N141 | P1B1-141 | percent rendering of a ratio (original construction) [P1a No.16] | twin_b | 16 | blocked | blocked | `numeric_value_mismatch` | `numeric_value_mismatch` | はい |
-| N142 | P1B1-142 | joint condition violated (self) (original construction) [P1a No.70] | twin_b | 70 | blocked | blocked | `evidence_change_unrecorded`, `joint_condition_violated`, `numeric_context_mismatch` | `evidence_change_unrecorded`, `joint_condition_violated`, `numeric_context_mismatch` | はい |
-| N143 | P1B1-143 | literature report resting on own experiment only (original construction) [P1a No.77] | twin_b | 77 | blocked | blocked | `numeric_source_mode_mismatch`, `structural_conflict` | `numeric_source_mode_mismatch`, `structural_conflict` | はい |
-| N144 | P1B1-144 | literature report and causal claim together keep both frames (original construction) [P1a No.83] | twin_b | 83 | blocked | blocked | `numeric_source_mode_mismatch`, `structural_conflict`, `unsupported_rule_required` | `numeric_source_mode_mismatch`, `structural_conflict`, `unsupported_rule_required` | はい |
-| N145 | P1B1-145 | a cited element changed after the document approval (original construction) [P1a No.137] | twin_b | 137 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed` | はい |
-| N146 | P1B1-146 | a cited element changed (independent) (original construction) [P1a No.138] | twin_b | 138 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed`, `signature_not_applicable` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed`, `signature_not_applicable` | はい |
-| N147 | P1B1-147 | a published value with a recorded check that agrees | normal |  | ready | ready | （なし） | （なし） | はい |
-| N148 | P1B1-148 | a published value checked by a non-author in an independent case | normal |  | ready | ready | （なし） | （なし） | はい |
-| N149 | P1B1-149 | a secondary citation with a recorded check that agrees, quoted as an original report (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
-| N150 | P1B1-150 | a secondary citation with a recorded check, quoted as a secondary source | normal |  | ready | ready | （なし） | （なし） | はい |
-| N151 | P1B1-151 | an author summary with a recorded check, quoted as an author summary | normal |  | ready | ready | （なし） | （なし） | はい |
-| N152 | P1B1-152 | a figure reading with a recorded check, quoted as a figure reading | normal |  | ready | ready | （なし） | （なし） | はい |
-| N153 | P1B1-153 | an author summary and a figure reading quoted as original reports (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
-| N154 | P1B1-154 | a primary text quoted as a secondary report (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
-| N155 | P1B1-155 | a secondary citation that names its primary fact, registered as a primary text (A-74) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N156 | P1B1-156 | a secondary citation naming a primary fact that is not registered (A-74) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N157 | P1B1-157 | an own experiment with evidence_basis literature (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
-| N158 | P1B1-158 | a literature fact bound by an own-experiment descriptive estimate (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
-| N159 | P1B1-159 | a published value declared but never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N160 | P1B1-160 | a secondary citation never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N161 | P1B1-161 | an author summary never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N162 | P1B1-162 | a figure reading never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N163 | P1B1-163 | a check recorded as withdrawn | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N164 | P1B1-164 | a check recorded as disagreeing | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N165 | P1B1-165 | a check made by an author in an independent case | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N166 | P1B1-166 | a check record that is not among the citations | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N167 | P1B1-167 | a check record that names another content of the fact | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N168 | P1B1-168 | a check record for another locator than the fact's | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N169 | P1B1-169 | a published value bound to a sentence that says own experiment | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
-| N170 | P1B1-170 | the trusted minimum rules version is above the input's | anomaly |  | blocked | blocked | `rules_version_below_trusted` | `rules_version_below_trusted` | はい |
-| N171 | P1B1-171 | a ready P1a input is not submittable | anomaly |  | blocked | blocked | `legacy_input_not_submittable` | `legacy_input_not_submittable` | はい |
-| N172 | P1B1-172 | an approval of the old rules version | anomaly |  | draft_only | draft_only | `approval_rules_version_changed` | `approval_rules_version_changed` | はい |
-| N173 | P1B1-173 | two exact values of one observation that differ (A-50) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N174 | P1B1-174 | one run id with another seed: it is not known whether it is one observation (A-50) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
-| N175 | P1B1-175 | no claim and a text of 99.99%, claim_spans absent (self_confirmed) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N176 | P1B1-176 | no claim and a text of 99.99%, claim_spans null (self_confirmed) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N177 | P1B1-177 | no claim and a text of 99.99%, claim_spans not a list (self_confirmed) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N178 | P1B1-178 | no claim and a text of 99.99%, claim_spans an empty list (self_confirmed) (A-71) | anomaly |  | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
-| N179 | P1B1-179 | no claim and an empty document (self_confirmed) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N180 | P1B1-180 | no claim and a document of white space only (self_confirmed) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N181 | P1B1-181 | no claim and a text of 99.99%, claim_spans absent (independent) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N182 | P1B1-182 | no claim and a text of 99.99%, claim_spans null (independent) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N183 | P1B1-183 | no claim and a text of 99.99%, claim_spans not a list (independent) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N184 | P1B1-184 | no claim and a text of 99.99%, claim_spans an empty list (independent) (A-71) | anomaly |  | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
-| N185 | P1B1-185 | no claim and an empty document (independent) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N186 | P1B1-186 | no claim and a document of white space only (independent) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N187 | P1B1-187 | the document text is not a string (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N188 | P1B1-188 | a claim and a document without claim_spans (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N189 | P1B1-189 | a broken sentence and a document without claim_spans (A-71, A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `template_slot_invalid` | `document_span_invalid`, `template_slot_invalid` | はい |
-| N190 | P1B1-190 | a broken sentence and a span beyond the text: the span is still judged (A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `template_slot_invalid` | `document_span_invalid`, `template_slot_invalid` | はい |
-| N191 | P1B1-191 | a broken sentence and a literature source role that does not fit: both are reported (A-81) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch`, `template_slot_invalid` | `numeric_source_mode_mismatch`, `template_slot_invalid` | はい |
-| N192 | P1B1-192 | three anomalies: a broken sentence, a withdrawn check and a span beyond the text (A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `numeric_source_unverified`, `template_slot_invalid` | `document_span_invalid`, `numeric_source_unverified`, `template_slot_invalid` | はい |
-| N193 | P1B1-193 | the same three with the sentence repaired: the other two remain (A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `numeric_source_unverified` | `document_span_invalid`, `numeric_source_unverified` | はい |
-| N194 | P1B1-194 | an element rolled back to a saved version while the register keeps the newer row (self_confirmed) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `evidence_version_rollback` | `evidence_change_unrecorded`, `evidence_version_rollback` | はい |
-| N195 | P1B1-195 | an element rolled back to a saved version while the register keeps the newer row (independent) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `evidence_version_rollback` | `evidence_change_unrecorded`, `evidence_version_rollback` | はい |
-| N196 | P1B1-196 | a contradiction removed by changing the value only, without a record (self_confirmed) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
-| N197 | P1B1-197 | the same change with a recorded correction of the old row (self_confirmed) (A-72) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N198 | P1B1-198 | a contradiction removed by changing the value only, without a record (independent) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
-| N199 | P1B1-199 | the same change with a recorded correction of the old row (independent) (A-72) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N200 | P1B1-200 | a change of a note only leaves the facts and the register as they were (A-72) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N201 | P1B1-201 | a correction to a fact that is retired itself: the correction is not applied, the contradiction stays (A-72) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
-| N202 | P1B1-202 | one resolution id for two retirements (A-73) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N203 | P1B1-203 | a retirement and a self-referencing correction of one fact, retired first (A-73) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
-| N204 | P1B1-204 | a retirement and a self-referencing correction of one fact, selfref first (A-73) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
-| N205 | P1B1-205 | the lineage of version 1 gives the fact the digest of the current one, the register says otherwise (A-73) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `lineage_inconsistent`, `numeric_source_version_unverified` | `evidence_change_unrecorded`, `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
-| N206 | P1B1-206 | two lineage rows for one fact, the right row first (A-73) | anomaly |  | blocked | blocked | `lineage_inconsistent`, `numeric_source_version_unverified` | `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
-| N207 | P1B1-207 | two lineage rows for one fact, the wrong row first (A-73) | anomaly |  | blocked | blocked | `lineage_inconsistent`, `numeric_source_version_unverified` | `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
-| N208 | P1B1-208 | one fact listed twice with the same digest in a lineage row (A-73) | anomaly |  | blocked | blocked | `lineage_inconsistent`, `numeric_source_version_unverified` | `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
-| N209 | P1B1-209 | a complete lineage that agrees with the register: an older version may be bound (A-73) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N210 | P1B1-210 | an exact 74.84 percent of 100 items: no whole number of successes (A-75) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
-| N211 | P1B1-211 | an exact 74.84 percent of 10000 items (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N212 | P1B1-212 | a rounded 74.8 percent of 100 items: 75 successes would print as 75.0 (A-75) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
-| N213 | P1B1-213 | a rounded 74.8 percent of 1000 items: 748 successes (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N214 | P1B1-214 | a binary precision of 30 out of 40 predicted positives among 100 evaluated items (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N215 | P1B1-215 | a binary recall of 30 out of 40 actual positives among 100 evaluated items (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N216 | P1B1-216 | a binary precision with more predicted positives than evaluated items (A-75) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
-| N217 | P1B1-217 | precision with the variant standard is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N218 | P1B1-218 | precision binary without a positive class is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N219 | P1B1-219 | recall with the variant standard is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N220 | P1B1-220 | recall binary without a positive class is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N221 | P1B1-221 | f1 with the variant standard is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N222 | P1B1-222 | f1 binary without a positive class is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N223 | P1B1-223 | accuracy with the variant macro is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N224 | P1B1-224 | a binary recall names its positive class in the fact, the sentence and the key (A-76) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N225 | P1B1-225 | the sentence names another positive class than the fact (A-76) | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
-| N226 | P1B1-226 | a dataset version 'unspecified' is a state word, not an identifier (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N227 | P1B1-227 | a state word with other separators is refused as well (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N228 | P1B1-228 | a condition given as a bare word is not accepted: the state is stated by kind (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N229 | P1B1-229 | an unknown condition is held and a not-applicable one is allowed (A-76) | anomaly |  | draft_only | draft_only | `numeric_condition_unknown` | `numeric_condition_unknown` | はい |
-| N230 | P1B1-230 | a concrete dataset version and population (A-76) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N231 | P1B1-231 | best of 3 runs with two real runs and the second registered twice, in the same element (A-77) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N232 | P1B1-232 | best of 2 runs with two real runs and a duplicate registration (element) (A-77) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N233 | P1B1-233 | best of 3 runs with two real runs and the second registered again in another element (A-77) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N234 | P1B1-234 | best of 2 runs with two real runs and a duplicate registration (another element) (A-77) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N235 | P1B1-235 | a printed 74.8 shown as 74.80 (A-79) | anomaly |  | blocked | blocked | `numeric_precision_overstated` | `numeric_precision_overstated` | はい |
-| N236 | P1B1-236 | a rounded value with display_places_max 0 shown with one decimal (A-79) | anomaly |  | blocked | blocked | `numeric_precision_overstated` | `numeric_precision_overstated` | はい |
-| N237 | P1B1-237 | the same value shown without decimals, within display_places_max 0 (A-79) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N238 | P1B1-238 | 7485/10000 and a reported 74.8: the even rounding (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N239 | P1B1-239 | 7485/10000 and a reported 74.9: not what the rounding gives (A-80) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
-| N240 | P1B1-240 | 7495/10000 and a reported 75.0: the even rounding (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N241 | P1B1-241 | 7495/10000 and a reported 74.9 (A-80) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
-| N242 | P1B1-242 | an exact 74.79 and a truncated 74.8 of one observation (A-80) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N243 | P1B1-243 | an exact 74.85 and a truncated 74.8 of one observation (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N244 | P1B1-244 | an exact 74.85 and a truncation of an unknown rounding rule: no half-step is assumed (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N245 | P1B1-245 | two rounded values of one observation whose intervals only touch at an excluded end (A-80) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N246 | P1B1-246 | the same two values, rounded half to even with 74.8 even: the touching end belongs to 74.8 only (A-80) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N247 | P1B1-247 | the same two values with an unspecified tie rule: they may be one value (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N248 | P1B1-248 | 74.8 and 74.84 and nothing says they are one observation (A-80) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
-| N249 | P1B1-249 | best of 2 runs, the bound 74.84 and the other run 74.83 (self_confirmed) (A-83) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N250 | P1B1-250 | best of 2 runs, the bound 74.84 and the other run 74.84 (self_confirmed) (A-83) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N251 | P1B1-251 | best of 2 runs, the bound 74.84 and the other run 74.85 (self_confirmed) (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N252 | P1B1-252 | best of 2 runs, the bound 74.84 and the other run 74.86 (self_confirmed) (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N253 | P1B1-253 | best of 2 runs, the bound 74.84 and the other run 74.83 (independent) (A-83) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N254 | P1B1-254 | best of 2 runs, the bound 74.84 and the other run 74.84 (independent) (A-83) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N255 | P1B1-255 | best of 2 runs, the bound 74.84 and the other run 74.85 (independent) (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N256 | P1B1-256 | best of 2 runs, the bound 74.84 and the other run 74.86 (independent) (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N257 | P1B1-257 | an odd last digit: the bound 74.85 above the other run 74.84 (A-83) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N258 | P1B1-258 | an odd last digit: the bound 74.85 below the other run 74.86 (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N259 | P1B1-259 | two exact values: the bound 74.84 below the other run 74.85 (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N260 | P1B1-260 | rounded away from zero: the bound 74.84 and the other run 74.85 meet at an end that belongs to 74.85 only (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N261 | P1B1-261 | an unspecified tie rule: the bound 74.84 and the other run 74.85 may be one value, the order is undecidable (A-83) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N262 | P1B1-262 | truncated values: the bound 74.84 and the other run 74.85 do not meet (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N263 | P1B1-263 | an unknown rounding: the bound 74.84 and the other run 74.85 overlap (A-83) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N264 | P1B1-264 | the same reported value twice: both are best (A-83) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N265 | P1B1-265 | near zero: the bound 0.00 below the other run 0.01 (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N266 | P1B1-266 | near one hundred: the bound 100.00 above the other run 99.99 (A-83) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N267 | P1B1-267 | near one hundred: the bound 99.99 below the other run 100.00 (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N268 | P1B1-268 | a constituent run of 61.00 with counts 98/100 (self_confirmed) (A-84) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent`, `numeric_selection_conflict` | `numeric_fact_inconsistent`, `numeric_selection_conflict` | はい |
-| N269 | P1B1-269 | a constituent run of exact 61.23 over 100 items (self_confirmed) (A-84) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
-| N270 | P1B1-270 | a constituent run under another protocol is no member (self_confirmed) (A-84) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
-| N271 | P1B1-271 | a constituent run of 61.00 with counts 98/100 (independent) (A-84) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent`, `numeric_selection_conflict` | `numeric_fact_inconsistent`, `numeric_selection_conflict` | はい |
-| N272 | P1B1-272 | a constituent run of exact 61.23 over 100 items (independent) (A-84) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
-| N273 | P1B1-273 | a constituent run under another protocol is no member (independent) (A-84) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
-| N274 | P1B1-274 | a maximum over two runs, one with counts that contradict its value (A-84) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent`, `numeric_selection_conflict` | `numeric_fact_inconsistent`, `numeric_selection_conflict` | はい |
-| N275 | P1B1-275 | a maximum over two sound runs (A-84) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N276 | P1B1-276 | best of 2 runs, the bound run registered a second time (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N277 | P1B1-277 | best of 2 runs, the other run registered a second time (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N278 | P1B1-278 | a maximum over two runs; the exact record of run 1 has the id A and the rounded one Z (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N279 | P1B1-279 | the same with the ids exchanged (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N280 | P1B1-280 | the same, the rounded record listed before the exact one, ids ('A', 'Z') (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N281 | P1B1-281 | the same, the rounded record listed before the exact one, ids ('Z', 'A') (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N282 | P1B1-282 | a printed 74.8 quoted as printed, original report (A-86) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N283 | P1B1-283 | the recomputed 74.84 from the counts quoted as the original report (A-86) | anomaly |  | blocked | blocked | `unsupported_numeric_rule` | `unsupported_numeric_rule` | はい |
-| N284 | P1B1-284 | a secondary citation naming its primary fact, current and cited (A-87) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N285 | P1B1-285 | the cited primary measures another metric (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N286 | P1B1-286 | the cited primary is of another split (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N287 | P1B1-287 | the cited primary was retired (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N288 | P1B1-288 | the cited primary is not among the claim's citations (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N289 | P1B1-289 | a check dated before the evaluation (A-87) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N290 | P1B1-290 | a check dated after the evaluation (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N291 | P1B1-291 | a check record without checked_at (A-87) | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N292 | P1B1-292 | a duplicated register row, the sound row first: the same stop reasons (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
-| N293 | P1B1-293 | a duplicated register row, the unsound row first: the same stop reasons (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
-| N294 | P1B1-294 | a register key listed three times, two of them identical, order (0, 1, 2) (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
-| N295 | P1B1-295 | a register key listed three times, two of them identical, order (1, 0, 2) (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
-| N296 | P1B1-296 | a register key listed three times, two of them identical, order (2, 1, 0) (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
-| N297 | P1B1-297 | a register row repeated unchanged (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict` | `evidence_register_conflict` | はい |
-| N298 | P1B1-298 | an in-place change of E2 explained by a correction to an unrelated fact E3 (A-89) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `evidence_resolution_invalid` | `evidence_change_unrecorded`, `evidence_resolution_invalid` | はい |
-| N299 | P1B1-299 | a legitimate correction to version 2, then a note-only version 3 (A-89) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N300 | P1B1-300 | a secondary_citation changed to a primary text in place, without a record (A-89) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
-| N301 | P1B1-301 | a author_summary changed to a primary text in place, without a record (A-89) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
-| N302 | P1B1-302 | a figure_reading changed to a primary text in place, without a record (A-89) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
-| N303 | P1B1-303 | the k of a registered maximum changed from 2 to 3 without a record (A-89) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
-| N304 | P1B1-304 | one observation: counts 7481/10000 printed 74.8, and an exact 74.84 (A-90) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N305 | P1B1-305 | one observation: counts 7484/10000 printed 74.8, and an exact 74.84 (A-90) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N306 | P1B1-306 | one observation: counts 7485/10000 printed 74.8, and an exact 74.84 (A-90) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N307 | P1B1-307 | a note nested 10 lists deep inside an unrelated element (A-91) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N308 | P1B1-308 | a note nested 12 lists deep inside an unrelated element (A-91) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N309 | P1B1-309 | a note nested 13 lists deep inside an unrelated element (A-91) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N310 | P1B1-310 | a note nested 14 lists deep inside an unrelated element (A-91) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N311 | P1B1-311 | a note nested 15 lists deep inside an unrelated element (A-91) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N312 | P1B1-312 | a note nested 16 lists deep inside an unrelated element (A-91) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N313 | P1B1-313 | a note nested 18 lists deep inside an unrelated element (A-91) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
-| N314 | P1B1-314 | one observation: 100 items and a record that needs more items for its exact value (A-90) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N315 | P1B1-315 | one observation: 100 items and a record whose exact value fits (A-90) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N316 | P1B1-316 | a cited primary with another version than the secondary citation names or says (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N317 | P1B1-317 | a cited primary with another content than the secondary citation names or says (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N318 | P1B1-318 | a cited primary with another value than the secondary citation names or says (A-87) | anomaly |  | blocked | blocked | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | はい |
-| N319 | P1B1-319 | a correction to a row that no longer carries on (A-89) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
-| N320 | P1B1-320 | exact counts 74.81 against a printed 74.8 of a record whose identity is not known (A-90) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N75 | P1B1-075 | a retired fact id is used again in a later version (A-64) | anomaly |  | blocked | blocked | `numeric_source_retired` | `numeric_source_retired` | はい |
+| N76 | P1B1-321 | a retired fact id is reused for another content in a later version (A-64, A-97) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_value_mismatch` | `evidence_resolution_invalid`, `numeric_value_mismatch` | はい |
+| N77 | P1B1-076 | a fact that is not in the trusted register (A-64) | anomaly |  | blocked | blocked | `evidence_register_entry_missing` | `evidence_register_entry_missing` | はい |
+| N78 | P1B1-077 | a register row with another digest for the same version (A-64) | anomaly |  | blocked | blocked | `evidence_register_conflict` | `evidence_register_conflict` | はい |
+| N79 | P1B1-078 | the same observation registered twice under two ids (A-65) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N80 | P1B1-079 | equal values of two runs that might be one observation are only recorded (A-65, D-4) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N81 | P1B1-080 | other values of two runs that might be one observation hold the claim (A-65) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N82 | P1B1-081 | an exact value and a rounded value of one observation are compatible (A-65) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N83 | P1B1-082 | an exact value outside the interval of the rounded value of one observation (A-65) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N84 | P1B1-083 | the same observation with different counts (A-65) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N85 | P1B1-084 | two runs with different values and no selection disclosed (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N86 | P1B1-085 | an uncited run with another value still needs a disclosure (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N87 | P1B1-086 | declared the only result while another run exists (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N88 | P1B1-087 | best of two runs with both runs registered and the maximum reported (A-66) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N89 | P1B1-088 | best of three runs when two are registered (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N90 | P1B1-089 | best of one run when two are registered (A-66): k below 2 is no selection, and the registered runs still say so | anomaly |  | blocked | blocked | `numeric_selection_conflict`, `template_slot_invalid` | `numeric_selection_conflict`, `template_slot_invalid` | はい |
+| N91 | P1B1-090 | best of two runs but the reported value is not the maximum (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N92 | P1B1-091 | best of runs with no run group (A-66) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N93 | P1B1-092 | a preselection declared by name does not lift the hold (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N94 | P1B1-093 | a mean over 3 runs with the 3 single runs registered (A-66, A-78) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N95 | P1B1-094 | a mean over 3 runs with no single run registered (A-78; the old normal control) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N96 | P1B1-095 | a mean over 3 runs with one single run registered (A-78) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N97 | P1B1-096 | a mean over 3 runs with 4 single runs registered (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N98 | P1B1-097 | a mean that lies outside its runs (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N99 | P1B1-098 | a maximum that is the maximum of its 3 runs (A-78) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N100 | P1B1-099 | a maximum that is not the maximum of its runs (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N101 | P1B1-100 | a minimum that is not the minimum of its runs (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N102 | P1B1-101 | a minimum that is the minimum of its runs (A-78) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N103 | P1B1-102 | a mean over 3 runs whose single runs were made under another protocol (A-78) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N104 | P1B1-103 | the same run registered twice does not make the 3 constituent runs (A-77, A-78) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N105 | P1B1-104 | two populations, the sentence does not say which (A-67) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N106 | P1B1-105 | two populations, the sentence names the one it is about (A-67) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N107 | P1B1-106 | the sentence names a population the fact is not about (A-67) | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
+| N108 | P1B1-107 | free-text claim judged by a person (original construction) [P1a No.11] | twin_b | 11 | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N109 | P1B1-108 | plan template (original construction) [P1a No.15] | twin_b | 15 | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N110 | P1B1-109 | document changed (independent) (original construction) [P1a No.33] | twin_b | 33 | draft_only | draft_only | `approval_impact_pending`, `document_unclaimed_text`, `signature_not_applicable` | `approval_impact_pending`, `document_unclaimed_text`, `signature_not_applicable` | はい |
+| N111 | P1B1-110 | document changed (self) (original construction) [P1a No.34] | twin_b | 34 | draft_only | draft_only | `approval_impact_pending`, `document_unclaimed_text` | `approval_impact_pending`, `document_unclaimed_text` | はい |
+| N112 | P1B1-111 | free-text claim without approval (original construction) [P1a No.59] | twin_b | 59 | draft_only | draft_only | `approval_missing`, `human_judgment_required`, `unsupported_free_text` | `approval_missing`, `human_judgment_required`, `unsupported_free_text` | はい |
+| N113 | P1B1-112 | causal claim needs rules that are not implemented (original construction) [P1a No.81] | twin_b | 81 | blocked | blocked | `claim_template_mismatch`, `unsupported_rule_required` | `claim_template_mismatch`, `unsupported_rule_required` | はい |
+| N114 | P1B1-113 | comparison claim needs rules that are not implemented (original construction) [P1a No.82] | twin_b | 82 | blocked | blocked | `claim_template_mismatch`, `unsupported_rule_required` | `claim_template_mismatch`, `unsupported_rule_required` | はい |
+| N115 | P1B1-114 | unknown claim type (original construction) [P1a No.86] | twin_b | 86 | blocked | blocked | `claim_template_mismatch`, `unsupported_claim_type` | `claim_template_mismatch`, `unsupported_claim_type` | はい |
+| N116 | P1B1-115 | document change judged no_impact is not enough (independent) (original construction) [P1a No.123] | twin_b | 123 | blocked | blocked | `approval_impact_pending`, `document_span_invalid`, `signature_not_applicable` | `approval_impact_pending`, `document_span_invalid`, `signature_not_applicable` | はい |
+| N117 | P1B1-116 | document change judged no_impact is not enough (self) (original construction) [P1a No.124] | twin_b | 124 | blocked | blocked | `approval_impact_pending`, `document_span_invalid` | `approval_impact_pending`, `document_span_invalid` | はい |
+| N118 | P1B1-117 | C element present, no claim record (original construction) [P1a No.140] | twin_b | 140 | blocked | blocked | `document_unclaimed_text`, `structural_conflict` | `document_unclaimed_text`, `structural_conflict` | はい |
+| N119 | P1B1-118 | two claim records for one C element (original construction) [P1a No.141] | twin_b | 141 | blocked | blocked | `document_claim_text_missing`, `structural_conflict` | `document_claim_text_missing`, `structural_conflict` | はい |
+| N120 | P1B1-119 | pseudo items with other digests in an old and a new approval are history (original construction) [P1a No.287] | twin_b | 287 | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
+| N121 | P1B1-120 | a document that states the claim sentence and a bibliography number outside the claim spans | anomaly |  | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
+| N122 | P1B1-121 | a document with whitespace and line breaks around the claim sentence | normal |  | ready | ready | （なし） | （なし） | はい |
+| N123 | P1B1-122 | the claim sentence is contained in the document but its span covers more | anomaly |  | blocked | blocked | `document_claim_text_missing` | `document_claim_text_missing` | はい |
+| N124 | P1B1-123 | a document whose claim sentence says 61.0% while the claim says 74.8% | anomaly |  | blocked | blocked | `document_claim_text_missing` | `document_claim_text_missing` | はい |
+| N125 | P1B1-124 | a span with a wrong digest | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N126 | P1B1-125 | a span outside the text | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N127 | P1B1-126 | two spans that overlap | anomaly |  | blocked | blocked | `document_claim_text_missing`, `document_span_invalid`, `structural_conflict` | `document_claim_text_missing`, `document_span_invalid`, `structural_conflict` | はい |
+| N128 | P1B1-127 | a claim with no span in the document | anomaly |  | blocked | blocked | `document_claim_text_missing`, `document_unclaimed_text` | `document_claim_text_missing`, `document_unclaimed_text` | はい |
+| N129 | P1B1-128 | a span for a claim that does not exist | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N130 | P1B1-129 | full-width spaces before the claim sentence: positions are code points, not bytes | normal |  | ready | ready | （なし） | （なし） | はい |
+| N131 | P1B1-130 | a claim sentence that cannot be rendered: the document structure is not evaluated | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
+| N132 | P1B1-131 | a procedural free text classified as a pointer and judged | normal |  | ready | ready | （なし） | （なし） | はい |
+| N133 | P1B1-132 | a procedural free text classified and judged by an independent person | normal |  | ready | ready | （なし） | （なし） | はい |
+| N134 | P1B1-133 | a procedural free text without a class | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N135 | P1B1-134 | a procedural free text whose class nobody judged | anomaly |  | draft_only | draft_only | `human_judgment_required` | `human_judgment_required` | はい |
+| N136 | P1B1-135 | a procedural free text with a class outside the closed list | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N137 | P1B1-136 | a scientific free text is never machine-confirmed by an approval | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N138 | P1B1-137 | a scientific free text classified as a pointer is still held | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N139 | P1B1-138 | a free-text class on a claim that has a template | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N140 | P1B1-139 | a plan statement for a descriptive estimate | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N141 | P1B1-140 | a value statement for a procedural report | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N142 | P1B1-141 | percent rendering of a ratio (original construction) [P1a No.16] | twin_b | 16 | blocked | blocked | `numeric_value_mismatch` | `numeric_value_mismatch` | はい |
+| N143 | P1B1-142 | joint condition violated (self) (original construction) [P1a No.70] | twin_b | 70 | blocked | blocked | `evidence_change_unrecorded`, `joint_condition_violated`, `numeric_context_mismatch` | `evidence_change_unrecorded`, `joint_condition_violated`, `numeric_context_mismatch` | はい |
+| N144 | P1B1-143 | literature report resting on own experiment only (original construction) [P1a No.77] | twin_b | 77 | blocked | blocked | `numeric_source_mode_mismatch`, `structural_conflict` | `numeric_source_mode_mismatch`, `structural_conflict` | はい |
+| N145 | P1B1-144 | literature report and causal claim together keep both frames (original construction) [P1a No.83] | twin_b | 83 | blocked | blocked | `numeric_source_mode_mismatch`, `structural_conflict`, `unsupported_rule_required` | `numeric_source_mode_mismatch`, `structural_conflict`, `unsupported_rule_required` | はい |
+| N146 | P1B1-145 | a cited element changed after the document approval (original construction) [P1a No.137] | twin_b | 137 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed` | はい |
+| N147 | P1B1-146 | a cited element changed (independent) (original construction) [P1a No.138] | twin_b | 138 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed`, `signature_not_applicable` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed`, `signature_not_applicable` | はい |
+| N148 | P1B1-147 | a published value with a recorded check that agrees | normal |  | ready | ready | （なし） | （なし） | はい |
+| N149 | P1B1-148 | a published value checked by a non-author in an independent case | normal |  | ready | ready | （なし） | （なし） | はい |
+| N150 | P1B1-149 | a secondary citation with a recorded check that agrees, quoted as an original report (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N151 | P1B1-150 | a secondary citation with a recorded check, quoted as a secondary source | normal |  | ready | ready | （なし） | （なし） | はい |
+| N152 | P1B1-151 | an author summary with a recorded check, quoted as an author summary | normal |  | ready | ready | （なし） | （なし） | はい |
+| N153 | P1B1-152 | a figure reading with a recorded check, quoted as a figure reading | normal |  | ready | ready | （なし） | （なし） | はい |
+| N154 | P1B1-153 | an author summary and a figure reading quoted as original reports (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N155 | P1B1-154 | a primary text quoted as a secondary report (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N156 | P1B1-155 | a secondary citation that names its primary fact, registered as a primary text (A-74) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N157 | P1B1-156 | a secondary citation naming a primary fact that is not registered (A-74) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N158 | P1B1-157 | an own experiment with evidence_basis literature (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N159 | P1B1-158 | a literature fact bound by an own-experiment descriptive estimate (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N160 | P1B1-159 | a published value declared but never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N161 | P1B1-160 | a secondary citation never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N162 | P1B1-161 | an author summary never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N163 | P1B1-162 | a figure reading never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N164 | P1B1-163 | a check recorded as withdrawn | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N165 | P1B1-164 | a check recorded as disagreeing | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N166 | P1B1-165 | a check made by an author in an independent case | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N167 | P1B1-166 | a check record that is not among the citations | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N168 | P1B1-167 | a check record that names another content of the fact | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N169 | P1B1-168 | a check record for another locator than the fact's | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N170 | P1B1-169 | a published value bound to a sentence that says own experiment | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N171 | P1B1-170 | the trusted minimum rules version is above the input's | anomaly |  | blocked | blocked | `rules_version_below_trusted` | `rules_version_below_trusted` | はい |
+| N172 | P1B1-171 | a ready P1a input is not submittable | anomaly |  | blocked | blocked | `legacy_input_not_submittable` | `legacy_input_not_submittable` | はい |
+| N173 | P1B1-172 | an approval of the old rules version | anomaly |  | draft_only | draft_only | `approval_rules_version_changed` | `approval_rules_version_changed` | はい |
+| N174 | P1B1-173 | two exact values of one observation that differ (A-50) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N175 | P1B1-174 | one run id with another seed: it is not known whether it is one observation (A-50) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N176 | P1B1-175 | no claim and a text of 99.99%, claim_spans absent (self_confirmed) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N177 | P1B1-176 | no claim and a text of 99.99%, claim_spans null (self_confirmed) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N178 | P1B1-177 | no claim and a text of 99.99%, claim_spans not a list (self_confirmed) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N179 | P1B1-178 | no claim and a text of 99.99%, claim_spans an empty list (self_confirmed) (A-71) | anomaly |  | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
+| N180 | P1B1-179 | no claim and an empty document (self_confirmed) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N181 | P1B1-180 | no claim and a document of white space only (self_confirmed) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N182 | P1B1-181 | no claim and a text of 99.99%, claim_spans absent (independent) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N183 | P1B1-182 | no claim and a text of 99.99%, claim_spans null (independent) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N184 | P1B1-183 | no claim and a text of 99.99%, claim_spans not a list (independent) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N185 | P1B1-184 | no claim and a text of 99.99%, claim_spans an empty list (independent) (A-71) | anomaly |  | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
+| N186 | P1B1-185 | no claim and an empty document (independent) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N187 | P1B1-186 | no claim and a document of white space only (independent) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N188 | P1B1-187 | the document text is not a string (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N189 | P1B1-188 | a claim and a document without claim_spans (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N190 | P1B1-189 | a broken sentence and a document without claim_spans (A-71, A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `template_slot_invalid` | `document_span_invalid`, `template_slot_invalid` | はい |
+| N191 | P1B1-190 | a broken sentence and a span beyond the text: the span is still judged (A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `template_slot_invalid` | `document_span_invalid`, `template_slot_invalid` | はい |
+| N192 | P1B1-191 | a broken sentence and a literature source role that does not fit: both are reported (A-81) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch`, `template_slot_invalid` | `numeric_source_mode_mismatch`, `template_slot_invalid` | はい |
+| N193 | P1B1-192 | three anomalies: a broken sentence, a withdrawn check and a span beyond the text (A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `numeric_source_unverified`, `template_slot_invalid` | `document_span_invalid`, `numeric_source_unverified`, `template_slot_invalid` | はい |
+| N194 | P1B1-193 | the same three with the sentence repaired: the other two remain (A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `numeric_source_unverified` | `document_span_invalid`, `numeric_source_unverified` | はい |
+| N195 | P1B1-194 | an element rolled back to a saved version while the register keeps the newer row (self_confirmed) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `evidence_version_rollback` | `evidence_change_unrecorded`, `evidence_version_rollback` | はい |
+| N196 | P1B1-195 | an element rolled back to a saved version while the register keeps the newer row (independent) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `evidence_version_rollback` | `evidence_change_unrecorded`, `evidence_version_rollback` | はい |
+| N197 | P1B1-196 | a contradiction removed by changing the value only, without a record (self_confirmed) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
+| N198 | P1B1-197 | the same change with a recorded correction of the old row (self_confirmed) (A-72) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N199 | P1B1-198 | a contradiction removed by changing the value only, without a record (independent) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
+| N200 | P1B1-199 | the same change with a recorded correction of the old row (independent) (A-72) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N201 | P1B1-200 | a change of a note only leaves the facts and the register as they were (A-72) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N202 | P1B1-201 | a correction to a fact that is retired itself: the correction is not applied, the contradiction stays (A-72) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N203 | P1B1-202 | one resolution id for two retirements (A-73) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N204 | P1B1-203 | a retirement and a self-referencing correction of one fact, retired first (A-73) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N205 | P1B1-204 | a retirement and a self-referencing correction of one fact, selfref first (A-73) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N206 | P1B1-205 | the lineage of version 1 gives the fact the digest of the current one, the register says otherwise (A-73) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `lineage_inconsistent`, `numeric_source_version_unverified` | `evidence_change_unrecorded`, `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
+| N207 | P1B1-206 | two lineage rows for one fact, the right row first (A-73) | anomaly |  | blocked | blocked | `lineage_inconsistent`, `numeric_source_version_unverified` | `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
+| N208 | P1B1-207 | two lineage rows for one fact, the wrong row first (A-73) | anomaly |  | blocked | blocked | `lineage_inconsistent`, `numeric_source_version_unverified` | `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
+| N209 | P1B1-208 | one fact listed twice with the same digest in a lineage row (A-73) | anomaly |  | blocked | blocked | `lineage_inconsistent`, `numeric_source_version_unverified` | `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
+| N210 | P1B1-209 | a complete lineage that agrees with the register: an older version may be bound (A-73) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N211 | P1B1-210 | an exact 74.84 percent of 100 items: no whole number of successes (A-75) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N212 | P1B1-211 | an exact 74.84 percent of 10000 items (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N213 | P1B1-212 | a rounded 74.8 percent of 100 items: 75 successes would print as 75.0 (A-75) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N214 | P1B1-213 | a rounded 74.8 percent of 1000 items: 748 successes (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N215 | P1B1-214 | a binary precision of 30 out of 40 predicted positives among 100 evaluated items (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N216 | P1B1-215 | a binary recall of 30 out of 40 actual positives among 100 evaluated items (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N217 | P1B1-216 | a binary precision with more predicted positives than evaluated items (A-75) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N218 | P1B1-217 | precision with the variant standard is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N219 | P1B1-218 | precision binary without a positive class is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N220 | P1B1-219 | recall with the variant standard is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N221 | P1B1-220 | recall binary without a positive class is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N222 | P1B1-221 | f1 with the variant standard is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N223 | P1B1-222 | f1 binary without a positive class is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N224 | P1B1-223 | accuracy with the variant macro is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N225 | P1B1-224 | a binary recall names its positive class in the fact, the sentence and the key (A-76) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N226 | P1B1-225 | the sentence names another positive class than the fact (A-76) | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
+| N227 | P1B1-226 | a dataset version 'unspecified' is a state word, not an identifier (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N228 | P1B1-227 | a state word with other separators is refused as well (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N229 | P1B1-228 | a condition given as a bare word is not accepted: the state is stated by kind (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N230 | P1B1-229 | an unknown condition is held and a not-applicable one is allowed (A-76) | anomaly |  | draft_only | draft_only | `numeric_condition_unknown` | `numeric_condition_unknown` | はい |
+| N231 | P1B1-230 | a concrete dataset version and population (A-76) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N232 | P1B1-231 | best of 3 runs with two real runs and the second registered twice, in the same element (A-77) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N233 | P1B1-232 | best of 2 runs with two real runs and a duplicate registration (element) (A-77) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N234 | P1B1-233 | best of 3 runs with two real runs and the second registered again in another element (A-77) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N235 | P1B1-234 | best of 2 runs with two real runs and a duplicate registration (another element) (A-77) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N236 | P1B1-235 | a printed 74.8 shown as 74.80 (A-79) | anomaly |  | blocked | blocked | `numeric_precision_overstated` | `numeric_precision_overstated` | はい |
+| N237 | P1B1-236 | a rounded value with display_places_max 0 shown with one decimal (A-79) | anomaly |  | blocked | blocked | `numeric_precision_overstated` | `numeric_precision_overstated` | はい |
+| N238 | P1B1-237 | the same value shown without decimals, within display_places_max 0 (A-79) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N239 | P1B1-238 | 7485/10000 and a reported 74.8: the even rounding (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N240 | P1B1-239 | 7485/10000 and a reported 74.9: not what the rounding gives (A-80) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N241 | P1B1-240 | 7495/10000 and a reported 75.0: the even rounding (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N242 | P1B1-241 | 7495/10000 and a reported 74.9 (A-80) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N243 | P1B1-242 | an exact 74.79 and a truncated 74.8 of one observation (A-80) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N244 | P1B1-243 | an exact 74.85 and a truncated 74.8 of one observation (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N245 | P1B1-244 | an exact 74.85 and a truncation of an unknown rounding rule: no half-step is assumed (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N246 | P1B1-245 | two rounded values of one observation whose intervals only touch at an excluded end (A-80) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N247 | P1B1-246 | the same two values, rounded half to even with 74.8 even: the touching end belongs to 74.8 only (A-80) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N248 | P1B1-247 | the same two values with an unspecified tie rule: they may be one value (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N249 | P1B1-248 | 74.8 and 74.84 and nothing says they are one observation (A-80) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N250 | P1B1-249 | best of 2 runs, the bound 74.84 and the other run 74.83 (self_confirmed) (A-83) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N251 | P1B1-250 | best of 2 runs, the bound 74.84 and the other run 74.84 (self_confirmed) (A-83) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N252 | P1B1-251 | best of 2 runs, the bound 74.84 and the other run 74.85 (self_confirmed) (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N253 | P1B1-252 | best of 2 runs, the bound 74.84 and the other run 74.86 (self_confirmed) (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N254 | P1B1-253 | best of 2 runs, the bound 74.84 and the other run 74.83 (independent) (A-83) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N255 | P1B1-254 | best of 2 runs, the bound 74.84 and the other run 74.84 (independent) (A-83) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N256 | P1B1-255 | best of 2 runs, the bound 74.84 and the other run 74.85 (independent) (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N257 | P1B1-256 | best of 2 runs, the bound 74.84 and the other run 74.86 (independent) (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N258 | P1B1-257 | an odd last digit: the bound 74.85 above the other run 74.84 (A-83) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N259 | P1B1-258 | an odd last digit: the bound 74.85 below the other run 74.86 (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N260 | P1B1-259 | two exact values: the bound 74.84 below the other run 74.85 (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N261 | P1B1-260 | rounded away from zero: the bound 74.84 and the other run 74.85 meet at an end that belongs to 74.85 only (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N262 | P1B1-261 | an unspecified tie rule: the bound 74.84 and the other run 74.85 may be one value, the order is undecidable (A-83) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N263 | P1B1-262 | truncated values: the bound 74.84 and the other run 74.85 do not meet (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N264 | P1B1-263 | an unknown rounding: the bound 74.84 and the other run 74.85 overlap (A-83) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N265 | P1B1-264 | the same reported value twice: the true order is not known (A-83, A-93) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N266 | P1B1-322 | the same EXACT value twice: a true tie, both are best (self_confirmed) (A-93) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N267 | P1B1-323 | the same EXACT value twice: a true tie, both are best (independent) (A-93) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N268 | P1B1-265 | near zero: the bound 0.00 below the other run 0.01 (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N269 | P1B1-266 | near one hundred: the bound 100.00 above the other run 99.99 (A-83) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N270 | P1B1-267 | near one hundred: the bound 99.99 below the other run 100.00 (A-83) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N271 | P1B1-268 | a constituent run of 61.00 with counts 98/100 (self_confirmed) (A-84) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent`, `numeric_selection_conflict` | `numeric_fact_inconsistent`, `numeric_selection_conflict` | はい |
+| N272 | P1B1-269 | a constituent run of exact 61.23 over 100 items (self_confirmed) (A-84) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N273 | P1B1-270 | a constituent run under another protocol is no member (self_confirmed) (A-84) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N274 | P1B1-271 | a constituent run of 61.00 with counts 98/100 (independent) (A-84) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent`, `numeric_selection_conflict` | `numeric_fact_inconsistent`, `numeric_selection_conflict` | はい |
+| N275 | P1B1-272 | a constituent run of exact 61.23 over 100 items (independent) (A-84) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N276 | P1B1-273 | a constituent run under another protocol is no member (independent) (A-84) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N277 | P1B1-274 | a maximum over two runs, one with counts that contradict its value (A-84) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent`, `numeric_selection_conflict` | `numeric_fact_inconsistent`, `numeric_selection_conflict` | はい |
+| N278 | P1B1-275 | a maximum over two sound runs (A-84) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N279 | P1B1-276 | best of 2 runs, the bound run registered a second time (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N280 | P1B1-277 | best of 2 runs, the other run registered a second time (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N281 | P1B1-278 | a maximum over two runs; the exact record of run 1 has the id A and the rounded one Z (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N282 | P1B1-279 | the same with the ids exchanged (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N283 | P1B1-280 | the same, the rounded record listed before the exact one, ids ('A', 'Z') (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N284 | P1B1-281 | the same, the rounded record listed before the exact one, ids ('Z', 'A') (A-85) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N285 | P1B1-282 | a printed 74.8 quoted as printed, original report (A-86) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N286 | P1B1-283 | the recomputed 74.84 from the counts quoted as the original report (A-86) | anomaly |  | blocked | blocked | `unsupported_numeric_rule` | `unsupported_numeric_rule` | はい |
+| N287 | P1B1-284 | a secondary citation naming its primary fact, current and cited (A-87) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N288 | P1B1-285 | the cited primary measures another metric (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N289 | P1B1-286 | the cited primary is of another split (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N290 | P1B1-287 | the cited primary was retired (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N291 | P1B1-288 | the cited primary is not among the claim's citations (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N292 | P1B1-289 | a check dated before the evaluation (A-87) | anomaly |  | draft_only | draft_only | `approval_predates_record` | `approval_predates_record` | はい |
+| N293 | P1B1-290 | a check dated after the evaluation (A-87) | anomaly |  | blocked | blocked | `approval_predates_record`, `numeric_source_record_mismatch` | `approval_predates_record`, `numeric_source_record_mismatch` | はい |
+| N294 | P1B1-324 | a check dated 400, approvals given at 500 (self_confirmed) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N295 | P1B1-325 | a check dated 500, approvals given at 500: the same time is allowed (self_confirmed) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N296 | P1B1-326 | a check dated 501, approvals given at 500 (self_confirmed) (A-98) | anomaly |  | draft_only | draft_only | `approval_predates_record` | `approval_predates_record` | はい |
+| N297 | P1B1-327 | a check dated 999, approvals given at 500 (self_confirmed) (A-98) | anomaly |  | draft_only | draft_only | `approval_predates_record` | `approval_predates_record` | はい |
+| N298 | P1B1-328 | a check dated 999, approvals given afterwards at 999 (self_confirmed) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N299 | P1B1-329 | a check dated 999, new approvals at 1000 next to the old ones at 500 (self_confirmed) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N300 | P1B1-330 | a check dated 1001, after the evaluation, approvals given at 1000 (self_confirmed) (A-98) | anomaly |  | blocked | blocked | `approval_predates_record`, `numeric_source_record_mismatch` | `approval_predates_record`, `numeric_source_record_mismatch` | はい |
+| N301 | P1B1-331 | a check dated 400, approvals given at 500 (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N302 | P1B1-332 | a check dated 500, approvals given at 500: the same time is allowed (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N303 | P1B1-333 | a check dated 501, approvals given at 500 (independent) (A-98) | anomaly |  | draft_only | draft_only | `approval_predates_record` | `approval_predates_record` | はい |
+| N304 | P1B1-334 | a check dated 999, approvals given at 500 (independent) (A-98) | anomaly |  | draft_only | draft_only | `approval_predates_record` | `approval_predates_record` | はい |
+| N305 | P1B1-335 | a check dated 999, approvals given afterwards at 999 (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N306 | P1B1-336 | a check dated 999, new approvals at 1000 next to the old ones at 500 (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N307 | P1B1-337 | a check dated 1001, after the evaluation, approvals given at 1000 (independent) (A-98) | anomaly |  | blocked | blocked | `approval_predates_record`, `numeric_source_record_mismatch` | `approval_predates_record`, `numeric_source_record_mismatch` | はい |
+| N308 | P1B1-338 | a retirement recorded at 900, approvals given at 500 (self_confirmed) (A-98) | anomaly |  | draft_only | draft_only | `approval_predates_record` | `approval_predates_record` | はい |
+| N309 | P1B1-339 | a retirement recorded at 400, approvals given at 500 (self_confirmed) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N310 | P1B1-340 | a retirement recorded at 900, approvals given afterwards at 950 (self_confirmed) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N311 | P1B1-341 | a later retirement of an unrelated fact does not touch the approvals (self_confirmed) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N312 | P1B1-342 | a retirement recorded at 900, approvals given at 500 (independent) (A-98) | anomaly |  | draft_only | draft_only | `approval_predates_record` | `approval_predates_record` | はい |
+| N313 | P1B1-343 | a retirement recorded at 400, approvals given at 500 (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N314 | P1B1-344 | a retirement recorded at 900, approvals given afterwards at 950 (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N315 | P1B1-345 | a later retirement of an unrelated fact does not touch the approvals (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N316 | P1B1-291 | a check record without checked_at (A-87) | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N317 | P1B1-292 | a duplicated register row, the sound row first: the same stop reasons (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N318 | P1B1-293 | a duplicated register row, the unsound row first: the same stop reasons (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N319 | P1B1-294 | a register key listed three times, two of them identical, order (0, 1, 2) (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N320 | P1B1-295 | a register key listed three times, two of them identical, order (1, 0, 2) (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N321 | P1B1-296 | a register key listed three times, two of them identical, order (2, 1, 0) (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N322 | P1B1-297 | a register row repeated unchanged (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict` | `evidence_register_conflict` | はい |
+| N323 | P1B1-298 | an in-place change of E2 explained by a correction to an unrelated fact E3 (A-89) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `evidence_resolution_invalid` | `evidence_change_unrecorded`, `evidence_resolution_invalid` | はい |
+| N324 | P1B1-299 | a legitimate correction to version 2, then a note-only version 3 (A-89) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N325 | P1B1-300 | a secondary_citation changed to a primary text in place, without a record (A-89) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
+| N326 | P1B1-301 | a author_summary changed to a primary text in place, without a record (A-89) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
+| N327 | P1B1-302 | a figure_reading changed to a primary text in place, without a record (A-89) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
+| N328 | P1B1-303 | the k of a registered maximum changed from 2 to 3 without a record (A-89) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
+| N329 | P1B1-304 | one observation: counts 7481/10000 printed 74.8, and an exact 74.84 (A-90) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N330 | P1B1-305 | one observation: counts 7484/10000 printed 74.8, and an exact 74.84 (A-90) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N331 | P1B1-306 | one observation: counts 7485/10000 printed 74.8, and an exact 74.84 (A-90) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N332 | P1B1-346 | an input of the earlier schema refeval-input/2 that was ready is identified and not evaluated (A-99) | anomaly |  | blocked | blocked | `input_schema_superseded` | `input_schema_superseded` | はい |
+| N333 | P1B1-307 | a note nested 10 lists deep inside an unrelated element (A-91) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N334 | P1B1-308 | a note nested 12 lists deep inside an unrelated element (A-91) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N335 | P1B1-309 | a note nested 13 lists deep inside an unrelated element (A-91) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N336 | P1B1-310 | a note nested 14 lists deep inside an unrelated element (A-91) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N337 | P1B1-311 | a note nested 15 lists deep inside an unrelated element (A-91) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N338 | P1B1-312 | a note nested 16 lists deep inside an unrelated element (A-91) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N339 | P1B1-313 | a note nested 18 lists deep inside an unrelated element (A-91) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N340 | P1B1-314 | one observation: 100 items and a record that needs more items for its exact value (A-90) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N341 | P1B1-315 | one observation: 100 items and a record whose exact value fits (A-90) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N342 | P1B1-316 | a cited primary with another version than the secondary citation names or says (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N343 | P1B1-317 | a cited primary with another content than the secondary citation names or says (A-87) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N344 | P1B1-318 | a cited primary with another value than the secondary citation names or says (A-87) | anomaly |  | blocked | blocked | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | はい |
+| N345 | P1B1-319 | a correction to a row that no longer carries on (A-89) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N346 | P1B1-320 | exact counts 74.81 against a printed 74.8 of a record whose identity is not known (A-90) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N347 | P1B1-347 | three distinct runs, best of 2 (self_confirmed) (DOTS-1) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N348 | P1B1-348 | three distinct runs and an unknown bridge, best of 2 (self_confirmed, (0, 1, 2)) (DOTS-1) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N349 | P1B1-349 | three distinct runs and an unknown bridge, best of 2 (independent, (2, 1, 0)) (DOTS-1) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N350 | P1B1-350 | the only run (self_confirmed) (DOTS-3) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N351 | P1B1-351 | the only run, and an equal value of unknown identity (self_confirmed) (DOTS-3) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N352 | P1B1-352 | the only run, and an equal value of unknown identity (independent) (DOTS-3) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N353 | P1B1-353 | A corrected to B v1, a note-only v2 of B, B v2 retired (self_confirmed) (DOTS-5) | anomaly |  | draft_only | draft_only | `evidence_correction_unresolved` | `evidence_correction_unresolved` | はい |
+| N354 | P1B1-354 | A corrected to B v1, a note-only v2 of B, B v2 retired (independent) (DOTS-5) | anomaly |  | draft_only | draft_only | `evidence_correction_unresolved` | `evidence_correction_unresolved` | はい |
+| N355 | P1B1-355 | X approved, corrected to Y and back to X: the old approval does not come back (self_confirmed) (DOTS-7) | anomaly |  | draft_only | draft_only | `approval_impact_pending`, `approval_revoked` | `approval_impact_pending`, `approval_revoked` | はい |
+| N356 | P1B1-356 | X approved, corrected to Y and back to X: the old approval does not come back (independent) (DOTS-7) | anomaly |  | draft_only | draft_only | `approval_impact_pending`, `approval_revoked`, `signature_not_applicable` | `approval_impact_pending`, `approval_revoked`, `signature_not_applicable` | はい |
+| N357 | P1B1-357 | X, Y, X with the corrections recorded and approved again (self_confirmed) (DOTS-7) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N358 | P1B1-358 | X, Y, X with the corrections recorded and approved again (independent) (DOTS-7) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N359 | P1B1-359 | 74.8 nearest_even, 74.8 truncate, 75 over 701 items: no whole success fits all (self_confirmed, order (0, 1), cited True) (A-101) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N360 | P1B1-360 | 74.8 nearest_even, 74.8 truncate, 75 over 701 items: no whole success fits all (self_confirmed, order (1, 0), cited False) (A-101) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N361 | P1B1-361 | the same over 1000 items: 748 successes fit all (self_confirmed) (A-101) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N362 | P1B1-362 | best 66.7 over 3 items (2/3) next to 66.7 over 1000 (667/1000): the other is higher (self_confirmed) (A-103) | anomaly |  | blocked | blocked | `numeric_sample_size_differs`, `numeric_selection_conflict` | `numeric_sample_size_differs`, `numeric_selection_conflict` | はい |
+| N363 | P1B1-363 | best 66.7 over 1000 next to 66.7 over 3: higher, but the samples differ (self_confirmed) (A-103) | anomaly |  | draft_only | draft_only | `numeric_sample_size_differs` | `numeric_sample_size_differs` | はい |
+| N364 | P1B1-364 | best 74.8 over 5000 next to 74.8 over 4000: the order is not known (self_confirmed) (A-103) | anomaly |  | draft_only | draft_only | `numeric_sample_size_differs`, `numeric_selection_undisclosed` | `numeric_sample_size_differs`, `numeric_selection_undisclosed` | はい |
+| N365 | P1B1-365 | 14.37 over 160 items, decimal nearest_even (23/160 = 14.375 rounds to 14.38) (self_confirmed) (A-105) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N366 | P1B1-366 | 14.37 over 160 items, rounding implementation not known: only the end 14.375 fits (self_confirmed) (A-105) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N367 | P1B1-367 | 14.38 over 160 items, nearest_even (self_confirmed) (A-105) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N368 | P1B1-368 | 0.00 over 160 items, implementation not known (self_confirmed) (A-105) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N369 | P1B1-369 | 100.00 over 160 items, implementation not known (self_confirmed) (A-105) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N370 | P1B1-370 | primary 74.8, citation 74.84 (self_confirmed) (A-106) | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N371 | P1B1-371 | primary 74.84, citation 74.8 (self_confirmed) (A-106) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N372 | P1B1-372 | precision 60/120 and n_eval 100, split over two records (self_confirmed) (A-102) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N373 | P1B1-373 | precision 30/40 and n_eval 100, 75.0, split over two records (self_confirmed) (A-102) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N374 | P1B1-374 | precision 60/120 and n_eval 100, in one record (self_confirmed) (A-102) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N375 | P1B1-375 | precision 30/40 and n_eval 100, 75.0, in one record (self_confirmed) (A-102) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N376 | P1B1-376 | recall 60/120 and n_eval 100, split over two records (self_confirmed) (A-102) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N377 | P1B1-377 | recall 30/40 and n_eval 100, 75.0, split over two records (self_confirmed) (A-102) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N378 | P1B1-378 | recall 60/120 and n_eval 100, in one record (self_confirmed) (A-102) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N379 | P1B1-379 | recall 30/40 and n_eval 100, 75.0, in one record (self_confirmed) (A-102) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N380 | P1B1-380 | mean 41.7 of 1/3 (33.3) and 2/3 (66.7) over 3 items (self_confirmed) (A-104) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N381 | P1B1-381 | mean 49.9 of 1/3 (33.3) and 2/3 (66.7) over 3 items (self_confirmed) (A-104) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N382 | P1B1-382 | mean 50.0 of 1/3 (33.3) and 2/3 (66.7) over 3 items (self_confirmed) (A-104) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N383 | P1B1-383 | mean 45.0 of 2/10 and 8/10 (self_confirmed) (A-104) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N384 | P1B1-384 | mean 50.0 of 2/10 and 8/10 (self_confirmed) (A-104) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N385 | P1B1-385 | median 60.0 of 2/10, 5/10 and 8/10 (self_confirmed) (A-104) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N386 | P1B1-386 | median 50.0 of 2/10, 5/10 and 8/10 (self_confirmed) (A-104) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N387 | P1B1-387 | 74.8 nearest_even, 74.8 truncate, 75 over 701 items: no whole success fits all (independent, order (0, 1), cited True) (A-101) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N388 | P1B1-388 | 74.8 nearest_even, 74.8 truncate, 75 over 701 items: no whole success fits all (independent, order (1, 0), cited False) (A-101) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N389 | P1B1-389 | the same over 1000 items: 748 successes fit all (independent) (A-101) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N390 | P1B1-390 | best 66.7 over 3 items (2/3) next to 66.7 over 1000 (667/1000): the other is higher (independent) (A-103) | anomaly |  | blocked | blocked | `numeric_sample_size_differs`, `numeric_selection_conflict` | `numeric_sample_size_differs`, `numeric_selection_conflict` | はい |
+| N391 | P1B1-391 | best 66.7 over 1000 next to 66.7 over 3: higher, but the samples differ (independent) (A-103) | anomaly |  | draft_only | draft_only | `numeric_sample_size_differs` | `numeric_sample_size_differs` | はい |
+| N392 | P1B1-392 | best 74.8 over 5000 next to 74.8 over 4000: the order is not known (independent) (A-103) | anomaly |  | draft_only | draft_only | `numeric_sample_size_differs`, `numeric_selection_undisclosed` | `numeric_sample_size_differs`, `numeric_selection_undisclosed` | はい |
+| N393 | P1B1-393 | 14.37 over 160 items, decimal nearest_even (23/160 = 14.375 rounds to 14.38) (independent) (A-105) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N394 | P1B1-394 | 14.37 over 160 items, rounding implementation not known: only the end 14.375 fits (independent) (A-105) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N395 | P1B1-395 | 14.38 over 160 items, nearest_even (independent) (A-105) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N396 | P1B1-396 | 0.00 over 160 items, implementation not known (independent) (A-105) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N397 | P1B1-397 | 100.00 over 160 items, implementation not known (independent) (A-105) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N398 | P1B1-398 | primary 74.8, citation 74.84 (independent) (A-106) | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N399 | P1B1-399 | primary 74.84, citation 74.8 (independent) (A-106) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N400 | P1B1-400 | precision 60/120 and n_eval 100, split over two records (independent) (A-102) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N401 | P1B1-401 | precision 30/40 and n_eval 100, 75.0, split over two records (independent) (A-102) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N402 | P1B1-402 | precision 60/120 and n_eval 100, in one record (independent) (A-102) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N403 | P1B1-403 | precision 30/40 and n_eval 100, 75.0, in one record (independent) (A-102) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N404 | P1B1-404 | recall 60/120 and n_eval 100, split over two records (independent) (A-102) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N405 | P1B1-405 | recall 30/40 and n_eval 100, 75.0, split over two records (independent) (A-102) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N406 | P1B1-406 | recall 60/120 and n_eval 100, in one record (independent) (A-102) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N407 | P1B1-407 | recall 30/40 and n_eval 100, 75.0, in one record (independent) (A-102) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N408 | P1B1-408 | mean 41.7 of 1/3 (33.3) and 2/3 (66.7) over 3 items (independent) (A-104) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N409 | P1B1-409 | mean 49.9 of 1/3 (33.3) and 2/3 (66.7) over 3 items (independent) (A-104) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N410 | P1B1-410 | mean 50.0 of 1/3 (33.3) and 2/3 (66.7) over 3 items (independent) (A-104) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N411 | P1B1-411 | mean 45.0 of 2/10 and 8/10 (independent) (A-104) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N412 | P1B1-412 | mean 50.0 of 2/10 and 8/10 (independent) (A-104) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N413 | P1B1-413 | median 60.0 of 2/10, 5/10 and 8/10 (independent) (A-104) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N414 | P1B1-414 | median 50.0 of 2/10, 5/10 and 8/10 (independent) (A-104) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N415 | P1B1-415 | a record of the same run without its seed: identity unknown (DOTS) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N416 | P1B1-416 | the seed recorded with a correction: the record is the same observation (self_confirmed) (DOTS) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N417 | P1B1-417 | the seed recorded with a correction: the record is the same observation (independent) (DOTS) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N418 | P1B1-418 | best of 2 runs, run 2 also reports another metric (balanced accuracy 90.00): still 2 runs (self_confirmed) (DOTS) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N419 | P1B1-419 | best of 2 runs, run 2 also reports another metric (balanced accuracy 90.00): still 2 runs (independent) (DOTS) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N420 | P1B1-420 | two different wrong records corrected to the same live fact: a legitimate merge (DOTS) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N421 | P1B1-421 | a correction to another observation does not remove the original one (DOTS) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N422 | P1B1-422 | evidence of another core key added after the approvals (self_confirmed) (DOTS) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N423 | P1B1-423 | evidence of another core key added after the approvals (independent) (DOTS) | normal |  | ready | ready | （なし） | （なし） | はい |
 
-追加 320 件（twin_b 38、normal 76、anomaly 206）。期待と実測の一致 320 件。
+追加 423 件（twin_b 38、normal 122、anomaly 263）。期待と実測の一致 423 件。

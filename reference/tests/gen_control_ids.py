@@ -3,14 +3,17 @@ inserted; its identifier does not. `tests/control_ids.json` lists every control 
 appeared and, for a rename, its earlier name. A new control gets the next number: run `python -B -m tests.gen_control_ids` and commit the
 file; `tests/test_control_ids.py` refuses a control without an identifier or a registry that no longer matches.
 
-Baselines (names, kinds, expectations at the time): tests/baselines/p1b1_controls_110b371.json (153 controls) and ..._5a23fb0.json (248)."""
+Baselines (names, kinds, expectations at the time): tests/baselines/p1b1_controls_110b371.json (153 controls), ..._5a23fb0.json (248) and
+..._c8bd0da.json (320, the baseline of the third audit)."""
 import json
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 REGISTRY = HERE / "control_ids.json"
-RENAMES = {}          # earlier name -> current name (none so far)
+# earlier name -> current name. The identifier stays with the control: its construction (the two equal PRINTED values) is the one the
+# second audit introduced; its expectation changed in the third audit (A-93) and the name now says why.
+RENAMES = {"the same reported value twice: both are best (A-83)": "the same reported value twice: the true order is not known (A-83, A-93)"}
 
 
 def load(name):
@@ -19,9 +22,10 @@ def load(name):
 
 def build(current):
     """The registry for the current controls: [(name, kind, state, codes)] in order."""
-    b110, b5a2 = load("p1b1_controls_110b371.json"), load("p1b1_controls_5a23fb0.json")
+    b110, b5a2, bc8 = load("p1b1_controls_110b371.json"), load("p1b1_controls_5a23fb0.json"), load("p1b1_controls_c8bd0da.json")
     by110 = {r["name"]: r for r in b110}
     by5a2 = {r["name"]: r for r in b5a2}
+    byc8 = {r["name"]: r for r in bc8}
     existing = {}
     if REGISTRY.exists():
         existing = {e["name"]: e["id"] for e in json.loads(REGISTRY.read_text(encoding="utf-8"))["controls"]}
@@ -33,16 +37,21 @@ def build(current):
     for name, kind, state, codes in current:
         if name in RENAMES.values():
             old = next(k for k, v in RENAMES.items() if v == name)
-            ids[name] = ids.get(old) or existing.get(name)
+            ids[name] = ids.get(old) or existing.get(old) or existing.get(name)
         if name not in ids:
             ids[name] = existing.get(name)
             if ids[name] is None:
-                number += 1
+                number = max([number] + [int(i[5:]) for i in list(existing.values()) + [v for v in ids.values() if v]]) + 1
                 ids[name] = f"P1B1-{number:03d}"
     taken = {i for i in ids.values()}
     for name, kind, state, codes in current:
         entry = dict(id=ids[name], name=name, kind=kind)
-        entry["first_in"] = "110b371" if name in by110 else "5a23fb0" if name in by5a2 else "second audit"
+        earlier = next((k for k, v in RENAMES.items() if v == name), name)
+        entry["first_in"] = "110b371" if name in by110 else "5a23fb0" if name in by5a2 else "second audit" if earlier in byc8 else "third audit"
+        if earlier != name:
+            entry["earlier_name"] = earlier
+        if earlier in byc8 and (byc8[earlier]["kind"], byc8[earlier]["state"], byc8[earlier]["codes"]) != (kind, state, sorted(codes)):
+            entry["changed_since_c8bd0da"] = dict(kind=byc8[earlier]["kind"], state=byc8[earlier]["state"], codes=byc8[earlier]["codes"])
         if name in by5a2 and (by5a2[name]["state"], by5a2[name]["codes"]) != (state, sorted(codes)):
             entry["expectation_changed_since_5a23fb0"] = dict(state=by5a2[name]["state"], codes=by5a2[name]["codes"])
         if name in by110 and (by110[name]["state"], by110[name]["codes"]) != (state, sorted(codes)):
@@ -50,8 +59,13 @@ def build(current):
         out.append(entry)
     names = {n for n, *_ in current}
     gone = [r["name"] for r in b110 if r["name"] not in names]         # in 110b371, not any more: renamed or moved to another kind
+    summary = {}
+    for e in out:
+        state = next(s for n, k, s, c in current if n == e["name"])
+        key = f"{e['first_in']} / {'normal' if e['kind'] == 'normal' else 'anomaly'} / {state}"
+        summary[key] = summary.get(key, 0) + 1
     return dict(note="stable identifiers of the P1b-1 controls; see tests/gen_control_ids.py", controls=out,
-                in_110b371_but_not_current=gone)
+                in_110b371_but_not_current=gone, summary=dict(sorted(summary.items())))
 
 
 if __name__ == "__main__":

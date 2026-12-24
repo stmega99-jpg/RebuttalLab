@@ -55,6 +55,10 @@ def evaluate(frozen):
         except Exception as exc:  # noqa: BLE001
             return _finish(frozen, [_reason("evaluator_error", None, type(exc).__name__),
                                     _reason("legacy_input_not_submittable", None, "refeval-input/1")])
+    if isinstance(frozen, dict) and frozen.get("schema") in vocab.SCHEMA_INPUT_SUPERSEDED:
+        return _finish(frozen, [_reason("input_schema_superseded", None, f"{frozen['schema']} is the P1b-1 input of an earlier revision; "
+                                        f"it is identified, not evaluated: migrate it (legacy.migrate_v2_to_v3) to {vocab.SCHEMA_INPUT}")],
+                       checks=dict(format="superseded:" + frozen["schema"]))
     try:
         return _evaluate(frozen)
     except Exception as exc:  # noqa: BLE001 - an evaluator fault must never become ready
@@ -317,7 +321,21 @@ def _evaluate(frozen):
 
 
     # ---- every C element the document stands on has exactly one claim record, and no C element has two
-    ctx = ap.Context(case_id=frozen["case_id"], target=frozen["target"], authors=authors, authors_cf=authors_cf, now=now, elements=elements,
+    record_time = {}
+    for cid, claim in claims.items():                         # A-98: the check records and resolutions an approval covers, with where each is held
+        rows = []
+        b = next((x for x in claim.get("numeric_bindings", []) if x["slot"] == "value"), None)
+        f = None if b is None else fact_by_ref.get((b["source"]["element_id"], b["source"]["fact_id"]))
+        if f is not None and f.kind == "S" and f.d["source_check"]["check_state"] == "checked":
+            check = elements.get(f.d["source_check"]["check_element"])
+            rec = check["content"].get("check") if check is not None else None
+            if isinstance(rec, dict) and isinstance(rec.get("checked_at"), int) and not isinstance(rec.get("checked_at"), bool):
+                rows.append((rec["checked_at"], f.d["source_check"]["check_element"]))
+        core = evidence.claim_core(claim, fact_by_ref)
+        for x in evidence.resolution_rows(core, register, resolutions):
+            rows.append((x["at"], "evidence_set:" + cid))
+        record_time[cid] = sorted(rows)
+    ctx = ap.Context(case_id=frozen["case_id"], record_time=record_time, target=frozen["target"], authors=authors, authors_cf=authors_cf, now=now, elements=elements,
                      digest=real, claims=claims, joints=joints, document=doc, judgements=judgements,
                      revocations=revocations, signatures=signatures, rules_version=frozen["rules"]["rules_version"],
                      min_spec=frozen["rules"]["min_spec_version"])

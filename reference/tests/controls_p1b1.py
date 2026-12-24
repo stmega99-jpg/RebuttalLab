@@ -573,11 +573,23 @@ def _():
     return finished(case)
 
 
-@new("a retired fact id is used again in a later version (A-64)", "anomaly", "blocked", "evidence_resolution_invalid")
+@new("a retired fact id is used again in a later version (A-64)", "anomaly", "blocked", "numeric_source_retired")
 def _():
+    # A-97: a note-only later version is still the retired fact (one node), so the binding to it is a binding to a retired fact
     case = Case()
     resolve(case, "RES-1", "retired", entry_of(case, "E1", "F1"), reason="withdrawn_by_source")
     case.set_content("E1", dict(case.el("E1")["content"], note="used again"))
+    case.refresh_deps()
+    return finished(case)
+
+
+@new("a retired fact id is reused for another content in a later version (A-64, A-97)", "anomaly", "blocked", "evidence_resolution_invalid",
+     "numeric_value_mismatch")
+def _():
+    case = Case()
+    old = entry_of(case, "E1", "F1")
+    resolve(case, "RES-1", "retired", old, reason="withdrawn_by_source")
+    case.set_content("E1", dict(facts=[base_fact("F1", value="61.00")]))
     case.refresh_deps()
     return finished(case)
 
@@ -1825,7 +1837,8 @@ ROUND = lambda v, rule="nearest_even": dict(original_string=v, scale="percent", 
 
 # ---- A-83: the order of two reported values is decided by their intervals, ends included
 for _mode in ("self_confirmed", "independent"):
-    for _v, _state, _codes in (("74.83", "ready", ()), ("74.84", "ready", ()), ("74.85", "blocked", ("numeric_selection_conflict",)),
+    # A-93: two PRINTED 74.84 are not a true tie (each may stand for any share that prints so): the order is held until it can be decided
+    for _v, _state, _codes in (("74.83", "ready", ()), ("74.84", "draft_only", ("numeric_selection_undisclosed",)), ("74.85", "blocked", ("numeric_selection_conflict",)),
                                ("74.86", "blocked", ("numeric_selection_conflict",))):
         add(f"best of 2 runs, the bound 74.84 and the other run {_v} ({_mode}) (A-83)", "normal" if _state == "ready" else "anomaly", _state, _codes,
             (lambda m=_mode, v=_v: _r2().best_of_pair(m, v)))
@@ -1847,7 +1860,10 @@ pair("an unspecified tie rule: the bound 74.84 and the other run 74.85 may be on
      "draft_only", ("numeric_selection_undisclosed",), rule="nearest_unspecified")
 pair("truncated values: the bound 74.84 and the other run 74.85 do not meet (A-83)", "74.84", "74.85", "blocked", ("numeric_selection_conflict",), rule="truncate")
 pair("an unknown rounding: the bound 74.84 and the other run 74.85 overlap (A-83)", "74.84", "74.85", "draft_only", ("numeric_selection_undisclosed",), rule="unknown")
-pair("the same reported value twice: both are best (A-83)", "74.84", "74.84", "ready", ())
+pair("the same reported value twice: the true order is not known (A-83, A-93)", "74.84", "74.84", "draft_only", ("numeric_selection_undisclosed",))
+for _mode in ("self_confirmed", "independent"):
+    add(f"the same EXACT value twice: a true tie, both are best ({_mode}) (A-93)", "normal", "ready", (),
+        (lambda m=_mode: _r2().best_of_pair(m, "74.84", bound_object=EXACT("74.84"), other_object=EXACT("74.84"))))
 pair("near zero: the bound 0.00 below the other run 0.01 (A-83)", "0.00", "0.01", "blocked", ("numeric_selection_conflict",))
 pair("near one hundred: the bound 100.00 above the other run 99.99 (A-83)", "100.00", "99.99", "ready", ())
 pair("near one hundred: the bound 99.99 below the other run 100.00 (A-83)", "99.99", "100.00", "blocked", ("numeric_selection_conflict",))
@@ -1889,16 +1905,49 @@ add("the cited primary is not among the claim's citations (A-87)", "anomaly", "b
     (lambda: _r2().secondary_with_primary("uncited")))
 
 
-def check_dated(offset):
-    case = Case().literature()
+def check_dated(offset, mode="self_confirmed", granted_at=None, also_old=False):
+    case = Case(mode).literature()
     case.el("T1")["content"]["check"]["checked_at"] = offset
     case.el("T1")["content_digest"] = element_digest("T", case.el("T1")["content"])
     case.refresh_deps()
-    return finished(case)
+    if also_old:
+        case.standard_approvals()                      # given at 500, before the check existed
+    case.standard_approvals(granted_at=granted_at, suffix="-new" if also_old else "")
+    return case.finish()
 
 
-add("a check dated before the evaluation (A-87)", "normal", "ready", (), (lambda: check_dated(999)))
-add("a check dated after the evaluation (A-87)", "anomaly", "blocked", ("numeric_source_record_mismatch",), (lambda: check_dated(1001)))
+add("a check dated before the evaluation (A-87)", "anomaly", "draft_only", ("approval_predates_record",), (lambda: check_dated(999)))
+add("a check dated after the evaluation (A-87)", "anomaly", "blocked", ("numeric_source_record_mismatch", "approval_predates_record"), (lambda: check_dated(1001)))
+# A-98: an approval cannot have covered a record that was made after it; the time of the approval is not earlier than the record's
+for _mode in ("self_confirmed", "independent"):
+    add(f"a check dated 400, approvals given at 500 ({_mode}) (A-98)", "normal", "ready", (), (lambda m=_mode: check_dated(400, m)))
+    add(f"a check dated 500, approvals given at 500: the same time is allowed ({_mode}) (A-98)", "normal", "ready", (), (lambda m=_mode: check_dated(500, m)))
+    add(f"a check dated 501, approvals given at 500 ({_mode}) (A-98)", "anomaly", "draft_only", ("approval_predates_record",), (lambda m=_mode: check_dated(501, m)))
+    add(f"a check dated 999, approvals given at 500 ({_mode}) (A-98)", "anomaly", "draft_only", ("approval_predates_record",), (lambda m=_mode: check_dated(999, m)))
+    add(f"a check dated 999, approvals given afterwards at 999 ({_mode}) (A-98)", "normal", "ready", (), (lambda m=_mode: check_dated(999, m, granted_at=999)))
+    add(f"a check dated 999, new approvals at 1000 next to the old ones at 500 ({_mode}) (A-98)", "normal", "ready", (),
+        (lambda m=_mode: check_dated(999, m, granted_at=1000, also_old=True)))
+    add(f"a check dated 1001, after the evaluation, approvals given at 1000 ({_mode}) (A-98)", "anomaly", "blocked",
+        ("numeric_source_record_mismatch", "approval_predates_record"), (lambda m=_mode: check_dated(1001, m, granted_at=1000)))
+
+
+def retired_at(at, mode="self_confirmed", granted_at=None, unrelated=False):
+    case = conflicting(Case(mode))
+    if unrelated:
+        case.add("E5", "E", dict(facts=[base_fact("F5", entity="other", run_id="RUN-9", seed=9, value="50.00")]))
+        resolve(case, "RES-1", "retired", entry_of(case, "E5", "F5"), reason="duplicate_registration", at=at)
+        resolve(case, "RES-2", "retired", entry_of(case, "E2", "F2"), reason="duplicate_registration", at=400)
+    else:
+        resolve(case, "RES-1", "retired", entry_of(case, "E2", "F2"), reason="duplicate_registration", at=at)
+    case.standard_approvals(granted_at=granted_at)
+    return case.finish()
+
+
+for _mode in ("self_confirmed", "independent"):
+    add(f"a retirement recorded at 900, approvals given at 500 ({_mode}) (A-98)", "anomaly", "draft_only", ("approval_predates_record",), (lambda m=_mode: retired_at(900, m)))
+    add(f"a retirement recorded at 400, approvals given at 500 ({_mode}) (A-98)", "normal", "ready", (), (lambda m=_mode: retired_at(400, m)))
+    add(f"a retirement recorded at 900, approvals given afterwards at 950 ({_mode}) (A-98)", "normal", "ready", (), (lambda m=_mode: retired_at(900, m, granted_at=950)))
+    add(f"a later retirement of an unrelated fact does not touch the approvals ({_mode}) (A-98)", "normal", "ready", (), (lambda m=_mode: retired_at(900, m, unrelated=True)))
 add("a check record without checked_at (A-87)", "anomaly", "draft_only", ("numeric_source_unverified",), (lambda: _no_checked_at()))
 
 
@@ -1954,6 +2003,18 @@ add("the k of a registered maximum changed from 2 to 3 without a record (A-89)",
 for _n, _state, _codes in ((7481, "blocked", ("numeric_fact_contradiction",)), (7484, "ready", ()), (7485, "blocked", ("numeric_fact_contradiction",))):
     add(f"one observation: counts {_n}/10000 printed 74.8, and an exact 74.84 (A-90)", "normal" if _state == "ready" else "anomaly", _state, _codes,
         (lambda n=_n: _r2().counts_vs_exact(n)))
+
+# ---- A-99: an earlier /2 input is identified, not evaluated
+def superseded(name):
+    import json
+    import pathlib
+    path = pathlib.Path(__file__).resolve().parent / "legacy2" / "frozen_c8bd0da.json"
+    return next(r["input"] for r in json.loads(path.read_text(encoding="utf-8"))["inputs"] if r["name"] == name)
+
+
+add("an input of the earlier schema refeval-input/2 that was ready is identified and not evaluated (A-99)", "anomaly", "blocked", ("input_schema_superseded",),
+    (lambda: superseded("normal independent confirmation")))
+
 
 # ---- A-91: the depth of the input is limited as a whole, at the boundary
 def nested_note(depth):
@@ -2036,3 +2097,150 @@ def counts_unknown_identity():
 
 add("exact counts 74.81 against a printed 74.8 of a record whose identity is not known (A-90)", "anomaly", "draft_only", ("numeric_competing_candidate",),
     (lambda: counts_unknown_identity()))
+
+
+# ==== supplementary instructions of the third audit: DOTS (run identity, correction terminals, approval order) and A-101 .. A-106 ====
+def _r4():
+    from . import repro_audit4
+    return repro_audit4
+
+
+_PROBE = {}
+
+
+def _from_repro(ident, label):
+    """The builder of a case of tests/repro_audit4.py (the same inputs that were run against c8bd0da)."""
+    def build():
+        return next(fn for i, lab, fn, _e in _r4().CASES if i == ident and lab == label)()
+    return build
+
+
+_SUPPLEMENT = [
+    # (repro id, repro label, kind, state, codes)
+    ("DOTS-1", "three distinct runs, best of 2 (self_confirmed)", "anomaly", "blocked", ("numeric_selection_conflict",)),
+    ("DOTS-1", "three distinct runs and an unknown bridge, best of 2 (self_confirmed, (0, 1, 2))", "anomaly", "blocked", ("numeric_selection_conflict",)),
+    ("DOTS-1", "three distinct runs and an unknown bridge, best of 2 (independent, (2, 1, 0))", "anomaly", "blocked", ("numeric_selection_conflict",)),
+    ("DOTS-3", "the only run (self_confirmed)", "normal", "ready", ()),
+    ("DOTS-3", "the only run, and an equal value of unknown identity (self_confirmed)", "anomaly", "draft_only", ("numeric_selection_undisclosed",)),
+    ("DOTS-3", "the only run, and an equal value of unknown identity (independent)", "anomaly", "draft_only", ("numeric_selection_undisclosed",)),
+    ("DOTS-5", "A corrected to B v1, a note-only v2 of B, B v2 retired (self_confirmed)", "anomaly", "draft_only", ("evidence_correction_unresolved",)),
+    ("DOTS-5", "A corrected to B v1, a note-only v2 of B, B v2 retired (independent)", "anomaly", "draft_only", ("evidence_correction_unresolved",)),
+    ("DOTS-7", "X approved, corrected to Y and back to X: the old approval does not come back (self_confirmed)", "anomaly", "draft_only",
+     ("approval_impact_pending", "approval_revoked")),
+    ("DOTS-7", "X approved, corrected to Y and back to X: the old approval does not come back (independent)", "anomaly", "draft_only",
+     ("approval_impact_pending", "approval_revoked", "signature_not_applicable")),
+    ("DOTS-7", "X, Y, X with the corrections recorded and approved again (self_confirmed)", "normal", "ready", ()),
+    ("DOTS-7", "X, Y, X with the corrections recorded and approved again (independent)", "normal", "ready", ()),
+]
+for _mode in ("self_confirmed", "independent"):
+    _SUPPLEMENT += [
+        ("A-101", f"74.8 nearest_even, 74.8 truncate, 75 over 701 items: no whole success fits all ({_mode}, order (0, 1), cited True)", "anomaly",
+         "blocked", ("numeric_fact_contradiction",)),
+        ("A-101", f"74.8 nearest_even, 74.8 truncate, 75 over 701 items: no whole success fits all ({_mode}, order (1, 0), cited False)", "anomaly",
+         "blocked", ("numeric_fact_contradiction",)),
+        ("A-101", f"the same over 1000 items: 748 successes fit all ({_mode})", "normal", "ready", ()),
+        ("A-103", f"best 66.7 over 3 items (2/3) next to 66.7 over 1000 (667/1000): the other is higher ({_mode})", "anomaly", "blocked",
+         ("numeric_selection_conflict", "numeric_sample_size_differs")),
+        ("A-103", f"best 66.7 over 1000 next to 66.7 over 3: higher, but the samples differ ({_mode})", "anomaly", "draft_only", ("numeric_sample_size_differs",)),
+        ("A-103", f"best 74.8 over 5000 next to 74.8 over 4000: the order is not known ({_mode})", "anomaly", "draft_only",
+         ("numeric_selection_undisclosed", "numeric_sample_size_differs")),
+        ("A-105", f"14.37 over 160 items, decimal nearest_even (23/160 = 14.375 rounds to 14.38) ({_mode})", "anomaly", "blocked", ("numeric_fact_inconsistent",)),
+        ("A-105", f"14.37 over 160 items, rounding implementation not known: only the end 14.375 fits ({_mode})", "anomaly", "draft_only", ("numeric_rounding_boundary",)),
+        ("A-105", f"14.38 over 160 items, nearest_even ({_mode})", "normal", "ready", ()),
+        ("A-105", f"0.00 over 160 items, implementation not known ({_mode})", "normal", "ready", ()),
+        ("A-105", f"100.00 over 160 items, implementation not known ({_mode})", "normal", "ready", ()),
+        ("A-106", f"primary 74.8, citation 74.84 ({_mode})", "anomaly", "draft_only", ("numeric_source_unverified",)),
+        ("A-106", f"primary 74.84, citation 74.8 ({_mode})", "normal", "ready", ()),
+    ]
+    for _metric in ("precision", "recall"):
+        for _where in ("split over two records", "in one record"):
+            _SUPPLEMENT += [
+                ("A-102", f"{_metric} 60/120 and n_eval 100, {_where} ({_mode})", "anomaly", "blocked",
+                 ("numeric_fact_contradiction",) if _where.startswith("split") else ("numeric_fact_inconsistent",)),
+                ("A-102", f"{_metric} 30/40 and n_eval 100, 75.0, {_where} ({_mode})", "normal", "ready", ()),
+            ]
+    for _claimed, _state in (("41.7", "blocked"), ("49.9", "blocked"), ("50.0", "ready")):
+        _SUPPLEMENT.append(("A-104", f"mean {_claimed} of 1/3 (33.3) and 2/3 (66.7) over 3 items ({_mode})", "normal" if _state == "ready" else "anomaly",
+                            _state, () if _state == "ready" else ("numeric_selection_conflict",)))
+    for _claimed, _state in (("45.0", "blocked"), ("50.0", "ready")):
+        _SUPPLEMENT.append(("A-104", f"mean {_claimed} of 2/10 and 8/10 ({_mode})", "normal" if _state == "ready" else "anomaly",
+                            _state, () if _state == "ready" else ("numeric_selection_conflict",)))
+    for _claimed, _state in (("60.0", "blocked"), ("50.0", "ready")):
+        _SUPPLEMENT.append(("A-104", f"median {_claimed} of 2/10, 5/10 and 8/10 ({_mode})", "normal" if _state == "ready" else "anomaly",
+                            _state, () if _state == "ready" else ("numeric_selection_conflict",)))
+
+for _ident, _label, _kind, _state, _codes in _SUPPLEMENT:
+    add(f"{_label} ({_ident})", _kind, _state, _codes, _from_repro(_ident, _label))
+
+
+def unknown_then_confirmed(confirmed, mode="self_confirmed"):
+    """A record of the same run with no seed is of unknown identity (a competing candidate); version 2 records its seed, with the
+    correction of version 1, and the record becomes the same observation as E1 (DOTS: an unknown identity confirmed with a basis)."""
+    case = Case(mode)
+    second(case, run_id="RUN-1", seed=None, value_object=ROUND("74.8"), value="74.8")
+    if confirmed:
+        old = entry_of(case, "E2", "F2")
+        case.set_content("E2", dict(facts=[base_fact("F2", run_id="RUN-1", seed=1, value_object=ROUND("74.8"), value="74.8")]))
+        resolve(case, "RES-1", "corrected", old, entry_of(case, "E2", "F2"), reason="data_entry_error")
+    return finished(case)
+
+
+add("a record of the same run without its seed: identity unknown (DOTS)", "anomaly", "draft_only", ("numeric_competing_candidate",),
+    (lambda: unknown_then_confirmed(False)))
+for _mode in ("self_confirmed", "independent"):
+    add(f"the seed recorded with a correction: the record is the same observation ({_mode}) (DOTS)", "normal", "ready", (),
+        (lambda m=_mode: unknown_then_confirmed(True, m)))
+
+
+def another_metric_of_a_run(mode="self_confirmed"):
+    """Best of 2 runs; run 2 also reports its balanced accuracy: another measure of the same run, not a third run (DOTS)."""
+    case = Case(mode)
+    case.reset_fact(run=dict(run_id="RUN-1", seed=1, protocol_id="PROT-1", statistic_role="single_run", group_id="G", k=None), value_object=EXACT("74.84"))
+    grun = dict(run_id="RUN-2", seed=2, protocol_id="PROT-1", statistic_role="single_run", group_id="G", k=None)
+    case.add("E2", "E", dict(facts=[base_fact("F2", run_id="RUN-2", seed=2, run=grun, value_object=EXACT("61.00")),
+                                    base_fact("F3", run_id="RUN-2", seed=2, run=grun, metric_variant="balanced", value_object=EXACT("90.00"))]))
+    restate(case, pct(2, decimal="74.84"), "The accuracy of ours was 74.84% on the example-set test split (best of 2 runs).", selection="best_of_runs", k=2)
+    return finished(case)
+
+
+for _mode in ("self_confirmed", "independent"):
+    add(f"best of 2 runs, run 2 also reports another metric (balanced accuracy 90.00): still 2 runs ({_mode}) (DOTS)", "normal", "ready", (),
+        (lambda m=_mode: another_metric_of_a_run(m)))
+
+
+def merged_corrections():
+    """Two different wrong records of E1's observation are both corrected to E1/F1 itself: a legitimate merge (DOTS)."""
+    case = conflicting(Case())
+    second(case, "E3", "F3", run_id="RUN-1", seed=1, value="62.00", cite=False)
+    resolve(case, "RES-1", "corrected", entry_of(case, "E2", "F2"), entry_of(case, "E1", "F1"))
+    resolve(case, "RES-2", "corrected", entry_of(case, "E3", "F3"), entry_of(case, "E1", "F1"))
+    return finished(case)
+
+
+add("two different wrong records corrected to the same live fact: a legitimate merge (DOTS)", "normal", "ready", (), merged_corrections)
+
+
+def replaced_by_another_observation():
+    """E2/F2 (the observation of E1, 61.00) is 'corrected' to E3/F3, which is another run (RUN-3): a replacement by another observation
+    does not remove the original one, so the correction is invalid and the contradiction stays (DOTS)."""
+    case = conflicting(Case())
+    second(case, "E3", "F3", run_id="RUN-3", seed=3, value="74.84", cite=False)
+    resolve(case, "RES-1", "corrected", entry_of(case, "E2", "F2"), entry_of(case, "E3", "F3"))
+    return finished(case)
+
+
+add("a correction to another observation does not remove the original one (DOTS)", "anomaly", "blocked",
+    ("evidence_resolution_invalid", "numeric_fact_contradiction"), replaced_by_another_observation)
+
+
+def unrelated_evidence_after_approval(mode):
+    """The approvals are given; afterwards an element with evidence of ANOTHER core key (another dataset) is added. Nothing the claim
+    or the document stands on changes: every approval stays valid (DOTS: an unrelated later change does not revoke an approval)."""
+    case = Case(mode).standard_approvals()
+    case.add("E9", "E", dict(facts=[base_fact("F9", dataset="other-set", run_id="RUN-9", seed=9, value="50.00")]))
+    return case.finish()
+
+
+for _mode in ("self_confirmed", "independent"):
+    add(f"evidence of another core key added after the approvals ({_mode}) (DOTS)", "normal", "ready", (),
+        (lambda m=_mode: unrelated_evidence_after_approval(m)))

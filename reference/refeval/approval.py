@@ -7,12 +7,12 @@ from . import vocab
 from .canon import approval_core_digest, edge_digest
 
 VALIDITY_ORDER = ("foreign_case", "withdrawn", "revoked", "target_mismatch", "below_min_spec", "rules_version_changed",
-                  "expired", "invalidated", "impact_pending", "not_independent")
+                  "expired", "invalidated", "impact_pending", "predates_record", "record_order_unknown", "not_independent")
 PROBLEM_CODE = {
     "foreign_case": "approval_foreign_case", "withdrawn": "approval_withdrawn", "revoked": "approval_revoked",
     "target_mismatch": "approval_target_mismatch", "below_min_spec": "approval_below_min_spec",
     "rules_version_changed": "approval_rules_version_changed", "expired": "approval_expired",
-    "invalidated": "approval_invalidated", "impact_pending": "approval_impact_pending",
+    "invalidated": "approval_invalidated", "impact_pending": "approval_impact_pending", "predates_record": "approval_predates_record", "record_order_unknown": "approval_record_order_unknown",
     "not_independent": "approval_not_independent"}
 
 
@@ -166,6 +166,38 @@ def _version_bad(item, ctx):
     return any(x["version"] == item["version"] and x["digest"] != item["digest"] for x in element.get("lineage", []))
 
 
+def scoped_records(approval, ctx):
+    """The (time, holder) of every check record and evidence resolution in the scope of this approval: a claim approval, the records of
+    its claim; a document approval, of every claim; others, none. The holder is the bound item that carries the record (the T element of a
+    check, `evidence_set:<claim>` for a resolution). Records outside the scope never matter."""
+    rows = ctx.record_time
+    if approval["kind"] == "claim":
+        return list(rows.get(approval["subject"], []))
+    if approval["kind"] == "document" and approval["subject"] == ctx.document["element_id"]:
+        return sorted(r for v in rows.values() for r in v)
+    return []
+
+
+def record_time(approval, ctx):
+    """The latest time of a record in the scope of the approval (0 when there is none)."""
+    return max((t for t, _ in scoped_records(approval, ctx)), default=0)
+
+
+def record_order(approval, ctx):
+    """'after' when a record in the scope is dated after the approval (it did not exist yet: the approval cannot have covered it),
+    'unknown' when a record has the SAME time and the order cannot be verified, else 'ok'. The same time is ordered only by what the
+    evaluator can check: the approval's own binding holds the item that carries the record with its CURRENT digest (the approval then
+    covered that content). The order of arrays and the order of ids are never evidence of time."""
+    state = "ok"
+    bound = {b["id"]: b for b in approval["bound"]}
+    for t, holder in scoped_records(approval, ctx):
+        if t > approval["granted_at"]:
+            return "after"
+        if t == approval["granted_at"] and not (holder in bound and holder in ctx.digest and bound[holder].get("digest") == ctx.digest[holder]):
+            state = "unknown"
+    return state
+
+
 def binding(approval, ctx):
     """(status, changes, why): ok, tolerated, pending or invalidated; the changed items with their judgement state; and, for
     'invalidated', why (judged_invalidates, bound_version_invalid, incomplete_joint_binding, combined_change)."""
@@ -277,6 +309,11 @@ def evaluate(approval, ctx):
         states.add("invalidated")
     elif status == "pending":
         states.add("impact_pending")
+    order = record_order(approval, ctx)
+    if order == "after":
+        states.add("predates_record")                           # it covers a check or a resolution that did not exist yet when it was given
+    elif order == "unknown":
+        states.add("record_order_unknown")                      # the same time and no verifiable order
     if approval["level"] == "independent" and ctx.is_author(approval["approver"]):
         states.add("not_independent")
     ordered = [s for s in VALIDITY_ORDER if s in states]

@@ -8,7 +8,7 @@ import json
 import pathlib
 import unittest
 
-from refeval import evaluate, legacy
+from refeval import evaluate, legacy, vocab
 from refeval.p1a import evaluate as p1a_evaluate
 
 from .controls_v1 import CONTROLS
@@ -58,7 +58,7 @@ class LegacyControls(unittest.TestCase):
                 states.add(state)
                 self.assertEqual(result["submission"], "blocked")
                 self.assertEqual(set(result["reason_codes"]), set(codes) | {"legacy_input_not_submittable"})
-                self.assertEqual(result["result_schema"], "refeval-result/2")
+                self.assertEqual(result["result_schema"], vocab.SCHEMA_RESULT)
         self.assertEqual(states, {"ready", "draft_only", "blocked"})
 
     def test_counts_of_the_legacy_suite(self):

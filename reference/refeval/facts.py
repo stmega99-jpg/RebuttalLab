@@ -266,11 +266,27 @@ class Fact:
         p = self.count_point()
         return self.fv.exact if p is None else p
 
-    def interval(self):
-        """What the true value can be: the exact count ratio when the fact has observed counts (a point), else the Interval of the
-        reported value under its rounding rule. (The faithful QUOTATION of the printed value is a separate constraint: numeric.compare_display.)"""
+    def eval_denominator(self):
+        """The number of evaluated items this record puts behind a single accuracy: the denominator of its counts, else its n_eval
+        (None for any other metric or aggregate, and when the record says nothing)."""
+        if not _single_proportion(self):
+            return None
+        c = self.d["observed_counts"]
+        return c["denominator"] if c is not None else self.d["n_eval"]
+
+    def interval(self, n=None):
+        """What the TRUE value can be: the exact count ratio when the fact has observed counts (a point); else the Interval of the
+        reported value under its rounding rule, narrowed to the whole numbers of successes that the number of items allows (the own
+        denominator, or `n` given by the observation it belongs to). The faithful QUOTATION of the printed value is a separate
+        constraint (numeric.compare_display); a printed value is never a true tie by itself (A-93)."""
         p = self.count_point()
-        return self.fv.interval() if p is None else nm.Interval(p, True, p, True)
+        if p is not None:
+            return nm.Interval(p, True, p, True)
+        iv = self.fv.interval()
+        den = n if n is not None else self.eval_denominator()
+        if den and _single_proportion(self):
+            iv = nm.refine_successes(iv, den)
+        return iv
 
 
 def collect(elements):
@@ -283,9 +299,10 @@ def collect(elements):
     return out
 
 
-def overlap(a, b):
-    """The true values the two reported values could stand for can be one value (the Intervals meet)."""
-    return a.interval().intersects(b.interval())
+def overlap(a, b, n=None):
+    """The true values the two records could stand for can be one value (the Intervals meet), with the number of items `n` of their
+    observation when it is known."""
+    return a.interval(n).intersects(b.interval(n))
 
 
 def same_value(a, b):
@@ -294,6 +311,96 @@ def same_value(a, b):
 
 def _single_proportion(f):
     return (f.d["metric"], f.d["metric_variant"]) == ("accuracy", "standard") and f.d["aggregation"] == "single"
+
+
+COUNT_RATIOS = {("precision", "binary"), ("precision", "per_class"), ("recall", "binary"), ("recall", "per_class")}
+
+
+def _count_ratio(f):
+    return (f.d["metric"], f.d["metric_variant"]) in COUNT_RATIOS and f.d["aggregation"] == "single"
+
+
+def _k_range(iv, den):
+    """The whole numbers k, 0 <= k <= den, with k/den in the Interval, as (lowest, highest) or None (arithmetic, no enumeration)."""
+    lo, hi = iv.lo * den, iv.hi * den
+    k_lo = -((-lo.numerator) // lo.denominator) if iv.lo_in else lo.numerator // lo.denominator + 1
+    k_hi = hi.numerator // hi.denominator if iv.hi_in else -((-hi.numerator) // hi.denominator) - 1
+    k_lo, k_hi = max(k_lo, 0), min(k_hi, den)
+    return (k_lo, k_hi) if k_lo <= k_hi else None
+
+
+class Feasible:
+    """What one observation can be, given ALL its records at once (A-101): `empty` with `why` when no value satisfies every record;
+    else `interval` (the exact hull of the possible true values), `den` (the number of items the records agree on, or None), `ks`
+    (lowest and highest whole number of successes when `den` is known), `point` (the value when it is one number) and `boundary` (every
+    possible value lies only on an end of a record whose rounding implementation is not known: nearest_unspecified, A-105)."""
+
+    def __init__(self, empty=False, why=None, interval=None, den=None, ks=None, boundary=False):
+        self.empty, self.why, self.interval, self.den, self.ks, self.boundary = empty, why, interval, den, ks, boundary
+        self.point = interval.lo if interval is not None and interval.is_point() else None
+
+    @property
+    def lattice(self):
+        """The possible values are k/den for every whole k in ks (the discrete set, not only its hull)."""
+        return self.den is not None and self.ks is not None
+
+
+def feasible(records):
+    """Intersect every constraint of the records of ONE observation (same measure; the caller has proven the identity), in this order:
+    (1) the measure is one (checked by the caller), (2) every value is an exact rational in the proportion scale (FactValue), (3) the
+    intersection of the exact values, the printed values under their rounding rules and the counts, (4) the numbers of items:
+    accuracy (standard, single): the denominators of the counts and every n_eval are one number; precision and recall (binary,
+    per_class): the denominators of the counts are one number, the n_eval are one number, the denominator is positive, at most n_eval
+    and the numerator at most the denominator (n_eval itself is never the denominator), (5) the whole successes of that number of items.
+    Other metrics: only (3). Nothing is enumerated."""
+    iv = None
+    for f in records:
+        p = f.count_point()
+        own = nm.Interval(p, True, p, True) if p is not None else f.fv.interval()
+        iv = own if iv is None else iv.intersection(own)
+        if iv is None:
+            return Feasible(True, "no value satisfies every record of the observation at once")
+    den = None
+    if all(_single_proportion(f) for f in records):
+        dens = {f.d["observed_counts"]["denominator"] for f in records if f.d["observed_counts"] is not None} | \
+            {f.d["n_eval"] for f in records if f.d["n_eval"] is not None}
+        if len(dens) > 1:
+            return Feasible(True, f"the records of the observation give {sorted(dens)} evaluated items")
+        den = next(iter(dens)) if dens else None
+    elif all(_count_ratio(f) for f in records):
+        counts = [f.d["observed_counts"] for f in records if f.d["observed_counts"] is not None]
+        cdens = {c["denominator"] for c in counts}
+        nevals = {f.d["n_eval"] for f in records if f.d["n_eval"] is not None}
+        if len(cdens) > 1:
+            return Feasible(True, f"the records of the observation give the denominators {sorted(cdens)}")
+        if len(nevals) > 1:
+            return Feasible(True, f"the records of the observation give {sorted(nevals)} evaluated items")
+        if any(c["denominator"] <= 0 or c["numerator"] < 0 or c["numerator"] > c["denominator"] for c in counts):
+            return Feasible(True, "a count is outside 0..denominator or the denominator is not positive")
+        if cdens and nevals and next(iter(cdens)) > next(iter(nevals)):
+            return Feasible(True, "more predicted or actual positives than evaluated items, across the records of the observation")
+        den = next(iter(cdens)) if cdens else None
+    if den is None:
+        return Feasible(interval=iv)
+    ks = _k_range(iv, den)
+    if ks is None:
+        return Feasible(True, f"no whole number of successes out of {den} satisfies every record of the observation at once")
+    hull = nm.Interval(Fraction(ks[0], den), True, Fraction(ks[1], den), True)
+    boundary = False
+    for f in records:
+        if f.d["observed_counts"] is None and f.fv.exactness == "rounded" and f.fv.rounding == "nearest_unspecified":
+            own = f.fv.interval()
+            values = {Fraction(k, den) for k in ks}           # the two ends of the range; the inner values are inside every record
+            if ks[1] - ks[0] <= 1 and all(v in (own.lo, own.hi) for v in values):
+                boundary = True
+    return Feasible(interval=hull, den=den, ks=ks, boundary=boundary)
+
+
+def resolution_step(f):
+    """The resolution of the reported value in the proportion scale (None for an exact value or counts)."""
+    if f.d["observed_counts"] is not None or f.fv.exactness != "rounded":
+        return None
+    return f.fv.step
 
 
 def observation_relation(a, b):
@@ -335,10 +442,14 @@ def classify(a, b):
     if (ca is not None and cb is not None and (ca["denominator"], ca["numerator"]) != (cb["denominator"], cb["numerator"])) or \
             (na is not None and nb is not None and na != nb):
         return "CONFLICT", "the same observation has different counts"
-    for x, y in ((a, b), (b, a)):                           # one observation has one number of items: the other record must allow it
-        if x.d["n_eval"] is not None and y.d["n_eval"] is None and _single_proportion(y) and not nm.successes_in(y.interval(), x.d["n_eval"]):
-            return "CONFLICT", "no whole number of successes out of the other record's n_eval gives this record's value"
-    if same_value(a, b):
+    da, db = a.eval_denominator(), b.eval_denominator()                  # one observation has one number of items (A-95)
+    if da is not None and db is not None and da != db:
+        return "CONFLICT", f"the same observation has {da} and {db} evaluated items"
+    den = da if da is not None else db
+    for x, y in ((a, b), (b, a)):                           # the other record must allow a whole number of successes for it
+        if den is not None and _single_proportion(y) and y.eval_denominator() is None and not nm.successes_in(y.fv.interval(), den):
+            return "CONFLICT", "no whole number of successes out of the other record's items gives this record's value"
+    if same_value(a, b) and a.interval(den).intersects(b.interval(den)):
         return "COMPATIBLE", "same observation, same value, another notation"
-    return ("COMPATIBLE", "the reported values of one observation can be one value") if overlap(a, b) else \
+    return ("COMPATIBLE", "the reported values of one observation can be one value") if overlap(a, b, den) else \
         ("CONFLICT", "the reported values of one observation cannot be one value")

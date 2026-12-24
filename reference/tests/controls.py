@@ -889,7 +889,7 @@ invalid("a judgement about an unknown approval", lambda d: d["impact_judgements"
          judged_by="P-rev", level="independent", at=700)))
 invalid("a warning resolved before it was raised", lambda d: d["warnings"].append(
     dict(warning_id="W9", severity="critical", raised_at=900, resolved_at=800, resolved_by="P-rev")))
-invalid("only the schema key is left", lambda d: d.clear() or d.update(schema="refeval-input/2"))
+invalid("only the schema key is left", lambda d: d.clear() or d.update(schema="refeval-input/3"))
 
 
 # ======================================================================================================================

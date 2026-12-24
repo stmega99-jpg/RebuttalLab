@@ -114,7 +114,7 @@ class Case:
 
     def __init__(self, mode="self_confirmed"):
         self.inp = dict(
-            schema="refeval-input/2", case_id="CASE-A", target=dict(venue="V1", submission_version="SUB-1"),
+            schema="refeval-input/3", case_id="CASE-A", target=dict(venue="V1", submission_version="SUB-1"),
             authors=["P-author"], mode=mode, evaluation_time=NOW,
             rules=dict(rules_version=RULES, min_spec_version=2, trusted_min_spec_version=2, trusted_min_rules_version=RULES),
             elements=[], trusted_evidence_register=[], evidence_resolutions=[],
@@ -425,13 +425,14 @@ class Case:
         self.inp["warnings"].append(dict(warning_id=wid, severity=severity, raised_at=raised_at, resolved_at=resolved_at,
                                          resolved_by=resolved_by))
 
-    def standard_approvals(self):
-        """The approvals that make the base case ready in its mode."""
+    def standard_approvals(self, granted_at=None, suffix=""):
+        """The approvals that make the base case ready in its mode (given at `granted_at` when it is named)."""
+        extra = {} if granted_at is None else dict(granted_at=granted_at)
         if self.inp["mode"] == "self_confirmed":
-            self.approve("document", "D1", "AP-doc")
+            self.approve("document", "D1", "AP-doc" + suffix, **extra)
         else:
-            self.approve("document", "D1", "AP-doc", level="independent", approver="P-rev")
-            self.approve("claim", "CL1", "AP-claim", level="independent", approver="P-rev")
+            self.approve("document", "D1", "AP-doc" + suffix, level="independent", approver="P-rev", **extra)
+            self.approve("claim", "CL1", "AP-claim" + suffix, level="independent", approver="P-rev", **extra)
         return self
 
     # ---- output

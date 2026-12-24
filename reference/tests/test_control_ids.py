@@ -23,11 +23,34 @@ class ControlIds(unittest.TestCase):
         """Nothing that an audited commit already had has a changed expectation (a change needs a reported reason: see P1B1-NUMERIC.md)."""
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         changed = [e["name"] for e in registry["controls"] if "expectation_changed_since_5a23fb0" in e]
-        self.assertEqual(changed, [])
+        # one change in the third audit (A-97), recorded in P1B1-NUMERIC.md section 10: a note-only edit of a retired fact is the same
+        # fact and stays retired (numeric_source_retired); the old semantics (the id reused for another content) has its own control
+        self.assertEqual(changed, ["a retired fact id is used again in a later version (A-64)"])
         by = {e["first_in"] for e in registry["controls"]}
-        self.assertEqual(by, {"110b371", "5a23fb0", "second audit"})
+        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit"})
         kept = sum(1 for e in registry["controls"] if e["first_in"] == "110b371")
         self.assertEqual(kept + len(registry["in_110b371_but_not_current"]), 153, "every control of the first round is kept or accounted for")
+
+    def test_the_expectation_changes_of_the_third_audit_are_exactly_the_documented_ones(self):
+        """Only these controls changed since c8bd0da (A-93, A-97, A-98); the 320 controls of c8bd0da are the baseline otherwise.
+        Each is documented in P1B1-NUMERIC.md section 10 with the old input, the old and the new expectation and the reason."""
+        registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
+        changed = sorted(e["id"] for e in registry["controls"] if "changed_since_c8bd0da" in e)
+        self.assertEqual(changed, ["P1B1-075", "P1B1-250", "P1B1-254", "P1B1-264", "P1B1-289", "P1B1-290"])
+        base = g.load("p1b1_controls_c8bd0da.json")
+        self.assertEqual(len(base), 320)
+        current = {e["name"]: e for e in registry["controls"]}
+        kept = [r for r in base if r["name"] in current]
+        self.assertEqual(len(kept), 319, "one control of c8bd0da is renamed (P1B1-264), every other one keeps its name")
+        self.assertEqual([e["id"] for e in registry["controls"] if e["first_in"] == "third audit"].__len__(), 103)
+        # the counts of the second-round controls at c8bd0da, from the baseline file itself (A-100.1): normal 22, anomaly 50 (44 blocked + 6 draft_only)
+        second = [r for r in base if r["name"] not in {x["name"] for x in g.load("p1b1_controls_5a23fb0.json")}]
+        self.assertEqual(len(second), 72)
+        counts = {}
+        for r in second:
+            key = ("normal" if r["kind"] == "normal" else "anomaly", r["state"])
+            counts[key] = counts.get(key, 0) + 1
+        self.assertEqual(counts, {("normal", "ready"): 22, ("anomaly", "blocked"): 44, ("anomaly", "draft_only"): 6})
 
 
 if __name__ == "__main__":

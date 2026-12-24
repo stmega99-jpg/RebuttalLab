@@ -1,4 +1,4 @@
-"""Exact numbers of P1b-1 (ref-numeric-1): fact values, display slots, comparison. Pure; no float anywhere.
+"""Exact numbers of P1b-1 (ref-numeric-2): fact values, display slots, comparison. Pure; no float anywhere.
 
 Every quantity is a Fraction in PROPORTION units (74.84 percent is 1871/2500). A fact value is either exact
 (exact_decimal, exact_ratio) or a printed, rounded value with a resolution. The comparison of a displayed number with a fact
@@ -10,7 +10,7 @@ from fractions import Fraction
 
 from .render import RenderError, format_scaled, round_half_even
 
-NUMERIC_VERSION = "ref-numeric-1"
+NUMERIC_VERSION = "ref-numeric-2"
 MAX_PLACES = 6
 MAX_DIGITS = 16                  # characters of a decimal string (input size limit; checked before any Fraction is built)
 MAX_INT = 10 ** 12               # numerators, denominators and counts
@@ -194,7 +194,7 @@ def number_problems(number):
     if extra:
         out.append("unknown number keys " + ",".join(sorted(extra)))
     if "percent" in number:
-        out.append("percent is not accepted in refeval-input/2; use display_unit")
+        out.append("percent is not accepted in refeval-input/3; use display_unit")
     if number.get("display_unit") not in DISPLAY_UNITS:
         out.append("display_unit must be one of " + ",".join(DISPLAY_UNITS))
     places = number.get("places")
@@ -297,6 +297,19 @@ def successes_in(iv, n):
     """Is there a whole number of successes k, 0 <= k <= n, with k/n in the Interval? (Two candidates are enough: no enumeration.)"""
     first = _ceil(iv.lo * n)
     return any(0 <= k <= n and iv.contains(Fraction(k, n)) for k in (first, first + 1))
+
+
+def refine_successes(iv, n):
+    """The Interval the true share can have when it is k/n for a whole number k (A-93): the hull of the feasible k/n, found from the two
+    nearest candidates at each end (no enumeration). A point when one k only is possible. The Interval itself when none is possible
+    (that is an inconsistency of the record, reported by fact_consistency)."""
+    lo_k = _ceil(iv.lo * n)
+    ks = [k for k in (lo_k, lo_k + 1) if 0 <= k <= n and iv.contains(Fraction(k, n))]
+    hi_k = (iv.hi * n).numerator // (iv.hi * n).denominator
+    ks_hi = [k for k in (hi_k, hi_k - 1) if 0 <= k <= n and iv.contains(Fraction(k, n))]
+    if not ks or not ks_hi:
+        return iv
+    return Interval(Fraction(min(ks), n), True, Fraction(max(ks_hi), n), True)
 
 
 def successes_possible(fv, n):
