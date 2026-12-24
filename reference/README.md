@@ -12,7 +12,7 @@
 | `ATTRIBUTE-MIGRATION.md` | 暫定の属性と正式 7 属性（F1〜F7）の対応、`science.py` に埋め込まれた属性名の一覧、移行計画、P1b の必須反例 |
 | `CONTROLS.md` | 合成対照の、手作業で確定した期待と実測（`tests/gen_controls_md.py` で生成。最新であることを試験が確認する） |
 | `refeval/` | 実装。`vocab.py`（閉じた語彙と規則表）、`schema.py`、`canon.py`、`render.py`、`science.py`、`approval.py`、`evaluate.py`、`numeric.py`、`facts.py`、`evidence.py`、`document.py`、`legacy.py`、`p1a/`（`ba88e28` の凍結複製。旧入力の閲覧用） |
-| `tests/` | 標準ライブラリの `unittest`。`controls.py` が P1a の 287 対照、`controls_p1b1.py` が P1b-1 の追加対照、`legacy/` が P1a の凍結した対照と試験（v2 とは別に集計: `python -B -m tests.run_suites`）、`repro_audit1.py` が第 1 回独立監査の反例（`python -B -m tests.repro_audit1`。監査した版と修正後の両方で動く）、`perf_multiclaim.py` が複数主張の処理量 |
+| `tests/` | 標準ライブラリの `unittest`。`controls.py` が P1a の 287 対照、`controls_p1b1.py` が P1b-1 の追加対照、`legacy/` が P1a の凍結した対照と試験（v2 とは別に集計: `python -B -m tests.run_suites`）、`repro_audit1.py` が第 1 回独立監査の反例（`python -B -m tests.repro_audit1`。監査した版と修正後の両方で動く）、`repro_audit2.py` が第 2 回の反例（5a23fb0 と修正後の両方で動く）、`frozen.py` と `test_frozen.py` が凍結入力による変異試験、`control_ids.json` が追加対照の安定した識別子、`perf_multiclaim.py` が複数主張の処理量 |
 
 ## 使い方
 
