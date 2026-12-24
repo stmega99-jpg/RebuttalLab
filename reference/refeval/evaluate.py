@@ -108,6 +108,7 @@ def _evaluate(frozen):
                               ("impact_judgements", judgements, "judgement_id"),
                               ("revocation_history", revocations, "record_id"),
                               ("warnings", warnings, "warning_id"),
+                              ("evidence_resolutions", frozen.get("evidence_resolutions", []), "resolution_id"),
                               ("artifact_inventory", frozen["artifact_inventory"], "name")):
         bad += [f"{label}: duplicate {key} {d}" for d in _duplicates(items, key)]
     for a in approvals.values():
@@ -213,7 +214,10 @@ def _evaluate(frozen):
                  for b in claim.get("numeric_bindings", [])]
         real["numeric:" + cid] = numeric_digest(claim, bound)
         real["evidence_set:" + cid] = evidence.set_digest(evidence.claim_core(claim, fact_by_ref), all_facts, register, resolutions)
-    numctx = SimpleNamespace(elements=elements, fact_by_ref=fact_by_ref, authors_cf=authors_cf, independent=frozen["mode"] == "independent",
+    register_rows = {}
+    for r in register:
+        register_rows.setdefault((r["element_id"], r["fact_id"], r["version"]), r)
+    numctx = SimpleNamespace(elements=elements, fact_by_ref=fact_by_ref, register_rows=register_rows, authors_cf=authors_cf, independent=frozen["mode"] == "independent",
                              closure=lambda ref: ap.closure(ref, SimpleNamespace(elements=elements)))
     check_records = {}
     for cid, claim in sorted(claims.items()):
@@ -221,8 +225,9 @@ def _evaluate(frozen):
         reasons += found
     found, excluded = evidence.check_registry(all_facts, register, resolutions, elements, now)
     reasons += found
+    competition_cache = {}
     for cid, claim in sorted(claims.items()):
-        reasons += evidence.check_competition(claim, all_facts, excluded, check_records.setdefault(cid, {}))
+        reasons += evidence.check_competition(claim, all_facts, excluded, check_records.setdefault(cid, {}), competition_cache)
     real["rules:" + frozen["case_id"]] = rules_digest(frozen["rules"]["rules_version"], vocab.NUMERIC_RULES_VERSION,
                                                       vocab.EVALUATOR_VERSION)
     real["inventory:" + frozen["document"]["element_id"]] = inventory_digest(frozen["artifact_inventory"])
@@ -253,14 +258,14 @@ def _evaluate(frozen):
     for eid in sorted(elements):
         visit(eid, frozenset())
 
-    # ---- the final text and the claims it states (needs every sentence; otherwise the check is not evaluated)
+    # ---- the final text and the claims it states: the structure of the text is checked whatever the claims are; only the
+    # comparison of one claim's sentence with its span waits for a sentence that can be determined
     doc = frozen["document"]
     texts = {cid: science.claim_text(c, elements) for cid, c in claims.items()}
-    doc_record = "not_evaluated: a claim sentence cannot be determined (unusable rendering)"
-    if doc["element_id"] in elements and elements[doc["element_id"]]["kind"] == "D" and None not in texts.values():
-        reasons += document.check_document(elements[doc["element_id"]], texts, doc["element_id"])
-        doc_record = "evaluated"
-    document_check = doc_record
+    document_check = "not_evaluated: the document element is missing or not of kind D"
+    if doc["element_id"] in elements and elements[doc["element_id"]]["kind"] == "D":
+        found, document_check = document.check_document(elements[doc["element_id"]], texts, doc["element_id"])
+        reasons += found
     # ---- document and artifact inventory
     doc_ids = {doc["element_id"], *doc["includes"]}
     for ref in sorted(doc_ids):

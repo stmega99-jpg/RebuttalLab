@@ -88,6 +88,26 @@ class DuplicatesAreNotCorroboration(unittest.TestCase):
         self.assertEqual(result["claims"]["CL1"]["checks"]["notes"], ["same_value_identity_unconfirmed: E1/F1 E2/F2"])
 
 
+class SeveralClaimsOneRelevantSet(unittest.TestCase):
+    """A-82: claims that depend on one relevant set A share its pair work and do not multiply the diagnostics without bound."""
+
+    def test_the_findings_of_a_core_key_are_computed_once_and_the_report_is_capped(self):
+        from refeval import evidence
+        from .perf_multiclaim import many_claims
+        calls = []
+        original = evidence.core_findings
+        evidence.core_findings = lambda a: (calls.append(len(a)), original(a))[1]
+        try:
+            r = evaluate(many_claims(10, 120))
+        finally:
+            evidence.core_findings = original
+        self.assertEqual(len(calls), 1, "one relevant set, one pass over its pairs")
+        contradictions = [x for x in r["reasons"] if x["code"] == "numeric_fact_contradiction"]
+        self.assertEqual(len(contradictions), 10 * (evidence.MAX_DETAILS + 1), "at most MAX_DETAILS lines and one summary per claim")
+        self.assertEqual(sum("more pair(s)" in x["detail"] for x in contradictions), 10)
+        self.assertIn("numeric_fact_contradiction", r["reason_codes"])
+
+
 class SizeLimits(unittest.TestCase):
     def test_too_many_facts_are_refused_before_any_pairwise_work(self):
         case = Case()

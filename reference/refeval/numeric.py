@@ -71,8 +71,10 @@ def value_problems(value):
             if value.get("rounding") not in ROUNDINGS:
                 out.append("value.rounding: not_in_vocabulary")
             rp = value.get("resolution_places")
-            if "resolution_places" in value and not (_int(rp) and (parsed is None or rp >= parsed[1]) and 0 <= rp <= MAX_PLACES):
-                out.append("value.resolution_places: bad_resolution")
+            if "resolution_places" in value and not (_int(rp) and parsed is not None and rp == parsed[1]):
+                # a printed value has the resolution of its printed digits; a finer resolution is a claim about the
+                # measurement that the notation cannot carry (give the exact value or the observed counts instead)
+                out.append("value.resolution_places: must equal the number of printed decimals")
     if parsed is not None and scale == "proportion" and parsed[0] > 1:
         out.append("value: proportion_above_one")
     if parsed is not None and scale == "percent" and parsed[0] > 100:
@@ -81,6 +83,26 @@ def value_problems(value):
     if "display_places_max" in value and not (_int(dpm) and 0 <= dpm <= MAX_PLACES):
         out.append("value.display_places_max: bad_places")
     return out
+
+
+class Interval:
+    """The true values that print as a reported value, with the ends included or not (a tie at an end is decided by the rounding
+    rule of the source). Closed ends are conservative; an open end is exact for the rule."""
+
+    def __init__(self, lo, lo_in, hi, hi_in):
+        self.lo, self.lo_in, self.hi, self.hi_in = lo, lo_in, hi, hi_in
+
+    def contains(self, x):
+        return (self.lo < x or (self.lo == x and self.lo_in)) and (x < self.hi or (x == self.hi and self.hi_in))
+
+    def intersects(self, other):
+        lo, lo_in = (self.lo, self.lo_in) if (self.lo, not self.lo_in) > (other.lo, not other.lo_in) else (other.lo, other.lo_in)
+        if self.lo == other.lo:
+            lo_in = self.lo_in and other.lo_in
+        hi, hi_in = (self.hi, self.hi_in) if (self.hi, self.hi_in) < (other.hi, other.hi_in) else (other.hi, other.hi_in)
+        if self.hi == other.hi:
+            hi_in = self.hi_in and other.hi_in
+        return lo < hi or (lo == hi and lo_in and hi_in)
 
 
 class FactValue:
@@ -97,8 +119,7 @@ class FactValue:
         else:
             number, digits = parse_decimal(value["original_string"])
             self.exact = number / div
-            rp = value.get("resolution_places", digits)
-            self.places = None if self.exactness == "exact_decimal" else rp + (2 if self.scale == "percent" else 0)
+            self.places = None if self.exactness == "exact_decimal" else digits + (2 if self.scale == "percent" else 0)
         self.display_places_max = value.get("display_places_max")
 
     @property
@@ -106,18 +127,30 @@ class FactValue:
         return None if self.places is None else Fraction(1, 10 ** self.places)
 
     def interval(self):
-        """(low, high) closed interval of true values that print as this value, or None when the rounding is not nearest.
-        The closed interval is conservative: at a tie it may admit a value the rounding method would send elsewhere."""
-        if self.exactness != "rounded" or self.rounding not in NEAREST:
-            return None
-        half = self.step / 2
-        return self.exact - half, self.exact + half
+        """The Interval of true values that print as this value under its rounding rule (a point for an exact value).
+        nearest_even: the ends belong to it only when the reported last digit is even; nearest_away: the lower end belongs,
+        the upper does not; nearest_unspecified (the tie rule is not known): both ends, conservatively; truncate: [v, v+step);
+        unknown (no rounding rule at all): [v-step, v+step], conservatively."""
+        if self.exactness != "rounded":
+            return Interval(self.exact, True, self.exact, True)
+        v, step = self.exact, self.step
+        if self.rounding in ("nearest_even", "nearest_away", "nearest_unspecified"):
+            half = step / 2
+            n = int(v / step)
+            ends = {"nearest_even": n % 2 == 0, "nearest_away": None, "nearest_unspecified": True}[self.rounding]
+            if ends is None:
+                return Interval(v - half, True, v + half, False)
+            return Interval(v - half, ends, v + half, ends)
+        if self.rounding == "truncate":
+            return Interval(v, True, v + step, False)
+        return Interval(v - step, True, v + step, True)
+
+    @property
+    def nearest(self):
+        return self.exactness == "rounded" and self.rounding in NEAREST
 
 
 def interval_of(fv):
-    """Interval in which the true value lies: a point for an exact value, the nearest-rounding interval, or None (unknown)."""
-    if fv.exactness != "rounded":
-        return fv.exact, fv.exact
     return fv.interval()
 
 
@@ -197,10 +230,9 @@ def compare_display(fv, number, basis="value", counts=None):
             out.append(("numeric_precision_overstated", f"{pd} places in proportion scale against a resolution of {fv.places}"))
         elif pd < fv.places:
             iv = fv.interval()
-            if iv is None or _shown(iv[0], number) != _shown(iv[1], number) or \
-                    _shown(iv[0], number) != _shown(prop, number):
+            if not fv.nearest or _shown(iv.lo, number) != _shown(iv.hi, number) or _shown(iv.lo, number) != _shown(prop, number):
                 out.append(("numeric_display_ambiguous", "the reduced display is not the same over the interval of possible values"))
-    elif fv.display_places_max is not None and number["places"] > fv.display_places_max:
+    if fv.display_places_max is not None and number["places"] > fv.display_places_max:      # a cap of the fact, whatever its kind
         out.append(("numeric_precision_overstated", f"more than {fv.display_places_max} display places"))
     shown = _shown(prop, number)
     if prop != 0 and shown == 0:
@@ -224,11 +256,19 @@ def counts_problems(counts, n_eval):
 
 
 def counts_consistent(fv, counts):
-    """Do the observed counts agree with the fact value? (exact: equal; rounded: counts fraction inside the interval)."""
-    frac = Fraction(counts["numerator"], counts["denominator"])
-    if fv.exactness != "rounded":
-        return frac == fv.exact
+    """Do the observed counts agree with the fact value? The exact count ratio is put through the SOURCE's rounding rule once and
+    must give the reported value: an exact value must equal it; a rounded value must contain it in its Interval (nearest_even
+    excludes the tie ends of an odd last digit, truncate is [v, v+step), an unknown rounding allows one step either way)."""
+    return fv.interval().contains(Fraction(counts["numerator"], counts["denominator"]))
+
+
+def successes_possible(fv, n):
+    """Is there an integer number of successes k, 0 <= k <= n, whose share k/n prints as this value? (exact: n*v must be an integer;
+    rounded: some k/n lies in the Interval). Decided by the two nearest candidates; nothing is enumerated."""
     iv = fv.interval()
-    if iv is None:                                   # rounding unknown: at most one resolution step away
-        return abs(frac - fv.exact) <= fv.step
-    return iv[0] <= frac <= iv[1]
+    first = _ceil(iv.lo * n)
+    return any(0 <= k <= n and iv.contains(Fraction(k, n)) for k in (first, first + 1))
+
+
+def _ceil(x):
+    return -((-x.numerator) // x.denominator)

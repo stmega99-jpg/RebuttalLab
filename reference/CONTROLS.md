@@ -300,158 +300,253 @@
 
 | # | 対照 | 種別 | P1a の元 | 期待の状態 | 実測の状態 | 期待の理由集合 | 実測の理由集合 | 一致 |
 |---|---|---|---|---|---|---|---|---|
-| N1 | evidence change judged no_impact by an independent person (original construction: the fact value really changes) [P1a No.6] | twin_b | 6 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
-| N2 | evidence changed (self) (original construction: the fact value really changes) [P1a No.27] | twin_b | 27 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed` | `approval_impact_pending`, `numeric_source_changed` | はい |
-| N3 | evidence changed (independent) (original construction: the fact value really changes) [P1a No.28] | twin_b | 28 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
-| N4 | evidence change judged by an author (original construction: the fact value really changes) [P1a No.29] | twin_b | 29 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
-| N5 | evidence change judged at a lower level (original construction: the fact value really changes) [P1a No.30] | twin_b | 30 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
-| N6 | evidence change judged as invalidating (original construction: the fact value really changes) [P1a No.31] | twin_b | 31 | blocked | blocked | `approval_invalidated`, `numeric_source_changed`, `signature_not_applicable` | `approval_invalidated`, `numeric_source_changed`, `signature_not_applicable` | はい |
-| N7 | judgement about another element does not cover (original construction: the fact value really changes) [P1a No.32] | twin_b | 32 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
-| N8 | joint approval, one of two members changed, tolerance 2 (original construction: the fact value really changes) [P1a No.62] | twin_b | 62 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed` | `approval_impact_pending`, `numeric_source_changed` | はい |
-| N9 | joint approval, both members changed, tolerance 2 (original construction: the fact value really changes) [P1a No.63] | twin_b | 63 | blocked | blocked | `approval_impact_pending`, `approval_invalidated`, `numeric_source_changed` | `approval_impact_pending`, `approval_invalidated`, `numeric_source_changed` | はい |
-| N10 | joint approval, one member changed, tolerance 1 (original construction: the fact value really changes) [P1a No.64] | twin_b | 64 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed` | `approval_impact_pending`, `numeric_source_changed` | はい |
-| N11 | evidence changed, derived claim not regenerated (original construction: the fact value really changes) [P1a No.65] | twin_b | 65 | blocked | blocked | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed` | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed` | はい |
-| N12 | dependency recorded against a past version (original construction: the fact value really changes) [P1a No.145] | twin_b | 145 | blocked | blocked | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed` | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed` | はい |
-| N13 | dependency digest contradicts the lineage of its version (original construction: the fact value really changes) [P1a No.146] | twin_b | 146 | blocked | blocked | `dependency_stale`, `lineage_inconsistent`, `numeric_source_changed` | `dependency_stale`, `lineage_inconsistent`, `numeric_source_changed` | はい |
-| N14 | tolerated single-member change, document approved afterwards (original construction: the fact value really changes) [P1a No.153] | twin_b | 153 | blocked | blocked | `numeric_source_changed` | `numeric_source_changed` | はい |
-| N15 | two members changed beyond the tolerance (original construction: the fact value really changes) [P1a No.154] | twin_b | 154 | blocked | blocked | `approval_invalidated`, `numeric_source_changed` | `approval_invalidated`, `numeric_source_changed` | はい |
-| N16 | an author (case differs) judges the impact of a change (original construction: the fact value really changes) [P1a No.165] | twin_b | 165 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_source_changed`, `signature_not_applicable` | はい |
-| N17 | a normal version increase (original construction: the fact value really changes) [P1a No.242] | twin_b | 242 | blocked | blocked | `approval_impact_pending`, `numeric_source_changed` | `approval_impact_pending`, `numeric_source_changed` | はい |
-| N18 | the lineage contradicts what an approval recorded for a version (original construction: the fact value really changes) [P1a No.282] | twin_b | 282 | blocked | blocked | `approval_invalidated`, `lineage_inconsistent`, `numeric_source_changed`, `signature_not_applicable` | `approval_invalidated`, `lineage_inconsistent`, `numeric_source_changed`, `signature_not_applicable` | はい |
-| N19 | a dependency record contradicts what an approval recorded for a version (original construction: the fact value really changes) [P1a No.283] | twin_b | 283 | blocked | blocked | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed`, `signature_not_applicable`, `version_content_conflict` | `approval_impact_pending`, `dependency_stale`, `numeric_source_changed`, `signature_not_applicable`, `version_content_conflict` | はい |
+| N1 | evidence change judged no_impact by an independent person (original construction: the fact value really changes) [P1a No.6] | twin_b | 6 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N2 | evidence changed (self) (original construction: the fact value really changes) [P1a No.27] | twin_b | 27 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed` | はい |
+| N3 | evidence changed (independent) (original construction: the fact value really changes) [P1a No.28] | twin_b | 28 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N4 | evidence change judged by an author (original construction: the fact value really changes) [P1a No.29] | twin_b | 29 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N5 | evidence change judged at a lower level (original construction: the fact value really changes) [P1a No.30] | twin_b | 30 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N6 | evidence change judged as invalidating (original construction: the fact value really changes) [P1a No.31] | twin_b | 31 | blocked | blocked | `approval_invalidated`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | `approval_invalidated`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N7 | judgement about another element does not cover (original construction: the fact value really changes) [P1a No.32] | twin_b | 32 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N8 | joint approval, one of two members changed, tolerance 2 (original construction: the fact value really changes) [P1a No.62] | twin_b | 62 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed` | はい |
+| N9 | joint approval, both members changed, tolerance 2 (original construction: the fact value really changes) [P1a No.63] | twin_b | 63 | blocked | blocked | `approval_impact_pending`, `approval_invalidated`, `evidence_change_unrecorded`, `numeric_source_changed` | `approval_impact_pending`, `approval_invalidated`, `evidence_change_unrecorded`, `numeric_source_changed` | はい |
+| N10 | joint approval, one member changed, tolerance 1 (original construction: the fact value really changes) [P1a No.64] | twin_b | 64 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed` | はい |
+| N11 | evidence changed, derived claim not regenerated (original construction: the fact value really changes) [P1a No.65] | twin_b | 65 | blocked | blocked | `approval_impact_pending`, `dependency_stale`, `evidence_change_unrecorded`, `numeric_source_changed` | `approval_impact_pending`, `dependency_stale`, `evidence_change_unrecorded`, `numeric_source_changed` | はい |
+| N12 | dependency recorded against a past version (original construction: the fact value really changes) [P1a No.145] | twin_b | 145 | blocked | blocked | `approval_impact_pending`, `dependency_stale`, `evidence_change_unrecorded`, `numeric_source_changed` | `approval_impact_pending`, `dependency_stale`, `evidence_change_unrecorded`, `numeric_source_changed` | はい |
+| N13 | dependency digest contradicts the lineage of its version (original construction: the fact value really changes) [P1a No.146] | twin_b | 146 | blocked | blocked | `dependency_stale`, `evidence_change_unrecorded`, `lineage_inconsistent`, `numeric_source_changed` | `dependency_stale`, `evidence_change_unrecorded`, `lineage_inconsistent`, `numeric_source_changed` | はい |
+| N14 | tolerated single-member change, document approved afterwards (original construction: the fact value really changes) [P1a No.153] | twin_b | 153 | blocked | blocked | `evidence_change_unrecorded`, `numeric_source_changed` | `evidence_change_unrecorded`, `numeric_source_changed` | はい |
+| N15 | two members changed beyond the tolerance (original construction: the fact value really changes) [P1a No.154] | twin_b | 154 | blocked | blocked | `approval_invalidated`, `evidence_change_unrecorded`, `numeric_source_changed` | `approval_invalidated`, `evidence_change_unrecorded`, `numeric_source_changed` | はい |
+| N16 | an author (case differs) judges the impact of a change (original construction: the fact value really changes) [P1a No.165] | twin_b | 165 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N17 | a normal version increase (original construction: the fact value really changes) [P1a No.242] | twin_b | 242 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_source_changed` | はい |
+| N18 | the lineage contradicts what an approval recorded for a version (original construction: the fact value really changes) [P1a No.282] | twin_b | 282 | blocked | blocked | `approval_invalidated`, `evidence_change_unrecorded`, `lineage_inconsistent`, `numeric_source_changed`, `signature_not_applicable` | `approval_invalidated`, `evidence_change_unrecorded`, `lineage_inconsistent`, `numeric_source_changed`, `signature_not_applicable` | はい |
+| N19 | a dependency record contradicts what an approval recorded for a version (original construction: the fact value really changes) [P1a No.283] | twin_b | 283 | blocked | blocked | `approval_impact_pending`, `dependency_stale`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable`, `version_content_conflict` | `approval_impact_pending`, `dependency_stale`, `evidence_change_unrecorded`, `numeric_source_changed`, `signature_not_applicable`, `version_content_conflict` | はい |
 | N20 | exact ratio 7/10 shown as 70% | normal |  | ready | ready | （なし） | （なし） | はい |
 | N21 | observed counts 70/100 shown as 70% | normal |  | ready | ready | （なし） | （なし） | はい |
-| N22 | rounded 0.7 with a declared hundredths resolution shown as 70% | normal |  | ready | ready | （なし） | （なし） | はい |
-| N23 | exact ratio 2/3 rounded once from the exact value | normal |  | ready | ready | （なし） | （なし） | はい |
-| N24 | a printed 74.84% quoted with its two printed places | normal |  | ready | ready | （なし） | （なし） | はい |
-| N25 | a proportion fact shown as a proportion | normal |  | ready | ready | （なし） | （なし） | はい |
-| N26 | a very small exact ratio shown with enough places | normal |  | ready | ready | （なし） | （なし） | はい |
-| N27 | a per-class macro-free recall with its class named (independent) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N28 | binding updated to a changed fact, the sentence is stale | anomaly |  | blocked | blocked | `numeric_value_mismatch` | `numeric_value_mismatch` | はい |
-| N29 | the fact is in percent, the claim says identity but the sentence is a proportion | anomaly |  | blocked | blocked | `numeric_scale_mismatch` | `numeric_scale_mismatch` | はい |
-| N30 | the sentence is about another metric than the bound fact | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
-| N31 | more places than the printed value has | anomaly |  | blocked | blocked | `numeric_precision_overstated` | `numeric_precision_overstated` | はい |
-| N32 | a reduced display that is not the same over the reported interval | anomaly |  | draft_only | draft_only | `numeric_display_ambiguous` | `numeric_display_ambiguous` | はい |
-| N33 | an unknown rounding method with fewer digits than printed | anomaly |  | draft_only | draft_only | `numeric_display_ambiguous` | `numeric_display_ambiguous` | はい |
-| N34 | an unknown rounding method quoted verbatim | normal |  | ready | ready | （なし） | （なし） | はい |
-| N35 | 0.04 percent shown as 0.0 percent | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
-| N36 | 9999/10000 shown as 100.0 percent | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
-| N37 | observed counts that disagree with the value | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
-| N38 | n_eval that disagrees with the counts | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
-| N39 | counts on a mean over runs | anomaly |  | blocked | blocked | `numeric_context_mismatch`, `numeric_fact_inconsistent` | `numeric_context_mismatch`, `numeric_fact_inconsistent` | はい |
-| N40 | a ratio slot bound to the counts that is not the counts | anomaly |  | blocked | blocked | `numeric_value_mismatch` | `numeric_value_mismatch` | はい |
-| N41 | a binding to a fact that is not there | anomaly |  | blocked | blocked | `numeric_source_not_found` | `numeric_source_not_found` | はい |
-| N42 | a binding to a fact the claim does not cite | anomaly |  | blocked | blocked | `numeric_source_not_cited` | `numeric_source_not_cited` | はい |
-| N43 | a displayed number with no binding | anomaly |  | draft_only | draft_only | `numeric_binding_missing` | `numeric_binding_missing` | はい |
-| N44 | a binding to a slot that does not exist | anomaly |  | blocked | blocked | `numeric_binding_unknown_slot` | `numeric_binding_unknown_slot` | はい |
-| N45 | a condition of the fact that is not known | anomaly |  | draft_only | draft_only | `numeric_condition_unknown` | `numeric_condition_unknown` | はい |
-| N46 | a condition that is legitimately not applicable | normal |  | ready | ready | （なし） | （なし） | はい |
-| N47 | an own experiment said to be an original report | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
-| N48 | a scale conversion that is not in the closed list | anomaly |  | blocked | blocked | `unsupported_numeric_rule` | `unsupported_numeric_rule` | はい |
-| N49 | the binding names an older version without a recorded history | anomaly |  | draft_only | draft_only | `numeric_source_version_unverified` | `numeric_source_version_unverified` | はい |
-| N50 | the binding names an older version and the lineage records that fact | normal |  | ready | ready | （なし） | （なし） | はい |
-| N51 | the displayed number cannot be rendered: no number mismatch is invented | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
-| N52 | an old flag instead of display_unit is not accepted | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
-| N53 | the binding names observed counts that the fact does not have | anomaly |  | draft_only | draft_only | `numeric_fact_incomplete` | `numeric_fact_incomplete` | はい |
-| N54 | one observation reported twice with different values (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N55 | the contradiction stays when the citation is removed (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N56 | the contradiction stays when a third fact is bound instead (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | はい |
-| N57 | the contradiction stays when the elements are listed in another order (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N58 | the contradiction stays under independent approvals (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N59 | the contradiction stays when a best_of_runs selection is declared (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | はい |
-| N60 | a contradiction about another estimand does not stop an unrelated claim (A-63) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N61 | a fact is moved to another split under the same id without a record (A-64) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
-| N62 | the same move with a recorded relevance change (A-64) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N63 | a duplicate registration retired with a record (A-64) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N64 | a retired fact is bound (A-64) | anomaly |  | blocked | blocked | `numeric_source_retired` | `numeric_source_retired` | はい |
-| N65 | a resolution after the approval leaves the approval pending (A-64) | anomaly |  | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
-| N66 | a resolution after an independent approval cannot be judged away (A-64) | anomaly |  | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
-| N67 | a resolution of a row that is not in the register (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
-| N68 | a resolution that corrects a fact to itself (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
-| N69 | a correction without a correction target (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
-| N70 | a correction to a row that does not exist (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
-| N71 | two resolutions of one row (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
-| N72 | corrections that form a cycle (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
-| N73 | a retired fact id is used again in a later version (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
-| N74 | a fact that is not in the trusted register (A-64) | anomaly |  | blocked | blocked | `evidence_register_entry_missing` | `evidence_register_entry_missing` | はい |
-| N75 | a register row with another digest for the same version (A-64) | anomaly |  | blocked | blocked | `evidence_register_conflict` | `evidence_register_conflict` | はい |
-| N76 | the same observation registered twice under two ids (A-65) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N77 | equal values of two runs that might be one observation are only recorded (A-65, D-4) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N78 | other values of two runs that might be one observation hold the claim (A-65) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
-| N79 | an exact value and a rounded value of one observation are compatible (A-65) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N80 | an exact value outside the interval of the rounded value of one observation (A-65) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N81 | the same observation with different counts (A-65) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N82 | two runs with different values and no selection disclosed (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N83 | an uncited run with another value still needs a disclosure (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N84 | declared the only result while another run exists (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N85 | best of two runs with both runs registered and the maximum reported (A-66) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N86 | best of three runs when two are registered (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N87 | best of one run when two are registered (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N88 | best of two runs but the reported value is not the maximum (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
-| N89 | best of runs with no run group (A-66) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
-| N90 | a preselection declared by name does not lift the hold (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
-| N91 | a mean over registered runs of one group (A-66) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N92 | two populations, the sentence does not say which (A-67) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
-| N93 | two populations, the sentence names the one it is about (A-67) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N94 | the sentence names a population the fact is not about (A-67) | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
-| N95 | free-text claim judged by a person (original construction) [P1a No.11] | twin_b | 11 | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
-| N96 | plan template (original construction) [P1a No.15] | twin_b | 15 | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
-| N97 | document changed (independent) (original construction) [P1a No.33] | twin_b | 33 | draft_only | draft_only | `approval_impact_pending`, `document_unclaimed_text`, `signature_not_applicable` | `approval_impact_pending`, `document_unclaimed_text`, `signature_not_applicable` | はい |
-| N98 | document changed (self) (original construction) [P1a No.34] | twin_b | 34 | draft_only | draft_only | `approval_impact_pending`, `document_unclaimed_text` | `approval_impact_pending`, `document_unclaimed_text` | はい |
-| N99 | free-text claim without approval (original construction) [P1a No.59] | twin_b | 59 | draft_only | draft_only | `approval_missing`, `human_judgment_required`, `unsupported_free_text` | `approval_missing`, `human_judgment_required`, `unsupported_free_text` | はい |
-| N100 | causal claim needs rules that are not implemented (original construction) [P1a No.81] | twin_b | 81 | blocked | blocked | `claim_template_mismatch`, `unsupported_rule_required` | `claim_template_mismatch`, `unsupported_rule_required` | はい |
-| N101 | comparison claim needs rules that are not implemented (original construction) [P1a No.82] | twin_b | 82 | blocked | blocked | `claim_template_mismatch`, `unsupported_rule_required` | `claim_template_mismatch`, `unsupported_rule_required` | はい |
-| N102 | unknown claim type (original construction) [P1a No.86] | twin_b | 86 | blocked | blocked | `claim_template_mismatch`, `unsupported_claim_type` | `claim_template_mismatch`, `unsupported_claim_type` | はい |
-| N103 | document change judged no_impact is not enough (independent) (original construction) [P1a No.123] | twin_b | 123 | blocked | blocked | `approval_impact_pending`, `document_span_invalid`, `signature_not_applicable` | `approval_impact_pending`, `document_span_invalid`, `signature_not_applicable` | はい |
-| N104 | document change judged no_impact is not enough (self) (original construction) [P1a No.124] | twin_b | 124 | blocked | blocked | `approval_impact_pending`, `document_span_invalid` | `approval_impact_pending`, `document_span_invalid` | はい |
-| N105 | C element present, no claim record (original construction) [P1a No.140] | twin_b | 140 | blocked | blocked | `document_unclaimed_text`, `structural_conflict` | `document_unclaimed_text`, `structural_conflict` | はい |
-| N106 | two claim records for one C element (original construction) [P1a No.141] | twin_b | 141 | blocked | blocked | `document_claim_text_missing`, `structural_conflict` | `document_claim_text_missing`, `structural_conflict` | はい |
-| N107 | pseudo items with other digests in an old and a new approval are history (original construction) [P1a No.287] | twin_b | 287 | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
-| N108 | a document that states the claim sentence and a bibliography number outside the claim spans | anomaly |  | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
-| N109 | a document with whitespace and line breaks around the claim sentence | normal |  | ready | ready | （なし） | （なし） | はい |
-| N110 | the claim sentence is contained in the document but its span covers more | anomaly |  | blocked | blocked | `document_claim_text_missing` | `document_claim_text_missing` | はい |
-| N111 | a document whose claim sentence says 61.0% while the claim says 74.8% | anomaly |  | blocked | blocked | `document_claim_text_missing` | `document_claim_text_missing` | はい |
-| N112 | a span with a wrong digest | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N113 | a span outside the text | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N114 | two spans that overlap | anomaly |  | blocked | blocked | `document_claim_text_missing`, `document_span_invalid`, `structural_conflict` | `document_claim_text_missing`, `document_span_invalid`, `structural_conflict` | はい |
-| N115 | a claim with no span in the document | anomaly |  | blocked | blocked | `document_claim_text_missing`, `document_unclaimed_text` | `document_claim_text_missing`, `document_unclaimed_text` | はい |
-| N116 | a span for a claim that does not exist | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
-| N117 | full-width spaces before the claim sentence: positions are code points, not bytes | normal |  | ready | ready | （なし） | （なし） | はい |
-| N118 | a claim sentence that cannot be rendered: the document structure is not evaluated | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
-| N119 | a procedural free text classified as a pointer and judged | normal |  | ready | ready | （なし） | （なし） | はい |
-| N120 | a procedural free text classified and judged by an independent person | normal |  | ready | ready | （なし） | （なし） | はい |
-| N121 | a procedural free text without a class | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
-| N122 | a procedural free text whose class nobody judged | anomaly |  | draft_only | draft_only | `human_judgment_required` | `human_judgment_required` | はい |
-| N123 | a procedural free text with a class outside the closed list | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
-| N124 | a scientific free text is never machine-confirmed by an approval | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
-| N125 | a scientific free text classified as a pointer is still held | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
-| N126 | a free-text class on a claim that has a template | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
-| N127 | a plan statement for a descriptive estimate | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
-| N128 | a value statement for a procedural report | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
-| N129 | percent rendering of a ratio (original construction) [P1a No.16] | twin_b | 16 | blocked | blocked | `numeric_value_mismatch` | `numeric_value_mismatch` | はい |
-| N130 | joint condition violated (self) (original construction) [P1a No.70] | twin_b | 70 | blocked | blocked | `evidence_change_unrecorded`, `joint_condition_violated`, `numeric_context_mismatch` | `evidence_change_unrecorded`, `joint_condition_violated`, `numeric_context_mismatch` | はい |
-| N131 | literature report resting on own experiment only (original construction) [P1a No.77] | twin_b | 77 | blocked | blocked | `numeric_source_mode_mismatch`, `structural_conflict` | `numeric_source_mode_mismatch`, `structural_conflict` | はい |
-| N132 | literature report and causal claim together keep both frames (original construction) [P1a No.83] | twin_b | 83 | blocked | blocked | `numeric_source_mode_mismatch`, `structural_conflict`, `unsupported_rule_required` | `numeric_source_mode_mismatch`, `structural_conflict`, `unsupported_rule_required` | はい |
-| N133 | a cited element changed after the document approval (original construction) [P1a No.137] | twin_b | 137 | draft_only | draft_only | `approval_impact_pending`, `numeric_selection_undisclosed` | `approval_impact_pending`, `numeric_selection_undisclosed` | はい |
-| N134 | a cited element changed (independent) (original construction) [P1a No.138] | twin_b | 138 | draft_only | draft_only | `approval_impact_pending`, `numeric_selection_undisclosed`, `signature_not_applicable` | `approval_impact_pending`, `numeric_selection_undisclosed`, `signature_not_applicable` | はい |
-| N135 | a published value with a recorded check that agrees | normal |  | ready | ready | （なし） | （なし） | はい |
-| N136 | a published value checked by a non-author in an independent case | normal |  | ready | ready | （なし） | （なし） | はい |
-| N137 | a secondary citation with a recorded check that agrees | normal |  | ready | ready | （なし） | （なし） | はい |
-| N138 | a published value declared but never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N139 | a secondary citation never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N140 | an author summary never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N141 | a figure reading never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N142 | a check recorded as withdrawn | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N143 | a check recorded as disagreeing | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N144 | a check made by an author in an independent case | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N145 | a check record that is not among the citations | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
-| N146 | a check record that names another content of the fact | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N147 | a check record for another locator than the fact's | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
-| N148 | a published value bound to a sentence that says own experiment | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
-| N149 | the trusted minimum rules version is above the input's | anomaly |  | blocked | blocked | `rules_version_below_trusted` | `rules_version_below_trusted` | はい |
-| N150 | a ready P1a input is not submittable | anomaly |  | blocked | blocked | `legacy_input_not_submittable` | `legacy_input_not_submittable` | はい |
-| N151 | an approval of the old rules version | anomaly |  | draft_only | draft_only | `approval_rules_version_changed` | `approval_rules_version_changed` | はい |
-| N152 | two exact values of one observation that differ (A-50) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
-| N153 | one run id with another seed: it is not known whether it is one observation (A-50) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N22 | a printed 0.7 shown as 70% (the printed resolution is a tenth) | anomaly |  | blocked | blocked | `numeric_precision_overstated` | `numeric_precision_overstated` | はい |
+| N23 | a finer resolution than the printed digits is not a thing a value can declare (A-79) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N24 | a printed 0.7 shown as a proportion with its one printed place (A-79) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N25 | exact ratio 2/3 rounded once from the exact value | normal |  | ready | ready | （なし） | （なし） | はい |
+| N26 | a printed 74.84% quoted with its two printed places | normal |  | ready | ready | （なし） | （なし） | はい |
+| N27 | a proportion fact shown as a proportion | normal |  | ready | ready | （なし） | （なし） | はい |
+| N28 | a very small exact ratio shown with enough places | normal |  | ready | ready | （なし） | （なし） | はい |
+| N29 | a per-class macro-free recall with its class named (independent) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N30 | binding updated to a changed fact, the sentence is stale | anomaly |  | blocked | blocked | `numeric_value_mismatch` | `numeric_value_mismatch` | はい |
+| N31 | the fact is in percent, the claim says identity but the sentence is a proportion | anomaly |  | blocked | blocked | `numeric_scale_mismatch` | `numeric_scale_mismatch` | はい |
+| N32 | the sentence is about another metric than the bound fact | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
+| N33 | more places than the printed value has | anomaly |  | blocked | blocked | `numeric_precision_overstated` | `numeric_precision_overstated` | はい |
+| N34 | a reduced display that is not the same over the reported interval | anomaly |  | draft_only | draft_only | `numeric_display_ambiguous` | `numeric_display_ambiguous` | はい |
+| N35 | an unknown rounding method with fewer digits than printed | anomaly |  | draft_only | draft_only | `numeric_display_ambiguous` | `numeric_display_ambiguous` | はい |
+| N36 | an unknown rounding method quoted verbatim | normal |  | ready | ready | （なし） | （なし） | はい |
+| N37 | 0.04 percent shown as 0.0 percent | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N38 | 9999/10000 shown as 100.0 percent | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N39 | observed counts that disagree with the value | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N40 | n_eval that disagrees with the counts | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N41 | counts on a mean over runs | anomaly |  | blocked | blocked | `numeric_context_mismatch`, `numeric_fact_inconsistent` | `numeric_context_mismatch`, `numeric_fact_inconsistent` | はい |
+| N42 | a ratio slot bound to the counts that is not the counts | anomaly |  | blocked | blocked | `numeric_value_mismatch` | `numeric_value_mismatch` | はい |
+| N43 | a binding to a fact that is not there | anomaly |  | blocked | blocked | `numeric_source_not_found` | `numeric_source_not_found` | はい |
+| N44 | a binding to a fact the claim does not cite | anomaly |  | blocked | blocked | `numeric_source_not_cited` | `numeric_source_not_cited` | はい |
+| N45 | a displayed number with no binding | anomaly |  | draft_only | draft_only | `numeric_binding_missing` | `numeric_binding_missing` | はい |
+| N46 | a binding to a slot that does not exist | anomaly |  | blocked | blocked | `numeric_binding_unknown_slot` | `numeric_binding_unknown_slot` | はい |
+| N47 | a condition of the fact that is not known | anomaly |  | draft_only | draft_only | `numeric_condition_unknown` | `numeric_condition_unknown` | はい |
+| N48 | a condition that is legitimately not applicable | normal |  | ready | ready | （なし） | （なし） | はい |
+| N49 | an own experiment said to be an original report | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N50 | a scale conversion that is not in the closed list | anomaly |  | blocked | blocked | `unsupported_numeric_rule` | `unsupported_numeric_rule` | はい |
+| N51 | the binding names an older version without a recorded history | anomaly |  | draft_only | draft_only | `numeric_source_version_unverified` | `numeric_source_version_unverified` | はい |
+| N52 | the binding names an older version and the lineage records that fact | normal |  | ready | ready | （なし） | （なし） | はい |
+| N53 | the displayed number cannot be rendered: no number mismatch is invented | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
+| N54 | an old flag instead of display_unit is not accepted | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
+| N55 | the binding names observed counts that the fact does not have | anomaly |  | draft_only | draft_only | `numeric_fact_incomplete` | `numeric_fact_incomplete` | はい |
+| N56 | one observation reported twice with different values (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N57 | the contradiction stays when the citation is removed (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N58 | the contradiction stays when a third fact is bound instead (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | はい |
+| N59 | the contradiction stays when the elements are listed in another order (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N60 | the contradiction stays under independent approvals (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N61 | the contradiction stays when a best_of_runs selection is declared (A-63) | anomaly |  | blocked | blocked | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | `numeric_fact_contradiction`, `numeric_selection_undisclosed` | はい |
+| N62 | a contradiction about another estimand does not stop an unrelated claim (A-63) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N63 | a fact is moved to another split under the same id without a record (A-64) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
+| N64 | the same move with a recorded relevance change (A-64) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N65 | a duplicate registration retired with a record (A-64) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N66 | a retired fact is bound (A-64) | anomaly |  | blocked | blocked | `numeric_source_retired` | `numeric_source_retired` | はい |
+| N67 | a resolution after the approval leaves the approval pending (A-64) | anomaly |  | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
+| N68 | a resolution after an independent approval cannot be judged away (A-64) | anomaly |  | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| N69 | a resolution of a row that is not in the register (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
+| N70 | a resolution that corrects a fact to itself (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
+| N71 | a correction without a correction target (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
+| N72 | a correction to a row that does not exist (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
+| N73 | two resolutions of one row: none is applied, the contradiction stays (A-64, A-73) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N74 | corrections that form a cycle: every member is invalid, the contradiction stays (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N75 | a retired fact id is used again in a later version (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
+| N76 | a fact that is not in the trusted register (A-64) | anomaly |  | blocked | blocked | `evidence_register_entry_missing` | `evidence_register_entry_missing` | はい |
+| N77 | a register row with another digest for the same version (A-64) | anomaly |  | blocked | blocked | `evidence_register_conflict` | `evidence_register_conflict` | はい |
+| N78 | the same observation registered twice under two ids (A-65) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N79 | equal values of two runs that might be one observation are only recorded (A-65, D-4) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N80 | other values of two runs that might be one observation hold the claim (A-65) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N81 | an exact value and a rounded value of one observation are compatible (A-65) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N82 | an exact value outside the interval of the rounded value of one observation (A-65) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N83 | the same observation with different counts (A-65) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N84 | two runs with different values and no selection disclosed (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N85 | an uncited run with another value still needs a disclosure (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N86 | declared the only result while another run exists (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N87 | best of two runs with both runs registered and the maximum reported (A-66) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N88 | best of three runs when two are registered (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N89 | best of one run when two are registered (A-66): k below 2 is no selection, and the registered runs still say so | anomaly |  | blocked | blocked | `numeric_selection_conflict`, `template_slot_invalid` | `numeric_selection_conflict`, `template_slot_invalid` | はい |
+| N90 | best of two runs but the reported value is not the maximum (A-66) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N91 | best of runs with no run group (A-66) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N92 | a preselection declared by name does not lift the hold (A-66) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N93 | a mean over 3 runs with the 3 single runs registered (A-66, A-78) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N94 | a mean over 3 runs with no single run registered (A-78; the old normal control) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N95 | a mean over 3 runs with one single run registered (A-78) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N96 | a mean over 3 runs with 4 single runs registered (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N97 | a mean that lies outside its runs (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N98 | a maximum that is the maximum of its 3 runs (A-78) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N99 | a maximum that is not the maximum of its runs (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N100 | a minimum that is not the minimum of its runs (A-78) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N101 | a minimum that is the minimum of its runs (A-78) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N102 | a mean over 3 runs whose single runs were made under another protocol (A-78) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N103 | the same run registered twice does not make the 3 constituent runs (A-77, A-78) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N104 | two populations, the sentence does not say which (A-67) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N105 | two populations, the sentence names the one it is about (A-67) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N106 | the sentence names a population the fact is not about (A-67) | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
+| N107 | free-text claim judged by a person (original construction) [P1a No.11] | twin_b | 11 | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N108 | plan template (original construction) [P1a No.15] | twin_b | 15 | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N109 | document changed (independent) (original construction) [P1a No.33] | twin_b | 33 | draft_only | draft_only | `approval_impact_pending`, `document_unclaimed_text`, `signature_not_applicable` | `approval_impact_pending`, `document_unclaimed_text`, `signature_not_applicable` | はい |
+| N110 | document changed (self) (original construction) [P1a No.34] | twin_b | 34 | draft_only | draft_only | `approval_impact_pending`, `document_unclaimed_text` | `approval_impact_pending`, `document_unclaimed_text` | はい |
+| N111 | free-text claim without approval (original construction) [P1a No.59] | twin_b | 59 | draft_only | draft_only | `approval_missing`, `human_judgment_required`, `unsupported_free_text` | `approval_missing`, `human_judgment_required`, `unsupported_free_text` | はい |
+| N112 | causal claim needs rules that are not implemented (original construction) [P1a No.81] | twin_b | 81 | blocked | blocked | `claim_template_mismatch`, `unsupported_rule_required` | `claim_template_mismatch`, `unsupported_rule_required` | はい |
+| N113 | comparison claim needs rules that are not implemented (original construction) [P1a No.82] | twin_b | 82 | blocked | blocked | `claim_template_mismatch`, `unsupported_rule_required` | `claim_template_mismatch`, `unsupported_rule_required` | はい |
+| N114 | unknown claim type (original construction) [P1a No.86] | twin_b | 86 | blocked | blocked | `claim_template_mismatch`, `unsupported_claim_type` | `claim_template_mismatch`, `unsupported_claim_type` | はい |
+| N115 | document change judged no_impact is not enough (independent) (original construction) [P1a No.123] | twin_b | 123 | blocked | blocked | `approval_impact_pending`, `document_span_invalid`, `signature_not_applicable` | `approval_impact_pending`, `document_span_invalid`, `signature_not_applicable` | はい |
+| N116 | document change judged no_impact is not enough (self) (original construction) [P1a No.124] | twin_b | 124 | blocked | blocked | `approval_impact_pending`, `document_span_invalid` | `approval_impact_pending`, `document_span_invalid` | はい |
+| N117 | C element present, no claim record (original construction) [P1a No.140] | twin_b | 140 | blocked | blocked | `document_unclaimed_text`, `structural_conflict` | `document_unclaimed_text`, `structural_conflict` | はい |
+| N118 | two claim records for one C element (original construction) [P1a No.141] | twin_b | 141 | blocked | blocked | `document_claim_text_missing`, `structural_conflict` | `document_claim_text_missing`, `structural_conflict` | はい |
+| N119 | pseudo items with other digests in an old and a new approval are history (original construction) [P1a No.287] | twin_b | 287 | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
+| N120 | a document that states the claim sentence and a bibliography number outside the claim spans | anomaly |  | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
+| N121 | a document with whitespace and line breaks around the claim sentence | normal |  | ready | ready | （なし） | （なし） | はい |
+| N122 | the claim sentence is contained in the document but its span covers more | anomaly |  | blocked | blocked | `document_claim_text_missing` | `document_claim_text_missing` | はい |
+| N123 | a document whose claim sentence says 61.0% while the claim says 74.8% | anomaly |  | blocked | blocked | `document_claim_text_missing` | `document_claim_text_missing` | はい |
+| N124 | a span with a wrong digest | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N125 | a span outside the text | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N126 | two spans that overlap | anomaly |  | blocked | blocked | `document_claim_text_missing`, `document_span_invalid`, `structural_conflict` | `document_claim_text_missing`, `document_span_invalid`, `structural_conflict` | はい |
+| N127 | a claim with no span in the document | anomaly |  | blocked | blocked | `document_claim_text_missing`, `document_unclaimed_text` | `document_claim_text_missing`, `document_unclaimed_text` | はい |
+| N128 | a span for a claim that does not exist | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N129 | full-width spaces before the claim sentence: positions are code points, not bytes | normal |  | ready | ready | （なし） | （なし） | はい |
+| N130 | a claim sentence that cannot be rendered: the document structure is not evaluated | anomaly |  | blocked | blocked | `template_slot_invalid` | `template_slot_invalid` | はい |
+| N131 | a procedural free text classified as a pointer and judged | normal |  | ready | ready | （なし） | （なし） | はい |
+| N132 | a procedural free text classified and judged by an independent person | normal |  | ready | ready | （なし） | （なし） | はい |
+| N133 | a procedural free text without a class | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N134 | a procedural free text whose class nobody judged | anomaly |  | draft_only | draft_only | `human_judgment_required` | `human_judgment_required` | はい |
+| N135 | a procedural free text with a class outside the closed list | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N136 | a scientific free text is never machine-confirmed by an approval | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N137 | a scientific free text classified as a pointer is still held | anomaly |  | draft_only | draft_only | `unsupported_free_text` | `unsupported_free_text` | はい |
+| N138 | a free-text class on a claim that has a template | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N139 | a plan statement for a descriptive estimate | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N140 | a value statement for a procedural report | anomaly |  | blocked | blocked | `claim_template_mismatch` | `claim_template_mismatch` | はい |
+| N141 | percent rendering of a ratio (original construction) [P1a No.16] | twin_b | 16 | blocked | blocked | `numeric_value_mismatch` | `numeric_value_mismatch` | はい |
+| N142 | joint condition violated (self) (original construction) [P1a No.70] | twin_b | 70 | blocked | blocked | `evidence_change_unrecorded`, `joint_condition_violated`, `numeric_context_mismatch` | `evidence_change_unrecorded`, `joint_condition_violated`, `numeric_context_mismatch` | はい |
+| N143 | literature report resting on own experiment only (original construction) [P1a No.77] | twin_b | 77 | blocked | blocked | `numeric_source_mode_mismatch`, `structural_conflict` | `numeric_source_mode_mismatch`, `structural_conflict` | はい |
+| N144 | literature report and causal claim together keep both frames (original construction) [P1a No.83] | twin_b | 83 | blocked | blocked | `numeric_source_mode_mismatch`, `structural_conflict`, `unsupported_rule_required` | `numeric_source_mode_mismatch`, `structural_conflict`, `unsupported_rule_required` | はい |
+| N145 | a cited element changed after the document approval (original construction) [P1a No.137] | twin_b | 137 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed` | はい |
+| N146 | a cited element changed (independent) (original construction) [P1a No.138] | twin_b | 138 | blocked | blocked | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed`, `signature_not_applicable` | `approval_impact_pending`, `evidence_change_unrecorded`, `numeric_selection_undisclosed`, `signature_not_applicable` | はい |
+| N147 | a published value with a recorded check that agrees | normal |  | ready | ready | （なし） | （なし） | はい |
+| N148 | a published value checked by a non-author in an independent case | normal |  | ready | ready | （なし） | （なし） | はい |
+| N149 | a secondary citation with a recorded check that agrees, quoted as an original report (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N150 | a secondary citation with a recorded check, quoted as a secondary source | normal |  | ready | ready | （なし） | （なし） | はい |
+| N151 | an author summary with a recorded check, quoted as an author summary | normal |  | ready | ready | （なし） | （なし） | はい |
+| N152 | a figure reading with a recorded check, quoted as a figure reading | normal |  | ready | ready | （なし） | （なし） | はい |
+| N153 | an author summary and a figure reading quoted as original reports (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N154 | a primary text quoted as a secondary report (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N155 | a secondary citation that names its primary fact, registered as a primary text (A-74) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N156 | a secondary citation naming a primary fact that is not registered (A-74) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N157 | an own experiment with evidence_basis literature (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N158 | a literature fact bound by an own-experiment descriptive estimate (A-74) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N159 | a published value declared but never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N160 | a secondary citation never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N161 | an author summary never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N162 | a figure reading never checked | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N163 | a check recorded as withdrawn | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N164 | a check recorded as disagreeing | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N165 | a check made by an author in an independent case | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N166 | a check record that is not among the citations | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N167 | a check record that names another content of the fact | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N168 | a check record for another locator than the fact's | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N169 | a published value bound to a sentence that says own experiment | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch` | `numeric_source_mode_mismatch` | はい |
+| N170 | the trusted minimum rules version is above the input's | anomaly |  | blocked | blocked | `rules_version_below_trusted` | `rules_version_below_trusted` | はい |
+| N171 | a ready P1a input is not submittable | anomaly |  | blocked | blocked | `legacy_input_not_submittable` | `legacy_input_not_submittable` | はい |
+| N172 | an approval of the old rules version | anomaly |  | draft_only | draft_only | `approval_rules_version_changed` | `approval_rules_version_changed` | はい |
+| N173 | two exact values of one observation that differ (A-50) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N174 | one run id with another seed: it is not known whether it is one observation (A-50) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N175 | no claim and a text of 99.99%, claim_spans absent (self_confirmed) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N176 | no claim and a text of 99.99%, claim_spans null (self_confirmed) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N177 | no claim and a text of 99.99%, claim_spans not a list (self_confirmed) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N178 | no claim and a text of 99.99%, claim_spans an empty list (self_confirmed) (A-71) | anomaly |  | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
+| N179 | no claim and an empty document (self_confirmed) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N180 | no claim and a document of white space only (self_confirmed) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N181 | no claim and a text of 99.99%, claim_spans absent (independent) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N182 | no claim and a text of 99.99%, claim_spans null (independent) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N183 | no claim and a text of 99.99%, claim_spans not a list (independent) (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N184 | no claim and a text of 99.99%, claim_spans an empty list (independent) (A-71) | anomaly |  | draft_only | draft_only | `document_unclaimed_text` | `document_unclaimed_text` | はい |
+| N185 | no claim and an empty document (independent) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N186 | no claim and a document of white space only (independent) (A-71) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N187 | the document text is not a string (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N188 | a claim and a document without claim_spans (A-71) | anomaly |  | blocked | blocked | `document_span_invalid` | `document_span_invalid` | はい |
+| N189 | a broken sentence and a document without claim_spans (A-71, A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `template_slot_invalid` | `document_span_invalid`, `template_slot_invalid` | はい |
+| N190 | a broken sentence and a span beyond the text: the span is still judged (A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `template_slot_invalid` | `document_span_invalid`, `template_slot_invalid` | はい |
+| N191 | a broken sentence and a literature source role that does not fit: both are reported (A-81) | anomaly |  | blocked | blocked | `numeric_source_mode_mismatch`, `template_slot_invalid` | `numeric_source_mode_mismatch`, `template_slot_invalid` | はい |
+| N192 | three anomalies: a broken sentence, a withdrawn check and a span beyond the text (A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `numeric_source_unverified`, `template_slot_invalid` | `document_span_invalid`, `numeric_source_unverified`, `template_slot_invalid` | はい |
+| N193 | the same three with the sentence repaired: the other two remain (A-81) | anomaly |  | blocked | blocked | `document_span_invalid`, `numeric_source_unverified` | `document_span_invalid`, `numeric_source_unverified` | はい |
+| N194 | an element rolled back to a saved version while the register keeps the newer row (self_confirmed) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `evidence_version_rollback` | `evidence_change_unrecorded`, `evidence_version_rollback` | はい |
+| N195 | an element rolled back to a saved version while the register keeps the newer row (independent) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `evidence_version_rollback` | `evidence_change_unrecorded`, `evidence_version_rollback` | はい |
+| N196 | a contradiction removed by changing the value only, without a record (self_confirmed) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
+| N197 | the same change with a recorded correction of the old row (self_confirmed) (A-72) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N198 | a contradiction removed by changing the value only, without a record (independent) (A-72) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
+| N199 | the same change with a recorded correction of the old row (independent) (A-72) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N200 | a change of a note only leaves the facts and the register as they were (A-72) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N201 | a correction to a fact that is retired itself: the correction is not applied, the contradiction stays (A-72) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N202 | one resolution id for two retirements (A-73) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N203 | a retirement and a self-referencing correction of one fact, retired first (A-73) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N204 | a retirement and a self-referencing correction of one fact, selfref first (A-73) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N205 | the lineage of version 1 gives the fact the digest of the current one, the register says otherwise (A-73) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `lineage_inconsistent`, `numeric_source_version_unverified` | `evidence_change_unrecorded`, `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
+| N206 | two lineage rows for one fact, the right row first (A-73) | anomaly |  | blocked | blocked | `lineage_inconsistent`, `numeric_source_version_unverified` | `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
+| N207 | two lineage rows for one fact, the wrong row first (A-73) | anomaly |  | blocked | blocked | `lineage_inconsistent`, `numeric_source_version_unverified` | `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
+| N208 | one fact listed twice with the same digest in a lineage row (A-73) | anomaly |  | blocked | blocked | `lineage_inconsistent`, `numeric_source_version_unverified` | `lineage_inconsistent`, `numeric_source_version_unverified` | はい |
+| N209 | a complete lineage that agrees with the register: an older version may be bound (A-73) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N210 | an exact 74.84 percent of 100 items: no whole number of successes (A-75) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N211 | an exact 74.84 percent of 10000 items (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N212 | a rounded 74.8 percent of 100 items: 75 successes would print as 75.0 (A-75) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N213 | a rounded 74.8 percent of 1000 items: 748 successes (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N214 | a binary precision of 30 out of 40 predicted positives among 100 evaluated items (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N215 | a binary recall of 30 out of 40 actual positives among 100 evaluated items (A-75) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N216 | a binary precision with more predicted positives than evaluated items (A-75) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N217 | precision with the variant standard is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N218 | precision binary without a positive class is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N219 | recall with the variant standard is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N220 | recall binary without a positive class is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N221 | f1 with the variant standard is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N222 | f1 binary without a positive class is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N223 | accuracy with the variant macro is not a thing (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N224 | a binary recall names its positive class in the fact, the sentence and the key (A-76) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N225 | the sentence names another positive class than the fact (A-76) | anomaly |  | blocked | blocked | `numeric_context_mismatch` | `numeric_context_mismatch` | はい |
+| N226 | a dataset version 'unspecified' is a state word, not an identifier (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N227 | a state word with other separators is refused as well (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N228 | a condition given as a bare word is not accepted: the state is stated by kind (A-76) | anomaly |  | blocked | blocked | `input_invalid` | `input_invalid` | はい |
+| N229 | an unknown condition is held and a not-applicable one is allowed (A-76) | anomaly |  | draft_only | draft_only | `numeric_condition_unknown` | `numeric_condition_unknown` | はい |
+| N230 | a concrete dataset version and population (A-76) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N231 | best of 3 runs with two real runs and the second registered twice, in the same element (A-77) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N232 | best of 2 runs with two real runs and a duplicate registration (element) (A-77) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N233 | best of 3 runs with two real runs and the second registered again in another element (A-77) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N234 | best of 2 runs with two real runs and a duplicate registration (another element) (A-77) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N235 | a printed 74.8 shown as 74.80 (A-79) | anomaly |  | blocked | blocked | `numeric_precision_overstated` | `numeric_precision_overstated` | はい |
+| N236 | a rounded value with display_places_max 0 shown with one decimal (A-79) | anomaly |  | blocked | blocked | `numeric_precision_overstated` | `numeric_precision_overstated` | はい |
+| N237 | the same value shown without decimals, within display_places_max 0 (A-79) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N238 | 7485/10000 and a reported 74.8: the even rounding (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N239 | 7485/10000 and a reported 74.9: not what the rounding gives (A-80) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N240 | 7495/10000 and a reported 75.0: the even rounding (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N241 | 7495/10000 and a reported 74.9 (A-80) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N242 | an exact 74.79 and a truncated 74.8 of one observation (A-80) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N243 | an exact 74.85 and a truncated 74.8 of one observation (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N244 | an exact 74.85 and a truncation of an unknown rounding rule: no half-step is assumed (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N245 | two rounded values of one observation whose intervals only touch at an excluded end (A-80) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N246 | the same two values, rounded half to even with 74.8 even: the touching end belongs to 74.8 only (A-80) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N247 | the same two values with an unspecified tie rule: they may be one value (A-80) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N248 | 74.8 and 74.84 and nothing says they are one observation (A-80) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
 
-追加 153 件（twin_b 38、normal 27、anomaly 88）。期待と実測の一致 153 件。
+追加 248 件（twin_b 38、normal 54、anomaly 156）。期待と実測の一致 248 件。

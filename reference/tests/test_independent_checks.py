@@ -64,7 +64,7 @@ class CompoundAnomalies(unittest.TestCase):
         self.assertTrue(checks["context"].startswith("not_evaluated"), checks)
         self.assertTrue(checks["value"].startswith("not_evaluated"), checks)
         self.assertEqual(checks["source"], "evaluated")
-        self.assertTrue(r["checks"]["document"].startswith("not_evaluated"), r["checks"])
+        self.assertIn("sentence comparison not evaluated for CL1", r["checks"]["document"])
         self.assertNotIn("numeric_value_mismatch", r["reason_codes"])
         self.assertNotIn("numeric_context_mismatch", r["reason_codes"])
 
@@ -74,7 +74,7 @@ class CompoundAnomalies(unittest.TestCase):
             case.set_content("E1", dict(case.el("E1")["content"], value="61.00"))
         case.refresh_deps()
         r = result(case)
-        self.assertEqual(r["reason_codes"], ["numeric_source_changed"])
+        self.assertEqual(r["reason_codes"], ["evidence_change_unrecorded", "numeric_source_changed"])
         self.assertTrue(r["claims"]["CL1"]["checks"]["value"].startswith("not_evaluated"))
 
 
@@ -86,7 +86,7 @@ class LiteratureContradiction(unittest.TestCase):
         case.add("S2", "S", dict(title="Same study again", facts=[s_fact("FS2", value="61.00")]))
         case.add("S3", "S", dict(title="Another study", facts=[s_fact("FS3", value="74.84", source=dict(
             study_id="STUDY-3", source_version="V1", locator="Table-2", statistic_role="single_run", source_kind="primary_text",
-            group_id=None, k=None))]))
+            group_id=None, k=None, cited_primary=None))]))
         case.claim()["cites"] = list(cites)
         case.bind("CL1", bound, {"S1": "FS1", "S2": "FS2", "S3": "FS3"}[bound])
         case.inp["elements"].sort(key=lambda e: order.index(e["id"]) if e["id"] in order else 99)
@@ -103,7 +103,7 @@ class LiteratureContradiction(unittest.TestCase):
         case = Case().literature()
         case.add("S3", "S", dict(title="Another study", facts=[s_fact("FS3", value="61.00", source=dict(
             study_id="STUDY-3", source_version="V1", locator="Table-2", statistic_role="single_run", source_kind="primary_text",
-            group_id=None, k=None))]))
+            group_id=None, k=None, cited_primary=None))]))
         found = codes(case)
         self.assertNotIn("numeric_fact_contradiction", found)
         self.assertIn("numeric_selection_undisclosed", found, "two studies with other values: which one is meant must be said")

@@ -24,16 +24,30 @@ SLOTS = dict(metric="accuracy", entity="ours", value={"decimal": "74.84", "place
              dataset="example-set", split="test")
 
 
+def cond(value):
+    """A condition as the schema states it. Shorthand for the tests: "unknown" and "not_applicable" are the two states, any other
+    string is a concrete identifier (kind value). A dict is taken as it is, so that a test can also build a malformed one."""
+    if isinstance(value, dict):
+        return value
+    if value in ("unknown", "not_applicable"):
+        return dict(kind=value, id=None)
+    return dict(kind="value", id=value)
+
+
 def base_fact(fact_id="F1", value="74.84", run_id="RUN-1", seed=1, value_object=None, **over):
     """One E fact: accuracy of ours on the example-set test split, printed as a rounded percent value."""
     fact = dict(
-        fact_id=fact_id, entity="ours", metric="accuracy", metric_variant="standard", class_name=None, aggregation="single",
-        dataset="example-set", dataset_version="not_applicable", split="test", setting="not_applicable",
-        population_id="not_applicable", time_id="not_applicable",
+        fact_id=fact_id, entity="ours", metric="accuracy", metric_variant="standard", class_name=None, positive_class=None,
+        aggregation="single", dataset="example-set", dataset_version=cond("not_applicable"), split="test", setting=cond("not_applicable"),
+        population_id=cond("not_applicable"), time_id=cond("not_applicable"),
         value=value_object or dict(original_string=value, scale="percent", exactness="rounded", rounding="nearest_even"),
         observed_counts=None, n_eval=None,
         run=dict(run_id=run_id, seed=seed, protocol_id="PROT-1", statistic_role="single_run", group_id=None, k=None))
     fact.update(over)
+    for key in ("dataset_version", "setting", "population_id", "time_id"):
+        fact[key] = cond(fact[key])
+    if fact["metric_variant"] == "binary" and "positive_class" not in over:
+        fact["positive_class"] = "pos"
     return fact
 
 
@@ -63,9 +77,11 @@ def s_fact(fact_id="FS1", value="74.84", source_kind="primary_text", check=None,
     fact = base_fact(fact_id, value)
     del fact["run"]
     fact["source"] = dict(study_id="STUDY-1", source_version="V1", locator="Table-2", statistic_role="single_run", source_kind=source_kind,
-                          group_id=None, k=None)
+                          group_id=None, k=None, cited_primary=None)
     fact["source_check"] = check or dict(check_state="not_checked", check_element=None, checked_by=None, checked_version=None)
     fact.update(over)
+    for key in ("dataset_version", "setting", "population_id", "time_id"):
+        fact[key] = cond(fact[key])
     return fact
 
 
@@ -156,7 +172,7 @@ class Case:
         for f in self.facts():
             self.reg_log.setdefault((f.eid, f.id, f.version), dict(
                 element_id=f.eid, fact_id=f.id, version=f.version, fact_digest=f.digest, identity_digest=f.identity_digest(),
-                core=evidence.core_dict(f.core)))
+                value_digest=f.value_digest(), core=evidence.core_dict(f.core)))
 
     def register(self):
         if getattr(self, "register_override", None) is not None:
@@ -172,11 +188,16 @@ class Case:
             slot=slot, source=dict(element_id=element_id, fact_id=fact_id, version=f.version, fact_digest=f.digest),
             scale_conversion=conversion, basis=basis)]
 
-    def literature(self, kind="primary_text", checked=True, outcome="agrees", checked_by="P-rev", value="74.84", record=None, cite_check=True):
+    ROLE_OF_KIND = dict(primary_text="original_report", secondary_citation="secondary_report", author_summary="author_summary",
+                        figure_reading="figure_reading")
+
+    def literature(self, kind="primary_text", checked=True, outcome="agrees", checked_by="P-rev", value="74.84", record=None, cite_check=True,
+                   role=None, cited_primary=None):
         """The claim now reports a published value: S1 holds the S fact FS1 (and T1 the recorded check of it), the claim is a
         literature_report bound to FS1 and quotes it as the original study's. The checker is not an author unless said so."""
         check = dict(check_state="checked", check_element="T1", checked_by=checked_by, checked_version=1) if checked else None
         fact = s_fact(value=value, source_kind=kind, check=check)
+        fact["source"]["cited_primary"] = cited_primary
         s1 = self.el("S1")
         s1["content"] = dict(title="Example study", facts=[fact])
         s1["content_digest"] = element_digest("S", s1["content"])
@@ -192,8 +213,10 @@ class Case:
         claim["cites"] = ["S1"] + (["T1"] if cite_check else [])
         claim["claim_types"] = ["literature_report"]
         claim["attributes"] = dict(procedural_attributes(), evidence_basis=attr("declared", "literature"))
-        claim["rendering"]["slots"]["source_role"] = "original_report"
-        text = VALUE_TEXT[:-1] + " as reported in the original study."
+        role = role or self.ROLE_OF_KIND[kind]
+        claim["rendering"]["slots"]["source_role"] = role
+        from refeval.render import ROLE_PHRASE
+        text = VALUE_TEXT[:-1] + ROLE_PHRASE[role] + "."
         claim["rendering"]["text"] = text
         self.set_content("C1", dict(text=text))
         self.set_content("D1", self.doc_content(text))
@@ -238,6 +261,8 @@ class Case:
                 content["recorded_value"] = v                        # a change of the element that no number depends on
             elif facts_:
                 facts_[0][k] = v
+                if k == "metric":
+                    facts_[0]["metric_variant"] = "standard" if v == "accuracy" else "macro"
         return content
 
     def depend(self, eid, dep):

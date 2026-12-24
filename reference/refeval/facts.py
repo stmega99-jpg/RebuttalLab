@@ -23,7 +23,16 @@ RESERVED_CONTENT_KEYS = frozenset({"metric", "dataset", "split", "value", "entit
 MAX_FACTS_PER_ELEMENT = 50
 MAX_FACTS_TOTAL = 400
 MAX_GROUP = 40
-_COMMON = ("fact_id", "entity", "metric", "metric_variant", "class_name", "aggregation", "dataset", "dataset_version", "split",
+# which variants a metric has (accuracy has no averaging; precision, recall and f1 need one: there is no unqualified "standard" there)
+VARIANTS_OF = {"accuracy": ("standard", "balanced"), "precision": ("binary", "micro", "macro", "weighted", "per_class"),
+               "recall": ("binary", "micro", "macro", "weighted", "per_class"), "f1": ("binary", "micro", "macro", "weighted", "per_class")}
+CONDITION_KINDS = ("value", "unknown", "not_applicable")
+# Words that name a STATE of a condition. The state is stated by `kind`; such a word as the identifier of a concrete value is refused
+# (compared without case and without the separators - _ .), so that "unspecified" cannot pass as a dataset version or a population.
+# The list is a second guard: the first one is the structure, which does not depend on any word.
+STATE_WORDS = frozenset({"unknown", "unspecified", "notapplicable", "na", "none", "null", "nil", "tbd", "undefined", "unset", "notstated",
+                         "notreported", "notgiven", "unreported", "default", "any", "all"})
+_COMMON = ("fact_id", "entity", "metric", "metric_variant", "class_name", "positive_class", "aggregation", "dataset", "dataset_version", "split",
            "setting", "population_id", "time_id", "value", "observed_counts", "n_eval")
 _E_EXTRA = ("run",)
 _S_EXTRA = ("source", "source_check")
@@ -38,7 +47,13 @@ def _id(v):
 
 
 def _cond(v):
-    return v in (NOT_APPLICABLE, UNKNOWN) or _id(v)
+    """A condition is stated, not guessed from a word: {"kind": "value", "id": <identifier>}, {"kind": "unknown"} or
+    {"kind": "not_applicable"} (an id only with kind value). No identifier is reserved, so none can pass as a state."""
+    if not (isinstance(v, dict) and set(v) == {"kind", "id"} and v["kind"] in CONDITION_KINDS):
+        return False
+    if v["kind"] != "value":
+        return v["id"] is None
+    return _id(v["id"]) and re.sub(r"[-_.]", "", v["id"]).casefold() not in STATE_WORDS
 
 
 def fact_problems(kind, fact):
@@ -58,15 +73,18 @@ def fact_problems(kind, fact):
         out.append("metric: not_in_vocabulary")
     if fact["metric_variant"] not in VARIANTS:
         out.append("metric_variant: not_in_vocabulary")
-    elif fact["metric_variant"] == "balanced" and fact["metric"] != "accuracy":
-        out.append("metric_variant: balanced applies to accuracy only")
-    elif fact["metric_variant"] in ("binary", "micro", "macro", "weighted", "per_class") and fact["metric"] == "accuracy":
-        out.append("metric_variant: not defined for accuracy")
+    elif fact["metric"] in vocab.METRICS and fact["metric_variant"] not in VARIANTS_OF[fact["metric"]]:
+        out.append(f"metric_variant: {fact['metric_variant']} is not a variant of {fact['metric']}")
     if fact["metric_variant"] == "per_class":
         if not _id(fact["class_name"]):
             out.append("class_name: required for per_class")
     elif fact["class_name"] is not None:
         out.append("class_name: only for per_class")
+    if fact["metric_variant"] == "binary":
+        if not _id(fact["positive_class"]):
+            out.append("positive_class: required for binary")
+    elif fact["positive_class"] is not None:
+        out.append("positive_class: only for binary")
     if fact["aggregation"] not in AGGREGATIONS:
         out.append("aggregation: not_in_vocabulary")
     if not _id(fact["dataset"]):
@@ -102,8 +120,8 @@ def _run_problems(run, aggregation):
     if not (run["group_id"] is None or _id(run["group_id"])):
         out.append("run.group_id: bad_id")
     if run["statistic_role"] == "aggregate":
-        if run["group_id"] is None or not (_int(run["k"]) and 1 <= run["k"] <= 1000):
-            out.append("run: an aggregate needs group_id and k")
+        if run["group_id"] is None or not (_int(run["k"]) and 2 <= run["k"] <= 1000):
+            out.append("run: an aggregate needs group_id and k of at least 2")
     elif run["k"] is not None:
         out.append("run.k: only for an aggregate")
     return out
@@ -112,7 +130,7 @@ def _run_problems(run, aggregation):
 def _source_problems(source, check, aggregation):
     out = []
     if not (isinstance(source, dict) and set(source) == {"study_id", "source_version", "locator", "statistic_role", "source_kind",
-                                                          "group_id", "k"}):
+                                                          "group_id", "k", "cited_primary"}):
         return ["source: bad_shape"]
     for k in ("study_id", "source_version", "locator"):
         if not _id(source[k]):
@@ -125,8 +143,13 @@ def _source_problems(source, check, aggregation):
         out.append("source.statistic_role: must be single_run exactly when the aggregation is single")
     if not (source["group_id"] is None or _id(source["group_id"])):
         out.append("source.group_id: bad_id")
-    if source["statistic_role"] == "aggregate" and (source["group_id"] is None or not (_int(source["k"]) and 1 <= source["k"] <= 1000)):
-        out.append("source: an aggregate needs group_id and k")
+    if source["statistic_role"] == "aggregate" and (source["group_id"] is None or not (_int(source["k"]) and 2 <= source["k"] <= 1000)):
+        out.append("source: an aggregate needs group_id and k of at least 2")
+    cp = source["cited_primary"]
+    if not (cp is None or (isinstance(cp, dict) and set(cp) == {"element_id", "fact_id"} and _id(cp["element_id"]) and _id(cp["fact_id"]))):
+        out.append("source.cited_primary: null or {element_id, fact_id}")
+    elif cp is not None and source["source_kind"] == "primary_text":
+        out.append("source.cited_primary: a primary text cites no other primary")
     if source["statistic_role"] == "single_run" and source["k"] is not None:
         out.append("source.k: only for an aggregate")
     if not (isinstance(check, dict) and set(check) == {"check_state", "check_element", "checked_by", "checked_version"}):
@@ -181,11 +204,26 @@ class Fact:
         d = self.d
         return (d["entity"], d["metric"], d["dataset"], d["split"])
 
+    def cond(self, key):
+        """(kind, id) of a condition."""
+        c = self.d[key]
+        return (c["kind"], c["id"])
+
     @property
     def measure(self):
         d = self.d
-        return (d["entity"], d["metric"], d["metric_variant"], d["class_name"], d["aggregation"], d["dataset"], d["split"]) + \
-            tuple(d[k] for k in CONDITION_KEYS)
+        return (d["entity"], d["metric"], d["metric_variant"], d["class_name"], d["positive_class"], d["aggregation"], d["dataset"],
+                d["split"]) + tuple(self.cond(k) for k in CONDITION_KEYS)
+
+    @property
+    def measure_without_aggregation(self):
+        m = self.measure
+        return m[:5] + m[6:]
+
+    @property
+    def what(self):
+        """What is measured, without the conditions (a variant, a class, an aggregation, a dataset, a split)."""
+        return self.measure[:8]
 
     @property
     def obs(self):
@@ -204,15 +242,16 @@ class Fact:
     def k(self):
         return (self.d["run"] if self.kind == "E" else self.d["source"])["k"]
 
+    def value_digest(self):
+        """What a number depends on: the value, the observed counts and n_eval (not the notes, the source or the check)."""
+        return digest({"value": self.d["value"], "observed_counts": self.d["observed_counts"], "n_eval": self.d["n_eval"]})
+
     def identity_digest(self):
         """What the trusted register pins besides the value: measure, conditions and observation identity."""
         return digest({"kind": self.kind, "measure": list(self.measure), "obs": list(self.obs)})
 
     def interval(self):
-        iv = nm.interval_of(self.fv)
-        if iv is None:                                        # unknown rounding: at most one resolution step either way
-            return self.fv.exact - self.fv.step, self.fv.exact + self.fv.step
-        return iv
+        return self.fv.interval()
 
 
 def collect(elements):
@@ -226,8 +265,8 @@ def collect(elements):
 
 
 def overlap(a, b):
-    ia, ib = a.interval(), b.interval()
-    return ia[0] <= ib[1] and ib[0] <= ia[1]
+    """The true values the two reported values could stand for can be one value (the Intervals meet)."""
+    return a.interval().intersects(b.interval())
 
 
 def same_value(a, b):
@@ -264,7 +303,8 @@ def classify(a, b):
     if rel == "distinct":
         return "DISTINCT", "another observation"
     if rel == "unknown":
-        return ("UNKNOWN", "identity of the observation cannot be decided") if not overlap(a, b) or not same_value(a, b) else \
+        # overlapping intervals are not equal values: without a confirmed observation a different value is a different candidate
+        return ("UNKNOWN", "identity of the observation cannot be decided") if not same_value(a, b) else \
             ("UNKNOWN", "same value, identity of the observation not confirmed")
     if a.digest == b.digest:
         return "SAME", "identical record"
@@ -274,14 +314,5 @@ def classify(a, b):
         return "CONFLICT", "the same observation has different counts"
     if same_value(a, b):
         return "COMPATIBLE", "same observation, same value, another notation"
-    ea, eb = a.fv.exactness != "rounded", b.fv.exactness != "rounded"
-    ia, ib = a.interval(), b.interval()
-    if ea and eb:
-        return "CONFLICT", "two exact values of one observation differ"
-    if ea:
-        return ("COMPATIBLE", "exact value inside the reported interval") if ib[0] <= a.fv.exact <= ib[1] else \
-            ("CONFLICT", "exact value outside the reported interval")
-    if eb:
-        return ("COMPATIBLE", "exact value inside the reported interval") if ia[0] <= b.fv.exact <= ia[1] else \
-            ("CONFLICT", "exact value outside the reported interval")
-    return ("COMPATIBLE", "intervals of one observation overlap") if overlap(a, b) else ("CONFLICT", "intervals do not overlap")
+    return ("COMPATIBLE", "the reported values of one observation can be one value") if overlap(a, b) else \
+        ("CONFLICT", "the reported values of one observation cannot be one value")

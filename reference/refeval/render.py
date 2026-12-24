@@ -44,15 +44,16 @@ def format_scaled(scaled, places):
 VARIANT_PHRASE = {"standard": "", "balanced": "balanced ", "binary": "binary ", "micro": "micro-averaged ", "macro": "macro-averaged ",
                   "weighted": "weighted-averaged ", "per_class": "per-class "}
 SELECTION_PHRASE = {"none": "", "only_result": " (the only run)", "best_of_runs": " (best of {k} runs)",
-                    "preselected_run": " (a run selected before the evaluation)", "group_statistic": ""}
+                    "preselected_run": " (a run that the authors state was selected before the evaluation)", "group_statistic": ""}
 AGGREGATION_PHRASE = {"single": "", "mean": " (mean over {k} runs)", "median": " (median over {k} runs)",
                       "max": " (maximum over {k} runs)", "min": " (minimum over {k} runs)"}
 ROLE_PHRASE = {"own_experiment": "", "original_report": " as reported in the original study",
-               "recomputed": " as recomputed from the original report"}
+               "secondary_report": " as cited from a secondary source", "author_summary": " as summarized by the authors of a source",
+               "figure_reading": " as read from a figure of a source", "recomputed": " as recomputed from the original report"}
 QUALIFIER_ORDER = (("dataset_version", "dataset version"), ("setting", "setting"), ("population_id", "population"),
                    ("time_id", "time"))
 VALUE_REQUIRED = ("metric", "entity", "value", "dataset", "split")
-VALUE_OPTIONAL = ("metric_variant", "class_name", "aggregation", "k", "selection", "source_role", "qualifiers")
+VALUE_OPTIONAL = ("metric_variant", "class_name", "positive_class", "aggregation", "k", "selection", "source_role", "qualifiers")
 
 
 def _opt_id(name, v):
@@ -83,19 +84,24 @@ def _value_statement(slots):
     k = slots.get("k")
     if k is not None and not (_is_int(k) and 1 <= k <= 1000):
         raise RenderError("template_slot_invalid", "k must be an integer from 1 to 1000")
-    cls = slots.get("class_name")
+    cls, positive = slots.get("class_name"), slots.get("positive_class")
     if (variant == "per_class") != (cls is not None):
         raise RenderError("template_slot_invalid", "class_name goes with the per_class variant only")
+    if (variant == "binary") != (positive is not None):
+        raise RenderError("template_slot_invalid", "positive_class goes with the binary variant only")
     needs_k = aggregation != "single" or selection == "best_of_runs"
     if needs_k != (k is not None):
         raise RenderError("template_slot_invalid", "k is required for an aggregate or best_of_runs, and for nothing else")
+    if k is not None and k < 2:
+        raise RenderError("template_slot_invalid", "k is at least 2: one run is not a selection or an aggregate")
     if (aggregation != "single") != (selection == "group_statistic"):
         raise RenderError("template_slot_invalid", "an aggregate needs selection group_statistic, and only an aggregate")
     quals = slots.get("qualifiers", {})
     if not isinstance(quals, dict) or set(quals) - {key for key, _ in QUALIFIER_ORDER}:
         raise RenderError("template_slot_invalid", "qualifiers must be an object with dataset_version, setting, population_id, time_id")
     qtext = ", ".join(f"{label}: {_opt_id(key, quals[key])}" for key, label in QUALIFIER_ORDER if key in quals)
-    text = (f"The {VARIANT_PHRASE[variant]}{metric}{'' if cls is None else ' for class ' + _opt_id('class_name', cls)} "
+    text = (f"The {VARIANT_PHRASE[variant]}{metric}{'' if cls is None else ' for class ' + _opt_id('class_name', cls)}"
+            f"{'' if positive is None else ' for positive class ' + _opt_id('positive_class', positive)} "
             f"of {entity} was {value} on the {dataset} {split} split")
     text += f" ({qtext})" if qtext else ""
     text += (AGGREGATION_PHRASE[aggregation] + SELECTION_PHRASE[selection]).format(k=k)

@@ -86,15 +86,20 @@ class Templates(unittest.TestCase):
                          "The accuracy of ours was 74.8% on the example-set test split (mean over 5 runs).")
         self.assertEqual(text(selection="best_of_runs", k=3), "The accuracy of ours was 74.8% on the example-set test split (best of 3 runs).")
         self.assertEqual(text(selection="preselected_run"),
-                         "The accuracy of ours was 74.8% on the example-set test split (a run selected before the evaluation).")
+                         "The accuracy of ours was 74.8% on the example-set test split (a run that the authors state was selected before the evaluation).")
         self.assertEqual(text(selection="only_result"), "The accuracy of ours was 74.8% on the example-set test split (the only run).")
+        self.assertEqual(text(metric="recall", metric_variant="binary", positive_class="spam"),
+                         "The binary recall for positive class spam of ours was 74.8% on the example-set test split.")
+        self.assertEqual(text(source_role="secondary_report"), "The accuracy of ours was 74.8% on the example-set test split as cited from a secondary source.")
+        self.assertEqual(text(source_role="figure_reading"), "The accuracy of ours was 74.8% on the example-set test split as read from a figure of a source.")
         self.assertEqual(text(source_role="original_report"),
                          "The accuracy of ours was 74.8% on the example-set test split as reported in the original study.")
         self.assertEqual(text(qualifiers=dict(setting="s1", population_id="p1")),
                          "The accuracy of ours was 74.8% on the example-set test split (setting: s1, population: p1).")
 
     def test_inconsistent_optional_slots_are_refused(self):
-        for extra in (dict(k=3), dict(selection="best_of_runs"), dict(aggregation="mean", k=3), dict(aggregation="mean", selection="group_statistic"),
+        for extra in (dict(k=3), dict(selection="best_of_runs"), dict(selection="best_of_runs", k=1), dict(aggregation="mean", selection="group_statistic", k=1),
+                      dict(metric_variant="binary"), dict(positive_class="spam"), dict(metric_variant="binary", class_name="x", positive_class="spam"), dict(aggregation="mean", k=3), dict(aggregation="mean", selection="group_statistic"),
                       dict(selection="group_statistic", k=3), dict(metric_variant="per_class"), dict(class_name="cat"),
                       dict(metric_variant="bogus"), dict(source_role="bogus"), dict(qualifiers=dict(bogus="x")), dict(k=0, selection="best_of_runs"),
                       dict(qualifiers=dict(setting="bad setting"))):

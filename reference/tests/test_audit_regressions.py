@@ -41,7 +41,7 @@ class ReportedCounterexamples(unittest.TestCase):
         """P1a answered `ready` (the audit's mandatory counterexample); since P1b-1 the number is tied to the fact
         (tests/test_p1b1_counterexample.py has the four stages)."""
         step = audit_cases.run_all()["P1b-1"][0]
-        self.assertEqual((step["submission"], step["codes"]), ("blocked", ["numeric_source_changed"]))
+        self.assertEqual((step["submission"], step["codes"]), ("blocked", ["evidence_change_unrecorded", "numeric_source_changed"]))
 
 
 class SignatureAndApprovalStayApart(unittest.TestCase):                   # A-24

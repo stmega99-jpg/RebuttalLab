@@ -173,8 +173,7 @@ def _():
     case.set_content("C1", dict(text=text))
     case.set_content("D1", dict(text=text))
     ratio = dict(original_string="60/100", scale="proportion", exactness="exact_ratio", ratio=[60, 100])
-    case.set_content("E1", dict(facts=[base_fact(value="60/100", value_object=ratio)]))
-    case.refresh_deps()
+    case.reset_fact(value="60/100", value_object=ratio)
     case.claim()["rendering"] = dict(template_id="value_statement", text=text,
                                      slots=dict(SLOTS, value={"ratio": [60, 100], "places": 1, "display_unit": "percent"}))
     case.bind("CL1", "E1", "F1", conversion="proportion_to_percent")
@@ -797,8 +796,7 @@ def _():
 def _():
     case = Case("self_confirmed")
     exact = dict(original_string="74.85", scale="percent", exactness="exact_decimal")
-    case.set_content("E1", dict(facts=[base_fact(value="74.85", value_object=exact)]))
-    case.refresh_deps()
+    case.reset_fact(value="74.85", value_object=exact)
     case.claim()["rendering"]["slots"]["value"] = {"decimal": "74.85", "places": 1, "display_unit": "percent"}     # half-even gives 74.8 ...
     case.claim()["rendering"]["text"] = "The accuracy of ours was 74.9% on the example-set test split."   # ... not 74.9
     return case.standard_approvals().finish()

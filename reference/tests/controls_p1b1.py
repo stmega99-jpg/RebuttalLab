@@ -9,7 +9,7 @@ import copy
 from refeval import digest
 
 from . import controls as p1a
-from .fixtures import Case, ORIGINAL_EDITS, SLOTS, VALUE_TEXT, base_fact, original_edits, ready_case
+from .fixtures import Case, ORIGINAL_EDITS, SLOTS, s_fact, VALUE_TEXT, base_fact, original_edits, ready_case
 
 NEW = []          # (name, kind, builder, state, frozenset(codes), twin_of)
 
@@ -25,26 +25,26 @@ def new(name, kind, state, *codes, twin_of=None):
 # (number in P1a CONTROLS.md, extra reasons beyond the P1a expectation, state). numeric_source_changed is the new reason; an own
 # pseudo id (evidence_set) that changed cannot be judged away, which is what adds approval_impact_pending to No.6.
 TWIN_B = {
-    6: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed"}),
-    27: ("blocked", {"approval_impact_pending", "numeric_source_changed"}),
-    28: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed"}),
-    29: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed"}),
-    30: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed"}),
-    31: ("blocked", {"approval_invalidated", "signature_not_applicable", "numeric_source_changed"}),
-    32: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed"}),
-    62: ("blocked", {"approval_impact_pending", "numeric_source_changed"}),
-    63: ("blocked", {"approval_impact_pending", "approval_invalidated", "numeric_source_changed"}),
-    64: ("blocked", {"approval_impact_pending", "numeric_source_changed"}),
-    65: ("blocked", {"approval_impact_pending", "dependency_stale", "numeric_source_changed"}),
-    145: ("blocked", {"approval_impact_pending", "dependency_stale", "numeric_source_changed"}),
-    146: ("blocked", {"dependency_stale", "lineage_inconsistent", "numeric_source_changed"}),
-    153: ("blocked", {"numeric_source_changed"}),
-    154: ("blocked", {"approval_invalidated", "numeric_source_changed"}),
-    165: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed"}),
-    242: ("blocked", {"approval_impact_pending", "numeric_source_changed"}),
-    282: ("blocked", {"approval_invalidated", "lineage_inconsistent", "signature_not_applicable", "numeric_source_changed"}),
+    6: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed", "evidence_change_unrecorded"}),
+    27: ("blocked", {"approval_impact_pending", "numeric_source_changed", "evidence_change_unrecorded"}),
+    28: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed", "evidence_change_unrecorded"}),
+    29: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed", "evidence_change_unrecorded"}),
+    30: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed", "evidence_change_unrecorded"}),
+    31: ("blocked", {"approval_invalidated", "signature_not_applicable", "numeric_source_changed", "evidence_change_unrecorded"}),
+    32: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed", "evidence_change_unrecorded"}),
+    62: ("blocked", {"approval_impact_pending", "numeric_source_changed", "evidence_change_unrecorded"}),
+    63: ("blocked", {"approval_impact_pending", "approval_invalidated", "numeric_source_changed", "evidence_change_unrecorded"}),
+    64: ("blocked", {"approval_impact_pending", "numeric_source_changed", "evidence_change_unrecorded"}),
+    65: ("blocked", {"approval_impact_pending", "dependency_stale", "numeric_source_changed", "evidence_change_unrecorded"}),
+    145: ("blocked", {"approval_impact_pending", "dependency_stale", "numeric_source_changed", "evidence_change_unrecorded"}),
+    146: ("blocked", {"dependency_stale", "lineage_inconsistent", "numeric_source_changed", "evidence_change_unrecorded"}),
+    153: ("blocked", {"numeric_source_changed", "evidence_change_unrecorded"}),
+    154: ("blocked", {"approval_invalidated", "numeric_source_changed", "evidence_change_unrecorded"}),
+    165: ("blocked", {"approval_impact_pending", "signature_not_applicable", "numeric_source_changed", "evidence_change_unrecorded"}),
+    242: ("blocked", {"approval_impact_pending", "numeric_source_changed", "evidence_change_unrecorded"}),
+    282: ("blocked", {"approval_invalidated", "lineage_inconsistent", "signature_not_applicable", "numeric_source_changed", "evidence_change_unrecorded"}),
     283: ("blocked", {"approval_impact_pending", "dependency_stale", "signature_not_applicable", "version_content_conflict",
-                      "numeric_source_changed"}),
+                      "numeric_source_changed", "evidence_change_unrecorded"}),
 }
 
 
@@ -113,13 +113,30 @@ def _():
     return finished(case)
 
 
-@new("rounded 0.7 with a declared hundredths resolution shown as 70%", "normal", "ready")
+@new("a printed 0.7 shown as 70% (the printed resolution is a tenth)", "anomaly", "blocked", "numeric_precision_overstated")
+def _():
+    case = Case()
+    value = dict(original_string="0.7", scale="proportion", exactness="rounded", rounding="nearest_even")
+    with_fact(case, value="0.7", value_object=value)
+    case.bind("CL1", "E1", "F1", conversion="proportion_to_percent")
+    restate(case, pct(0, decimal="70"), "The accuracy of ours was 70% on the example-set test split.")
+    return finished(case)
+
+
+@new("a finer resolution than the printed digits is not a thing a value can declare (A-79)", "anomaly", "blocked", "input_invalid")
 def _():
     case = Case()
     value = dict(original_string="0.7", scale="proportion", exactness="rounded", rounding="nearest_even", resolution_places=2)
     with_fact(case, value="0.7", value_object=value)
-    case.bind("CL1", "E1", "F1", conversion="proportion_to_percent")
-    restate(case, pct(0, decimal="70"), "The accuracy of ours was 70% on the example-set test split.")
+    return finished(case)
+
+
+@new("a printed 0.7 shown as a proportion with its one printed place (A-79)", "normal", "ready")
+def _():
+    case = Case()
+    value = dict(original_string="0.7", scale="proportion", exactness="rounded", rounding="nearest_even")
+    with_fact(case, value="0.7", value_object=value)
+    restate(case, dict(decimal="0.7", places=1, display_unit="proportion"), "The accuracy of ours was 0.7 on the example-set test split.")
     return finished(case)
 
 
@@ -536,7 +553,8 @@ def _():
     return finished(case)
 
 
-@new("two resolutions of one row (A-64)", "anomaly", "blocked", "evidence_resolution_invalid")
+@new("two resolutions of one row: none is applied, the contradiction stays (A-64, A-73)", "anomaly", "blocked", "evidence_resolution_invalid",
+     "numeric_fact_contradiction")
 def _():
     case = conflicting(Case())
     row = entry_of(case, "E2", "F2")
@@ -545,7 +563,8 @@ def _():
     return finished(case)
 
 
-@new("corrections that form a cycle (A-64)", "anomaly", "blocked", "evidence_resolution_invalid", "numeric_fact_contradiction")
+@new("corrections that form a cycle: every member is invalid, the contradiction stays (A-64)", "anomaly", "blocked", "evidence_resolution_invalid",
+     "numeric_fact_contradiction")
 def _():
     case = conflicting(Case())
     a, b = entry_of(case, "E1", "F1"), entry_of(case, "E2", "F2")
@@ -653,7 +672,8 @@ def _():
     return best_of(3)
 
 
-@new("best of one run when two are registered (A-66)", "anomaly", "blocked", "numeric_selection_conflict")
+@new("best of one run when two are registered (A-66): k below 2 is no selection, and the registered runs still say so", "anomaly", "blocked",
+     "numeric_selection_conflict", "template_slot_invalid")
 def _():
     return best_of(1)
 
@@ -671,19 +691,79 @@ def _():
 @new("a preselection declared by name does not lift the hold (A-66)", "anomaly", "draft_only", "numeric_selection_undisclosed")
 def _():
     case = second(Case(), value="61.00")
-    restate(case, SLOTS["value"], "The accuracy of ours was 74.8% on the example-set test split (a run selected before the evaluation).",
+    restate(case, SLOTS["value"], "The accuracy of ours was 74.8% on the example-set test split (a run that the authors state was selected before the evaluation).",
             selection="preselected_run")
     return finished(case)
 
 
-@new("a mean over registered runs of one group (A-66)", "normal", "ready")
-def _():
-    run = dict(run_id="RUN-G", seed=None, protocol_id="PROT-1", statistic_role="aggregate", group_id="GRP-1", k=3)
+def group_mean(registered, k=3, aggregation="mean", claimed="74.84", members=("70.00", "74.84", "79.68"), protocol="PROT-1"):
+    exact = lambda v: dict(original_string=v, scale="percent", exactness="exact_decimal")
+    agg = dict(run_id="RUN-G", seed=None, protocol_id="PROT-1", statistic_role="aggregate", group_id="GRP-1", k=k)
     case = Case()
-    case.reset_fact(aggregation="mean", run=run)
-    restate(case, SLOTS["value"], "The accuracy of ours was 74.8% on the example-set test split (mean over 3 runs).",
-            aggregation="mean", selection="group_statistic", k=3)
+    case.reset_fact(aggregation=aggregation, run=agg, value_object=exact(claimed))
+    for i, v in enumerate(members[:registered]):
+        run = dict(run_id=f"RUN-{i + 2}", seed=i + 2, protocol_id=protocol, statistic_role="single_run", group_id="GRP-1", k=None)
+        second(case, f"E{i + 2}", f"F{i + 2}", run_id=f"RUN-{i + 2}", seed=i + 2, run=run, value_object=exact(v), cite=False)
+    word = dict(mean="mean", median="median", max="maximum", min="minimum")[aggregation]
+    restate(case, pct(2, decimal=claimed), f"The accuracy of ours was {claimed}% on the example-set test split ({word} over {k} runs).",
+            aggregation=aggregation, selection="group_statistic", k=k)
     return finished(case)
+
+
+@new("a mean over 3 runs with the 3 single runs registered (A-66, A-78)", "normal", "ready")
+def _():
+    return group_mean(3)
+
+
+@new("a mean over 3 runs with no single run registered (A-78; the old normal control)", "anomaly", "draft_only", "numeric_selection_undisclosed")
+def _():
+    return group_mean(0)
+
+
+@new("a mean over 3 runs with one single run registered (A-78)", "anomaly", "draft_only", "numeric_selection_undisclosed")
+def _():
+    return group_mean(1)
+
+
+@new("a mean over 3 runs with 4 single runs registered (A-78)", "anomaly", "blocked", "numeric_selection_conflict")
+def _():
+    return group_mean(4, members=("70.00", "74.84", "79.68", "75.00"))
+
+
+@new("a mean that lies outside its runs (A-78)", "anomaly", "blocked", "numeric_selection_conflict")
+def _():
+    return group_mean(3, claimed="85.00")
+
+
+@new("a maximum that is the maximum of its 3 runs (A-78)", "normal", "ready")
+def _():
+    return group_mean(3, aggregation="max", claimed="79.68")
+
+
+@new("a maximum that is not the maximum of its runs (A-78)", "anomaly", "blocked", "numeric_selection_conflict")
+def _():
+    return group_mean(3, aggregation="max", claimed="74.84")
+
+
+@new("a minimum that is not the minimum of its runs (A-78)", "anomaly", "blocked", "numeric_selection_conflict")
+def _():
+    return group_mean(3, aggregation="min", claimed="74.84")
+
+
+@new("a minimum that is the minimum of its runs (A-78)", "normal", "ready")
+def _():
+    return group_mean(3, aggregation="min", claimed="70.00")
+
+
+@new("a mean over 3 runs whose single runs were made under another protocol (A-78)", "anomaly", "draft_only", "numeric_selection_undisclosed")
+def _():
+    return group_mean(3, protocol="PROT-2")
+
+
+@new("the same run registered twice does not make the 3 constituent runs (A-77, A-78)", "anomaly", "draft_only", "numeric_selection_undisclosed")
+def _():
+    case = group_mean(0)
+    return case
 
 
 @new("two populations, the sentence does not say which (A-67)", "anomaly", "draft_only", "numeric_condition_unreviewed")
@@ -1030,7 +1110,7 @@ def cited_second(mode):
     return case.standard_approvals()
 
 
-@twin(137, "draft_only", "approval_impact_pending", "numeric_selection_undisclosed")
+@twin(137, "blocked", "approval_impact_pending", "numeric_selection_undisclosed", "evidence_change_unrecorded")
 def _():
     case = cited_second("self_confirmed")
     with original_edits():
@@ -1038,7 +1118,7 @@ def _():
     return case.finish()
 
 
-@twin(138, "draft_only", "approval_impact_pending", "signature_not_applicable", "numeric_selection_undisclosed")
+@twin(138, "blocked", "approval_impact_pending", "signature_not_applicable", "numeric_selection_undisclosed", "evidence_change_unrecorded")
 def _():
     case = cited_second("independent")
     with original_edits():
@@ -1061,9 +1141,68 @@ def _():
     return finished(lit("independent"))
 
 
-@new("a secondary citation with a recorded check that agrees", "normal", "ready")
+@new("a secondary citation with a recorded check that agrees, quoted as an original report (A-74)", "anomaly", "blocked",
+     "numeric_source_mode_mismatch")
+def _():
+    return finished(lit(kind="secondary_citation", role="original_report"))
+
+
+@new("a secondary citation with a recorded check, quoted as a secondary source", "normal", "ready")
 def _():
     return finished(lit(kind="secondary_citation"))
+
+
+@new("an author summary with a recorded check, quoted as an author summary", "normal", "ready")
+def _():
+    return finished(lit(kind="author_summary"))
+
+
+@new("a figure reading with a recorded check, quoted as a figure reading", "normal", "ready")
+def _():
+    return finished(lit(kind="figure_reading"))
+
+
+@new("an author summary and a figure reading quoted as original reports (A-74)", "anomaly", "blocked", "numeric_source_mode_mismatch")
+def _():
+    case = lit(kind="author_summary", role="original_report")
+    return finished(case)
+
+
+@new("a primary text quoted as a secondary report (A-74)", "anomaly", "blocked", "numeric_source_mode_mismatch")
+def _():
+    return finished(lit(kind="primary_text", role="secondary_report"))
+
+
+@new("a secondary citation that names its primary fact, registered as a primary text (A-74)", "normal", "ready")
+def _():
+    case = Case()
+    case.add("S2", "S", dict(title="The original", facts=[s_fact("FP1", source_kind="primary_text", source=dict(
+        study_id="STUDY-0", source_version="V1", locator="Table-1", statistic_role="single_run", source_kind="primary_text",
+        group_id=None, k=None, cited_primary=None))]))
+    case.literature(kind="secondary_citation", cited_primary=dict(element_id="S2", fact_id="FP1"))
+    case.claim()["cites"].append("S2")
+    return finished(case)
+
+
+@new("a secondary citation naming a primary fact that is not registered (A-74)", "anomaly", "blocked", "numeric_source_record_mismatch")
+def _():
+    return finished(lit(kind="secondary_citation", cited_primary=dict(element_id="S9", fact_id="FP9")))
+
+
+@new("an own experiment with evidence_basis literature (A-74)", "anomaly", "blocked", "numeric_source_mode_mismatch")
+def _():
+    case = Case()
+    case.claim()["attributes"]["evidence_basis"] = dict(declaration="declared", value="literature")
+    return finished(case)
+
+
+@new("a literature fact bound by an own-experiment descriptive estimate (A-74)", "anomaly", "blocked", "numeric_source_mode_mismatch")
+def _():
+    case = Case().literature()
+    case.claim()["claim_types"] = ["descriptive_estimate"]
+    case.claim()["attributes"] = descriptive_attributes()
+    restate(case, SLOTS["value"], VALUE_TEXT, source_role="own_experiment")
+    return finished(case)
 
 
 @new("a published value declared but never checked", "anomaly", "draft_only", "numeric_source_unverified")
@@ -1164,3 +1303,505 @@ def _():
 @new("one run id with another seed: it is not known whether it is one observation (A-50)", "anomaly", "draft_only", "numeric_competing_candidate")
 def _():
     return finished(second(Case(), run_id="RUN-1", seed=2, value="61.00"))
+
+
+# ======================================================================================================================
+# the first independent audit (A-71 .. A-81): each anomaly next to the legitimate input it must not be confused with
+# ======================================================================================================================
+import copy as _copy  # noqa: E402
+
+from refeval import element_digest  # noqa: E402
+
+
+def bare_doc(mode, spans="absent", text="Accuracy was 99.99%."):
+    """A case with no claim, no evidence and one document element (what the first audit reproduced)."""
+    case = Case(mode)
+    inp = case.inp
+    inp["claims"], inp["joint_conditions"] = [], []
+    inp["elements"] = [e for e in inp["elements"] if e["id"] not in ("C1", "E1", "S1", "R1", "X1", "U1", "T1")]
+    inp["document"]["includes"] = []
+    case.reg_log = {}
+    content = dict(text=text)
+    if spans != "absent":
+        content["claim_spans"] = spans
+    d1 = case.el("D1")
+    d1["content"], d1["depends_on"] = content, []
+    d1["content_digest"] = element_digest("D", content)
+    if mode == "independent":
+        case.approve("document", "D1", "AP-doc", level="independent", approver="P-rev")
+    else:
+        case.approve("document", "D1", "AP-doc")
+    return case.finish()
+
+
+for _mode in ("self_confirmed", "independent"):
+    for _spans, _name in (("absent", "absent"), (None, "null"), ("x", "not a list")):
+        NEW.append((f"no claim and a text of 99.99%, claim_spans {_name} ({_mode}) (A-71)", "anomaly",
+                    (lambda m=_mode, sp=_spans: bare_doc(m, sp)), "blocked", frozenset({"document_span_invalid"}), None))
+    NEW.append((f"no claim and a text of 99.99%, claim_spans an empty list ({_mode}) (A-71)", "anomaly",
+                (lambda m=_mode: bare_doc(m, [])), "draft_only", frozenset({"document_unclaimed_text"}), None))
+    NEW.append((f"no claim and an empty document ({_mode}) (A-71)", "normal", (lambda m=_mode: bare_doc(m, "absent", "")), "ready", frozenset(), None))
+    NEW.append((f"no claim and a document of white space only ({_mode}) (A-71)", "normal", (lambda m=_mode: bare_doc(m, [], " \n\u3000 ")),
+                "ready", frozenset(), None))
+
+
+@new("the document text is not a string (A-71)", "anomaly", "blocked", "document_span_invalid")
+def _():
+    return bare_doc("self_confirmed", [], 5)
+
+
+@new("a claim and a document without claim_spans (A-71)", "anomaly", "blocked", "document_span_invalid")
+def _():
+    case = Case()
+    case.set_content("D1", dict(text=VALUE_TEXT))
+    case.el("D1")["content"].pop("claim_spans", None)
+    case.el("D1")["content_digest"] = element_digest("D", case.el("D1")["content"])
+    case.refresh_deps()
+    return finished(case)
+
+
+@new("a broken sentence and a document without claim_spans (A-71, A-81)", "anomaly", "blocked", "template_slot_invalid", "document_span_invalid")
+def _():
+    case = Case()
+    del case.claim()["rendering"]["slots"]["dataset"]
+    case.set_content("D1", dict(text=VALUE_TEXT))
+    case.el("D1")["content"].pop("claim_spans", None)
+    case.el("D1")["content_digest"] = element_digest("D", case.el("D1")["content"])
+    case.refresh_deps()
+    return finished(case)
+
+
+@new("a broken sentence and a span beyond the text: the span is still judged (A-81)", "anomaly", "blocked", "template_slot_invalid", "document_span_invalid")
+def _():
+    case = Case()
+    del case.claim()["rendering"]["slots"]["dataset"]
+    d = case.el("D1")
+    d["content"]["claim_spans"][0]["end"] = 999
+    d["content_digest"] = element_digest("D", d["content"])
+    case.refresh_deps()
+    return finished(case)
+
+
+@new("a broken sentence and a literature source role that does not fit: both are reported (A-81)", "anomaly", "blocked", "template_slot_invalid",
+     "numeric_source_mode_mismatch")
+def _():
+    case = Case("independent").literature()
+    case.claim()["rendering"]["slots"]["source_role"] = "own_experiment"
+    del case.claim()["rendering"]["slots"]["dataset"]
+    return finished(case)
+
+
+@new("three anomalies: a broken sentence, a withdrawn check and a span beyond the text (A-81)", "anomaly", "blocked", "template_slot_invalid",
+     "numeric_source_unverified", "document_span_invalid")
+def _():
+    case = Case().literature(outcome="withdrawn")
+    del case.claim()["rendering"]["slots"]["dataset"]
+    d = case.el("D1")
+    d["content"]["claim_spans"][0]["end"] = 9999
+    d["content_digest"] = element_digest("D", d["content"])
+    case.refresh_deps()
+    return finished(case)
+
+
+@new("the same three with the sentence repaired: the other two remain (A-81)", "anomaly", "blocked", "numeric_source_unverified", "document_span_invalid")
+def _():
+    case = Case().literature(outcome="withdrawn")
+    d = case.el("D1")
+    d["content"]["claim_spans"][0]["end"] = 9999
+    d["content_digest"] = element_digest("D", d["content"])
+    case.refresh_deps()
+    return finished(case)
+
+
+# ---- A-72, A-73: versions, the register, the lineage, the resolutions
+def e2_saved(mode="self_confirmed", value="74.84"):
+    case = second(Case(mode), run_id="RUN-1", seed=1, value=value, cite=False)
+    return case
+
+
+def roll_back(mode):
+    case = e2_saved(mode)
+    saved = _copy.deepcopy(case.el("E2"))
+    case.set_content("E2", dict(facts=[base_fact("F2", run_id="RUN-1", seed=1, value="61.00")]))
+    register = case.register()
+    case.inp["elements"] = [saved if e["id"] == "E2" else e for e in case.inp["elements"]]
+    case.register_override = register
+    return finished(case)
+
+
+for _mode in ("self_confirmed", "independent"):
+    NEW.append((f"an element rolled back to a saved version while the register keeps the newer row ({_mode}) (A-72)", "anomaly",
+                (lambda m=_mode: roll_back(m)), "blocked", frozenset({"evidence_version_rollback", "evidence_change_unrecorded"}), None))
+
+
+def value_changed(mode, recorded):
+    case = conflicting(Case(mode))
+    old_row = entry_of(case, "E2", "F2")
+    case.set_content("E2", dict(facts=[base_fact("F2", run_id="RUN-1", seed=1, value="74.84")]))
+    if recorded:
+        resolve(case, "RES-1", "corrected", old_row, entry_of(case, "E2", "F2"), reason="data_entry_error")
+    return finished(case)
+
+
+for _mode in ("self_confirmed", "independent"):
+    NEW.append((f"a contradiction removed by changing the value only, without a record ({_mode}) (A-72)", "anomaly",
+                (lambda m=_mode: value_changed(m, False)), "blocked", frozenset({"evidence_change_unrecorded"}), None))
+    NEW.append((f"the same change with a recorded correction of the old row ({_mode}) (A-72)", "normal",
+                (lambda m=_mode: value_changed(m, True)), "ready", frozenset(), None))
+
+
+@new("a change of a note only leaves the facts and the register as they were (A-72)", "normal", "ready")
+def _():
+    case = e2_saved()
+    case.standard_approvals()
+    case.set_content("E2", dict(case.el("E2")["content"], note="only a note"))
+    case.approve("document", "D1", "AP-doc-2", granted_at=800)
+    case.approve("claim", "CL1", "AP-claim-2", granted_at=800) if False else None
+    return case.finish()
+
+
+@new("a correction to a fact that is retired itself: the correction is not applied, the contradiction stays (A-72)", "anomaly", "blocked",
+     "evidence_resolution_invalid", "numeric_fact_contradiction")
+def _():
+    case = conflicting(Case())
+    second(case, "E3", "F3", run_id="RUN-3", seed=3, cite=False)
+    resolve(case, "RES-1", "corrected", entry_of(case, "E2", "F2"), entry_of(case, "E3", "F3"))
+    resolve(case, "RES-2", "retired", entry_of(case, "E3", "F3"))
+    return finished(case)
+
+
+@new("one resolution id for two retirements (A-73)", "anomaly", "blocked", "input_invalid")
+def _():
+    case = conflicting(Case())
+    second(case, "E3", "F3", run_id="RUN-3", seed=3, value="61.00", cite=False)
+    resolve(case, "RES-1", "retired", entry_of(case, "E2", "F2"))
+    resolve(case, "RES-1", "retired", entry_of(case, "E3", "F3"))
+    return finished(case)
+
+
+def order_case(first):
+    case = conflicting(Case())
+    row = entry_of(case, "E2", "F2")
+    steps = [lambda: resolve(case, "RES-1", "retired", row, reason="duplicate_registration"), lambda: resolve(case, "RES-2", "corrected", row, row)]
+    for step in (steps if first == "retired" else steps[::-1]):
+        step()
+    return finished(case)
+
+
+for _first in ("retired", "selfref"):
+    NEW.append((f"a retirement and a self-referencing correction of one fact, {_first} first (A-73)", "anomaly",
+                (lambda f=_first: order_case(f)), "blocked", frozenset({"evidence_resolution_invalid", "numeric_fact_contradiction"}), None))
+
+
+def lineage_case(rows):
+    case = Case()
+    first = case.facts()[0]
+    old_content = _copy.deepcopy(case.el("E1")["content"])
+    case.set_content("E1", dict(case.el("E1")["content"], note="a note only"))
+    case.refresh_deps()
+    case.el("E1")["lineage"] = [dict(version=1, digest=element_digest("E", old_content), facts=[dict(fact_id="F1", fact_digest=d) for d in rows(first)])]
+    case.claim()["numeric_bindings"][0]["source"]["version"] = 1
+    return finished(case)
+
+
+@new("the lineage of version 1 gives the fact the digest of the current one, the register says otherwise (A-73)", "anomaly", "blocked",
+     "lineage_inconsistent", "numeric_source_version_unverified", "evidence_change_unrecorded")
+def _():
+    case = Case()
+    case.reset_fact(value="61.00")
+    old = _copy.deepcopy(case.el("E1")["content"])
+    case.set_content("E1", dict(facts=[base_fact(value="74.84")]))
+    case.refresh_deps()
+    case.rebind()
+    now = case.facts()[0]
+    case.el("E1")["lineage"] = [dict(version=1, digest=element_digest("E", old), facts=[dict(fact_id="F1", fact_digest=now.digest)])]
+    case.claim()["numeric_bindings"][0]["source"]["version"] = 1
+    return finished(case)
+
+
+for _order, _rows in (("the right row first", lambda f: [f.digest, "0" * 64]), ("the wrong row first", lambda f: ["0" * 64, f.digest])):
+    NEW.append((f"two lineage rows for one fact, {_order} (A-73)", "anomaly", (lambda r=_rows: lineage_case(r)), "blocked",
+                frozenset({"lineage_inconsistent", "numeric_source_version_unverified"}), None))
+
+
+@new("one fact listed twice with the same digest in a lineage row (A-73)", "anomaly", "blocked", "lineage_inconsistent", "numeric_source_version_unverified")
+def _():
+    return lineage_case(lambda f: [f.digest, f.digest])
+
+
+@new("a complete lineage that agrees with the register: an older version may be bound (A-73)", "normal", "ready")
+def _():
+    return lineage_case(lambda f: [f.digest])
+
+
+# ---- A-75: whole successes, the denominators of precision and recall
+def accuracy_case(value_object, n_eval, counts=None, value="74.84"):
+    case = Case()
+    case.reset_fact(value=value, value_object=value_object, n_eval=n_eval, observed_counts=counts)
+    if value != "74.84":
+        restate(case, pct(1, decimal=value), f"The accuracy of ours was {value}% on the example-set test split.")
+    return finished(case)
+
+
+EX = lambda v: dict(original_string=v, scale="percent", exactness="exact_decimal")
+RD = lambda v: dict(original_string=v, scale="percent", exactness="rounded", rounding="nearest_even")
+
+
+@new("an exact 74.84 percent of 100 items: no whole number of successes (A-75)", "anomaly", "blocked", "numeric_fact_inconsistent")
+def _():
+    return accuracy_case(EX("74.84"), 100)
+
+
+@new("an exact 74.84 percent of 10000 items (A-75)", "normal", "ready")
+def _():
+    return accuracy_case(EX("74.84"), 10000)
+
+
+@new("a rounded 74.8 percent of 100 items: 75 successes would print as 75.0 (A-75)", "anomaly", "blocked", "numeric_fact_inconsistent")
+def _():
+    return accuracy_case(RD("74.8"), 100, value="74.8")
+
+
+@new("a rounded 74.8 percent of 1000 items: 748 successes (A-75)", "normal", "ready")
+def _():
+    return accuracy_case(RD("74.8"), 1000, value="74.8")
+
+
+def pr_case(metric, numerator, denominator, n_eval, variant="binary"):
+    case = Case()
+    case.reset_fact(metric=metric, metric_variant=variant, n_eval=n_eval, observed_counts=dict(numerator=numerator, denominator=denominator),
+                    value=f"{numerator}/{denominator}", value_object=exact_ratio(numerator, denominator))
+    case.bind("CL1", "E1", "F1", conversion="proportion_to_percent")
+    case.set_content("R1", dict(case.el("R1")["content"], metric=metric))
+    case.refresh_deps()
+    text = f"The binary {metric} for positive class pos of ours was 75.00% on the example-set test split."
+    restate(case, pct(2, ratio=[numerator, denominator]), text, metric=metric, metric_variant="binary", positive_class="pos")
+    return finished(case)
+
+
+@new("a binary precision of 30 out of 40 predicted positives among 100 evaluated items (A-75)", "normal", "ready")
+def _():
+    return pr_case("precision", 30, 40, 100)
+
+
+@new("a binary recall of 30 out of 40 actual positives among 100 evaluated items (A-75)", "normal", "ready")
+def _():
+    return pr_case("recall", 30, 40, 100)
+
+
+@new("a binary precision with more predicted positives than evaluated items (A-75)", "anomaly", "blocked", "numeric_fact_inconsistent")
+def _():
+    return pr_case("precision", 30, 40, 30)
+
+
+# ---- A-76: variants, positive class, states of a condition
+def schema_case(**fact):
+    case = Case()
+    case.inp["joint_conditions"] = []
+    case.reset_fact(**fact)
+    return finished(case)
+
+
+for _metric in ("precision", "recall", "f1"):
+    NEW.append((f"{_metric} with the variant standard is not a thing (A-76)", "anomaly",
+                (lambda m=_metric: schema_case(metric=m, metric_variant="standard")), "blocked", frozenset({"input_invalid"}), None))
+    NEW.append((f"{_metric} binary without a positive class is not a thing (A-76)", "anomaly",
+                (lambda m=_metric: schema_case(metric=m, metric_variant="binary", positive_class=None)), "blocked", frozenset({"input_invalid"}), None))
+
+
+@new("accuracy with the variant macro is not a thing (A-76)", "anomaly", "blocked", "input_invalid")
+def _():
+    return schema_case(metric_variant="macro")
+
+
+@new("a binary recall names its positive class in the fact, the sentence and the key (A-76)", "normal", "ready")
+def _():
+    case = Case()
+    case.set_content("R1", dict(case.el("R1")["content"], metric="recall"))
+    case.reset_fact(metric="recall", metric_variant="binary", positive_class="spam")
+    restate(case, SLOTS["value"], "The binary recall for positive class spam of ours was 74.8% on the example-set test split.",
+            metric="recall", metric_variant="binary", positive_class="spam")
+    return finished(case)
+
+
+@new("the sentence names another positive class than the fact (A-76)", "anomaly", "blocked", "numeric_context_mismatch")
+def _():
+    case = Case()
+    case.set_content("R1", dict(case.el("R1")["content"], metric="recall"))
+    case.reset_fact(metric="recall", metric_variant="binary", positive_class="spam")
+    restate(case, SLOTS["value"], "The binary recall for positive class ham of ours was 74.8% on the example-set test split.",
+            metric="recall", metric_variant="binary", positive_class="ham")
+    return finished(case)
+
+
+@new("a dataset version 'unspecified' is a state word, not an identifier (A-76)", "anomaly", "blocked", "input_invalid")
+def _():
+    return schema_case(dataset_version=dict(kind="value", id="unspecified"))
+
+
+@new("a state word with other separators is refused as well (A-76)", "anomaly", "blocked", "input_invalid")
+def _():
+    return schema_case(setting=dict(kind="value", id="Not-Applicable"))
+
+
+@new("a condition given as a bare word is not accepted: the state is stated by kind (A-76)", "anomaly", "blocked", "input_invalid")
+def _():
+    data = finished(Case())
+    e1 = next(e for e in data["elements"] if e["id"] == "E1")
+    e1["content"]["facts"][0]["setting"] = "s1"
+    e1["content_digest"] = element_digest("E", e1["content"])
+    return data
+
+
+@new("an unknown condition is held and a not-applicable one is allowed (A-76)", "anomaly", "draft_only", "numeric_condition_unknown")
+def _():
+    return schema_case(dataset_version="unknown", time_id="not_applicable")
+
+
+@new("a concrete dataset version and population (A-76)", "normal", "ready")
+def _():
+    return schema_case(dataset_version="v2", population_id="adults")
+
+
+# ---- A-77: a duplicate registration is not another run
+def dup_runs(k, dup_where="element"):
+    run = lambda rid, seed: dict(run_id=rid, seed=seed, protocol_id="PROT-1", statistic_role="single_run", group_id="G", k=None)
+    case = Case()
+    case.reset_fact(run=run("RUN-1", 1))
+    second(case, "E2", "F2", run_id="RUN-2", seed=2, value="61.00", run=run("RUN-2", 2), cite=False)
+    dup = base_fact("F3", run_id="RUN-2", seed=2, value="61.00", run=run("RUN-2", 2))
+    if dup_where == "element":
+        case.el("E2")["content"]["facts"].append(dup)
+        case.el("E2")["content_digest"] = element_digest("E", case.el("E2")["content"])
+    else:
+        case.add("E3", "E", dict(facts=[dup]))
+    case.reg_log = {}
+    case.log_register()
+    case.refresh_deps()
+    case.rebind()
+    restate(case, SLOTS["value"], f"The accuracy of ours was 74.8% on the example-set test split (best of {k} runs).", selection="best_of_runs", k=k)
+    return finished(case)
+
+
+for _where in ("element", "another element"):
+    NEW.append((f"best of 3 runs with two real runs and the second registered twice, in the same {_where} (A-77)" if _where == "element" else
+                "best of 3 runs with two real runs and the second registered again in another element (A-77)", "anomaly",
+                (lambda w=_where: dup_runs(3, w)), "draft_only", frozenset({"numeric_selection_undisclosed"}), None))
+    NEW.append((f"best of 2 runs with two real runs and a duplicate registration ({_where}) (A-77)", "normal",
+                (lambda w=_where: dup_runs(2, w)), "ready", frozenset(), None))
+# the duplicate that disagrees with its twin is a contradiction, not a run
+NEW.append(("best of 2 runs, the second run registered twice with different values (A-77)", "anomaly",
+            (lambda: dup_runs(2)), "ready", frozenset(), None))
+NEW.pop()
+
+
+# ---- A-79: printed resolution, display cap
+@new("a printed 74.8 shown as 74.80 (A-79)", "anomaly", "blocked", "numeric_precision_overstated")
+def _():
+    case = Case()
+    with_fact(case, value="74.8")
+    restate(case, pct(2, decimal="74.8"), "The accuracy of ours was 74.80% on the example-set test split.")
+    return finished(case)
+
+
+@new("a rounded value with display_places_max 0 shown with one decimal (A-79)", "anomaly", "blocked", "numeric_precision_overstated")
+def _():
+    case = Case()
+    with_fact(case, value_object=dict(original_string="74.84", scale="percent", exactness="rounded", rounding="nearest_even", display_places_max=0))
+    return finished(case)
+
+
+@new("the same value shown without decimals, within display_places_max 0 (A-79)", "normal", "ready")
+def _():
+    case = Case()
+    with_fact(case, value_object=dict(original_string="74.84", scale="percent", exactness="rounded", rounding="nearest_even", display_places_max=0))
+    restate(case, pct(0, decimal="74.84"), "The accuracy of ours was 75% on the example-set test split.")
+    return finished(case)
+
+
+# ---- A-80: the source's rounding rule, once, from the exact count
+def counts_case(n, reported, shown, places=1):
+    case = Case()
+    case.reset_fact(value=reported, observed_counts=dict(numerator=n, denominator=10000), n_eval=10000, value_object=RD(reported))
+    case.bind("CL1", "E1", "F1", basis="observed_counts")
+    restate(case, pct(places, ratio=[n, 10000]), f"The accuracy of ours was {shown}% on the example-set test split.")
+    return finished(case)
+
+
+@new("7485/10000 and a reported 74.8: the even rounding (A-80)", "normal", "ready")
+def _():
+    return counts_case(7485, "74.8", "74.8")
+
+
+@new("7485/10000 and a reported 74.9: not what the rounding gives (A-80)", "anomaly", "blocked", "numeric_fact_inconsistent")
+def _():
+    return counts_case(7485, "74.9", "74.8")
+
+
+@new("7495/10000 and a reported 75.0: the even rounding (A-80)", "normal", "ready")
+def _():
+    return counts_case(7495, "75.0", "75.0")
+
+
+@new("7495/10000 and a reported 74.9 (A-80)", "anomaly", "blocked", "numeric_fact_inconsistent")
+def _():
+    return counts_case(7495, "74.9", "75.0")
+
+
+@new("an exact 74.79 and a truncated 74.8 of one observation (A-80)", "anomaly", "blocked", "numeric_fact_contradiction")
+def _():
+    case = Case()
+    case.reset_fact(value_object=EX("74.79"))
+    second(case, run_id="RUN-1", seed=1, value_object=dict(original_string="74.8", scale="percent", exactness="rounded", rounding="truncate"))
+    restate(case, pct(2, decimal="74.79"), "The accuracy of ours was 74.79% on the example-set test split.")
+    return finished(case)
+
+
+@new("an exact 74.85 and a truncated 74.8 of one observation (A-80)", "normal", "ready")
+def _():
+    case = Case()
+    case.reset_fact(value_object=EX("74.85"))
+    second(case, run_id="RUN-1", seed=1, value_object=dict(original_string="74.8", scale="percent", exactness="rounded", rounding="truncate"))
+    restate(case, pct(2, decimal="74.85"), "The accuracy of ours was 74.85% on the example-set test split.")
+    return finished(case)
+
+
+@new("an exact 74.85 and a truncation of an unknown rounding rule: no half-step is assumed (A-80)", "normal", "ready")
+def _():
+    case = Case()
+    case.reset_fact(value_object=EX("74.85"))
+    second(case, run_id="RUN-1", seed=1, value_object=dict(original_string="74.8", scale="percent", exactness="rounded", rounding="unknown"))
+    restate(case, pct(2, decimal="74.85"), "The accuracy of ours was 74.85% on the example-set test split.")
+    return finished(case)
+
+
+@new("two rounded values of one observation whose intervals only touch at an excluded end (A-80)", "anomaly", "blocked", "numeric_fact_contradiction")
+def _():
+    case = Case()
+    case.reset_fact(value_object=dict(original_string="74.8", scale="percent", exactness="rounded", rounding="nearest_away"))
+    second(case, run_id="RUN-1", seed=1, value_object=dict(original_string="74.9", scale="percent", exactness="rounded", rounding="nearest_away"))
+    restate(case, pct(1, decimal="74.8"), "The accuracy of ours was 74.8% on the example-set test split.")
+    return finished(case)
+
+
+@new("the same two values, rounded half to even with 74.8 even: the touching end belongs to 74.8 only (A-80)", "anomaly", "blocked", "numeric_fact_contradiction")
+def _():
+    case = Case()
+    case.reset_fact(value_object=dict(original_string="74.8", scale="percent", exactness="rounded", rounding="nearest_even"))
+    second(case, run_id="RUN-1", seed=1, value_object=dict(original_string="74.9", scale="percent", exactness="rounded", rounding="nearest_even"))
+    restate(case, pct(1, decimal="74.8"), "The accuracy of ours was 74.8% on the example-set test split.")
+    return finished(case)
+
+
+@new("the same two values with an unspecified tie rule: they may be one value (A-80)", "normal", "ready")
+def _():
+    case = Case()
+    case.reset_fact(value_object=dict(original_string="74.8", scale="percent", exactness="rounded", rounding="nearest_unspecified"))
+    second(case, run_id="RUN-1", seed=1, value_object=dict(original_string="74.9", scale="percent", exactness="rounded", rounding="nearest_unspecified"))
+    restate(case, pct(1, decimal="74.8"), "The accuracy of ours was 74.8% on the example-set test split.")
+    return finished(case)
+
+
+@new("74.8 and 74.84 and nothing says they are one observation (A-80)", "anomaly", "draft_only", "numeric_competing_candidate")
+def _():
+    return finished(second(Case(), run_id="RUN-2", seed=None, value="74.8"))

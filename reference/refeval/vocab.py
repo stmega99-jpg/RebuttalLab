@@ -101,6 +101,7 @@ REASONS = {
     "numeric_selection_conflict": (BLOCK, "numeric", False),
     "evidence_register_entry_missing": (BLOCK, "evidence", False),
     "evidence_register_conflict": (BLOCK, "evidence", False),
+    "evidence_version_rollback": (BLOCK, "evidence", False),
     "evidence_change_unrecorded": (BLOCK, "evidence", False),
     "evidence_resolution_invalid": (BLOCK, "evidence", False),
     "numeric_competing_candidate": (HOLD, "numeric", False),

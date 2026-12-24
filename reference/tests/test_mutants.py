@@ -126,13 +126,9 @@ MUTANTS = [
      'a = [f for f in relevant_facts(core, facts) if (f.eid, f.id) not in excluded and f.eid in set(claim["cites"])]'),
     ("A-49: a contradiction inside A is not reported", "evidence.py", 'if label == "CONFLICT":', "if False:"),
     ("A-50: unknown identity with other values is not held", "evidence.py", 'elif label == "UNKNOWN":', "elif False:"),
-    ("A-50: two exact values of one observation are compatible", "facts.py",
-     'return "CONFLICT", "two exact values of one observation differ"', 'return "COMPATIBLE", "two exact values"'),
     ("A-50: the same observation is told apart by its id alone", "facts.py", 'if ra["run_id"] == rb["run_id"]:\n            return "unknown"',
      'if False:\n            return "unknown"'),
-    ("A-51: the conditions are not part of the measure", "facts.py", "tuple(d[k] for k in CONDITION_KEYS)", "()"),
     ("A-52: observed counts are not compared with the value", "evidence.py", "elif not nm.counts_consistent(f.fv, counts):", "elif False:"),
-    ("A-52: n_eval is not compared with the counts", "evidence.py", 'if d["n_eval"] is not None and d["n_eval"] != counts["denominator"]:', "if False:"),
     ("A-53: a non-zero value may be shown as zero", "numeric.py", "if prop != 0 and shown == 0:", "if False:"),
     ("A-53: a value below one may be shown as the maximum", "numeric.py", "if prop != 1 and shown == full:", "if False:"),
     ("A-53: the number is rounded twice", "numeric.py", 'text = format_scaled(round_half_even(shown, number["places"]), number["places"])',
@@ -155,14 +151,9 @@ MUTANTS = [
     ("A-57: the check is not compared with the fact", "evidence.py",
      'if rec["fact"] != dict(element_id=f.eid, fact_id=f.id, fact_digest=f.digest) or sc["checked_version"] != check["version"]:', "if False:"),
     ("A-57: the source of the check is not compared", "evidence.py", 'if rec["source"] != {k: src[k] for k in ("study_id", "source_version", "locator")} or rec["checked_by"] != sc["checked_by"]:', "if False:"),
-    ("A-58: a past version without a recorded history is accepted", "evidence.py", 'if recorded != src["fact_digest"]:', "if False:"),
     ("A-58: a changed fact is compared as if it were the bound one", "evidence.py", 'elif src["fact_digest"] != f.digest:', "elif False:"),
     ("A-57: the source mode is not compared with the claim types", "evidence.py", "if allowed_kinds and f.kind not in allowed_kinds:", "if False:"),
     ("A-64: a fact without a register row is accepted", "evidence.py", "        if row is None:\n", "        if False:\n"),
-    ("A-64: a changed identity needs no record", "evidence.py", "if changed and _ref(r) not in targets:", "if False:"),
-    ("A-64: a cycle of corrections is accepted", "evidence.py", "        if cur in seen:\n", "        if False:\n"),
-    ("A-64: two resolutions of one row are accepted", "evidence.py", "        if t in targets:\n", "        if False:\n"),
-    ("A-64: an invalid resolution is applied", "evidence.py", 'valid = {t: x for t, x in targets.items() if x["resolution_id"] not in bad}', "valid = dict(targets)"),
     ("A-64: a retired fact id may be used again", "evidence.py", 'if retired and now_fact is not None and now_fact.version > min(r["version"] for r in retired):', "if False:"),
     ("A-64: the resolutions are not part of the evidence set", "canon.py", '"resolutions": sorted(', '"resolutions": [] and sorted('),
     ("A-64: the evidence set of a claim approval can be judged away", "approval.py", 'own = {claim["element_id"], "claim:" + subject} | numeric', 'own = {claim["element_id"], "claim:" + subject}'),
@@ -172,13 +163,8 @@ MUTANTS = [
     ("A-66: the only result may have company", "evidence.py", 'if selection == "only_result" and others:', "if False:"),
     ("A-66: more runs than k are accepted", "evidence.py", "elif members > k:", "elif False:"),
     ("A-66: fewer runs than k are accepted", "evidence.py", "elif members < k:", "elif False:"),
-    ("A-66: a value below another run may be called the best", "evidence.py", "elif any(g.interval()[0] > bound.interval()[1] for g in group):", "elif False:"),
     ("A-66: a preselection lifts the hold", "evidence.py", '        if differing:\n            out.append(_r("numeric_selection_undisclosed", cid, "a preselection', '        if False:\n            out.append(_r("numeric_selection_undisclosed", cid, "a preselection'),
-    ("A-67: an undisplayed condition goes unreviewed", "evidence.py", "if same_what and hidden and _differs(bound, g):", "if False:"),
-    ("A-68: a broken sentence hides the literature check", "evidence.py", "    out += check_literature(claim, f, ctx)\n", "    out += check_literature(claim, f, ctx) if sentence_ok else []\n"),
-    ("A-68: an unusable sentence is compared anyway", "evidence.py", "sentence_ok = False                                  # the slots are unusable", "sentence_ok = True                                  # the slots are unusable"),
     ("A-68: a changed fact is compared with the old binding", "evidence.py", "if not sentence_ok or not version_ok:", "if not sentence_ok:"),
-    ("A-68: the document is checked without every sentence", "evaluate.py", 'and None not in texts.values():', ':'),
     ("A-70: a v1 input may be ready", "legacy.py", 'submission="blocked", reasons=reasons,', 'submission=old["submission"], reasons=reasons,'),
     ("A-70: a migration carries the old approvals", "legacy.py", 'out["approvals"], out["signatures"], out["impact_judgements"], out["revocation_history"] = [], [], [], []', "pass"),
     ("A-70: a migration reads the percent flag", "legacy.py", 'value = {k: v for k, v in r["slots"]["value"].items() if k != "percent"}', 'value = dict(r["slots"]["value"])'),
@@ -188,6 +174,69 @@ MUTANTS = [
     ("D-10: a list of any length is evaluated", "schema.py", 'if isinstance(frozen.get(key), list) and len(frozen[key]) > limit:', "if False:"),
     ("A-52: reserved flat keys are accepted in evidence content", "facts.py", "for k in sorted(set(content) & RESERVED_CONTENT_KEYS)]", "for k in sorted(set(content) & set())]"),
     ("A-52: the verification record changes the fact digest", "facts.py", 'return digest({k: v for k, v in fact.items() if k != "verification"})', "return digest(fact)"),
+    # --- the first independent audit (A-71 .. A-81): mutants of the repaired checks and the re-aimed ones
+    ("A-50: two reported values of one observation are always compatible", "facts.py",
+     '("CONFLICT", "the reported values of one observation cannot be one value")', '("COMPATIBLE", "x")'),
+    ("A-51: the conditions are not part of the measure", "facts.py", "tuple(self.cond(k) for k in CONDITION_KEYS)", "()"),
+    ("A-52: n_eval is not compared with the denominator of the counts", "evidence.py",
+     'if n is not None and kind == SINGLE_PROPORTION and n != counts["denominator"]:', "if False:"),
+    ("A-58: a past version needs no consistent lineage and register row", "evidence.py",
+     'if recorded != [src["fact_digest"]] or registered is None or registered["fact_digest"] != src["fact_digest"]:', "if False:"),
+    ("A-73: the register row of a past version is not consulted", "evidence.py",
+     ' or registered is None or registered["fact_digest"] != src["fact_digest"]:', ":"),
+    ("A-64: a changed identity or value needs no record", "evidence.py", "if differs and not recorded:", "if False:"),
+    ("A-64: a cycle of corrections is accepted", "evidence.py", "            if cur in trail:", "            if False:"),
+    ("A-73: two resolutions of one row are both applied", "evidence.py", "        if len(group) > 1:", "        if False:"),
+    ("A-73: an invalid resolution is applied", "evidence.py",
+     'valid = {t: g[0] for t, g in groups.items() if g[0]["resolution_id"] not in bad}', "valid = {t: g[0] for t, g in groups.items()}"),
+    ("A-73: a resolution id may be used twice", "evaluate.py", '("evidence_resolutions", frozen.get("evidence_resolutions", []), "resolution_id"),', ""),
+    ("A-66: a value below another run may be called the best", "evidence.py", "elif any(g.interval().lo > bound.interval().hi for g in cands):", "elif False:"),
+    ("A-67: an undisplayed condition goes unreviewed", "evidence.py", "if g.what == bound.what and hidden and _differs(bound, g):", "if False:"),
+    ("A-68: a broken sentence hides the literature check", "evidence.py", "lit = check_literature(claim, f, ctx)", "lit = check_literature(claim, f, ctx) if sentence_ok else []"),
+    ("A-68: an unusable sentence is compared anyway", "evidence.py", "sentence_ok = sentence_problem is None", "sentence_ok = True"),
+    ("A-71: a document without a claim is not checked", "evaluate.py",
+     'if doc["element_id"] in elements and elements[doc["element_id"]]["kind"] == "D":', 'if claims and doc["element_id"] in elements and elements[doc["element_id"]]["kind"] == "D":'),
+    ("A-71: text without claim_spans passes when there is no claim", "document.py", "if not blank or known:", "if known:"),
+    ("A-71: a document text that is not a string passes", "document.py", 'if "text" in content and not isinstance(text, str):', "if False:"),
+    ("A-81: the document is not checked while a sentence is unusable", "evaluate.py",
+     'found, document_check = document.check_document(elements[doc["element_id"]], texts, doc["element_id"])',
+     'found, document_check = ([], "skipped") if None in texts.values() else document.check_document(elements[doc["element_id"]], texts, doc["element_id"])'),
+    ("A-81: the source role is not compared while the sentence is unusable", "evidence.py", "elif role in ROLE_SOURCE:", "elif role in ROLE_SOURCE and sentence_ok:"),
+    ("A-72: a version rolled back behind the register is accepted", "evidence.py", 'if eid in elements and elements[eid]["version"] < version:', "if False:"),
+    ("A-72: a change of the value alone needs no record", "evidence.py",
+     'differs = (r["identity_digest"], r["value_digest"], r["core"]) != (nxt["identity_digest"], nxt["value_digest"], nxt["core"])',
+     'differs = (r["identity_digest"], r["core"]) != (nxt["identity_digest"], nxt["core"])'),
+    ("A-72: a correction to a retired fact is accepted", "evidence.py", 'if cur in valid and valid[cur]["kind"] == "retired":', "if False:"),
+    ("A-73: a fact listed twice in a lineage row is accepted", "evidence.py", "for dup in sorted({i for i in ids if ids.count(i) > 1}):", "for dup in []:"),
+    ("A-73: the lineage may disagree with the register", "evidence.py", 'if row is not None and row["fact_digest"] != y["fact_digest"]:', "if False:"),
+    ("A-74: a secondary source may be quoted as an original report", "evidence.py",
+     'if f.kind != want_kind or (want_source is not None and d["source"]["source_kind"] != want_source):', "if f.kind != want_kind:"),
+    ("A-74: evidence_basis is not compared with the kind of the fact", "evidence.py", 'if (basis_value == "own_experiment") != (f.kind == "E"):', "if False:"),
+    ("A-74: a cited primary fact may be anything", "evidence.py",
+     'if target is None or target.kind != "S" or target.d["source"]["source_kind"] != "primary_text":', "if False:"),
+    ("A-75: no whole number of successes is needed", "evidence.py",
+     'elif n is not None and kind == SINGLE_PROPORTION and d["aggregation"] == "single" and not nm.successes_possible(f.fv, n):', "elif False:"),
+    ("A-75: positives may exceed the evaluated items", "evidence.py", 'elif n is not None and kind in COUNTS_METRICS and counts["denominator"] > n:', "elif False:"),
+    ("A-76: a metric may have any variant", "facts.py", 'elif fact["metric"] in vocab.METRICS and fact["metric_variant"] not in VARIANTS_OF[fact["metric"]]:', "elif False:"),
+    ("A-76: a binary variant needs no positive class", "facts.py", 'if not _id(fact["positive_class"]):', "if False:"),
+    ("A-76: a state word is a valid identifier", "facts.py", ' and re.sub(r"[-_.]", "", v["id"]).casefold() not in STATE_WORDS', ""),
+    ("A-76: the positive class is not compared with the sentence", "evidence.py", '("positive_class", "positive_class"), ', ""),
+    ("A-77: a duplicate registration is a run of its own", "evidence.py", 'in ("same", "unknown"):', 'in ("unknown",):'),
+    ("A-77: one run is a selection", "render.py", "if k is not None and k < 2:", "if False:"),
+    ("A-78: fewer constituent runs than k are accepted", "evidence.py", "    elif n < k:", "    elif False:"),
+    ("A-78: more constituent runs than k are accepted", "evidence.py", "    if n > k:", "    if False:"),
+    ("A-78: a maximum or minimum need not be one", "evidence.py", "if iv.hi < target_lo or iv.lo > target_hi:", "if False:"),
+    ("A-78: a mean may lie outside its runs", "evidence.py", "if iv.hi < min(lows) or iv.lo > max(highs):", "if False:"),
+    ("A-78: the constituent runs may come from another protocol", "evidence.py", ' and g.d["run"]["protocol_id"] == protocol]', "]"),
+    ("A-79: a finer resolution may be declared", "numeric.py", 'if "resolution_places" in value and not (_int(rp) and parsed is not None and rp == parsed[1]):', "if False:"),
+    ("A-79: display_places_max does not apply to rounded values", "numeric.py", 'if fv.display_places_max is not None and number["places"] > fv.display_places_max:', "if False:"),
+    ("A-80: nearest_even includes its tie ends always", "numeric.py", '"nearest_even": n % 2 == 0,', '"nearest_even": True,'),
+    ("A-80: a truncated value has a half-step interval", "numeric.py", "return Interval(v, True, v + step, False)", "return Interval(v - step / 2, True, v + step / 2, True)"),
+    ("A-80: an unknown rounding has a half-step interval", "numeric.py", "return Interval(v - step, True, v + step, True)", "return Interval(v - step / 2, True, v + step / 2, True)"),
+    ("A-80: overlapping intervals of an unknown identity are the same value", "evidence.py", "if not factlib.same_value(f, g):", "if not factlib.overlap(f, g):"),
+    ("A-80: counts are checked against the closed hull of the interval", "numeric.py",
+     'return fv.interval().contains(Fraction(counts["numerator"], counts["denominator"]))',
+     'iv = fv.interval()\n    return iv.lo <= Fraction(counts["numerator"], counts["denominator"]) <= iv.hi'),
 ]
 
 
@@ -300,19 +349,28 @@ class Mutants(unittest.TestCase):
         self.assertEqual(self.baseline_state, "passed", "the unmutated copy is not clean; no mutation result is official: %s"
                          % sorted(self.baseline_failures))
         self.assertEqual(self.baseline_failures, set())
+        import concurrent.futures
+        import os
+
+        def attempt(mutant):
+            name, filename, old, new = mutant
+            with tempfile.TemporaryDirectory() as tmp:
+                target = scratch(tmp)
+                path = (target / "refeval" / filename).resolve()
+                text = path.read_text(encoding="utf-8")
+                if text.count(old) != 1:
+                    return name, None, "the mutation point must be unique (%d found)" % text.count(old)
+                path.write_text(text.replace(old, new), encoding="utf-8")
+                done, timed_out = run(target)
+                return name, outcome(done, timed_out, self.baseline_count, self.baseline_failures), (done.stderr[-1500:] if done else "timeout")
+        # the scratch copies are independent: they run side by side (the results do not depend on the order)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(8, os.cpu_count() or 1))) as pool:
+            attempts = list(pool.map(attempt, MUTANTS))
         results = {}
-        for name, filename, old, new in MUTANTS:
+        for name, state, detail in attempts:
             with self.subTest(mutant=name):
-                with tempfile.TemporaryDirectory() as tmp:
-                    target = scratch(tmp)
-                    path = (target / "refeval" / filename).resolve()
-                    text = path.read_text(encoding="utf-8")
-                    self.assertEqual(text.count(old), 1, "the mutation point must be unique")
-                    path.write_text(text.replace(old, new), encoding="utf-8")
-                    done, timed_out = run(target)
-                    state = outcome(done, timed_out, self.baseline_count, self.baseline_failures)
-                    results[name] = state
-                    self.assertEqual(state, "detected", (done.stderr[-1500:] if done else "timeout"))
+                results[name] = state
+                self.assertEqual(state, "detected", detail)
         self.assertEqual(sum(1 for v in results.values() if v == "detected"), len(MUTANTS))
 
 

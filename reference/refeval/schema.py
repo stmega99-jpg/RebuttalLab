@@ -82,7 +82,7 @@ WARNING = obj(dict(warning_id=ID_N, severity=ENUM(*vocab.WARNING_SEVERITIES), ra
                    resolved_at=NULLABLE(INT(0)), resolved_by=NULLABLE(ID_N)), dict(element_id=ID_N))
 FACT_REF = obj(dict(element_id=ID_N, fact_id=ID_N, version=INT(1), fact_digest=HEX_N))
 CORE = obj(dict(entity=STR_N, metric=STR_N, dataset=STR_N, split=STR_N))
-REGISTER_ENTRY = obj(dict(element_id=ID_N, fact_id=ID_N, version=INT(1), fact_digest=HEX_N, identity_digest=HEX_N, core=CORE))
+REGISTER_ENTRY = obj(dict(element_id=ID_N, fact_id=ID_N, version=INT(1), fact_digest=HEX_N, identity_digest=HEX_N, value_digest=HEX_N, core=CORE))
 RESOLUTION = obj(dict(resolution_id=ID_N, kind=ENUM(*vocab.RESOLUTION_KINDS), reason=ENUM(*vocab.RESOLUTION_REASONS), target=FACT_REF,
                       corrected_to=NULLABLE(FACT_REF), recorded_by=ID_N, at=INT(0)))
 INVENTORY = obj(dict(name=STR_N, element_id=ID_N, digest=HEX_N))

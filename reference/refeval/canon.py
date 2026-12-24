@@ -21,8 +21,13 @@ def element_digest(kind, content):
 
 
 def approval_core_digest(approval):
-    """What a signature covers: the approval record without its own signature reference."""
-    return digest({k: v for k, v in approval.items() if k != "signature_id"})
+    """What a signature covers: the approval record without its own signature reference. `bound` and `judgment_for` are sets: they
+    are put in a fixed order first, so that writing the same approval with its rows in another order is the same approval (P1-14)."""
+    core = {k: v for k, v in approval.items() if k != "signature_id"}
+    core["bound"] = sorted(core["bound"], key=lambda b: (b["id"], b["version"], b["digest"]))
+    if "judgment_for" in core:
+        core["judgment_for"] = sorted(core["judgment_for"])
+    return digest(core)
 
 
 def inventory_digest(entries):
@@ -103,6 +108,6 @@ def evidence_set_digest(core, facts, register, resolutions):
     claim's core key (entity, metric, dataset, split), so that adding, changing, retiring or correcting any of them changes it."""
     return digest({"evidence_set": {
         "core": core, "facts": sorted([f.eid, f.id, f.digest] for f in facts),
-        "register": sorted([r["element_id"], r["fact_id"], r["fact_digest"], r["identity_digest"]] for r in register),
+        "register": sorted([r["element_id"], r["fact_id"], r["fact_digest"], r["identity_digest"], r["value_digest"]] for r in register),
         "resolutions": sorted(([r["resolution_id"], r["kind"], r["reason"], r["recorded_by"], r["at"], r["target"], r["corrected_to"]]
                                for r in resolutions), key=lambda row: row[0])}})

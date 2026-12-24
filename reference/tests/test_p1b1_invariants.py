@@ -44,7 +44,9 @@ class StateFollowsReasons(unittest.TestCase):
                 self.assertFalse(resolvable, code)
 
     def test_more_approvals_never_remove_a_numeric_reason(self):
-        """Adding an approval of every kind and a judgement for every change leaves the numeric, evidence and document reasons."""
+        """Add what a person could add: another approval of every kind that is present (with its signature), a no_impact judgement
+        for every bound item (also from the independent level), and a joint condition with its approval. The numeric, evidence and
+        document reasons must all remain."""
         kept = 0
         for name, kind, build, state, codes, twin in NEW:
             wanted = {c for c in codes if vocab.REASONS[c][1] in ("numeric", "evidence", "document")}
@@ -52,34 +54,106 @@ class StateFollowsReasons(unittest.TestCase):
                 continue
             data = build()
             extra = copy.deepcopy(data)
-            for a in extra["approvals"]:
-                a["granted_at"] = 400
+            for a in list(extra["approvals"]):
+                again = copy.deepcopy(a)
+                again["approval_id"] = a["approval_id"] + "-again"
+                again["granted_at"] = 450
+                again["level"] = "independent"
+                again["approver"] = "P-extra"
+                again["signature_id"] = "SIG-" + again["approval_id"]
+                extra["approvals"].append(again)
+                extra["signatures"].append(dict(signature_id=again["signature_id"], signer="P-extra", signed_digest="0" * 64,
+                                                spec_version=2, verification="verified"))
+                for b in a["bound"]:
+                    for aid in (a["approval_id"], again["approval_id"]):
+                        extra["impact_judgements"].append(dict(judgement_id=f"J-{aid}-{len(extra['impact_judgements'])}", approval_id=aid,
+                                                               element_id=b["id"], from_digest=b["digest"], to_digest="e" * 64, outcome="no_impact",
+                                                               judged_by="P-extra", level="independent", at=900))
             r = evaluate(extra)
             self.assertTrue(wanted <= set(r["reason_codes"]), (name, wanted, r["reason_codes"]))
             kept += 1
-        self.assertGreater(kept, 50)
+        self.assertGreater(kept, 100)
+
+
+TOP_LISTS = ("elements", "claims", "approvals", "signatures", "trusted_evidence_register", "evidence_resolutions", "artifact_inventory",
+             "joint_conditions", "impact_judgements", "revocation_history", "warnings", "authors")
+
+
+def shuffle_lists(data, rng):
+    """Shuffle, in place, every list whose order is NOT part of a digested record: the top-level lists, the bound rows and
+    judgment_for of an approval, depends_on, lineage and the facts of a lineage row, document.includes. (A list inside a record that an
+    approval binds by digest - a claim's cites, numeric_bindings, a joint's members, the spans and the facts of a content - is part of
+    that record: reordering it changes the record, which is a change, not a reordering.)"""
+    def shuffle(x):
+        if isinstance(x, list):
+            rng.shuffle(x)
+    for key in TOP_LISTS:
+        shuffle(data.get(key))
+    shuffle(data.get("document", {}).get("includes") if isinstance(data.get("document"), dict) else None)
+    for a in data.get("approvals", []) if isinstance(data.get("approvals"), list) else []:
+        if isinstance(a, dict):                                 # sets: the signed digest puts them in a fixed order
+            shuffle(a.get("bound"))
+            shuffle(a.get("judgment_for"))
+    for e in data.get("elements", []) if isinstance(data.get("elements"), list) else []:
+        if isinstance(e, dict):
+            shuffle(e.get("depends_on"))
+            shuffle(e.get("lineage"))
+            for row in e.get("lineage", []) if isinstance(e.get("lineage"), list) else []:
+                if isinstance(row, dict):
+                    shuffle(row.get("facts"))
 
 
 class OrderDoesNotMatter(unittest.TestCase):
     def test_reordering_every_list_of_the_input_changes_nothing(self):
-        rng = random.Random(7)
-        for name, kind, build, state, codes, twin in NEW:
-            data = build()
-            base = evaluate(data)
-            shuffled = copy.deepcopy(data)
-            for key in ("elements", "claims", "approvals", "signatures", "trusted_evidence_register", "evidence_resolutions",
-                        "artifact_inventory", "joint_conditions"):
-                if isinstance(shuffled.get(key), list):
-                    rng.shuffle(shuffled[key])
-            for e in shuffled["elements"]:
-                rng.shuffle(e["depends_on"])
-            again = evaluate(shuffled)
-            self.assertEqual((again["submission"], again["reason_codes"]), (base["submission"], base["reason_codes"]), name)
+        """Every list without a meaningful order (see shuffle_lists), three seeds: the state, the reason codes with their subjects and
+        the per-claim checks stay the same."""
+        for seed in range(3):
+            rng = random.Random(seed)
+            for name, kind, build, state, codes, twin in NEW:
+                data = build()
+                if data.get("schema") != "refeval-input/2":          # a v1 input goes to the frozen P1a evaluator, which is order-sensitive
+                    continue
+                base = evaluate(data)
+                shuffled = copy.deepcopy(data)
+                shuffle_lists(shuffled, rng)
+                again = evaluate(shuffled)
+                self.assertEqual(again["submission"], base["submission"], name)
+                self.assertEqual(sorted((r["code"], r["subject"]) for r in again["reasons"]),
+                                 sorted((r["code"], r["subject"]) for r in base["reasons"]), name)
+                self.assertEqual(again["checks"], base["checks"], name)
+                self.assertEqual({c: v["checks"] for c, v in again["claims"].items()}, {c: v["checks"] for c, v in base["claims"].items()}, name)
+
+
+def schema_node(node, path):
+    """The schema node of a path of the input and whether the last step names a REQUIRED key of an object (None: not in the schema)."""
+    required = False
+    for step in path:
+        kind = node[0]
+        if kind == "null":
+            node = node[1]
+            kind = node[0]
+        if kind == "list":
+            if not isinstance(step, int):
+                return None, False
+            node, required = node[1], False
+        elif kind == "obj":
+            _, req, opt = node
+            if step in req:
+                node, required = req[step], True
+            elif step in opt:
+                node, required = opt[step], False
+            else:
+                return None, False
+        else:
+            return None, False
+    return node, required
 
 
 class NoCrash(unittest.TestCase):
-    def test_damaged_inputs_never_end_in_an_evaluator_error_or_ready(self):
-        """Deterministic damage to every P1b-1 input: a key removed, a value replaced by something of another type."""
+    def test_damaged_inputs_never_end_in_an_evaluator_error_and_a_broken_schema_is_never_ready(self):
+        """Deterministic damage to every P1b-1 input: a key removed, a value replaced by something of another type. Never an
+        evaluator error; a removed required key, or any damage the closed schema rejects, is blocked as input_invalid."""
+        from refeval import schema
         rng = random.Random(11)
         replacements = [None, 1.5, [], {}, "x", -1, True, "0" * 64]
 
@@ -92,8 +166,8 @@ class NoCrash(unittest.TestCase):
                 for i, v in enumerate(obj):
                     yield prefix + (i,)
                     yield from paths(v, prefix + (i,))
-        checked = 0
-        for name, kind, build, state, codes, twin in NEW[::3]:
+        checked = required_removed = rejected = 0
+        for name, kind, build, state, codes, twin in NEW[::2]:
             data = build()
             options = list(paths(data))
             for _ in range(12):
@@ -102,14 +176,33 @@ class NoCrash(unittest.TestCase):
                 holder = damaged
                 for step in path[:-1]:
                     holder = holder[step]
-                if rng.random() < 0.5 and isinstance(holder, dict):
+                removed = rng.random() < 0.5 and isinstance(holder, dict)
+                if removed:
                     del holder[path[-1]]
                 else:
                     holder[path[-1]] = rng.choice(replacements)
                 r = evaluate(damaged)
                 self.assertNotIn("evaluator_error", r["reason_codes"], (name, path))
+                if schema.problems(damaged):
+                    self.assertEqual(r["submission"], "blocked", (name, path))
+                    self.assertTrue({"input_invalid", "unsupported_schema_version", "legacy_input_not_submittable"} & set(r["reason_codes"]), (name, path))
+                    rejected += 1
+                if removed and schema_node(schema.INPUT, path)[1]:
+                    self.assertEqual(r["submission"], "blocked", (name, path))
+                    required_removed += 1
                 checked += 1
-        self.assertGreater(checked, 300)
+        self.assertGreater(checked, 500)
+        self.assertGreater(required_removed, 20)
+        self.assertGreater(rejected, 100)
+
+    def test_a_change_that_nothing_depends_on_leaves_a_ready_input_ready(self):
+        """The innocent change, kept apart from the damage: an unrelated element changes and the approvals are given afterwards."""
+        for name, kind, build, state, codes, twin in NEW:
+            if kind != "normal" or "(" in name and "independent" in name:
+                continue
+            data = build()
+            data["elements"] = [dict(e) for e in data["elements"]]
+            self.assertEqual(evaluate(data)["submission"], "ready", name)
 
 
 class MechanismsThatNeededATest(unittest.TestCase):

@@ -262,6 +262,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `numeric_selection_conflict` | block | numeric | いいえ | 選択の開示（唯一の結果、k 回中の最大）が、登録された実行と食い違う |
 | `evidence_register_entry_missing` | block | evidence | いいえ | 現在の事実に対応する信頼済み登録簿の行（要素、事実、版、ダイジェスト）がない |
 | `evidence_register_conflict` | block | evidence | いいえ | 登録簿の行が、同じ版の事実のダイジェスト・識別・核キーと食い違う、または同じ版に二つの行がある |
+| `evidence_version_rollback` | block | evidence | いいえ | 要素の版が、信頼済み登録簿にある最新の行の版より古い（保存した旧版へ戻した） |
 | `evidence_change_unrecorded` | block | evidence | いいえ | 過去の登録行の識別が変わった、または事実が消えたのに、廃止・訂正・関連性変更の記録がない |
 | `evidence_resolution_invalid` | block | evidence | いいえ | 訂正記録が不正（対象が登録簿にない、自己参照、循環、訂正先がない・存在しない、同じ行への複数の記録、廃止した事実の再利用） |
 | `numeric_competing_candidate` | hold | numeric | いいえ | 値が異なり、同一観測かどうかを決められない別の事実がある（観測の同一性が不明） |
@@ -401,15 +402,17 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 ### 13.3 事実（`content.facts`）と束縛
 
+- 事実の識別: `metric` と `metric_variant` の表（accuracy は standard か balanced、precision・recall・f1 は binary、micro、macro、weighted、per_class。**standard は precision・recall・f1 に使えない**）。`binary` は `positive_class` を必須とし（本文・事実・比較用の鍵・束縛の照合に入る）、`per_class` は `class_name` を必須とする（別のキー。混用しない）。`dataset_version`、`setting`、`population_id`、`time_id` は `{kind: value|unknown|not_applicable, id}` で状態を構造として書く（`value` の `id` は具体的な識別子。`unspecified` などの状態語は具体値の識別子にできず入力不正）。
 - E と S の `content` は `facts`（最大 50 件、全体で 400 件）だけに測定値を置く。`metric`、`dataset`、`split`、`value`、`entity`、`scale`、`unit`、`setting`、`population_id`、`time_id` を `content` の直下に書くと入力不正。事実は閉じた形で、識別（指標、変種、クラス、集約、データ、データ版、分割、設定、母集団、時点）と観測の同一性（E は `run`、S は `source`）と値（`value`、`observed_counts`、`n_eval`）を別に持つ。
-- `value` は `original_string`（正式な原表記）、`scale`（`percent`/`proportion`）、`exactness`（`exact_decimal`/`exact_ratio`/`rounded`）、丸めた値の `rounding`（`nearest_even`/`nearest_away`/`nearest_unspecified`/`truncate`/`unknown`）と `resolution_places`、`display_places_max`。`fact_digest` は原表記・分解能・件数・識別をすべて含み、`verification` だけを含めない（74.84 と 74.840 は別のダイジェスト、値は同じ）。
+- `value` は `original_string`（正式な原表記）、`scale`（`percent`/`proportion`）、`exactness`（`exact_decimal`/`exact_ratio`/`rounded`）、丸めた値の `rounding`（`nearest_even`/`nearest_away`/`nearest_unspecified`/`truncate`/`unknown`）、`resolution_places`（**印刷された小数の桁数と等しいときだけ書ける**。それより細かい分解能は宣言できない。細かい値が要るときは正確な値か観測件数を登録する）、`display_places_max`（**すべての種類の値**に適用する表示の上限）。`fact_digest` は原表記・分解能・件数・識別をすべて含み、`verification` だけを含めない（74.84 と 74.840 は別のダイジェスト、値は同じ）。
 - 主張の `numeric_bindings` は `{slot: "value", source: {element_id, fact_id, version, fact_digest}, scale_conversion, basis}`。`basis` は `value` か `observed_counts`。
 
 ### 13.4 数値の検査（`ref-numeric-1`）
 
 - 厳密な有理数（比率の単位は割合）で、丸める前に比べる（V1 と V2）。表示は厳密な値から**一度だけ**偶数丸め。
-- 丸めた報告値の許容区間は `nearest_*` のときだけ `[v−step/2, v+step/2]`（閉区間。同点では過剰に保留しうる）。桁を減らした表示は区間の両端が同じ文字列になるときだけ機械確認、そうでなければ `numeric_display_ambiguous`。丸め方法が不明（`truncate`、`unknown`）な値の印刷どおりの引用は許し、新しく桁を減らす表示は保留。
-- 表示桁が分解能より細かければ `numeric_precision_overstated`。0.7 の文字列だけで 70% を拒否せず、`resolution_places` の宣言と尺度変換で決める。
+- 丸めた報告値の許容区間（`Interval`）は丸め規則ごとに端点を決める: `nearest_even` は両端を、報告値の最後の桁が偶数のときだけ含む。`nearest_away` は下端を含み上端を含まない。`nearest_unspecified`（同点の規則が不明）は両端を含む（保守的で、同点では過剰に保留しうる）。`truncate` は `[v, v+step)`。`unknown`（丸め規則が不明）は `[v−step, v+step]`（半刻み幅を仮定しない）。桁を減らした表示は、`nearest_*` で区間の両端が同じ文字列になるときだけ機械確認、そうでなければ `numeric_display_ambiguous`。丸め方法が不明（`truncate`、`unknown`）な値の印刷どおりの引用は許し、新しく桁を減らす表示は保留。
+- 表示桁が分解能より細かければ `numeric_precision_overstated`。分解能は印刷された桁で決まる（`0.7` は 1 桁、`0.70` は 2 桁）。0.7 の文字列だけで 70% を拒否するのではなく、`0.7`（印刷の 1 桁）を 70%（百分率の 0 桁 = 割合の 2 桁）と表示することを拒否する。正確な 7/10 や観測件数 70/100 は 70% でよい。
+- 観測件数は、正確な件数の比を**その原典の丸め規則に一度だけ**通した結果が報告値と一致するときだけ整合する（7485/10000 は `nearest_even` で 74.8、74.9 とは不整合。7495/10000 は 75.0）。件数と `n_eval` の関係は指標ごとに違う: accuracy（standard）は分母 = `n_eval`、件数がないときも `n_eval` で整数の成功数が成り立つこと（正確な 74.84% は 100 件では成立しない）。precision と recall は分母（予測または実際の陽性数）が `n_eval` 以下。集約値・macro・weighted・f1 には件数を付けられない。
 - 観測件数の束縛では、比率スロットが分子・分母とそのまま（約分しない）一致する。
 - 文が描画できない（スロットが閉じた語彙の外）ときは、文脈・尺度・値の比較は**実施しない**（`checks` に未評価と理由を残し、不一致を作り出さない）。出所・版・事実の内部の整合は、描画の成否にかかわらず実施する。
 - 束縛した事実の内容が束縛の後に変わったとき（`numeric_source_changed`）は、更新されていない束縛と現在の事実の値を比較しない。
@@ -418,33 +421,34 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 ### 13.5 三つの集合（A、B、C）と観測の同一性
 
 - **A**: 案件に登録された E・S の事実のうち、主張の核キー（対象、指標、データ、分割）が一致するすべて。**引用とは無関係**に作る（引用を外しても A から消えない）。**B**: 主張が束縛した事実。**C**: 主張の引用（`cites`）。B は C から到達できなければならない（`numeric_source_not_cited`）。
-- 分類（2 事実の対）: `SAME`（同一の記録）、`COMPATIBLE`（同一観測の互換表現。値が同じ表記違い、または正確な値が丸めた値の許容区間に入る、または丸めた値の区間が重なる）、`DISTINCT`（別の観測や条件。独立性そのものは未評価）、`CONFLICT`（同一観測の矛盾）、`UNKNOWN`（同一性を決められない）。同一観測を別の ID・別の要素として登録しても補強・実行数・k は増えない。
+- 分類（2 事実の対）: `SAME`（同一の記録）、`COMPATIBLE`（**同一観測と確認できる**対の互換表現。値が同じ表記違い、正確な値が丸めた値の `Interval` に入る、丸めた値の `Interval` が（端点の包含まで考えて）交わる）、`DISTINCT`（別の観測や条件。独立性そのものは未評価）、`CONFLICT`（同一観測の矛盾）、`UNKNOWN`（同一性を決められない）。同一観測を別の ID・別の要素として登録しても補強・実行数・k は増えない。
 - 観測の同一性: E は `run_id`、`seed`、`protocol_id`、統計量の役割、集約、実行群。S は `study_id`、`source_version`、`locator`、統計量の役割。`run_id` だけでは同一観測とも別観測とも決めない（別の `run_id` で、プロトコルも種も違うと分かるときだけ `DISTINCT`、そうでなければ `UNKNOWN`）。E と S は別の族で `DISTINCT`。
 - 矛盾は、核キーごとの A の内部で、同じ指標（変種・集約・条件まで同じ）の事実の対を調べる。計算量は、指標ごとの群の大きさ m の二乗の和（全事実 400 件の上限で最大 16 万対）で、群が小さい入力では線形に近い。関連しない核キーの矛盾は、他の主張を止めない。
-- `UNKNOWN` で値が異なるとき `numeric_competing_candidate`（hold）。値が等しいときは理由を出さず、`claims.<id>.checks.notes` に `same_value_identity_unconfirmed` を記録するだけ（独立した補強としては数えない）。
+- `UNKNOWN` で**正確な値が異なる**とき（区間が重なっても）`numeric_competing_candidate`（hold）。区間の重なりは値の一致ではない。値が等しいときは理由を出さず、`claims.<id>.checks.notes` に `same_value_identity_unconfirmed` を記録するだけ（独立した補強としては数えない）。
 
 ### 13.6 信頼済み登録簿と訂正記録
 
-- `trusted_evidence_register`（必須）: `{element_id, fact_id, version, fact_digest, identity_digest, core}`。現在のすべての事実に、その版の行がなければ `evidence_register_entry_missing`。行は増える一方（単調）で、過去の行が残る。**登録簿が信頼済みで外部から与えられること、入力ごと過去に戻ることは保証対象外**（P1a と同じ）。
-- 過去の行の識別（測るもの、条件、観測の同一性）が次の版で変わった、または事実が消えたとき、その行を対象とする `evidence_resolutions` の記録が必要（`evidence_change_unrecorded`）。値だけの変更は同じ識別の新しい版で、記録は要らない（要素の変更として承認が失効する）。
+- `trusted_evidence_register`（必須）: `{element_id, fact_id, version, fact_digest, identity_digest, value_digest, core}`（`value_digest` は値・観測件数・`n_eval` のダイジェスト。P1b-1 の初版から後で足したので、旧い登録簿の行は `legacy.migrate_v1_to_v2` の `supplied` で与える）。要素の版が登録簿の最新の行の版より古ければ `evidence_version_rollback`。同じ (要素, 事実, 版) の行は一つ。現在のすべての事実に、その版の行がなければ `evidence_register_entry_missing`。行は増える一方（単調）で、過去の行が残る。**登録簿が信頼済みで外部から与えられること、入力ごと過去に戻ることは保証対象外**（P1a と同じ）。
+- 連続する行の間で、識別（測るもの、条件、観測の同一性）**または数値の内容（値、観測件数、`n_eval`）**が変わった、または事実が消えたとき、旧い行を対象とする `evidence_resolutions` の記録が必要（`evidence_change_unrecorded`）。数値以外の注記だけの変更は記録を要さない。記録は集合として全体を検査してから適用する: 同じ対象への複数の記録はすべて無効、同じ `resolution_id` は入力不正、訂正先は登録簿にある現在の事実で、廃止された事実・循環に終わらないこと（循環は全員無効）。無効な記録は適用されず、記録の順序で結果は変わらない。系譜の行は事実を一度だけ挙げ、登録簿と一致する。
 - 記録は `{resolution_id, kind: retired|corrected|relevance_changed, reason（閉じた語彙）, target（要素・事実・版・ダイジェスト）, corrected_to（訂正先または null）, recorded_by, at}`。`retired` と `corrected` は対象の事実を A から除く（唯一の除去の経路）。不正な記録は適用されない。
 - `evidence_set:<claim>` が登録簿の行と記録を含むので、記録を足しても旧承認は有効なままにならない（独立モードでは、その後の独立承認が必要）。
 
 ### 13.7 選択の開示
 
-- `selection` は `none`、`only_result`、`best_of_runs`、`preselected_run`、`group_statistic`。同じ指標に値の異なる別の観測があるのに `none` なら `numeric_selection_undisclosed`（hold）。
-- `only_result`: 別の観測があれば `numeric_selection_conflict`。`best_of_runs`: 同じ実行群の重複しない実行を数え、`k` と食い違えば（多い: block、少ない: hold）、報告値が最大でなければ block、丸めで最大を決められなければ hold。実行群のない事実は hold。`preselected_run`: 選択規則の内容を機械確認しないので、必要な選択の停止を**解除しない**（自己記録の限界。外部の時刻証明は要求しない）。`group_statistic`: 集約値は単回結果と別の役割で、登録された構成員の平均などの**再計算は実装しない**（未評価）。構成員が `k` を超えれば block。
+- `selection` は `none`、`only_result`、`best_of_runs`、`preselected_run`、`group_statistic`。`best_of_runs` と集約の `k` は 2 以上。実行数は**観測の同一性の連結成分**で数える（同じ観測を何回登録しても、同一性が不明な行も、実行を増やさない。順序に依存しない）。同じ指標に値の異なる別の観測があるのに `none` なら `numeric_selection_undisclosed`（hold）。
+- `only_result`: 別の観測があれば `numeric_selection_conflict`。`best_of_runs`: 同じ実行群の重複しない実行を数え、`k` と食い違えば（多い: block、少ない: hold）、報告値が最大でなければ block、丸めで最大を決められなければ hold。実行群のない事実は hold。`preselected_run`: 選択規則の内容を機械確認しないので、必要な選択の停止を**解除しない**。本文は「著者が事前選択したと述べる」と書き、証明済みと読めない（自己記録の限界。外部の時刻証明は要求しない）。`group_statistic`: 自分の実験の集約値は、同じ群・同じプロトコル・集約を除く同じ指標の**単回実行**が登録されていなければならない（観測の同一性で数える）。`k` に足りなければ hold、超えれば block。`max`/`min` は構成実行の最大・最小と照合し（正確な値が揃うときだけ機械確認、丸めで決まらなければ hold）、`mean`/`median` は構成実行の範囲に入ることだけを見る（**再計算はしない**。P1b-2）。文献の集約値は登録された構成実行を持たないので検査せず、`checks` に未評価と書く。
 - 文に出ない条件（データ版、設定、母集団、時点）が違う事実で値が異なるとき、文が `qualifiers` で区別していなければ `numeric_condition_unreviewed`（hold）。一般の文の解析は追加しない。
 
 ### 13.8 検査の独立性と総合状態
 
-- 検査ごとに前提条件を持つ。実行できる検査は常に実行する。描画が不正でも、出所・版・登録簿・競合・事実の内部の整合・本文範囲の構造は実行する。比較に必要な入力が使えない検査（描画できない文と事実の比較など）は実行せず、`claims.<id>.checks` に `not_evaluated: <理由>` を残す。不一致を作り出さない。
+- 検査ごとに前提条件を持つ。実行できる検査は常に実行する。描画が不正でも、出所（文献の確認記録、出所の種別と文の役割）、版、登録簿、競合、事実の内部の整合、本文範囲の構造は実行する。比較に必要な入力が使えない検査（描画できない文と事実の比較など）は実行せず、`claims.<id>.checks` に `not_evaluated: <理由>` を残す。不一致を作り出さない。
 - 総合状態の優先順位: `blocked`（block の理由が一つでもある）＞ `draft_only`（hold の理由が一つ以上）＞ `ready`。理由の集合は、承認の理由の有無や他の理由で変わらない。
 
 ### 13.9 最終本文（`D.content.claim_spans`）
 
+- 本文の構造は主張の件数に関わらず検査する。`claim_spans` が欠落・`null`・リストでない場合は、本文が空白だけでない、または主張があるとき `document_span_invalid`（空の本文や空白だけの本文は構造を要さない。下書きの注記は `note` など別のキーに置く）。`claim_spans` が空のリストで本文が空白でなければ `document_unclaimed_text`。本文が文字列でなければ `document_span_invalid`。
 - `claim_spans` は `[{claim_id, start, end, text_digest}]`（Unicode のコードポイント位置、`text_digest = digest({"text": 範囲の本文})`）。評価器がすべての主張を独立に再描画（自由記述は C 要素の本文）し、範囲の本文が一致しなければ `document_claim_text_missing`。範囲外の空白以外の本文は `document_unclaimed_text`（hold）。範囲が壊れていれば `document_span_invalid` で、そのとき範囲外の本文は判定しない。
-- 主張の文が一つでも決められない（描画できない）ときは、本文の検査は**実施しない**（`checks.document` に未評価と理由）。壊れた描画の理由が先に出るため。
+- 主張の文が決められない（描画できない）主張があっても、本文の構造（範囲、重複、ダイジェスト、範囲外の本文）は検査する。その主張の文と範囲の本文の比較だけを実施せず、`checks.document` にその主張を挙げて未評価と書く。
 - 文書本文の文字列から数値を探さない。注記は `D.content.note` などの別のキーに置く（本文の変更は文書要素の変更で、承認を失効させる）。
 
 ### 13.10 テンプレートと自由記述
@@ -456,7 +460,8 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 - S の事実は `source`（`study_id`、`source_version`、`locator`、`statistic_role`、`source_kind`、`group_id`、`k`）と `source_check`（`check_state`: `not_checked`/`checked`、`check_element`、`checked_by`、`checked_version`）を持つ。`source_kind` は `primary_text`、`secondary_citation`、`author_summary`、`figure_reading`。E の事実には出所の確認がない（`not_evaluated`）。
 - 文献の事実を束縛した主張は、`source_check` が `checked` で、`check_element`（T 要素、主張の引用から到達できる）の `content.check = {fact: {element_id, fact_id, fact_digest}, source: {study_id, source_version, locator}, checked_by, outcome}` が事実の内容と出所に一致し、`outcome` が `agrees` のときだけ確認済み。独立案件では `checked_by` が著者でないこと。**評価器は原典を読まない**。記録の存在と整合だけを見る。記録の撤回・不一致は `numeric_source_unverified`（hold）、内容の食い違いは `numeric_source_record_mismatch`（block）。
-- `literature_report` を含む主張（`descriptive_estimate` を含まないもの）は S の事実、`descriptive_estimate` を含む主張は E の事実に束縛する。合わなければ `numeric_source_mode_mismatch`。複数の型を持つ主張はどちらでもよい。
+- `literature_report` を含む主張（`descriptive_estimate` を含まないもの）は S の事実、`descriptive_estimate` を含む主張は E の事実に束縛する。合わなければ `numeric_source_mode_mismatch`。複数の型を持つ主張はどちらでもよい。`evidence_basis` も同じ（`own_experiment` は E、`literature` は S。`literature_report` と `own_experiment` の組は構造の矛盾として既に報告される）。
+- 文の `source_role` は事実の種類に一致する: `own_experiment`=E、`original_report`=S の `primary_text`、`secondary_report`=`secondary_citation`、`author_summary`=`author_summary`、`figure_reading`=`figure_reading`。**孫引き・著者要約・図の読み取りに確認記録が付いても原典報告には昇格しない**。原典を報告するときは原典の事実（`primary_text`）を別に登録して束縛する。孫引きは `source.cited_primary`（登録された `primary_text` の事実 `{element_id, fact_id}` または null）で原典を指せる。`original_report` の本文は「as reported in the original study」、`secondary_report` は「as cited from a secondary source」、`author_summary` は「as summarized by the authors of a source」、`figure_reading` は「as read from a figure of a source」。`recomputed` は語句だけで検査は `unsupported_numeric_rule`。
 
 ### 13.12 旧形式からの移行と降格の防止
 
