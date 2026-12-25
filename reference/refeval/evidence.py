@@ -121,6 +121,14 @@ def fact_consistency(f, claim_id):
             out.append(_r("numeric_fact_inconsistent", claim_id, f"{f.eid}/{f.id}: more predicted or actual positives than evaluated items", fact=[f.eid, f.id, f.version]))
     elif n is not None and kind == SINGLE_PROPORTION and d["aggregation"] == "single" and not nm.successes_possible(f.fv, n):
         out.append(_r("numeric_fact_inconsistent", claim_id, f"{f.eid}/{f.id}: no whole number of successes out of {n} items gives the value", fact=[f.eid, f.id, f.version]))
+    elif n is not None and kind in COUNTS_METRICS and d["aggregation"] == "single":
+        # A-125: the denominator is the predicted or actual positives, some q with 1 <= q <= n (never n by assumption)
+        possible = nm.ratio_possible(f.fv.interval(), n, f.fv.exact)
+        if possible is False:
+            out.append(_r("numeric_fact_inconsistent", claim_id, f"{f.eid}/{f.id}: no ratio with a denominator of at most {n} gives the value", fact=[f.eid, f.id, f.version]))
+        elif possible is None:
+            out.append(_r("numeric_fact_incomplete", claim_id, f"{f.eid}/{f.id}: whether a denominator of at most {n} gives the value is not decided "
+                                                             f"(the search stops at {nm.RATIO_SEARCH_LIMIT})", fact=[f.eid, f.id, f.version]))
     return out
 
 
@@ -261,6 +269,18 @@ def check_claim_numbers(claim, ctx):
     else:
         found = nm.compare_display(f.fv, number)
     out += [_r(code, cid, detail) for code, detail in found]
+    if f.kind == "E" and not any(code == "numeric_boundary_misrepresented" for code, _ in found):
+        # A-126: an own experiment states its measured value: when ALL records of the observation fix it away from 0 or from 1, a display
+        # of 0 % or 100 % misrepresents it, whatever the basis or the record bound. (A source's printed 0 % or 100 % may be quoted as
+        # printed: the evaluator then says what the source printed, not the measured value.)
+        same = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.excluded and g.family == f.family and g.measure == f.measure
+                and (g is f or factlib.observation_relation(f, g) == "same")]
+        fe = factlib.feasible(same if f in same else same + [f])
+        shown = nm.slot_proportion(number)[0]
+        if not fe.empty and shown == 0 and fe.interval.lo > 0:
+            out.append(_r("numeric_boundary_misrepresented", cid, "the observation is not zero, and the sentence shows zero"))
+        elif not fe.empty and shown == 1 and fe.interval.hi < 1:
+            out.append(_r("numeric_boundary_misrepresented", cid, "the observation is below one, and the sentence shows the maximum"))
     rec["value"] = "evaluated"
     return out, rec
 
@@ -298,8 +318,9 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
     * between two consecutive rows of one fact a change of identity (the measure and the whole observation record) OR of the numeric
       content (value, counts, n_eval), and the disappearance of a fact, must be the target of a resolution;
     * resolutions are validated as a whole and then applied. A target with two resolutions invalidates all of them; a correction names
-      the SUCCESSOR of the changed fact (a later version of the same fact) when the fact continues, or a registered live fact that
-      carries on the old one when it was replaced; it must not end in a retired fact or a cycle. An invalid resolution is not applied,
+      the next content of the same fact when the fact continues, or another fact of the SAME identity (any of its versions: the path is
+      followed through its later corrections, A-116) when it does not; the path's terminal (active, retired, unresolved) decides, and a
+      path to another fact must end in the corrected record's identity (A-124). Cycles and branches are invalid. An invalid resolution is not applied,
       whatever the order of the records."""
     out = []
     for (eid, fid, version), n in sorted(conflicts.items()):
@@ -330,7 +351,7 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
                 row = rows.get((eid, y["fact_id"], x["version"]))
                 if row is not None and row["fact_digest"] != y["fact_digest"]:
                     out.append(_r("lineage_inconsistent", eid, f"version {x['version']}: the lineage and the register disagree on {y['fact_id']}",
-                                  fact=[eid, y["fact_id"], x["version"]]))
+                                  fact=[eid, y["fact_id"], x["version"]], register=True))   # A-128: a contradiction of the register check
 
     def content(row):
         return (row["element_id"], row["fact_id"], row["identity_digest"], row["value_digest"], json.dumps(row["core"], sort_keys=True))
@@ -435,6 +456,25 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
     # neither live nor resolved: changed or gone without a record). Invalid paths were removed above. Only an active terminal resolves
     # what the path corrects; otherwise the old record is NOT revived as true (it stays out of A), and the effect of the correction is
     # reported as unresolved (hold). The explicit retirement of the old record itself is a different operation (kind retired).
+    # A-124: a correction to ANOTHER fact stands in for the record it corrects (a proxy): the path may change the identity inside the other
+    # fact by its own recorded corrections, but the terminal it reaches must still be the corrected record's observation (the identity
+    # digest: measure, conditions, observation record). Otherwise the corrected record is replaced by another observation: the
+    # correction is not applied (invalid), the original record stays. Decided for every path on the same set first (order free).
+    replaced = []
+    for n, x in sorted(valid.items()):
+        if x["kind"] == "retired":
+            continue
+        cur, trail = node(by_ref[_ref(x["corrected_to"])]), [n]
+        while cur in valid and valid[cur]["kind"] != "retired" and cur not in trail:
+            trail.append(cur)
+            cur = node(by_ref[_ref(valid[cur]["corrected_to"])])
+        crossed = any(m[:2] != n[:2] for m in trail[1:] + [cur])
+        if crossed and cur[2] != n[2] and cur not in trail:
+            replaced.append((n, x))
+    for n, x in replaced:
+        out.append(_r("evidence_resolution_invalid", x["resolution_id"], "the correction path reaches another observation or measure: a "
+                      "replacement by another observation does not remove the original one", resolution=x["resolution_id"]))
+        del valid[n]
     terminal = {}
     for n, x in sorted(valid.items()):
         if x["kind"] == "retired":
@@ -473,9 +513,28 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
     return out, excluded
 
 
-def _differs(a, b):
-    """The true values the two facts can have cannot be the same value."""
-    return not factlib.overlap(a, b)
+def _differs(a, b, values=None):
+    """The true values the two facts can have cannot be the same value (A-121): each fact stands for its WHOLE observation (the Feasible of
+    every record proven the same, `values`), and the values are compared with their lattices (facts.can_be_equal), not by the hulls."""
+    fa = (values.get(id(a)) if values else None) or factlib.feasible([a])
+    fb = (values.get(id(b)) if values else None) or factlib.feasible([b])
+    if fa.empty or fb.empty:                    # a contradictory observation (reported elsewhere): compare the records themselves
+        return not factlib.overlap(a, b)
+    return not factlib.can_be_equal(fa, fb)
+
+
+def observation_values(a):
+    """id(fact) -> the Feasible of the fact's observation (its `same` class among the facts of A with the same measure), A-121: every
+    judgement about a true value uses this, whichever record of the observation is bound."""
+    out, groups = {}, {}
+    for f in a:
+        groups.setdefault((f.family, f.measure), []).append(f)
+    for group in groups.values():
+        for cls in observation_classes(group):
+            fe = factlib.feasible(cls)
+            for f in cls:
+                out[id(f)] = fe
+    return out
 
 
 def components(members, relations, relation=None):
@@ -674,7 +733,14 @@ def members_of(bound, a):
     protocol = bound.d["run"]["protocol_id"] if bound.kind == "E" else None
     return [g for g in a if g.family == bound.family and g.group_id == bound.group_id and g.d["aggregation"] == "single"
             and g.measure_without_aggregation == bound.measure_without_aggregation
-            and (bound.kind != "E" or g.d["run"]["protocol_id"] == protocol)]
+            and (g.d["run"]["protocol_id"] == protocol if bound.kind == "E" else same_source(bound, g))]
+
+
+def same_source(x, y):
+    """A-120: a group_id of a literature fact is a name local to its source (study and version): records of another study or version are
+    never runs of the group, whatever their group_id says."""
+    sx, sy = x.d["source"], y.d["source"]
+    return (sx["study_id"], sx["source_version"]) == (sy["study_id"], sy["source_version"])
 
 
 def related_consistency(cid, a, binding, cache):
@@ -738,23 +804,36 @@ def check_competition(claim, facts, excluded, record, cache=None):
         return out
     # ---- conditions the sentence does not show (A-67)
     qualifiers = slots.get("qualifiers", {}) if isinstance(slots.get("qualifiers", {}), dict) else {}
+    if cache is not None and ("values",) + key in cache:            # computed once per core key, like the pair findings
+        values = cache[("values",) + key]
+    else:
+        values = observation_values(a)
+        if cache is not None:
+            cache[("values",) + key] = values
     for g in a:
         if g is bound or g.family != bound.family:
             continue
         hidden = [k for k in factlib.CONDITION_KEYS if g.cond(k) != bound.cond(k) and k not in qualifiers]
-        if g.what == bound.what and hidden and _differs(bound, g):
+        if g.what == bound.what and hidden and _differs(bound, g, values):
             out.append(_r("numeric_condition_unreviewed", cid, f"{g.eid}/{g.id} differs in {','.join(hidden)}, which the sentence does not show",
                           fact=[g.eid, g.id, g.version], conditions=hidden))
     # ---- selection (A-66, A-77, A-78, A-83)
     others = [g for g in a if g is not bound and g.family == bound.family and g.measure == bound.measure
               and factlib.observation_relation(bound, g) == "distinct"]
-    differing = [g for g in others if _differs(bound, g)]
+    differing = [g for g in others if _differs(bound, g, values)]
     selection = slots.get("selection", "none")
     k = slots.get("k")
     record["selection"] = "evaluated"
     unknown_others = [g for g in a if g is not bound and g.family == bound.family and g.measure == bound.measure
                       and factlib.observation_relation(bound, g) == "unknown"]
-    if selection == "only_result":
+    if bound.kind == "S" and selection in ("only_result", "preselected_run"):
+        # A-120: that the source says it has one run only, or that the run was selected before the evaluation, is not in any record the
+        # evaluator has: held. Other sources neither prove nor refute the number of runs of this one (their values stay candidates).
+        what = "the only run of its source" if selection == "only_result" else "selected before the evaluation by its source"
+        out.append(_r("numeric_selection_undisclosed", cid, f"that the reported run is {what} is not recorded in a form the evaluator can check"))
+        out += [_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another observation with another value", fact=[g.eid, g.id, g.version])
+                for g in differing]
+    elif selection == "only_result":
         # A-117: the scope is every registered record of the same measure in A (the bound one included); the runs are counted with the
         # same lower bound as a group (records of unknown identity among themselves can still prove two runs)
         pool = [bound] + [g for g in a if g is not bound and g.family == bound.family and g.measure == bound.measure]
@@ -882,9 +961,10 @@ def aggregate_class(bound, a):
 def group_statistic(cid, bound, a, differing, record, cache):
     """An aggregate of our own runs must be backed by registered single runs of the same group (A-78, A-84, A-85). The members are the
     single runs of the group (members_of), counted as distinct observations; each member is sound on its own. Fewer than k: held; more
-    than k: refused. The aggregate is compared with the members through Intervals with their ends (A-83): a maximum must not be
-    certainly below a member nor certainly above all of them, and is machine-confirmed only when it equals a member exactly; a mean or
-    median must lie within the range of the members (it is NOT recomputed). A literature aggregate has no registered members."""
+    than k: refused. The statistic is the observation of ALL its records (A-112). A maximum or minimum must not be certainly below
+    (above) a member nor certainly above (below) all of them, and is machine-confirmed only when it equals a member exactly; a mean or
+    median is recomputed (recompute: exact values, or a common lattice for a mean) and held where it cannot be. A literature aggregate has
+    no registered members: not evaluated, held (A-129)."""
     out = []
     record["selection"] = "evaluated"
     if bound.kind != "E":
@@ -994,6 +1074,12 @@ def check_literature(claim, f, ctx):
             if joint is not None and joint.empty and problem is None:
                 out.append(_r("numeric_source_record_mismatch", cid, "the citation and its cited primary cannot be one measurement: " + joint.why,
                               cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
+            elif joint is not None and joint.boundary and problem is None:
+                # A-122: each alone may be inside its interval, but as one measurement the value is on an end of a rounding interval
+                # whose implementation is not known
+                out.append(_r("numeric_rounding_boundary", cid, "the citation and its cited primary are one measurement only on an end of a "
+                              "rounding interval whose implementation is not known (nearest_unspecified)", cited=[cp["element_id"], cp["fact_id"]],
+                              fact=[f.eid, f.id]))
             mine, theirs = factlib.resolution_step(f), factlib.resolution_step(target)
             if theirs is not None and (mine is None or mine < theirs):
                 # A-106: the resolution of each is computed in its own scale and compared in the proportion scale; digits the primary

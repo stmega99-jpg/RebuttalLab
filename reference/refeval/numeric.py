@@ -1,4 +1,4 @@
-"""Exact numbers of P1b-1 (ref-numeric-3): fact values, display slots, comparison. Pure; no float anywhere.
+"""Exact numbers of P1b-1 (ref-numeric-4): fact values, display slots, comparison. Pure; no float anywhere.
 
 Every quantity is a Fraction in PROPORTION units (74.84 percent is 1871/2500). A fact value is either exact
 (exact_decimal, exact_ratio) or a printed, rounded value with a resolution. The comparison of a displayed number with a fact
@@ -10,7 +10,7 @@ from fractions import Fraction
 
 from .render import RenderError, format_scaled, round_half_even
 
-NUMERIC_VERSION = "ref-numeric-3"
+NUMERIC_VERSION = "ref-numeric-4"
 MAX_PLACES = 6
 MAX_DIGITS = 16                  # characters of a decimal string (input size limit; checked before any Fraction is built)
 MAX_INT = 10 ** 12               # numerators, denominators and counts
@@ -293,28 +293,54 @@ def counts_consistent(fv, counts):
     return fv.interval().contains(Fraction(counts["numerator"], counts["denominator"]))
 
 
+def success_range(iv, n):
+    """The whole numbers k, 0 <= k <= n, with k/n in the Interval, as (lowest, highest) or None. The ONE implementation of whole successes
+    (A-127): the ends of the Interval are turned into bounds of k with their inclusion (an open end excludes an exact hit), and only then
+    clipped to 0..n, so an Interval that reaches below 0 or above 1 (0 %, 100 %) keeps its possible k. Arithmetic, no enumeration."""
+    lo, hi = iv.lo * n, iv.hi * n
+    k_lo = _ceil(lo) if iv.lo_in else lo.numerator // lo.denominator + 1
+    k_hi = hi.numerator // hi.denominator if iv.hi_in else _ceil(hi) - 1
+    k_lo, k_hi = max(k_lo, 0), min(k_hi, n)
+    return (k_lo, k_hi) if k_lo <= k_hi else None
+
+
 def successes_in(iv, n):
-    """Is there a whole number of successes k, 0 <= k <= n, with k/n in the Interval? (Two candidates are enough: no enumeration.)"""
-    first = _ceil(iv.lo * n)
-    return any(0 <= k <= n and iv.contains(Fraction(k, n)) for k in (first, first + 1))
+    """Is there a whole number of successes k, 0 <= k <= n, with k/n in the Interval?"""
+    return success_range(iv, n) is not None
 
 
 def refine_successes(iv, n):
-    """The Interval the true share can have when it is k/n for a whole number k (A-93): the hull of the feasible k/n, found from the two
-    nearest candidates at each end (no enumeration). A point when one k only is possible. The Interval itself when none is possible
-    (that is an inconsistency of the record, reported by fact_consistency)."""
-    lo_k = _ceil(iv.lo * n)
-    ks = [k for k in (lo_k, lo_k + 1) if 0 <= k <= n and iv.contains(Fraction(k, n))]
-    hi_k = (iv.hi * n).numerator // (iv.hi * n).denominator
-    ks_hi = [k for k in (hi_k, hi_k - 1) if 0 <= k <= n and iv.contains(Fraction(k, n))]
-    if not ks or not ks_hi:
+    """The Interval the true share can have when it is k/n for a whole number k (A-93): the hull of the feasible k/n. A point when one k
+    only is possible. The Interval itself when none is possible (an inconsistency of the record, reported by fact_consistency)."""
+    ks = success_range(iv, n)
+    if ks is None:
         return iv
-    return Interval(Fraction(min(ks), n), True, Fraction(max(ks_hi), n), True)
+    return Interval(Fraction(ks[0], n), True, Fraction(ks[1], n), True)
 
 
 def successes_possible(fv, n):
-    """Is there a whole number of successes out of n items that prints as this value? (exact: n*v must be a whole number)."""
+    """Is there a whole number of successes out of n items that prints as this value?"""
     return successes_in(fv.interval(), n)
+
+
+RATIO_SEARCH_LIMIT = 200000
+
+
+def ratio_possible(iv, max_den, centre):
+    """A-125: is there p/q with 1 <= q <= max_den and 0 <= p <= q in the Interval (ends with their inclusion)? True, False, or None
+    (undecided: the search would pass RATIO_SEARCH_LIMIT). `centre` is a value the Interval contains (the reported value), so the
+    smallest q is at most its reduced denominator: q runs from 1 to min(max_den, centre.denominator), in integers, and stops at the first
+    hit. No search to 10^12: above the limit the answer is left undecided (held by the caller)."""
+    bound = min(max_den, centre.denominator) if iv.contains(centre) else max_den
+    if bound > RATIO_SEARCH_LIMIT:
+        return None
+    ln, ld, hn, hd = iv.lo.numerator, iv.lo.denominator, iv.hi.numerator, iv.hi.denominator
+    for q in range(1, bound + 1):
+        k_lo = -((-ln * q) // ld) if iv.lo_in else (ln * q) // ld + 1
+        k_hi = (hn * q) // hd if iv.hi_in else -((-hn * q) // hd) - 1
+        if max(k_lo, 0) <= min(k_hi, q):
+            return True
+    return False if bound == max_den or iv.contains(centre) else None
 
 
 def _ceil(x):

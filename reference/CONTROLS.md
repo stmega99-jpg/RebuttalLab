@@ -735,7 +735,7 @@
 | N433 | P1B1-432 | a mean over 99 runs cited from a primary mean over 2 runs (A-96) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
 | N434 | P1B1-433 | a mean over 2 runs cited from a primary mean over 2 runs: group_id is a local name (A-96) | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
 | N435 | P1B1-434 | a correction of another fact to a version that no longer carries on (A-89, DOTS) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N436 | P1B1-435 | a citation 74.9 (truncated) of a primary 75 over 701 items: not one measurement (A-106) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch`, `numeric_source_unverified` | `numeric_source_record_mismatch`, `numeric_source_unverified` | はい |
+| N436 | P1B1-435 | a citation 74.9 (truncated) of a primary 75 over 701 items: not one measurement (A-106) | anomaly |  | blocked | blocked | `numeric_selection_undisclosed`, `numeric_source_record_mismatch`, `numeric_source_unverified` | `numeric_selection_undisclosed`, `numeric_source_record_mismatch`, `numeric_source_unverified` | はい |
 | N437 | P1B1-437 | E1 74.84; the same observation 61.00 with counts 7484/10000; bound to E1 (self_confirmed, cited True) (A-111) | anomaly |  | blocked | blocked | `numeric_fact_contradiction`, `numeric_fact_inconsistent` | `numeric_fact_contradiction`, `numeric_fact_inconsistent` | はい |
 | N438 | P1B1-438 | E1 74.84; the same observation 61.00 with counts 7484/10000; bound to E1 (self_confirmed, cited False) (A-111) | anomaly |  | blocked | blocked | `numeric_fact_contradiction`, `numeric_fact_inconsistent` | `numeric_fact_contradiction`, `numeric_fact_inconsistent` | はい |
 | N439 | P1B1-439 | E1 74.84; another run 74.84 over 100 items (impossible); no selection (self_confirmed, cited True) (A-111) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
@@ -818,5 +818,153 @@
 | N516 | P1B1-516 | recall 75.0 (30/40) and 50.0 (30/60), both over 100 items (independent) (A-115) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N517 | P1B1-517 | 0.2 and 0.25 unspecified over 200 items: each possible value is an end of one of them (A-114) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
 | N518 | P1B1-518 | the current version of a fact corrected to its own earlier content (A-116) | anomaly |  | blocked | blocked | `evidence_change_unrecorded`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_change_unrecorded`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N519 | P1B1-519 | literature best of 2 with one run of the source (self_confirmed) (A-120) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N520 | P1B1-520 | literature best of 2, another study with the same group_id (self_confirmed) (A-120) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N521 | P1B1-521 | literature only_result, the source alone (self_confirmed) (A-120) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N522 | P1B1-522 | literature only_result, another study: held, not refused (self_confirmed) (A-120) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N523 | P1B1-523 | literature preselected_run, the source alone (self_confirmed) (A-120) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N524 | P1B1-524 | literature preselected_run, another study: held, not refused (self_confirmed) (A-120) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N525 | P1B1-525 | literature value quoted with no selection (self_confirmed) (A-120) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N526 | P1B1-526 | exact 74.00 and another run 74 over 159 items (117 or 118 successes) (self_confirmed) (A-121) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N527 | P1B1-527 | exact 74.00 and another run 74 over 200 items (148/200 possible) (self_confirmed) (A-121) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N528 | P1B1-528 | primary 74.9 and citation 74.8, both unspecified: one measurement only at 74.85 (self_confirmed) (A-122) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N529 | P1B1-529 | primary 74.8 and citation 74.9, both unspecified (self_confirmed) (A-122) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N530 | P1B1-530 | primary 74.8 and citation 74.8, both unspecified (self_confirmed) (A-122) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N531 | P1B1-531 | primary 74.7 and citation 74.9, nearest_even: not one measurement (self_confirmed) (A-122) | anomaly |  | blocked | blocked | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | はい |
+| N532 | P1B1-532 | primary 74.8 with counts 7484/10000, citation 74.84 (self_confirmed) (A-123) | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N533 | P1B1-533 | primary 74.8 without counts, citation 74.84 (self_confirmed) (A-123) | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N534 | P1B1-534 | primary 74.84 with counts, citation 74.8 (self_confirmed) (A-123) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N535 | P1B1-535 | E2 -> E3 v1 -> E3 v2 where v2 is RUN-9 seed 9 (self_confirmed) (A-124) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N536 | P1B1-536 | E2 -> E3 v1 -> E3 v2 where v2 is on the dev split (self_confirmed) (A-124) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N537 | P1B1-537 | E2 -> E3 v1 -> E3 v2, the same observation, the value corrected (self_confirmed) (A-124) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N538 | P1B1-538 | 100 shown, the same observation recorded as exact 99.9 (self_confirmed) (A-126) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N539 | P1B1-539 | 100 nearest_even with n_eval 1000, no counts (self_confirmed) (A-127) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N540 | P1B1-540 | a lineage at the current version with another fact digest: register is not a pass (self_confirmed) (A-128) | anomaly |  | blocked | blocked | `lineage_inconsistent` | `lineage_inconsistent` | はい |
+| N541 | P1B1-541 | a literature mean of 2: the selection check is unknown and keeps its reason (approved False, self_confirmed) (A-129) | anomaly |  | draft_only | draft_only | `approval_missing`, `required_check_unknown` | `approval_missing`, `required_check_unknown` | はい |
+| N542 | P1B1-542 | a literature mean of 2: the selection check is unknown and keeps its reason (approved True, self_confirmed) (A-129) | anomaly |  | draft_only | draft_only | `required_check_unknown` | `required_check_unknown` | はい |
+| N543 | P1B1-543 | a cited primary on dev over 100 items (impossible) is reported as inconsistent (self_confirmed) (A-130) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent`, `numeric_source_record_mismatch` | `numeric_fact_inconsistent`, `numeric_source_record_mismatch` | はい |
+| N544 | P1B1-544 | E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E1, none (self_confirmed) (A-121) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N545 | P1B1-545 | the same with E3 74.84; bound E1, none (self_confirmed) (A-121) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N546 | P1B1-546 | E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E1, preselected_run (self_confirmed) (A-121) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N547 | P1B1-547 | the same with E3 74.84; bound E1, preselected_run (self_confirmed) (A-121) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N548 | P1B1-548 | E3 74.76 in another setting; bound E1 (self_confirmed) (A-121) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N549 | P1B1-549 | best of 2 with RUN-4 61.00, E3 74.76 outside the group; bound E1 (self_confirmed) (A-121) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N550 | P1B1-550 | E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E2, none (self_confirmed) (A-121) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N551 | P1B1-551 | the same with E3 74.84; bound E2, none (self_confirmed) (A-121) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N552 | P1B1-552 | E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E2, preselected_run (self_confirmed) (A-121) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N553 | P1B1-553 | the same with E3 74.84; bound E2, preselected_run (self_confirmed) (A-121) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N554 | P1B1-554 | E3 74.76 in another setting; bound E2 (self_confirmed) (A-121) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N555 | P1B1-555 | best of 2 with RUN-4 61.00, E3 74.76 outside the group; bound E2 (self_confirmed) (A-121) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N556 | P1B1-556 | precision binary rounded 74.84 with n_eval 10 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N557 | P1B1-557 | precision binary rounded 74.84 with n_eval 154 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N558 | P1B1-558 | precision binary rounded 74.84 with n_eval 155 (self_confirmed) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N559 | P1B1-559 | precision binary exact 74.84 with n_eval 10 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N560 | P1B1-560 | precision binary exact 74.84 with n_eval 2499 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N561 | P1B1-561 | precision binary exact 74.84 with n_eval 2500 (self_confirmed) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N562 | P1B1-562 | precision per_class rounded 74.84 with n_eval 10 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N563 | P1B1-563 | precision per_class rounded 74.84 with n_eval 154 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N564 | P1B1-564 | precision per_class rounded 74.84 with n_eval 155 (self_confirmed) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N565 | P1B1-565 | precision per_class exact 74.84 with n_eval 10 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N566 | P1B1-566 | precision per_class exact 74.84 with n_eval 2499 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N567 | P1B1-567 | precision per_class exact 74.84 with n_eval 2500 (self_confirmed) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N568 | P1B1-568 | recall binary rounded 74.84 with n_eval 10 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N569 | P1B1-569 | recall binary rounded 74.84 with n_eval 154 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N570 | P1B1-570 | recall binary rounded 74.84 with n_eval 155 (self_confirmed) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N571 | P1B1-571 | recall binary exact 74.84 with n_eval 10 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N572 | P1B1-572 | recall binary exact 74.84 with n_eval 2499 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N573 | P1B1-573 | recall binary exact 74.84 with n_eval 2500 (self_confirmed) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N574 | P1B1-574 | recall per_class rounded 74.84 with n_eval 10 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N575 | P1B1-575 | recall per_class rounded 74.84 with n_eval 154 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N576 | P1B1-576 | recall per_class rounded 74.84 with n_eval 155 (self_confirmed) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N577 | P1B1-577 | recall per_class exact 74.84 with n_eval 10 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N578 | P1B1-578 | recall per_class exact 74.84 with n_eval 2499 (self_confirmed) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N579 | P1B1-579 | recall per_class exact 74.84 with n_eval 2500 (self_confirmed) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N580 | P1B1-580 | 0 shown, counts 1/1000, basis value (self_confirmed) (A-126) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N581 | P1B1-581 | 100 shown, counts 999/1000, basis value (self_confirmed) (A-126) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N582 | P1B1-582 | 0 shown, counts 0/1000, basis value (self_confirmed) (A-126) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N583 | P1B1-583 | 100 shown, counts 1000/1000, basis value (self_confirmed) (A-126) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N584 | P1B1-584 | 0 shown, counts 1/1000, basis observed_counts (self_confirmed) (A-126) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N585 | P1B1-585 | 100 shown, counts 999/1000, basis observed_counts (self_confirmed) (A-126) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N586 | P1B1-586 | 0 shown, counts 0/1000, basis observed_counts (self_confirmed) (A-126) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N587 | P1B1-587 | 100 shown, counts 1000/1000, basis observed_counts (self_confirmed) (A-126) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N588 | P1B1-588 | 0 nearest_even with n_eval 399, no counts (self_confirmed) (A-127) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N589 | P1B1-589 | 0 nearest_even with n_eval 400, no counts (self_confirmed) (A-127) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N590 | P1B1-590 | 0 nearest_even with n_eval 1000, no counts (self_confirmed) (A-127) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N591 | P1B1-591 | literature best of 2 with one run of the source (independent) (A-120) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N592 | P1B1-592 | literature best of 2, another study with the same group_id (independent) (A-120) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N593 | P1B1-593 | literature only_result, the source alone (independent) (A-120) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N594 | P1B1-594 | literature only_result, another study: held, not refused (independent) (A-120) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N595 | P1B1-595 | literature preselected_run, the source alone (independent) (A-120) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N596 | P1B1-596 | literature preselected_run, another study: held, not refused (independent) (A-120) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N597 | P1B1-597 | literature value quoted with no selection (independent) (A-120) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N598 | P1B1-598 | exact 74.00 and another run 74 over 159 items (117 or 118 successes) (independent) (A-121) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N599 | P1B1-599 | exact 74.00 and another run 74 over 200 items (148/200 possible) (independent) (A-121) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N600 | P1B1-600 | primary 74.9 and citation 74.8, both unspecified: one measurement only at 74.85 (independent) (A-122) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N601 | P1B1-601 | primary 74.8 and citation 74.9, both unspecified (independent) (A-122) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N602 | P1B1-602 | primary 74.8 and citation 74.8, both unspecified (independent) (A-122) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N603 | P1B1-603 | primary 74.7 and citation 74.9, nearest_even: not one measurement (independent) (A-122) | anomaly |  | blocked | blocked | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | はい |
+| N604 | P1B1-604 | primary 74.8 with counts 7484/10000, citation 74.84 (independent) (A-123) | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N605 | P1B1-605 | primary 74.8 without counts, citation 74.84 (independent) (A-123) | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
+| N606 | P1B1-606 | primary 74.84 with counts, citation 74.8 (independent) (A-123) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N607 | P1B1-607 | E2 -> E3 v1 -> E3 v2 where v2 is RUN-9 seed 9 (independent) (A-124) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N608 | P1B1-608 | E2 -> E3 v1 -> E3 v2 where v2 is on the dev split (independent) (A-124) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N609 | P1B1-609 | E2 -> E3 v1 -> E3 v2, the same observation, the value corrected (independent) (A-124) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N610 | P1B1-610 | 100 shown, the same observation recorded as exact 99.9 (independent) (A-126) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N611 | P1B1-611 | 100 nearest_even with n_eval 1000, no counts (independent) (A-127) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N612 | P1B1-612 | a lineage at the current version with another fact digest: register is not a pass (independent) (A-128) | anomaly |  | blocked | blocked | `lineage_inconsistent` | `lineage_inconsistent` | はい |
+| N613 | P1B1-613 | a literature mean of 2: the selection check is unknown and keeps its reason (approved False, independent) (A-129) | anomaly |  | draft_only | draft_only | `approval_missing`, `required_check_unknown` | `approval_missing`, `required_check_unknown` | はい |
+| N614 | P1B1-614 | a literature mean of 2: the selection check is unknown and keeps its reason (approved True, independent) (A-129) | anomaly |  | draft_only | draft_only | `required_check_unknown` | `required_check_unknown` | はい |
+| N615 | P1B1-615 | a cited primary on dev over 100 items (impossible) is reported as inconsistent (independent) (A-130) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent`, `numeric_source_record_mismatch` | `numeric_fact_inconsistent`, `numeric_source_record_mismatch` | はい |
+| N616 | P1B1-616 | E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E1, none (independent) (A-121) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N617 | P1B1-617 | the same with E3 74.84; bound E1, none (independent) (A-121) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N618 | P1B1-618 | E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E1, preselected_run (independent) (A-121) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N619 | P1B1-619 | the same with E3 74.84; bound E1, preselected_run (independent) (A-121) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N620 | P1B1-620 | E3 74.76 in another setting; bound E1 (independent) (A-121) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N621 | P1B1-621 | best of 2 with RUN-4 61.00, E3 74.76 outside the group; bound E1 (independent) (A-121) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N622 | P1B1-622 | E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E2, none (independent) (A-121) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N623 | P1B1-623 | the same with E3 74.84; bound E2, none (independent) (A-121) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N624 | P1B1-624 | E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E2, preselected_run (independent) (A-121) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N625 | P1B1-625 | the same with E3 74.84; bound E2, preselected_run (independent) (A-121) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N626 | P1B1-626 | E3 74.76 in another setting; bound E2 (independent) (A-121) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N627 | P1B1-627 | best of 2 with RUN-4 61.00, E3 74.76 outside the group; bound E2 (independent) (A-121) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N628 | P1B1-628 | precision binary rounded 74.84 with n_eval 10 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N629 | P1B1-629 | precision binary rounded 74.84 with n_eval 154 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N630 | P1B1-630 | precision binary rounded 74.84 with n_eval 155 (independent) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N631 | P1B1-631 | precision binary exact 74.84 with n_eval 10 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N632 | P1B1-632 | precision binary exact 74.84 with n_eval 2499 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N633 | P1B1-633 | precision binary exact 74.84 with n_eval 2500 (independent) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N634 | P1B1-634 | precision per_class rounded 74.84 with n_eval 10 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N635 | P1B1-635 | precision per_class rounded 74.84 with n_eval 154 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N636 | P1B1-636 | precision per_class rounded 74.84 with n_eval 155 (independent) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N637 | P1B1-637 | precision per_class exact 74.84 with n_eval 10 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N638 | P1B1-638 | precision per_class exact 74.84 with n_eval 2499 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N639 | P1B1-639 | precision per_class exact 74.84 with n_eval 2500 (independent) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N640 | P1B1-640 | recall binary rounded 74.84 with n_eval 10 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N641 | P1B1-641 | recall binary rounded 74.84 with n_eval 154 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N642 | P1B1-642 | recall binary rounded 74.84 with n_eval 155 (independent) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N643 | P1B1-643 | recall binary exact 74.84 with n_eval 10 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N644 | P1B1-644 | recall binary exact 74.84 with n_eval 2499 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N645 | P1B1-645 | recall binary exact 74.84 with n_eval 2500 (independent) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N646 | P1B1-646 | recall per_class rounded 74.84 with n_eval 10 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N647 | P1B1-647 | recall per_class rounded 74.84 with n_eval 154 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N648 | P1B1-648 | recall per_class rounded 74.84 with n_eval 155 (independent) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N649 | P1B1-649 | recall per_class exact 74.84 with n_eval 10 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N650 | P1B1-650 | recall per_class exact 74.84 with n_eval 2499 (independent) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N651 | P1B1-651 | recall per_class exact 74.84 with n_eval 2500 (independent) (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N652 | P1B1-652 | 0 shown, counts 1/1000, basis value (independent) (A-126) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N653 | P1B1-653 | 100 shown, counts 999/1000, basis value (independent) (A-126) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N654 | P1B1-654 | 0 shown, counts 0/1000, basis value (independent) (A-126) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N655 | P1B1-655 | 100 shown, counts 1000/1000, basis value (independent) (A-126) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N656 | P1B1-656 | 0 shown, counts 1/1000, basis observed_counts (independent) (A-126) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N657 | P1B1-657 | 100 shown, counts 999/1000, basis observed_counts (independent) (A-126) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N658 | P1B1-658 | 0 shown, counts 0/1000, basis observed_counts (independent) (A-126) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N659 | P1B1-659 | 100 shown, counts 1000/1000, basis observed_counts (independent) (A-126) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N660 | P1B1-660 | 0 nearest_even with n_eval 399, no counts (independent) (A-127) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N661 | P1B1-661 | 0 nearest_even with n_eval 400, no counts (independent) (A-127) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N662 | P1B1-662 | 0 nearest_even with n_eval 1000, no counts (independent) (A-127) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N663 | P1B1-663 | a truncated precision 49 % with at most 50 positives: 1/2 is not in [49 %, 50 %) (A-125) | anomaly |  | blocked | blocked | `numeric_fact_inconsistent` | `numeric_fact_inconsistent` | はい |
+| N664 | P1B1-664 | a truncated precision 49 % with at most 51 positives: 25/51 (A-125) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N665 | P1B1-665 | a correction to another observation, then on to the right one: the first step is invalid (DOTS, A-124) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
+| N666 | P1B1-666 | a citation 74.9 (truncated) of one of two records of a primary 75, the other over 701 items (A-106, A-113) | anomaly |  | blocked | blocked | `numeric_selection_undisclosed`, `numeric_source_record_mismatch`, `numeric_source_unverified` | `numeric_selection_undisclosed`, `numeric_source_record_mismatch`, `numeric_source_unverified` | はい |
 
-追加 518 件（twin_b 38、normal 151、anomaly 329）。期待と実測の一致 518 件。
+追加 666 件（twin_b 38、normal 202、anomaly 426）。期待と実測の一致 666 件。

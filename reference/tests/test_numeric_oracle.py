@@ -146,5 +146,123 @@ class WholeSuccessesAgainstEnumeration(unittest.TestCase):
         self.assertEqual(compared, 200 * 144)
 
 
+# ---- A-127, A-125: five rules, both scales, the ends 0 and 1; the judge decides membership with its own integer arithmetic
+FIVE = ("nearest_even", "nearest_away", "nearest_unspecified", "truncate", "unknown")
+PERCENT = ("0", "100", "0.0", "100.0", "50", "1", "99", "14.37", "74.84")
+PROPORTION = ("0", "1", "0.0", "1.0", "0.5", "0.1437", "0.7484")
+
+
+def member(k, n, value, scale, rule):
+    """Is the true share k/n a value that prints as `value` under `rule`? All in integers: x = k * S * 10^p / n compared with the digits."""
+    whole, _, frac = value.partition(".")
+    p = len(frac)
+    v = int(whole + frac)                                    # the printed value times 10^p (in its own scale)
+    s = 100 if scale == "percent" else 1
+    num, den = k * s * 10 ** p, n                            # x = num / den, in units of the last printed digit
+    if rule == "truncate":
+        return v * den <= num < (v + 1) * den
+    if rule == "unknown":
+        return (v - 1) * den <= num <= (v + 1) * den
+    twice_lo, twice_hi = (2 * v - 1) * den, (2 * v + 1) * den      # 2x against 2v -+ 1
+    if not twice_lo <= 2 * num <= twice_hi:
+        return False
+    if rule == "nearest_unspecified":
+        return True
+    on_end = 2 * num in (twice_lo, twice_hi)
+    if not on_end:
+        return True
+    if rule == "nearest_away":
+        return 2 * num == twice_lo                           # the lower end rounds up to v, the upper end away to v+1
+    return v % 2 == 0                                        # nearest_even: an end belongs to v when v is even
+
+
+def judge_ks(value, scale, rule, n):
+    s = 100 if scale == "percent" else 1
+    whole, _, frac = value.partition(".")
+    v = int(whole + frac)
+    p = len(frac)
+    # outside x in [v-2, v+2] (in last-digit units) no rule admits k: a window that is provably enough, then every k in it
+    lo = max(0, ((v - 2) * n) // (s * 10 ** p) - 1)
+    hi = min(n, ((v + 2) * n) // (s * 10 ** p) + 1)
+    return [k for k in range(lo, hi + 1) if member(k, n, value, scale, rule)]
+
+
+def five_rule_tally():
+    from refeval import numeric as nm
+    out = dict(conditions=0, feasible=0, success_range=0, successes_possible=0, refine=0)
+    for scale, values in (("percent", PERCENT), ("proportion", PROPORTION)):
+        for value in values:
+            for rule in FIVE:
+                fv_obj = dict(original_string=value, scale=scale, exactness="rounded", rounding=rule)
+                fv = nm.FactValue(fv_obj)
+                for n in range(1, 1001):
+                    ks = judge_ks(value, scale, rule, n)
+                    out["conditions"] += 1
+                    want = (ks[0], ks[-1]) if ks else None
+                    out["success_range"] += nm.success_range(fv.interval(), n) != want
+                    out["successes_possible"] += nm.successes_possible(fv, n) != bool(ks)
+                    ref = nm.refine_successes(fv.interval(), n)
+                    out["refine"] += bool(ks) and (ref.lo, ref.hi) != (F(ks[0], n), F(ks[-1], n))
+                    fe = factlib.feasible([factlib.Fact(dict(id="E1", kind="E", version=1), base_fact("F", value_object=fv_obj, n_eval=n))])
+                    out["feasible"] += fe.empty != (not ks) or (bool(ks) and fe.ks != want)
+    return out
+
+
+class FiveRulesAndBothEnds(unittest.TestCase):
+    def test_80000_conditions(self):
+        out = five_rule_tally()
+        self.assertEqual(out, dict(conditions=80000, feasible=0, success_range=0, successes_possible=0, refine=0))
+
+    def test_zero_successes_are_possible_for_every_n(self):
+        from refeval import numeric as nm
+        fv = nm.FactValue(dict(original_string="0", scale="percent", exactness="rounded", rounding="nearest_even"))
+        for n in (399, 400, 1000, 10 ** 6):
+            self.assertEqual(nm.success_range(fv.interval(), n), (0, n // 200))     # 0 is even: the end 0.5 % belongs to it
+
+
+def judge_ratio(value, exactness, rule, max_den):
+    """A-125: is there p/q, 1 <= q <= max_den, that prints as the value (exact: equals it)? Every q, every p in a window, in integers."""
+    whole, _, frac = value.partition(".")
+    v, p = int(whole + frac), len(frac)
+    for q in range(1, max_den + 1):
+        for k in range(max(0, (v - 2) * q // (100 * 10 ** p) - 1), min(q, (v + 2) * q // (100 * 10 ** p) + 1) + 1):
+            if exactness == "exact_decimal":
+                if k * 100 * 10 ** p == v * q:
+                    return True
+            elif member(k, q, value, "percent", rule):
+                return True
+    return False
+
+
+class RatioDenominators(unittest.TestCase):
+    def test_small_denominators_against_the_enumeration(self):
+        from refeval import numeric as nm
+        compared = 0
+        for value in ("74.84", "75", "14.37", "0", "100", "33.3"):
+            for exactness, rule in (("rounded", "nearest_even"), ("rounded", "truncate"), ("rounded", "nearest_unspecified"), ("exact_decimal", None)):
+                obj = dict(original_string=value, scale="percent", exactness=exactness, **({"rounding": rule} if rule else {}))
+                fv = nm.FactValue(obj)
+                for n in range(1, 160):
+                    self.assertEqual(nm.ratio_possible(fv.interval(), n, fv.exact), judge_ratio(value, exactness, rule, n), (value, exactness, rule, n))
+                    compared += 1
+        self.assertEqual(compared, 6 * 4 * 159)
+
+    def test_the_named_large_boundaries(self):
+        from refeval import numeric as nm
+        rounded = nm.FactValue(dict(original_string="74.84", scale="percent", exactness="rounded", rounding="nearest_even"))
+        exact = nm.FactValue(dict(original_string="74.84", scale="percent", exactness="exact_decimal"))
+        self.assertTrue(judge_ratio("74.84", "rounded", "nearest_even", 155) and not judge_ratio("74.84", "rounded", "nearest_even", 154))
+        self.assertTrue(judge_ratio("74.84", "exact_decimal", None, 2500) and not judge_ratio("74.84", "exact_decimal", None, 2499))
+        self.assertEqual([nm.ratio_possible(rounded.interval(), n, rounded.exact) for n in (10, 154, 155, 10 ** 12)], [False, False, True, True])
+        self.assertEqual([nm.ratio_possible(exact.interval(), n, exact.exact) for n in (10, 2499, 2500, 10 ** 12)], [False, False, True, True])
+
+    def test_beyond_the_search_limit_the_answer_is_undecided_not_false(self):
+        from refeval import numeric as nm
+        value = F(123456789, 10 ** 9)                       # a value whose smallest denominator may exceed the search limit
+        self.assertIsNone(nm.ratio_possible(nm.Interval(value, True, value, True), 10 ** 12, value))
+        self.assertTrue(nm.ratio_possible(nm.Interval(value, True, value, True), 10 ** 9, value) in (None, True))
+
+
 if __name__ == "__main__":
     print(reference_tally())
+    print(five_rule_tally())

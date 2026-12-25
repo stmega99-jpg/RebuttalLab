@@ -29,7 +29,7 @@ class ControlIds(unittest.TestCase):
         self.assertEqual(changed, ["a retired fact id is used again in a later version (A-64)",
                                    "the same two values with an unspecified tie rule: they may be one value (A-80)"])
         by = {e["first_in"] for e in registry["controls"]}
-        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit"})
+        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit", "fifth audit"})
         kept = sum(1 for e in registry["controls"] if e["first_in"] == "110b371")
         self.assertEqual(kept + len(registry["in_110b371_but_not_current"]), 153, "every control of the first round is kept or accounted for")
 
@@ -59,7 +59,8 @@ class ControlIds(unittest.TestCase):
         """Since 5729adf (435 controls): P1B1-247 (A-114) and P1B1-434 (A-116) only, each in P1B1-NUMERIC.md section 11."""
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         changed = sorted(e["id"] for e in registry["controls"] if "changed_since_5729adf" in e)
-        self.assertEqual(changed, ["P1B1-247", "P1B1-434"])
+        # P1B1-435 changed later, in the fifth audit (A-121)
+        self.assertEqual(changed, ["P1B1-247", "P1B1-434", "P1B1-435"])
         base = g.load("p1b1_controls_5729adf.json")
         self.assertEqual(len(base), 435)
         current = {e["name"] for e in registry["controls"]}
@@ -79,6 +80,17 @@ class ControlIds(unittest.TestCase):
                 if old != new:
                     self.assertNotIn("registered", old)
                     self.assertTrue("registered run" in new or "reported by the source" in new, r["id"])
+
+    def test_the_expectation_changes_of_the_fifth_audit_are_exactly_the_documented_ones(self):
+        """Since ca70869 (518 controls): P1B1-435 only (A-121), in P1B1-NUMERIC.md section 12; 148 new controls; no sentence change."""
+        registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
+        changed = sorted(e["id"] for e in registry["controls"] if "changed_since_ca70869" in e)
+        self.assertEqual(changed, ["P1B1-435"])
+        base = g.load("p1b1_controls_ca70869.json")
+        self.assertEqual(len(base), 518)
+        current = {e["name"] for e in registry["controls"]}
+        self.assertEqual([r["name"] for r in base if r["name"] not in current], [])
+        self.assertEqual(sum(1 for e in registry["controls"] if e["first_in"] == "fifth audit"), 148)
 
 
 if __name__ == "__main__":

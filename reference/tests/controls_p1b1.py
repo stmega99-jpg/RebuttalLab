@@ -2359,8 +2359,10 @@ def cited_lattice():
     return finished(case)
 
 
+# A-121 (fifth audit): the primary is also another observation of the same core key whose possible values (k/701) cannot be the
+# citation's (74.9 truncated): a different value, so the selection is undisclosed as well (the expectation gained that code)
 add("a citation 74.9 (truncated) of a primary 75 over 701 items: not one measurement (A-106)", "anomaly", "blocked",
-    ("numeric_source_record_mismatch", "numeric_source_unverified"), cited_lattice)
+    ("numeric_source_record_mismatch", "numeric_source_unverified", "numeric_selection_undisclosed"), cited_lattice)
 
 
 # ==== fourth independent audit (A-111 .. A-119): the cases of tests/repro_audit5.py (run against 5729adf as well) ====
@@ -2461,3 +2463,128 @@ def correction_to_an_earlier_content():
 
 add("the current version of a fact corrected to its own earlier content (A-116)", "anomaly", "blocked",
     ("evidence_change_unrecorded", "evidence_resolution_invalid", "numeric_fact_contradiction"), correction_to_an_earlier_content)
+
+
+# ==== fifth independent audit (A-120 .. A-130): the cases of tests/repro_audit6.py (run against ca70869 as well) ====
+def _r6():
+    from . import repro_audit6
+    return repro_audit6
+
+
+SU, CC, CU, BR, FI = ("numeric_selection_undisclosed",), "numeric_competing_candidate", "numeric_condition_unreviewed", "numeric_rounding_boundary", "numeric_fact_inconsistent"
+_FIFTH = [
+    ("A-120", "literature best of 2 with one run of the source ({mode})", "draft_only", SU),
+    ("A-120", "literature best of 2, another study with the same group_id ({mode})", "draft_only", SU + (CC,)),
+    ("A-120", "literature only_result, the source alone ({mode})", "draft_only", SU),
+    ("A-120", "literature only_result, another study: held, not refused ({mode})", "draft_only", SU + (CC,)),
+    ("A-120", "literature preselected_run, the source alone ({mode})", "draft_only", SU),
+    ("A-120", "literature preselected_run, another study: held, not refused ({mode})", "draft_only", SU + (CC,)),
+    ("A-120", "literature value quoted with no selection ({mode})", "ready", ()),
+    ("A-121", "exact 74.00 and another run 74 over 159 items (117 or 118 successes) ({mode})", "draft_only", SU),
+    ("A-121", "exact 74.00 and another run 74 over 200 items (148/200 possible) ({mode})", "ready", ()),
+    ("A-122", "primary 74.9 and citation 74.8, both unspecified: one measurement only at 74.85 ({mode})", "draft_only", (BR,)),
+    ("A-122", "primary 74.8 and citation 74.9, both unspecified ({mode})", "draft_only", (BR,)),
+    ("A-122", "primary 74.8 and citation 74.8, both unspecified ({mode})", "ready", ()),
+    ("A-122", "primary 74.7 and citation 74.9, nearest_even: not one measurement ({mode})", "blocked", SU + ("numeric_source_record_mismatch",)),
+    ("A-123", "primary 74.8 with counts 7484/10000, citation 74.84 ({mode})", "draft_only", ("numeric_source_unverified",)),
+    ("A-123", "primary 74.8 without counts, citation 74.84 ({mode})", "draft_only", ("numeric_source_unverified",)),
+    ("A-123", "primary 74.84 with counts, citation 74.8 ({mode})", "ready", ()),
+    ("A-124", "E2 -> E3 v1 -> E3 v2 where v2 is RUN-9 seed 9 ({mode})", "blocked", ("evidence_resolution_invalid", "numeric_fact_contradiction")),
+    ("A-124", "E2 -> E3 v1 -> E3 v2 where v2 is on the dev split ({mode})", "blocked", ("evidence_resolution_invalid", "numeric_fact_contradiction")),
+    ("A-124", "E2 -> E3 v1 -> E3 v2, the same observation, the value corrected ({mode})", "ready", ()),
+    ("A-126", "100 shown, the same observation recorded as exact 99.9 ({mode})", "blocked", ("numeric_boundary_misrepresented",)),
+    ("A-127", "100 nearest_even with n_eval 1000, no counts ({mode})", "ready", ()),
+    ("A-128", "a lineage at the current version with another fact digest: register is not a pass ({mode})", "blocked", ("lineage_inconsistent",)),
+    ("A-129", "a literature mean of 2: the selection check is unknown and keeps its reason (approved False, {mode})", "draft_only",
+     ("approval_missing", "required_check_unknown")),
+    ("A-129", "a literature mean of 2: the selection check is unknown and keeps its reason (approved True, {mode})", "draft_only", ("required_check_unknown",)),
+    ("A-130", "a cited primary on dev over 100 items (impossible) is reported as inconsistent ({mode})", "blocked", (FI, "numeric_source_record_mismatch")),
+]
+for _bind in ("E1", "E2"):
+    for _sel in ("none", "preselected_run"):
+        _FIFTH += [("A-121", f"E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound {_bind}, {_sel} ({{mode}})", "draft_only", SU),
+                   ("A-121", f"the same with E3 74.84; bound {_bind}, {_sel} ({{mode}})", "ready", ())]
+    _FIFTH += [("A-121", f"E3 74.76 in another setting; bound {_bind} ({{mode}})", "draft_only", (CU,)),
+               ("A-121", f"best of 2 with RUN-4 61.00, E3 74.76 outside the group; bound {_bind} ({{mode}})", "draft_only", (CC,))]
+for _metric in ("precision", "recall"):
+    for _variant in ("binary", "per_class"):
+        for _kind, _cases in (("rounded", ((10, "blocked"), (154, "blocked"), (155, "ready"))), ("exact", ((10, "blocked"), (2499, "blocked"), (2500, "ready")))):
+            for _n, _want in _cases:
+                _FIFTH.append(("A-125", f"{_metric} {_variant} {_kind} 74.84 with n_eval {_n} ({{mode}})", _want, (FI,) if _want == "blocked" else ()))
+for _basis in ("value", "observed_counts"):
+    _FIFTH += [("A-126", f"0 shown, counts 1/1000, basis {_basis} ({{mode}})", "blocked", ("numeric_boundary_misrepresented",)),
+               ("A-126", f"100 shown, counts 999/1000, basis {_basis} ({{mode}})", "blocked", ("numeric_boundary_misrepresented",)),
+               ("A-126", f"0 shown, counts 0/1000, basis {_basis} ({{mode}})", "ready", ()),
+               ("A-126", f"100 shown, counts 1000/1000, basis {_basis} ({{mode}})", "ready", ())]
+for _n in (399, 400, 1000):
+    _FIFTH.append(("A-127", f"0 nearest_even with n_eval {_n}, no counts ({{mode}})", "ready", ()))
+
+
+def _from_repro6(ident, label):
+    def build():
+        return next(fn for i, lab, fn, _e in _r6().CASES if i == ident and lab == label)()
+    return build
+
+
+for _mode in ("self_confirmed", "independent"):
+    for _ident, _label, _state, _codes in _FIFTH:
+        _name = _label.format(mode=_mode)
+        add(f"{_name} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro6(_ident, _name))
+
+
+# ---- controls added after the mutation run of the fifth audit
+def truncated_precision(n_eval):
+    """A-125: a per-class precision printed 49 % (truncated: [49 %, 50 %)) with at most n_eval positives. 1/2 is on the excluded upper end;
+    the smallest denominator that gives a value in the interval is 51 (25/51)."""
+    c = Case()
+    obj = dict(original_string="49", scale="percent", exactness="rounded", rounding="truncate")
+    c.reset_fact(metric="precision", metric_variant="per_class", class_name="cat", value="49", value_object=obj, n_eval=n_eval)
+    c.set_content("R1", dict(c.el("R1")["content"], metric="precision"))
+    c.refresh_deps()
+    c.claim()["rendering"]["slots"] = dict(SLOTS, metric="precision", metric_variant="per_class", class_name="cat")
+    _r6().say(c, "49", 0)
+    return finished(c)
+
+
+add("a truncated precision 49 % with at most 50 positives: 1/2 is not in [49 %, 50 %) (A-125)", "anomaly", "blocked",
+    ("numeric_fact_inconsistent",), lambda: truncated_precision(50))
+add("a truncated precision 49 % with at most 51 positives: 25/51 (A-125)", "normal", "ready", (), lambda: truncated_precision(51))
+
+
+def corrected_through_another_observation():
+    """DOTS, A-124: E2 (the observation of E1) is corrected to E3, another run (RUN-9); E3 is then corrected to E4, the observation of E1.
+    The first step already replaces E2 by another observation: invalid, whatever the path reaches afterwards."""
+    case = conflicting(Case())
+    case.add("E3", "E", dict(facts=[base_fact("F3", run_id="RUN-9", seed=9, value="74.84")]))
+    case.add("E4", "E", dict(facts=[base_fact("F4", run_id="RUN-1", seed=1, value="74.84")]))
+    resolve(case, "RES-1", "corrected", entry_of(case, "E2", "F2"), entry_of(case, "E3", "F3"), at=200)
+    resolve(case, "RES-2", "corrected", entry_of(case, "E3", "F3"), entry_of(case, "E4", "F4"), at=300)
+    return finished(case)
+
+
+add("a correction to another observation, then on to the right one: the first step is invalid (DOTS, A-124)", "anomaly", "blocked",
+    ("evidence_resolution_invalid", "numeric_fact_contradiction"), corrected_through_another_observation)
+
+
+def cited_one_of_two_primaries():
+    """A-106, A-113: the primary reports 75 twice, once with 701 items; the citation (74.9, truncated) names the record WITHOUT n_eval. Alone
+    the two values may be one; with all records of the primary (k/701) they cannot: not one measurement."""
+    c = Case()
+    src = dict(study_id="STUDY-0", source_version="V1", locator="Table-1", statistic_role="single_run", source_kind="primary_text",
+               group_id=None, k=None, cited_primary=None)
+    p1, p2 = s_fact("P1", value="75", source=dict(src)), s_fact("P2", value="75", source=dict(src), n_eval=701)
+    for p in (p1, p2):
+        p["value"] = ROUND("75")
+    c.add("S2", "S", dict(title="The original", facts=[p1, p2]))
+    c.literature(kind="secondary_citation", cited_primary=c.primary_ref("S2", "P1"), value="74.9")
+    c.el("S1")["content"]["facts"][0]["value"] = ROUND("74.9", "truncate")
+    _r6().refresh(c, "S1")
+    c.el("S1")["content"]["facts"][0]["source"]["cited_primary"] = c.primary_ref("S2", "P1")
+    _r6().refresh(c, "S1")
+    c.claim()["cites"].append("S2")
+    _r6().say(c, "74.9", 1)
+    return finished(c)
+
+
+add("a citation 74.9 (truncated) of one of two records of a primary 75, the other over 701 items (A-106, A-113)", "anomaly", "blocked",
+    ("numeric_source_record_mismatch", "numeric_selection_undisclosed", "numeric_source_unverified"), cited_one_of_two_primaries)

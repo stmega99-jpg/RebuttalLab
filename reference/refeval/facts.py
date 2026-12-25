@@ -5,6 +5,7 @@ observation) is kept apart from its value, so that two facts can be compared wit
 """
 import re
 
+import math
 from fractions import Fraction
 
 from . import numeric as nm
@@ -321,12 +322,8 @@ def _count_ratio(f):
 
 
 def _k_range(iv, den):
-    """The whole numbers k, 0 <= k <= den, with k/den in the Interval, as (lowest, highest) or None (arithmetic, no enumeration)."""
-    lo, hi = iv.lo * den, iv.hi * den
-    k_lo = -((-lo.numerator) // lo.denominator) if iv.lo_in else lo.numerator // lo.denominator + 1
-    k_hi = hi.numerator // hi.denominator if iv.hi_in else -((-hi.numerator) // hi.denominator) - 1
-    k_lo, k_hi = max(k_lo, 0), min(k_hi, den)
-    return (k_lo, k_hi) if k_lo <= k_hi else None
+    """The whole numbers k, 0 <= k <= den, with k/den in the Interval (numeric.success_range: one implementation, A-127)."""
+    return nm.success_range(iv, den)
 
 
 class Feasible:
@@ -338,8 +335,9 @@ class Feasible:
     values when there are at most two, else None) and `boundary` (A-105, A-114: every possible value lies on an end of the rounding
     interval of a record whose rounding implementation is not known)."""
 
-    def __init__(self, empty=False, why=None, interval=None, den=None, ks=None, items=None, records=()):
+    def __init__(self, empty=False, why=None, interval=None, den=None, ks=None, items=None, records=(), undecided=None):
         self.empty, self.why, self.interval, self.den, self.ks, self.items = empty, why, interval, den, ks, items
+        self.undecided = undecided                   # why the consistency could not be decided (held by the caller), A-125
         self.point = interval.lo if interval is not None and interval.is_point() else None
         if self.point is not None:
             self.values = (self.point,)
@@ -416,6 +414,16 @@ def feasible(records):
             return Feasible(True, "more predicted or actual positives than evaluated items, across the records of the observation")
         den = next(iter(cdens)) if cdens else None
         items = next(iter(nevals)) if nevals else None
+        if den is None and items is not None:
+            # A-125: no counts, n_eval known: the denominator (predicted or actual positives) is some q with 1 <= q <= n_eval, never n_eval
+            # by assumption. A value no fraction with such a denominator gives cannot be this observation; undecided above the limit.
+            centre = next(f.fv.exact for f in records)
+            possible = nm.ratio_possible(iv, items, centre)
+            if possible is False:
+                return Feasible(True, f"no ratio with a denominator of at most {items} evaluated items gives the value")
+            if possible is None:
+                return Feasible(interval=iv, items=items, records=records, undecided="the possible denominators up to "
+                                f"{items} are not searched beyond {nm.RATIO_SEARCH_LIMIT}")
     else:
         items = next(iter(nevals)) if len(nevals) == 1 else None
         if len(nevals) > 1:
@@ -430,10 +438,28 @@ def feasible(records):
 
 
 def resolution_step(f):
-    """The resolution of the reported value in the proportion scale (None for an exact value or counts)."""
-    if f.d["observed_counts"] is not None or f.fv.exactness != "rounded":
+    """The resolution of the PRINTED value of this record in the proportion scale (None for an exact value). A-123: counts in the record
+    do not make what the source printed more precise: the printed value is the record's report, the counts are another derivation."""
+    if f.fv.exactness != "rounded":
         return None
     return f.fv.step
+
+
+def can_be_equal(fa, fb):
+    """A-121: can two observations (each a Feasible of ALL its records) have the SAME true value? Not only the hulls: a point must be a
+    whole multiple of 1/n of a lattice, two lattices can meet only on multiples of 1/gcd(n1, n2) (a common value k1/n1 = k2/n2 has a
+    denominator dividing both), inside both hulls. No enumeration. An empty Feasible (a contradiction, reported elsewhere) is compared
+    by nothing: True (no second reason is invented from it)."""
+    if fa.empty or fb.empty:
+        return True
+    common = fa.interval.intersection(fb.interval)
+    if common is None:
+        return False
+    lattices = [x.den for x in (fa, fb) if x.lattice]
+    if not lattices:
+        return True
+    g = lattices[0] if len(lattices) == 1 else math.gcd(*lattices)
+    return nm.success_range(common, g) is not None
 
 
 def observation_relation(a, b):

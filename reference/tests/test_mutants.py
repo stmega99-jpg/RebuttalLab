@@ -20,7 +20,7 @@ MODULES = ["tests.test_controls", "tests.test_states", "tests.test_render", "tes
            "tests.test_audit_round2", "tests.test_audit_round3", "tests.test_p1b1_controls", "tests.test_numeric", "tests.test_evidence",
            "tests.test_independent_checks", "tests.test_legacy_migration", "tests.test_p1b1_counterexample", "tests.test_p1b1_invariants",
            "tests.legacy.test_legacy", "tests.test_audit2", "tests.test_audit3",
-           "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope", "tests.test_audit4"]
+           "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope", "tests.test_audit4", "tests.test_audit5"]
 CODE = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x'] + %r)" % (MODULES,)
 
 MUTANTS = [
@@ -196,7 +196,7 @@ MUTANTS = [
      'if g[0]["resolution_id"] not in bad and n[0] != "?"}', 'if n[0] != "?"}'),
     ("A-73: a resolution id may be used twice", "evaluate.py", '("evidence_resolutions", frozen.get("evidence_resolutions", []), "resolution_id"),', ""),
     ("A-66: a value below another run may be called the best", "evidence.py", "            if biv.certainly_less(iv):", "            if False:"),
-    ("A-67: an undisplayed condition goes unreviewed", "evidence.py", "if g.what == bound.what and hidden and _differs(bound, g):", "if False:"),
+    ('A-67: an undisplayed condition goes unreviewed', 'evidence.py', 'if g.what == bound.what and hidden and _differs(bound, g, values):', 'if False:'),
     ("A-68: a broken sentence hides the literature check", "evidence.py", "lit = check_literature(claim, f, ctx)", "lit = check_literature(claim, f, ctx) if sentence_ok else []"),
     ("A-68: an unusable sentence is compared anyway", "evidence.py", "sentence_ok = sentence_problem is None", "sentence_ok = True"),
     ("A-71: a document without a claim is not checked", "evaluate.py",
@@ -230,7 +230,7 @@ MUTANTS = [
     ('A-78: more constituent runs than k are accepted', 'evidence.py', 'if state == "excess":\n        out.append(_r("numeric_selection_conflict", cid, f"at least {n} distinct runs of the group are registered, the statistic says', 'if False:\n        out.append(_r("numeric_selection_conflict", cid, f"at least {n} distinct runs of the group are registered, the statistic says'),
     ("A-78: a maximum or minimum need not be one", "evidence.py", "if any(sign(biv, iv) for iv, _ in ivs) or all(sign(iv, biv) for iv, _ in ivs):", "if False:"),
     ("A-78: a mean may lie outside its runs", "evidence.py", "if all(biv.certainly_less(iv) for iv, _ in ivs) or all(iv.certainly_less(biv) for iv, _ in ivs):", "if False:"),
-    ("A-78: the constituent runs may come from another protocol", "evidence.py", '            and (bound.kind != "E" or g.d["run"]["protocol_id"] == protocol)]', "            ]"),
+    ('A-78: the constituent runs may come from another protocol', 'evidence.py', '            and (g.d["run"]["protocol_id"] == protocol if bound.kind == "E" else same_source(bound, g))]', '            and (True if bound.kind == "E" else same_source(bound, g))]'),
     ("A-79: a finer resolution may be declared", "numeric.py", 'if "resolution_places" in value and not (_int(rp) and parsed is not None and rp == parsed[1]):', "if False:"),
     ("A-79: display_places_max does not apply to rounded values", "numeric.py", 'if fv.display_places_max is not None and number["places"] > fv.display_places_max:', "if False:"),
     ("A-80: nearest_even includes its tie ends always", "numeric.py", '"nearest_even": n % 2 == 0,', '"nearest_even": True,'),
@@ -297,7 +297,7 @@ MUTANTS = [
     ('DOTS: the same time is ordered by any binding', 'approval.py', 'if t == approval["granted_at"] and not (holder in bound and holder in ctx.digest and bound[holder].get("digest") == ctx.digest[holder]):', 'if False:'),
     ('A-101: the records of one observation are checked pair by pair only', 'evidence.py', '            if fe.empty and len(cls) > 1:', '            if False:'),
     ('A-101: whole successes are not required of the intersection', 'facts.py', '    ks = _k_range(iv, den)\n', '    ks = _k_range(iv, den) or (0, den)\n'),
-    ('A-101: an open end of an interval is a possible value', 'facts.py', 'k_lo = -((-lo.numerator) // lo.denominator) if iv.lo_in else lo.numerator // lo.denominator + 1', 'k_lo = -((-lo.numerator) // lo.denominator)'),
+    ('A-101: an open end of an interval is a possible value', 'numeric.py', '    k_lo = _ceil(lo) if iv.lo_in else lo.numerator // lo.denominator + 1', '    k_lo = _ceil(lo)'),
     ('A-102: n_eval of another record does not bound the positives', 'facts.py', 'if cdens and nevals and next(iter(cdens)) > next(iter(nevals)):', 'if False:'),
     ('A-103: different samples need no explanation', 'evidence.py', '    if len(dens) > 1:\n        return [_r("numeric_sample_size_differs"', '    if False:\n        return [_r("numeric_sample_size_differs"'),
     ('A-104: a mean is not recomputed from exact runs', 'evidence.py', '            stat = sum(values) / k', '            stat = reported.lo'),
@@ -316,7 +316,7 @@ MUTANTS = [
     ('A-114: the boundary needs a lattice', 'facts.py', '        elif den is not None and ks is not None and ks[1] - ks[0] <= 1:\n            self.values', '        elif False:\n            self.values'),
     ('A-114: the boundary ignores a point value', 'facts.py', '        if self.point is not None:\n            self.values = (self.point,)\n', '        if False:\n            self.values = (self.point,)\n'),
     ('A-114: a recomputed statistic on an end is not held', 'evidence.py', '                if verdict == "confirmed" and factlib.boundary_only(values, own):', '                if False:'),
-    ('A-115: a precision denominator is taken for the evaluated items', 'facts.py', '        items = next(iter(nevals)) if nevals else None\n    else:', '        items = den if den is not None else (next(iter(nevals)) if nevals else None)\n    else:'),
+    ('A-115: a precision denominator is taken for the evaluated items', 'facts.py', '        items = next(iter(nevals)) if nevals else None\n        if den is None and items is not None:', '        items = den if den is not None else (next(iter(nevals)) if nevals else None)\n        if den is None and items is not None:'),
     ('A-115: the sample size is the metric denominator', 'evidence.py', '    dens = sorted({factlib.feasible(c).items for c in classes} - {None})', '    dens = sorted({factlib.feasible(c).den for c in classes} - {None})'),
     ('A-116: a correction must name a current version', 'evidence.py', '                elif nxt is None and (cn[0], cn[1]) == (tn[0], tn[1]):', '                elif nxt is None and ((cn[0], cn[1]) == (tn[0], tn[1]) or cn not in live):'),
     ('A-117: a run of unknown seed is no run', 'evidence.py', '        return max(1, _max_matching(', '        return max(0, _max_matching('),
@@ -324,6 +324,21 @@ MUTANTS = [
     ('A-118: a check that did not run is a pass', 'evaluate.py', '        elif rec is None or mine or not isinstance(rec, str) or rec.startswith("not_evaluated"):', '        elif rec is None or mine or not isinstance(rec, str):'),
     ('A-119: an aggregate observation may have two numbers of runs', 'facts.py', '    if len({f.k for f in records}) > 1:\n', '    if False:\n'),
     ('A-119: the sentence does not say registered runs', 'render.py', '    own = role == "own_experiment"\n', '    own = False\n'),
+    # A-130 (fifth audit): back from the diagnostic-only list: a cited primary of another split is not in A, so nothing else checks it
+    ('A-96: a cited primary is not checked on its own', 'evidence.py', '                out += [dict(r, subject=cid, detail="cited primary: " + r["detail"]) for r in fact_consistency(g, cid)]', '                pass'),
+    ('A-120: a literature group crosses sources', 'evidence.py', '    return (sx["study_id"], sx["source_version"]) == (sy["study_id"], sy["source_version"])', '    return True'),
+    ('A-120: a literature only result or preselection is accepted', 'evidence.py', '    if bound.kind == "S" and selection in ("only_result", "preselected_run"):', '    if False:'),
+    ('A-121: a true value is compared by the bound record only', 'evidence.py', '    values = observation_values(a)\n', '    values = {}\n'),
+    ('A-121: two lattices meet wherever their hulls meet', 'facts.py', '    return nm.success_range(common, g) is not None\n', '    return True\n'),
+    ('A-122: the joint boundary of a citation and its primary is ignored', 'evidence.py', '            elif joint is not None and joint.boundary and problem is None:', '            elif False:'),
+    ('A-123: counts make the printed resolution of a source finer', 'facts.py', '    if f.fv.exactness != "rounded":\n        return None\n    return f.fv.step', '    if f.fv.exactness != "rounded" or f.d["observed_counts"] is not None:\n        return None\n    return f.fv.step'),
+    ('A-124: a correction path may reach another observation', 'evidence.py', '        if crossed and cur[2] != n[2] and cur not in trail:', '        if False:'),
+    ('A-125: n_eval is not a bound of the precision denominator', 'evidence.py', '        if possible is False:\n            out.append(_r("numeric_fact_inconsistent", claim_id, f"{f.eid}/{f.id}: no ratio', '        if False:\n            out.append(_r("numeric_fact_inconsistent", claim_id, f"{f.eid}/{f.id}: no ratio'),
+    ('A-125: the ratio search ignores the open ends', 'numeric.py', '        k_hi = (hn * q) // hd if iv.hi_in else -((-hn * q) // hd) - 1', '        k_hi = (hn * q) // hd'),
+    ('A-126: a 0 or 100 display of an own measured value is not checked', 'evidence.py', '        if not fe.empty and shown == 0 and fe.interval.lo > 0:', '        if False:'),
+    ('A-127: the success range is clipped before the ends are used', 'numeric.py', '    k_lo, k_hi = max(k_lo, 0), min(k_hi, n)\n    return (k_lo, k_hi) if k_lo <= k_hi else None', '    k_lo, k_hi = max(k_lo, 0), min(k_hi, n, k_lo + 1)\n    return (k_lo, k_hi) if k_lo <= k_hi else None'),
+    ('A-128: a lineage that contradicts the register is a register pass', 'evaluate.py', '            mine += [r for r in reasons if r["code"] == "lineage_inconsistent" and (r.get("refs") or {}).get("register")]', '            pass'),
+    ('A-129: a required unknown check is hidden by other reasons', 'evaluate.py', '            if not own and not cause:\n', '            if not own and not cause and not ordered:\n'),
 ]
 
 
@@ -338,8 +353,6 @@ DIAGNOSTIC_ONLY = [
      "    out += member_consistency(cid, cands, cache)\n    if bound.group_id is None:", "    if bound.group_id is None:"),
     ("A-84: the members of a group statistic are not checked on their own", "evidence.py",
      "    out += member_consistency(cid, cands, cache)\n    classes = observation_classes(cands)\n    k = bound.k", "    classes = observation_classes(cands)\n    k = bound.k"),
-    # A-111 (fourth audit): the cited primary is in the relevant set A, so related_consistency reports the same numeric_fact_inconsistent
-    ('A-96: a cited primary is not checked on its own', 'evidence.py', '                out += [dict(r, subject=cid, detail="cited primary: " + r["detail"]) for r in fact_consistency(g, cid)]', '                pass'),
     ("A-87: the cited primary may have another value", "evidence.py", "elif _differs(f, target):", "elif False:"),
     ('A-95: one observation may have two numbers of items', 'facts.py', 'if da is not None and db is not None and da != db:\n        return', 'if False:\n        return'),
     ('A-96: a citation may count other items than its primary', 'evidence.py', 'if da is not None and db is not None and da != db:\n                out.append(', 'if False:\n                out.append('),
@@ -361,6 +374,9 @@ FROZEN_MUTANTS = [
      'return digest({k: v for k, v in claim.items() if k not in ("rendering", "numeric_bindings", "free_text_class", "attributes")})'),
     ("frozen A-98: an approval may predate the record it covers", "approval.py", '            return "after"\n', '            pass\n'),
     ("frozen A-101: the records of one observation are not satisfied together", "evidence.py", "            if fe.empty and len(cls) > 1:", "            if False:"),
+    ("frozen A-121: a true value is compared by the bound record only", "evidence.py", "    values = observation_values(a)\n", "    values = None\n"),
+    ("frozen A-125: n_eval is not a bound of the precision denominator", "evidence.py", "        if possible is False:\n            out.append(_r(\"numeric_fact_inconsistent\", claim_id, f\"{f.eid}/{f.id}: no ratio", "        if False:\n            out.append(_r(\"numeric_fact_inconsistent\", claim_id, f\"{f.eid}/{f.id}: no ratio"),
+    ("frozen A-126: a 0 or 100 display of an own measured value is not checked", "evidence.py", "        elif not fe.empty and shown == 1 and fe.interval.hi < 1:", "        elif False:"),
 ]
 
 

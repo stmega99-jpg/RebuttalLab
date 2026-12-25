@@ -38,12 +38,26 @@ def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None,
     for r in ordered:
         r["severity"] = vocab.REASONS[r["code"]][0]
     status = {cid: check_status(cid, c, ordered, checks) for cid, c in (claims or {}).items() if isinstance(c, dict) and isinstance(c.get("checks"), dict)}
-    if not {r["severity"] for r in ordered} and any("unknown" in st.values() for st in status.values()):
-        # A-108: a required check that could not be established never gives ready (a safety net: every unknown check of the current
-        # evaluator already comes with its own stop reason)
-        cid = next(c for c, st in sorted(status.items()) if "unknown" in st.values())
-        ordered.append(dict(code="required_check_unknown", subject=cid, detail="a required check could not be established",
-                            severity=vocab.REASONS["required_check_unknown"][0]))
+    # A-108, A-129: every required check that is unknown keeps a stop reason OF ITS OWN, whatever other reasons the case has (approvals,
+    # other checks, other claims): when the check has no reason of its own (it did not run), required_check_unknown names the claim and
+    # the check. A check that already has its own hold or block reason gets no second one.
+    for cid, st in sorted(status.items()):
+        for name, state in sorted(st.items()):
+            if state != "unknown" or name in ("register", "document"):
+                continue
+            own = [r for r in ordered if r["code"] in vocab.CHECK_REASONS[name] and r["subject"] == cid]
+            # the cause of a check that could not run, when it is a stop reason of the same claim's content (its template, its numbers,
+            # its evidence), already explains it; approvals, signatures and other claims never do
+            cause = [r for r in ordered if r["subject"] == cid and vocab.REASONS[r["code"]][1] in CAUSE_FAMILIES]
+            if not own and not cause:
+                ordered.append(dict(code="required_check_unknown", subject=cid, detail=f"the {name} check could not be established",
+                                    severity=vocab.REASONS["required_check_unknown"][0], refs=dict(check=name)))
+    for name in ("register", "document"):
+        unknown = [cid for cid, st in status.items() if st.get(name) == "unknown"]
+        explained = lambda cid: any(r["subject"] == cid and vocab.REASONS[r["code"]][1] in CAUSE_FAMILIES for r in ordered)
+        if unknown and not any(r["code"] in vocab.CHECK_REASONS[name] for r in ordered) and not all(explained(c) for c in unknown):
+            ordered.append(dict(code="required_check_unknown", subject=None, detail=f"the {name} check could not be established",
+                                severity=vocab.REASONS["required_check_unknown"][0], refs=dict(check=name)))
     for cid, st in status.items():
         claims[cid]["check_status"] = st
     severities = {r["severity"] for r in ordered}
@@ -59,6 +73,9 @@ def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None,
                 evaluation_scope=json.loads(json.dumps(vocab.EVALUATION_SCOPE)))
 
 
+CAUSE_FAMILIES = ("numeric", "template", "evidence", "document", "science")
+
+
 def check_status(cid, claim, reasons, case_checks=None):
     """A-108, A-118: pass, fail, unknown or not_applicable for every check of one claim, from what REALLY ran. The per-claim records are
     claims.<id>.checks; the case-wide checks (register, document) are the records in the result's `checks`. A check with no record did
@@ -72,6 +89,8 @@ def check_status(cid, claim, reasons, case_checks=None):
     for name, codes in vocab.CHECK_REASONS.items():
         case_wide = name in ("register", "document")
         mine = [r for r in reasons if r["code"] in codes and (case_wide or r["subject"] == cid)]
+        if name == "register":                          # A-128: the lineage that contradicts the register (not a general lineage defect)
+            mine += [r for r in reasons if r["code"] == "lineage_inconsistent" and (r.get("refs") or {}).get("register")]
         rec = case_checks.get(name) if case_wide else records.get(name)
         if not case_wide and rec is None:
             continue                                   # a check this kind of claim does not have (no value statement)

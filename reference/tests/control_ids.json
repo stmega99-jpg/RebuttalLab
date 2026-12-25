@@ -2843,6 +2843,22 @@
    "name": "a correction of another fact to a version that no longer carries on (A-89, DOTS)"
   },
   {
+   "changed_since_5729adf": {
+    "codes": [
+     "numeric_source_record_mismatch",
+     "numeric_source_unverified"
+    ],
+    "kind": "anomaly",
+    "state": "blocked"
+   },
+   "changed_since_ca70869": {
+    "codes": [
+     "numeric_source_record_mismatch",
+     "numeric_source_unverified"
+    ],
+    "kind": "anomaly",
+    "state": "blocked"
+   },
    "first_in": "third audit",
    "id": "P1B1-435",
    "kind": "anomaly",
@@ -3339,6 +3355,894 @@
    "id": "P1B1-518",
    "kind": "anomaly",
    "name": "the current version of a fact corrected to its own earlier content (A-116)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-519",
+   "kind": "anomaly",
+   "name": "literature best of 2 with one run of the source (self_confirmed) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-520",
+   "kind": "anomaly",
+   "name": "literature best of 2, another study with the same group_id (self_confirmed) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-521",
+   "kind": "anomaly",
+   "name": "literature only_result, the source alone (self_confirmed) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-522",
+   "kind": "anomaly",
+   "name": "literature only_result, another study: held, not refused (self_confirmed) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-523",
+   "kind": "anomaly",
+   "name": "literature preselected_run, the source alone (self_confirmed) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-524",
+   "kind": "anomaly",
+   "name": "literature preselected_run, another study: held, not refused (self_confirmed) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-525",
+   "kind": "normal",
+   "name": "literature value quoted with no selection (self_confirmed) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-526",
+   "kind": "anomaly",
+   "name": "exact 74.00 and another run 74 over 159 items (117 or 118 successes) (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-527",
+   "kind": "normal",
+   "name": "exact 74.00 and another run 74 over 200 items (148/200 possible) (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-528",
+   "kind": "anomaly",
+   "name": "primary 74.9 and citation 74.8, both unspecified: one measurement only at 74.85 (self_confirmed) (A-122)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-529",
+   "kind": "anomaly",
+   "name": "primary 74.8 and citation 74.9, both unspecified (self_confirmed) (A-122)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-530",
+   "kind": "normal",
+   "name": "primary 74.8 and citation 74.8, both unspecified (self_confirmed) (A-122)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-531",
+   "kind": "anomaly",
+   "name": "primary 74.7 and citation 74.9, nearest_even: not one measurement (self_confirmed) (A-122)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-532",
+   "kind": "anomaly",
+   "name": "primary 74.8 with counts 7484/10000, citation 74.84 (self_confirmed) (A-123)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-533",
+   "kind": "anomaly",
+   "name": "primary 74.8 without counts, citation 74.84 (self_confirmed) (A-123)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-534",
+   "kind": "normal",
+   "name": "primary 74.84 with counts, citation 74.8 (self_confirmed) (A-123)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-535",
+   "kind": "anomaly",
+   "name": "E2 -> E3 v1 -> E3 v2 where v2 is RUN-9 seed 9 (self_confirmed) (A-124)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-536",
+   "kind": "anomaly",
+   "name": "E2 -> E3 v1 -> E3 v2 where v2 is on the dev split (self_confirmed) (A-124)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-537",
+   "kind": "normal",
+   "name": "E2 -> E3 v1 -> E3 v2, the same observation, the value corrected (self_confirmed) (A-124)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-538",
+   "kind": "anomaly",
+   "name": "100 shown, the same observation recorded as exact 99.9 (self_confirmed) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-539",
+   "kind": "normal",
+   "name": "100 nearest_even with n_eval 1000, no counts (self_confirmed) (A-127)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-540",
+   "kind": "anomaly",
+   "name": "a lineage at the current version with another fact digest: register is not a pass (self_confirmed) (A-128)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-541",
+   "kind": "anomaly",
+   "name": "a literature mean of 2: the selection check is unknown and keeps its reason (approved False, self_confirmed) (A-129)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-542",
+   "kind": "anomaly",
+   "name": "a literature mean of 2: the selection check is unknown and keeps its reason (approved True, self_confirmed) (A-129)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-543",
+   "kind": "anomaly",
+   "name": "a cited primary on dev over 100 items (impossible) is reported as inconsistent (self_confirmed) (A-130)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-544",
+   "kind": "anomaly",
+   "name": "E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E1, none (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-545",
+   "kind": "normal",
+   "name": "the same with E3 74.84; bound E1, none (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-546",
+   "kind": "anomaly",
+   "name": "E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E1, preselected_run (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-547",
+   "kind": "normal",
+   "name": "the same with E3 74.84; bound E1, preselected_run (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-548",
+   "kind": "anomaly",
+   "name": "E3 74.76 in another setting; bound E1 (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-549",
+   "kind": "anomaly",
+   "name": "best of 2 with RUN-4 61.00, E3 74.76 outside the group; bound E1 (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-550",
+   "kind": "anomaly",
+   "name": "E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E2, none (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-551",
+   "kind": "normal",
+   "name": "the same with E3 74.84; bound E2, none (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-552",
+   "kind": "anomaly",
+   "name": "E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E2, preselected_run (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-553",
+   "kind": "normal",
+   "name": "the same with E3 74.84; bound E2, preselected_run (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-554",
+   "kind": "anomaly",
+   "name": "E3 74.76 in another setting; bound E2 (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-555",
+   "kind": "anomaly",
+   "name": "best of 2 with RUN-4 61.00, E3 74.76 outside the group; bound E2 (self_confirmed) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-556",
+   "kind": "anomaly",
+   "name": "precision binary rounded 74.84 with n_eval 10 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-557",
+   "kind": "anomaly",
+   "name": "precision binary rounded 74.84 with n_eval 154 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-558",
+   "kind": "normal",
+   "name": "precision binary rounded 74.84 with n_eval 155 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-559",
+   "kind": "anomaly",
+   "name": "precision binary exact 74.84 with n_eval 10 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-560",
+   "kind": "anomaly",
+   "name": "precision binary exact 74.84 with n_eval 2499 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-561",
+   "kind": "normal",
+   "name": "precision binary exact 74.84 with n_eval 2500 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-562",
+   "kind": "anomaly",
+   "name": "precision per_class rounded 74.84 with n_eval 10 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-563",
+   "kind": "anomaly",
+   "name": "precision per_class rounded 74.84 with n_eval 154 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-564",
+   "kind": "normal",
+   "name": "precision per_class rounded 74.84 with n_eval 155 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-565",
+   "kind": "anomaly",
+   "name": "precision per_class exact 74.84 with n_eval 10 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-566",
+   "kind": "anomaly",
+   "name": "precision per_class exact 74.84 with n_eval 2499 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-567",
+   "kind": "normal",
+   "name": "precision per_class exact 74.84 with n_eval 2500 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-568",
+   "kind": "anomaly",
+   "name": "recall binary rounded 74.84 with n_eval 10 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-569",
+   "kind": "anomaly",
+   "name": "recall binary rounded 74.84 with n_eval 154 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-570",
+   "kind": "normal",
+   "name": "recall binary rounded 74.84 with n_eval 155 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-571",
+   "kind": "anomaly",
+   "name": "recall binary exact 74.84 with n_eval 10 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-572",
+   "kind": "anomaly",
+   "name": "recall binary exact 74.84 with n_eval 2499 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-573",
+   "kind": "normal",
+   "name": "recall binary exact 74.84 with n_eval 2500 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-574",
+   "kind": "anomaly",
+   "name": "recall per_class rounded 74.84 with n_eval 10 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-575",
+   "kind": "anomaly",
+   "name": "recall per_class rounded 74.84 with n_eval 154 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-576",
+   "kind": "normal",
+   "name": "recall per_class rounded 74.84 with n_eval 155 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-577",
+   "kind": "anomaly",
+   "name": "recall per_class exact 74.84 with n_eval 10 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-578",
+   "kind": "anomaly",
+   "name": "recall per_class exact 74.84 with n_eval 2499 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-579",
+   "kind": "normal",
+   "name": "recall per_class exact 74.84 with n_eval 2500 (self_confirmed) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-580",
+   "kind": "anomaly",
+   "name": "0 shown, counts 1/1000, basis value (self_confirmed) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-581",
+   "kind": "anomaly",
+   "name": "100 shown, counts 999/1000, basis value (self_confirmed) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-582",
+   "kind": "normal",
+   "name": "0 shown, counts 0/1000, basis value (self_confirmed) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-583",
+   "kind": "normal",
+   "name": "100 shown, counts 1000/1000, basis value (self_confirmed) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-584",
+   "kind": "anomaly",
+   "name": "0 shown, counts 1/1000, basis observed_counts (self_confirmed) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-585",
+   "kind": "anomaly",
+   "name": "100 shown, counts 999/1000, basis observed_counts (self_confirmed) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-586",
+   "kind": "normal",
+   "name": "0 shown, counts 0/1000, basis observed_counts (self_confirmed) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-587",
+   "kind": "normal",
+   "name": "100 shown, counts 1000/1000, basis observed_counts (self_confirmed) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-588",
+   "kind": "normal",
+   "name": "0 nearest_even with n_eval 399, no counts (self_confirmed) (A-127)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-589",
+   "kind": "normal",
+   "name": "0 nearest_even with n_eval 400, no counts (self_confirmed) (A-127)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-590",
+   "kind": "normal",
+   "name": "0 nearest_even with n_eval 1000, no counts (self_confirmed) (A-127)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-591",
+   "kind": "anomaly",
+   "name": "literature best of 2 with one run of the source (independent) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-592",
+   "kind": "anomaly",
+   "name": "literature best of 2, another study with the same group_id (independent) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-593",
+   "kind": "anomaly",
+   "name": "literature only_result, the source alone (independent) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-594",
+   "kind": "anomaly",
+   "name": "literature only_result, another study: held, not refused (independent) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-595",
+   "kind": "anomaly",
+   "name": "literature preselected_run, the source alone (independent) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-596",
+   "kind": "anomaly",
+   "name": "literature preselected_run, another study: held, not refused (independent) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-597",
+   "kind": "normal",
+   "name": "literature value quoted with no selection (independent) (A-120)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-598",
+   "kind": "anomaly",
+   "name": "exact 74.00 and another run 74 over 159 items (117 or 118 successes) (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-599",
+   "kind": "normal",
+   "name": "exact 74.00 and another run 74 over 200 items (148/200 possible) (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-600",
+   "kind": "anomaly",
+   "name": "primary 74.9 and citation 74.8, both unspecified: one measurement only at 74.85 (independent) (A-122)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-601",
+   "kind": "anomaly",
+   "name": "primary 74.8 and citation 74.9, both unspecified (independent) (A-122)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-602",
+   "kind": "normal",
+   "name": "primary 74.8 and citation 74.8, both unspecified (independent) (A-122)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-603",
+   "kind": "anomaly",
+   "name": "primary 74.7 and citation 74.9, nearest_even: not one measurement (independent) (A-122)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-604",
+   "kind": "anomaly",
+   "name": "primary 74.8 with counts 7484/10000, citation 74.84 (independent) (A-123)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-605",
+   "kind": "anomaly",
+   "name": "primary 74.8 without counts, citation 74.84 (independent) (A-123)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-606",
+   "kind": "normal",
+   "name": "primary 74.84 with counts, citation 74.8 (independent) (A-123)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-607",
+   "kind": "anomaly",
+   "name": "E2 -> E3 v1 -> E3 v2 where v2 is RUN-9 seed 9 (independent) (A-124)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-608",
+   "kind": "anomaly",
+   "name": "E2 -> E3 v1 -> E3 v2 where v2 is on the dev split (independent) (A-124)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-609",
+   "kind": "normal",
+   "name": "E2 -> E3 v1 -> E3 v2, the same observation, the value corrected (independent) (A-124)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-610",
+   "kind": "anomaly",
+   "name": "100 shown, the same observation recorded as exact 99.9 (independent) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-611",
+   "kind": "normal",
+   "name": "100 nearest_even with n_eval 1000, no counts (independent) (A-127)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-612",
+   "kind": "anomaly",
+   "name": "a lineage at the current version with another fact digest: register is not a pass (independent) (A-128)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-613",
+   "kind": "anomaly",
+   "name": "a literature mean of 2: the selection check is unknown and keeps its reason (approved False, independent) (A-129)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-614",
+   "kind": "anomaly",
+   "name": "a literature mean of 2: the selection check is unknown and keeps its reason (approved True, independent) (A-129)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-615",
+   "kind": "anomaly",
+   "name": "a cited primary on dev over 100 items (impossible) is reported as inconsistent (independent) (A-130)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-616",
+   "kind": "anomaly",
+   "name": "E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E1, none (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-617",
+   "kind": "normal",
+   "name": "the same with E3 74.84; bound E1, none (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-618",
+   "kind": "anomaly",
+   "name": "E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E1, preselected_run (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-619",
+   "kind": "normal",
+   "name": "the same with E3 74.84; bound E1, preselected_run (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-620",
+   "kind": "anomaly",
+   "name": "E3 74.76 in another setting; bound E1 (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-621",
+   "kind": "anomaly",
+   "name": "best of 2 with RUN-4 61.00, E3 74.76 outside the group; bound E1 (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-622",
+   "kind": "anomaly",
+   "name": "E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E2, none (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-623",
+   "kind": "normal",
+   "name": "the same with E3 74.84; bound E2, none (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-624",
+   "kind": "anomaly",
+   "name": "E1 74.8 and E2 74.84 one observation, E3 74.76 another run; bound E2, preselected_run (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-625",
+   "kind": "normal",
+   "name": "the same with E3 74.84; bound E2, preselected_run (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-626",
+   "kind": "anomaly",
+   "name": "E3 74.76 in another setting; bound E2 (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-627",
+   "kind": "anomaly",
+   "name": "best of 2 with RUN-4 61.00, E3 74.76 outside the group; bound E2 (independent) (A-121)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-628",
+   "kind": "anomaly",
+   "name": "precision binary rounded 74.84 with n_eval 10 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-629",
+   "kind": "anomaly",
+   "name": "precision binary rounded 74.84 with n_eval 154 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-630",
+   "kind": "normal",
+   "name": "precision binary rounded 74.84 with n_eval 155 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-631",
+   "kind": "anomaly",
+   "name": "precision binary exact 74.84 with n_eval 10 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-632",
+   "kind": "anomaly",
+   "name": "precision binary exact 74.84 with n_eval 2499 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-633",
+   "kind": "normal",
+   "name": "precision binary exact 74.84 with n_eval 2500 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-634",
+   "kind": "anomaly",
+   "name": "precision per_class rounded 74.84 with n_eval 10 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-635",
+   "kind": "anomaly",
+   "name": "precision per_class rounded 74.84 with n_eval 154 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-636",
+   "kind": "normal",
+   "name": "precision per_class rounded 74.84 with n_eval 155 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-637",
+   "kind": "anomaly",
+   "name": "precision per_class exact 74.84 with n_eval 10 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-638",
+   "kind": "anomaly",
+   "name": "precision per_class exact 74.84 with n_eval 2499 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-639",
+   "kind": "normal",
+   "name": "precision per_class exact 74.84 with n_eval 2500 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-640",
+   "kind": "anomaly",
+   "name": "recall binary rounded 74.84 with n_eval 10 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-641",
+   "kind": "anomaly",
+   "name": "recall binary rounded 74.84 with n_eval 154 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-642",
+   "kind": "normal",
+   "name": "recall binary rounded 74.84 with n_eval 155 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-643",
+   "kind": "anomaly",
+   "name": "recall binary exact 74.84 with n_eval 10 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-644",
+   "kind": "anomaly",
+   "name": "recall binary exact 74.84 with n_eval 2499 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-645",
+   "kind": "normal",
+   "name": "recall binary exact 74.84 with n_eval 2500 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-646",
+   "kind": "anomaly",
+   "name": "recall per_class rounded 74.84 with n_eval 10 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-647",
+   "kind": "anomaly",
+   "name": "recall per_class rounded 74.84 with n_eval 154 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-648",
+   "kind": "normal",
+   "name": "recall per_class rounded 74.84 with n_eval 155 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-649",
+   "kind": "anomaly",
+   "name": "recall per_class exact 74.84 with n_eval 10 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-650",
+   "kind": "anomaly",
+   "name": "recall per_class exact 74.84 with n_eval 2499 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-651",
+   "kind": "normal",
+   "name": "recall per_class exact 74.84 with n_eval 2500 (independent) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-652",
+   "kind": "anomaly",
+   "name": "0 shown, counts 1/1000, basis value (independent) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-653",
+   "kind": "anomaly",
+   "name": "100 shown, counts 999/1000, basis value (independent) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-654",
+   "kind": "normal",
+   "name": "0 shown, counts 0/1000, basis value (independent) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-655",
+   "kind": "normal",
+   "name": "100 shown, counts 1000/1000, basis value (independent) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-656",
+   "kind": "anomaly",
+   "name": "0 shown, counts 1/1000, basis observed_counts (independent) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-657",
+   "kind": "anomaly",
+   "name": "100 shown, counts 999/1000, basis observed_counts (independent) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-658",
+   "kind": "normal",
+   "name": "0 shown, counts 0/1000, basis observed_counts (independent) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-659",
+   "kind": "normal",
+   "name": "100 shown, counts 1000/1000, basis observed_counts (independent) (A-126)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-660",
+   "kind": "normal",
+   "name": "0 nearest_even with n_eval 399, no counts (independent) (A-127)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-661",
+   "kind": "normal",
+   "name": "0 nearest_even with n_eval 400, no counts (independent) (A-127)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-662",
+   "kind": "normal",
+   "name": "0 nearest_even with n_eval 1000, no counts (independent) (A-127)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-663",
+   "kind": "anomaly",
+   "name": "a truncated precision 49 % with at most 50 positives: 1/2 is not in [49 %, 50 %) (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-664",
+   "kind": "normal",
+   "name": "a truncated precision 49 % with at most 51 positives: 25/51 (A-125)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-665",
+   "kind": "anomaly",
+   "name": "a correction to another observation, then on to the right one: the first step is invalid (DOTS, A-124)"
+  },
+  {
+   "first_in": "fifth audit",
+   "id": "P1B1-666",
+   "kind": "anomaly",
+   "name": "a citation 74.9 (truncated) of one of two records of a primary 75, the other over 701 items (A-106, A-113)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -3357,6 +4261,9 @@
   "5a23fb0 / anomaly / blocked": 61,
   "5a23fb0 / anomaly / draft_only": 11,
   "5a23fb0 / normal / ready": 29,
+  "fifth audit / anomaly / blocked": 55,
+  "fifth audit / anomaly / draft_only": 42,
+  "fifth audit / normal / ready": 51,
   "fourth audit / anomaly / blocked": 37,
   "fourth audit / anomaly / draft_only": 19,
   "fourth audit / normal / ready": 27,
