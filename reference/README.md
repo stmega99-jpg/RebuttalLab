@@ -2,7 +2,7 @@
 
 製品本体から独立した全再評価器の骨格。標準ライブラリだけで動き、製品のモジュールを import しない。製品には接続していない。
 
-版: 評価器 `p1b-1.4`、入力 `refeval-input/3`、結果 `refeval-result/3`、規則 `ref-rules-2`、数値規則 `ref-numeric-3`。**ready の意味**: この評価器版の扱う範囲で、与えられた入力のスナップショットと明示した前提の下で、必要な機械検査と記録上の承認条件が成立し、停止理由が残っていない。科学的真理、実験の実施、全結果の登録、原典の内容、本人性、統計的独立性、外部時刻、暗号署名、提出ファイルとの一致、製品での提出許可は含まない。参照評価器の判定は製品の提出ゲートではない。結果の `evaluation_scope` が同じ内容を機械処理できる形で持つ（`SPEC.md` §13.15）。
+版: 評価器 `p1b-1.5`、入力 `refeval-input/3`、結果 `refeval-result/3`、規則 `ref-rules-2`、数値規則 `ref-numeric-4`。**ready の意味**: この評価器版の扱う範囲で、与えられた入力のスナップショットと明示した前提の下で、必要な機械検査と記録上の承認条件が成立し、停止理由が残っていない。科学的真理、実験の実施、全結果の登録、原典の内容、本人性、統計的独立性、外部時刻、暗号署名、提出ファイルとの一致、製品での提出許可は含まない。参照評価器の判定は製品の提出ゲートではない。結果の `evaluation_scope` が同じ内容を機械処理できる形で持つ（`SPEC.md` §13.15）。
 
 | ファイル | 内容 |
 |---|---|
@@ -14,7 +14,7 @@
 | `ATTRIBUTE-MIGRATION.md` | 暫定の属性と正式 7 属性（F1〜F7）の対応、`science.py` に埋め込まれた属性名の一覧、移行計画、P1b の必須反例 |
 | `CONTROLS.md` | 合成対照の、手作業で確定した期待と実測（`tests/gen_controls_md.py` で生成。最新であることを試験が確認する） |
 | `refeval/` | 実装。`vocab.py`（閉じた語彙と規則表）、`schema.py`、`canon.py`、`render.py`、`science.py`、`approval.py`、`evaluate.py`、`numeric.py`、`facts.py`、`evidence.py`、`document.py`、`legacy.py`、`p1a/`（`ba88e28` の凍結複製。旧入力の閲覧用） |
-| `tests/` | 標準ライブラリの `unittest`。`controls.py` が P1a の 287 対照、`controls_p1b1.py` が P1b-1 の追加対照、`legacy/` が P1a の凍結した対照と試験（v2 とは別に集計: `python -B -m tests.run_suites`）、`repro_audit1.py` が第 1 回独立監査の反例（`python -B -m tests.repro_audit1`。監査した版と修正後の両方で動く）、`repro_audit2.py` が第 2 回の反例（5a23fb0 と修正後の両方で動く）、`repro_audit3.py` が第 3 回の反例（c8bd0da と修正後の両方で動く。`python -B -m tests.repro_audit3`）、`test_audit3.py`（分母 1〜1000、登録順序とモード、訂正の履歴、確認・承認の時刻）、`repro_audit4.py`（補足指示 DOTS、A-101〜A-106 の反例。c8bd0da と修正後の両方で動く）、`repro_audit5.py` と `test_audit4.py`（第 4 回の反例 A-111〜A-119。5729adf と修正後の両方で動く）、`legacy3/`（5729adf の旧い文の入力）、`test_numeric_oracle.py` と `test_identity_oracle.py`（評価器と独立した全列挙の判定器による照合）、`test_scope.py`（ready の意味、`evaluation_scope`、検査の状態）、`test_schema_versions.py` と `legacy2/`（`refeval-input/2` の凍結入力。識別だけで評価しないこと、`migrate_v2_to_v3` の起源の要求）、`frozen.py` と `test_frozen.py` が凍結入力による変異試験、`control_ids.json` が追加対照の安定した識別子、`perf_multiclaim.py` が複数主張の処理量 |
+| `tests/` | 標準ライブラリの `unittest`。`controls.py` が P1a の 287 対照、`controls_p1b1.py` が P1b-1 の追加対照、`legacy/` が P1a の凍結した対照と試験（v2 とは別に集計: `python -B -m tests.run_suites`）、`repro_audit1.py` が第 1 回独立監査の反例（`python -B -m tests.repro_audit1`。監査した版と修正後の両方で動く）、`repro_audit2.py` が第 2 回の反例（5a23fb0 と修正後の両方で動く）、`repro_audit3.py` が第 3 回の反例（c8bd0da と修正後の両方で動く。`python -B -m tests.repro_audit3`）、`test_audit3.py`（分母 1〜1000、登録順序とモード、訂正の履歴、確認・承認の時刻）、`repro_audit4.py`（補足指示 DOTS、A-101〜A-106 の反例。c8bd0da と修正後の両方で動く）、`repro_audit5.py` と `test_audit4.py`（第 4 回の反例 A-111〜A-119。5729adf と修正後の両方で動く）、`legacy3/`（5729adf の旧い文の入力）、`repro_audit6.py` と `test_audit5.py`（第 5 回の反例 A-120〜A-130。ca70869 と修正後の両方で動く）、`test_numeric_oracle.py` と `test_identity_oracle.py`（評価器と独立した全列挙の判定器による照合）、`test_scope.py`（ready の意味、`evaluation_scope`、検査の状態）、`test_schema_versions.py` と `legacy2/`（`refeval-input/2` の凍結入力。識別だけで評価しないこと、`migrate_v2_to_v3` の起源の要求）、`frozen.py` と `test_frozen.py` が凍結入力による変異試験、`control_ids.json` が追加対照の安定した識別子、`perf_multiclaim.py` が複数主張の処理量 |
 
 ## 使い方
 

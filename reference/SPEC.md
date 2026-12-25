@@ -1,6 +1,6 @@
 # 独立参照評価器 仕様（P1a、P1b-1）
 
-> P1b-1（`p1b-1.4`、`ref-numeric-3`、入力 `refeval-input/3`、結果 `refeval-result/3`、規則 `ref-rules-2`）の追加は §13 と `P1B1-NUMERIC.md`。P1a の入力（`refeval-input/1`）は閲覧と移行だけで、提出できない（§13.1）。以下 §2〜§12 は P1a の記述で、v2 で変わった点は §13 に書く。
+> P1b-1（`p1b-1.5`、`ref-numeric-4`、入力 `refeval-input/3`、結果 `refeval-result/3`、規則 `ref-rules-2`）の追加は §13 と `P1B1-NUMERIC.md`。P1a の入力（`refeval-input/1`）は閲覧と移行だけで、提出できない（§13.1）。以下 §2〜§12 は P1a の記述で、v2 で変わった点は §13 に書く。
 
 - 基準コミット: `9b965d0a85b96201ec7f2cd30f54ed96ce927782`
 - 実装: `refeval/`（Python 標準ライブラリだけ）、試験: `tests/`（標準ライブラリの `unittest`）
@@ -397,7 +397,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 ### 13.1 入力の版と旧形式
 
-- 入力は `refeval-input/3`、結果は `refeval-result/3`（`refeval-input/2` は旧形式。§13.13）。規則版は `ref-rules-2`（`rules.trusted_min_rules_version` を信頼済みの最低版として必須とし、下回れば `rules_version_below_trusted`）。数値規則の版は `ref-numeric-3`、評価器の版は `p1b-1.4`（第 4 回監査で更新。§13.16）。
+- 入力は `refeval-input/3`、結果は `refeval-result/3`（`refeval-input/2` は旧形式。§13.13）。規則版は `ref-rules-2`（`rules.trusted_min_rules_version` を信頼済みの最低版として必須とし、下回れば `rules_version_below_trusted`）。数値規則の版は `ref-numeric-4`、評価器の版は `p1b-1.5`（第 5 回監査で更新。§13.17）。
 - `refeval-input/1` は `refeval/p1a/`（基準コミット `ba88e28` の凍結複製）で評価した P1a の結果を `legacy_view` に付け、**必ず `blocked`（`legacy_input_not_submittable`）**とする。フォールバックはない。旧承認・旧署名は新しい形式の承認に自動では昇格しない。
 - 未完成の v2 検査がある間は `p1b1_checks_incomplete`（`block`）が付き、v2 入力は ready にならない（実装完了時に消える）。
 
@@ -416,7 +416,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 - `value` は `original_string`（正式な原表記）、`scale`（`percent`/`proportion`）、`exactness`（`exact_decimal`/`exact_ratio`/`rounded`）、丸めた値の `rounding`（`nearest_even`/`nearest_away`/`nearest_unspecified`/`truncate`/`unknown`）、`resolution_places`（**印刷された小数の桁数と等しいときだけ書ける**。それより細かい分解能は宣言できない。細かい値が要るときは正確な値か観測件数を登録する）、`display_places_max`（**すべての種類の値**に適用する表示の上限）。`fact_digest` は原表記・分解能・件数・識別をすべて含み、`verification` だけを含めない（74.84 と 74.840 は別のダイジェスト、値は同じ）。
 - 主張の `numeric_bindings` は `{slot: "value", source: {element_id, fact_id, version, fact_digest}, scale_conversion, basis}`。`basis` は `value` か `observed_counts`。
 
-### 13.4 数値の検査（`ref-numeric-3`）
+### 13.4 数値の検査（`ref-numeric-4`）
 
 - 厳密な有理数（比率の単位は割合）で、丸める前に比べる（V1 と V2）。表示は厳密な値から**一度だけ**偶数丸め。
 - 丸めた報告値の許容区間（`Interval`）は丸め規則ごとに端点を決める: `nearest_even` は両端を、報告値の最後の桁が偶数のときだけ含む。`nearest_away` は下端を含み上端を含まない。`nearest_unspecified`（同点の規則が不明）は両端を含む（保守的で、同点では過剰に保留しうる）。`truncate` は `[v, v+step)`。`unknown`（丸め規則が不明）は `[v−step, v+step]`（半刻み幅を仮定しない）。桁を減らした表示は、`nearest_*` で区間の両端が同じ文字列になるときだけ機械確認、そうでなければ `numeric_display_ambiguous`。丸め方法が不明（`truncate`、`unknown`）な値の印刷どおりの引用は許し、新しく桁を減らす表示は保留。
@@ -440,14 +440,14 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 ### 13.6 信頼済み登録簿と訂正記録
 
 - `trusted_evidence_register`（必須）: `{element_id, fact_id, version, fact_digest, identity_digest, value_digest, core}`（`value_digest` は値・観測件数・`n_eval` のダイジェスト。P1b-1 の初版から後で足したので、旧い登録簿の行は `legacy.migrate_v1_to_v2` の `supplied` で与える）。要素の版が登録簿の最新の行の版より古ければ `evidence_version_rollback`。同じ (要素, 事実, 版) の行は一つ。現在のすべての事実に、その版の行がなければ `evidence_register_entry_missing`。行は増える一方（単調）で、過去の行が残る。**登録簿が信頼済みで外部から与えられること、入力ごと過去に戻ることは保証対象外**（P1a と同じ）。
-- 連続する行の間で、識別（測るもの、条件、観測の記録の全体）**または数値の内容（値、観測件数、`n_eval`）**が変わった、または事実が消えたとき、旧い行を対象とする `evidence_resolutions` の記録が必要（`evidence_change_unrecorded`）。数値以外の注記だけの変更は記録を要さない。記録は集合として全体を検査してから適用する: 同じ対象への複数の記録はすべて無効、同じ `resolution_id` は入力不正、訂正が何に対するものかを束縛する: 事実が同じ ID の後の版として続くときは、**その後の版**（同じ事実）を訂正先にしなければならず、別の事実への訂正は無効。訂正先は現在の事実か、現在も同じ事実（識別・値・核キー）として続く過去の版でよい（その後の注記だけの編集で正当な訂正は壊れない）。廃止された事実・循環に終わらない（循環は全員無効）。登録簿の同じ (要素, 事実, 版) の行が複数あれば、そのキーの行はどれも信頼せず（`evidence_register_conflict`）、順序で結果は変わらない。無効な記録は適用されず、記録の順序で結果は変わらない。系譜の行は事実を一度だけ挙げ、登録簿と一致する。
+- 連続する行の間で、識別（測るもの、条件、観測の記録の全体）**または数値の内容（値、観測件数、`n_eval`）**が変わった、または事実が消えたとき、旧い行を対象とする `evidence_resolutions` の記録が必要（`evidence_change_unrecorded`）。数値以外の注記だけの変更は記録を要さない。記録は集合として全体を検査してから適用する: 同じ対象への複数の記録はすべて無効、同じ `resolution_id` は入力不正、訂正が何に対するものかを束縛する（現行の規則。経緯は §13.13〜§13.17）: 事実が同じ ID の後の版として続くときは、**その次の内容の節点**（同じ事実）を訂正先にしなければならず、飛ばすと無効。事実が続かないときは、**同じ識別（観測と測るもの）の別の事実**を訂正先にでき、その版は現在の版でなくてよい（経路をその後の訂正記録でたどる）。経路の終端は active・retired・unresolved で判定し、active だけが解消する。別 ID への訂正の経路は、途中でその事実の識別が変わっても、**到達した終端の識別が訂正された記録の識別と同じ**でなければ無効（別観測へのすり替え、A-124）。自分の以前の内容への訂正、循環（全員無効）、同じ節点への複数の記録は無効。登録簿の同じ (要素, 事実, 版) の行が複数あれば、そのキーの行はどれも信頼せず（`evidence_register_conflict`）、順序で結果は変わらない。無効な記録は適用されず、記録の順序で結果は変わらない。系譜の行は事実を一度だけ挙げ、登録簿と一致する。
 - 記録は `{resolution_id, kind: retired|corrected|relevance_changed, reason（閉じた語彙）, target（要素・事実・版・ダイジェスト）, corrected_to（訂正先または null）, recorded_by, at}`。`retired` と `corrected` は対象の事実を A から除く（唯一の除去の経路）。不正な記録は適用されない。
 - `evidence_set:<claim>` が登録簿の行と記録を含むので、記録を足しても旧承認は有効なままにならない（独立モードでは、その後の独立承認が必要）。
 
 ### 13.7 選択の開示
 
-- `selection` は `none`、`only_result`、`best_of_runs`、`preselected_run`、`group_statistic`。`best_of_runs` と集約の `k` は 2 以上。実行数は**観測の同一性の連結成分**で数える（同じ観測を何回登録しても、同一性が不明な行も、実行を増やさない。順序に依存しない）。同じ指標に値の異なる別の観測があるのに `none` なら `numeric_selection_undisclosed`（hold）。
-- `only_result`: 別の観測があれば `numeric_selection_conflict`。`best_of_runs`: 同じ実行群の重複しない実行を数え、`k` と食い違えば（多い: block、少ない: hold）、報告値が最大でなければ block、丸めで最大を決められなければ hold。実行群のない事実は hold。`preselected_run`: 選択規則の内容を機械確認しないので、必要な選択の停止を**解除しない**。本文は「著者が事前選択したと述べる」と書き、証明済みと読めない（自己記録の限界。外部の時刻証明は要求しない）。`group_statistic`: 自分の実験の集約値は、同じ群・同じプロトコル・集約を除く同じ指標の**単回実行**が登録されていなければならない（観測の同一性で数える）。`best_of_runs` と同じ構成員の選び方（別プロトコル・別群の実行は構成員でなく、黙って除外もしない）で、**構成員それぞれの数値の整合**（件数、`n_eval`、成功数）も検査する。同一観測の複数の記録は、記録の順序や ID に依存せず、共通部分（`Interval` の交わり）で値を決める。同一性が不明な記録は交わらず、別々の部分の外包で扱い、同一観測が証明されたものとしない。`k` に足りなければ hold、超えれば block。`max`/`min` は構成実行の最大・最小と照合し（正確な値が揃うときだけ機械確認、丸めで決まらなければ hold）、`mean`/`median` は構成実行の範囲に入ることだけを見る（**再計算はしない**。P1b-2）。文献の集約値は登録された構成実行を持たないので検査せず、`checks` に未評価と書く。
+- `selection` は `none`、`only_result`、`best_of_runs`、`preselected_run`、`group_statistic`。`best_of_runs` と集約の `k` は 2 以上。実行数は `same` の同値類から下限 L と上限 U で数える（§13.14、§13.16。同じ観測を何回登録しても実行は増えず、同一性が不明な記録は統合の根拠にならない）。値の比較（違う値か、選択の開示が要るか、条件が違うか）は、比べる双方について**観測の全記録の統合結果**（`facts.feasible`）で行い、区間の包でなく一点・格子の公約数まで含めて決める（§13.17）。同じ指標に値の異なる別の観測があるのに `none` なら `numeric_selection_undisclosed`（hold）。
+- `only_result`（自己実験）: 群と同じ下限で、少なくとも 2 実行が証明されれば `numeric_selection_conflict`、決められなければ hold。文献の `only_result` と `preselected_run` は、原典がそう述べたことを確認する記録がないので hold（§13.17）。`best_of_runs`: 同じ実行群の重複しない実行を数え、`k` と食い違えば（多い: block、少ない: hold）、報告値が最大でなければ block、丸めで最大を決められなければ hold。実行群のない事実は hold。`preselected_run`: 選択規則の内容を機械確認しないので、必要な選択の停止を**解除しない**。本文は「著者が事前選択したと述べる」と書き、証明済みと読めない（自己記録の限界。外部の時刻証明は要求しない）。`group_statistic`: 自分の実験の集約値は、同じ群・同じプロトコル・集約を除く同じ指標の**単回実行**が登録されていなければならない（観測の同一性で数える）。`best_of_runs` と同じ構成員の選び方（別プロトコル・別群の実行は構成員でなく、黙って除外もしない）で、**構成員それぞれの数値の整合**（件数、`n_eval`、成功数）も検査する。同一観測の複数の記録は、記録の順序や ID に依存せず、共通部分（`Interval` の交わり）で値を決める。同一性が不明な記録は交わらず、別々の部分の外包で扱い、同一観測が証明されたものとしない。`k` に足りなければ hold、超えれば block。集約値は同じ集約観測の全記録と照合する（§13.16）。`max`/`min` は構成実行の最大・最小と照合し（正確な値が揃うときだけ機械確認、丸めで決まらなければ hold）。`mean`/`median` は構成実行の値がすべて一点なら厳密に再計算し、同じ評価件数 n の格子なら S/(k·n) で判定する（§13.14）。それ以外（異なる n、未確定の値の中央値）は再計算せず hold。文献の集約値は登録された構成実行を持たないので検査せず、`checks` に未評価と書き、`required_check_unknown`（hold）を残す。文献の `group_id` は出典ローカルの名前で、別の study・版の記録は構成実行にならない（§13.17）。
 - 文に出ない条件（データ版、設定、母集団、時点）が違う事実で値が異なるとき、文が `qualifiers` で区別していなければ `numeric_condition_unreviewed`（hold）。一般の文の解析は追加しない。
 
 ### 13.8 検査の独立性と総合状態
@@ -487,7 +487,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 - **A-94 同一性**: §13.14 の定義に従う。実行数は `same` だけで作る同値類で数え、`unknown` は何も結ばない。下限 L と上限 U で判定する（L > k は block、U < k は hold、L = U = k だけが件数の条件を満たす、それ以外は hold）。`only_result` は同一性が不明な他の記録があれば hold。同じ `run_id` で種が違う、同じ種で `run_id` が違う記録は `unknown`。同じ観測の正当な重複登録（A-85）は 1 実行のまま。
 - **A-95 評価件数**: 同一観測の記録は評価件数（件数の分母と `n_eval`）が一致しなければならない（accuracy の standard・単独のみ。他の観測、precision と recall の分母には課さない）。食い違えば `numeric_fact_contradiction`。
 - **A-96 孫引きの原典**: `cited_primary` の参照先は単独で整合し（`numeric_fact_inconsistent`）、評価件数が一致し、集約なら k が一致する。k が同じでも `group_id` は出所ごとの局所名で同一群の証拠にならず hold（`numeric_source_unverified`）。引用と原典が同じ study・版・locator（自己参照）も hold。原典自身の確認記録は要求しない（主張は孫引きの報告のまま）。
-- **A-97 訂正の連鎖**: 訂正記録は**内容の節点**（要素、事実、識別、値、核）を対象とし、注記だけの版は同じ節点。事実が続くなら訂正先はその次の節点で、飛ばすと無効。事実が続かないなら別の現在の事実。連鎖の終点は現在で廃止されていない事実、循環は全員無効、同じ節点への複数の記録は全部無効。廃止は注記だけの版を通しても続く（`numeric_source_retired`）。廃止した ID を別の内容で使うと `evidence_resolution_invalid`。記録の順序で結果は変わらない。
+- **A-97 訂正の連鎖**: 訂正記録は**内容の節点**（要素、事実、識別、値、核）を対象とし、注記だけの版は同じ節点。事実が続くなら訂正先はその次の節点で、飛ばすと無効。事実が続かないなら同じ識別の別の事実（現在の版でなくてよい: §13.16）。連鎖の終点は現在で廃止されていない事実、循環は全員無効、同じ節点への複数の記録は全部無効。廃止は注記だけの版を通しても続く（`numeric_source_retired`）。廃止した ID を別の内容で使うと `evidence_resolution_invalid`。記録の順序で結果は変わらない。
 - **A-98 承認と記録の時刻**: `approval_predates_record`（§9）。確認記録と訂正記録の時刻の最大が承認の `granted_at` を超えると hold。同時刻の扱いは §13.14。範囲は主張の承認ならその主張、文書の承認ならすべて。旧承認と新承認が併存するとき、旧承認だけが保留になる。
 - **A-99 版の役割**: `refeval-input/3`、結果 `refeval-result/3`、`ref-numeric-2`、評価器 `p1b-1.3`。`spec_version` は 2、規則版は `ref-rules-2` のまま。`refeval-input/2` は**識別するだけで評価しない**（`input_schema_superseded`、`checks.format` は `superseded:refeval-input/2`）。`legacy.migrate_v2_to_v3(frozen, supplied)` は `supplied["origin_commit"]`（`c8bd0da` が現在の形、`5a23fb0`、`110b371` は旧い形）を要し、無い・未知の起源は移行しない（推定しない）。旧承認・旧署名・影響判断・取り消しは持ち越さず `dropped` に件数を残す。旧い形は登録簿、`cited_primary` の版とダイジェスト、`checked_at` の欠落を `migration_gaps` に挙げる。
 
@@ -505,7 +505,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 **訂正の経路（A-97 補強）**
 
 - 関係の区別: CONTINUE（同じ事実の次の版で、識別と数値の内容が同じ = 同じ節点。注記だけの版）、CORRECT（`corrected` の記録）、RETIRE（`retired` の記録。後継なし）。内容のダイジェストの一致だけでは継続を推定しない: 節点は**同じ事実の連続する版**のうち内容が同じものの区間で、後で前と同じ内容に戻った版（X→Y→X）は**別の節点**。
-- 経路は登録簿の版の順、直前の行、記録の対象と訂正先で作る。事実が続くなら訂正先はその次の節点（飛ばすと `evidence_resolution_invalid`）。事実が続かないなら別の現在の事実で、**同じ識別（観測と測るもの）**でなければならない（別観測への置き換えで元の観測を消さない）。異なる元の記録から同じ訂正先への合流は許す。循環・分岐（同じ節点への複数の記録）・存在しない参照先・重複 ID は無効。
+- 経路は登録簿の版の順、直前の行、記録の対象と訂正先で作る。事実が続くなら訂正先はその次の節点（飛ばすと `evidence_resolution_invalid`）。事実が続かないなら同じ識別（観測と測るもの）の別の事実で、その版は現在の版でなくてよい（§13.16 A-116）。経路の終端の識別も同じでなければならない（§13.17 A-124）（別観測への置き換えで元の観測を消さない）。異なる元の記録から同じ訂正先への合流は許す。循環・分岐（同じ節点への複数の記録）・存在しない参照先・重複 ID は無効。
 - 終端: active（現在の事実で廃止されていない）、retired（廃止の記録で終わる）、unresolved（現在でも記録済みでもない内容: 記録なく変わった・消えた）、invalid（上の無効な経路。適用しない）。active だけが訂正の対象を解消する。retired・unresolved では旧記録を真として復活させない（A から除いたまま）が、`evidence_correction_unresolved`（hold）を残す。旧記録そのものの撤回は `retired` の記録で、これとは別。注記だけの更新を経ても廃止は失われない（同じ節点）。
 - X で承認し、Y へ訂正し、X に戻した場合、旧承認は復活しない（登録簿の行と記録が `evidence_set` に入り、事実の版が変わるので束縛が合わない。記録済みの失効も最終）。
 - 有限状態の網羅的な探索は後続工程。今回の不変条件: 記録の順序で結果が変わらない、注記の数で正当な履歴が壊れない、飛ばしは順序によらず拒否、循環の全員が無効（`tests/test_audit3.py`、`tests/repro_audit4.py`）。
@@ -572,3 +572,23 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
   - L が最小の実行数に等しい根拠（同じプロトコルの自己実験、現在の識別規則）: 種が既知の類は二部グラフ B（`run_id`×種）の辺で、二つの類が distinct でないのは `run_id` か種を共有するとき、つまり B の線グラフ L(B) で隣接するとき。一つの実行にまとめられる類の集合は互いに distinct でない集合、つまり L(B) のクリーク（B に三角形はないので同じ頂点を持つ辺の集合）で、種が不明な類はどのまとまりにも入れる。よって最小の実行数は B の辺を覆う最小の星の数 = 最小頂点被覆の大きさ、互いに distinct な類の最大数は B の最大マッチングの大きさで、König の定理により両者は等しい。種の既知の類がなければ（非空なら）最小は 1。distinct のグラフは一般に完全グラフではない（unknown の対がある）。L(B) は perfect graph で、その補グラフ（distinct のグラフ）も perfect なのでクリーク数と彩色数が一致する、と言い換えられる。
 - **A-118 検査の状態**: `check_status` は実際の記録から決める。主張ごとの検査は `claims.<id>.checks`、案件全体の検査（register、document）は結果の `checks`（`register` を追加）。記録のない検査、実行できなかった検査は unknown（pass にしない）。その検査の block の理由（構造矛盾。`document_reference_invalid` を document に含めた）は fail。本文の比較が実施できなかった主張の document は unknown。
 - **A-119 登録済みの実行**: 自己実験の文は「the only registered run」「best of k registered runs in the specified group」「mean (median、maximum、minimum) over k registered runs in the specified group」。文献の値は「... runs reported by the source」（登録された実行ではない）。外部の網羅性の証明はなく、ready は登録済みの対象群についてだけ。旧い文の入力は `render_mismatch` で ready にならず、規則版（`p1b-1.4`、`ref-numeric-3`）が `rules:` 擬似項目に入るので旧承認も引き継がれない（`tests/legacy3/`）。同じ集約観測で k が食い違う記録は `numeric_fact_contradiction`（`feasible` の (1)）。
+
+### 13.17 第 5 回独立監査の変更（A-120〜A-130）
+
+**三つの層**: (1) 個別の記録（原表記、印刷の精度、出所、引用、確認記録、表示の許容範囲）、(2) 同一観測の統合結果（`facts.feasible`: 同時に成立する真の値、整数格子、件数、境界依存、矛盾）、(3) 主張の評価（選択の開示、比較、順位、集約、引用、文に出ない条件）。(3) の真の値の判断はすべて (2) を使い、束縛した記録に戻らない。(1) の精度と出所は (2) から昇格させない（A-106、A-123）。
+
+- **A-120 文献の実行群**: 文献の `group_id` は出典（`study_id` と `source_version`）ローカルの名前で、別の study・版の記録は構成実行にならない（`same_source`）。文献の `only_result`・`preselected_run` は、原典が唯一の実行・事前選択を述べたことを確認する記録がないので hold（`numeric_selection_undisclosed`）。別の論文は引用元の実行数を証明も反証もせず、値が違えば `numeric_competing_candidate`（hold）として残す。値だけの引用（selection なし）は正常のまま。
+- **A-121 比較の双方を観測として**: `observation_values` が A の各事実にその観測の `feasible` を与え、違う値か（`_differs`）を `facts.can_be_equal` で決める。一点と格子は一点が 1/n の倍数か、二つの格子は 1/gcd(n1, n2) の倍数が両方の範囲にあるか（共通の値が存在することは同点の確定ではない）、それ以外は包の交わり。選択の開示（none、preselected_run）、群外の候補（best_of_runs）、他の集約候補、文に出ない条件がすべてこれを使い、同じ観測のどの記録を束縛しても同じ理由になる（`tests/test_audit5.py` の性質試験）。矛盾した観測（空）は記録どうしで比べる。
+- **A-122 孫引きと原典の境界**: 孫引きと原典を一つの測定とした `feasible` が境界依存なら `numeric_rounding_boundary`（hold）。
+- **A-123 原典の印刷精度**: 引用の表示精度は、原典の記録が**印刷した値**の桁で決める。原典の記録に件数があっても印刷の精度は細かくならない（`resolution_step`）。件数からの再計算は従来どおり `unsupported_numeric_rule`。
+- **A-124 訂正経路の終端の識別**: 別 ID への訂正（代理）の経路は、到達した終端の識別が訂正された記録の識別と同じでなければ適用しない（`evidence_resolution_invalid`、元の記録と矛盾が残る）。同じ ID の中の識別の訂正、値だけの訂正、注記、正当な合流は変えない。判定は全経路について同じ集合で先に決め、記録の順序に依存しない。
+- **A-125 precision・recall の単一の成立条件**: 件数がなく `n_eval` があるとき、分母（予測または実際の陽性数）q は 1 ≤ q ≤ `n_eval`（`n_eval` を分母と仮定しない）。この範囲に報告値（丸め区間と端点の包含、正確な値なら一点）を与える p/q がなければ `numeric_fact_inconsistent`。最小の q は報告値の既約分母以下なので、q を 1 から min(`n_eval`, 既約分母) まで整数で調べ、最初の一致で止める。調べる範囲が 200,000 を超えるときは決めず `numeric_fact_incomplete`（hold）。10^12 までの列挙はしない。
+- **A-126 0 % と 100 % の表示**: 自己実験の文は測定値を述べるので、観測の全記録の統合結果で真の値が 0 でない（1 でない）と決まるなら、0 %（100 %）の表示は束縛の `basis` や記録の分割によらず `numeric_boundary_misrepresented`。文献の値は原典の印刷値の忠実な引用で、0 %・100 % の印刷値だけでは拒否しない（評価器は原典が印刷した値を述べることを保証し、測定値が 0 や 1 であることは保証しない）。
+- **A-127 整数の成功数**: `numeric.success_range` が唯一の実装。区間の端点を包含つきで k の範囲にしてから 0..n に切り詰める（負の下限から候補を二つだけ見る旧い実装を廃止）。`successes_in`、`refine_successes`、`facts.feasible` はすべてこれを使う。
+- **A-128 登録簿の状態**: 系譜と登録簿の直接の矛盾（同じ版の事実のダイジェストが違う）の `lineage_inconsistent` は `register` の fail。事実の重複など一般の系譜の欠陥は `register` に含めない。
+- **A-129 必須の未評価**: 主張の必須検査が unknown で、その検査自身の理由も、その主張の内容（数値、テンプレート、根拠、文書、科学）の停止理由もなければ、他の理由（承認など）の有無によらず `required_check_unknown` を主張と検査の名前つきで残す。主張ごと、検査ごと。
+- **A-130**: 引用した原典が別の分割（A の外）なら、原典の単独の整合は `check_literature` だけが検査する（`numeric_fact_inconsistent` と `numeric_source_record_mismatch` の両方を要求する回帰試験）。
+
+**診断の上限**: 主張ごと・コードごとに 20 件と残りの数（`numeric_fact_contradiction`、`numeric_competing_candidate`、`numeric_rounding_boundary`、関連記録の `numeric_fact_inconsistent`）。構成員と原典の検査は事実ごとに一度（`cache`）。上限は状態とコードを変えない。
+
+**版**: 評価器 `p1b-1.5`、数値規則 `ref-numeric-4`（入力・結果の形は変わらない）。規則版の擬似項目が変わるので、ca70869 の承認は新しい保証を自動では満たさない（`tests/test_schema_versions.py`）。
