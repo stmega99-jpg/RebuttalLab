@@ -83,11 +83,11 @@ class Templates(unittest.TestCase):
         self.assertEqual(text(metric="precision", metric_variant="per_class", class_name="cat"),
                          "The per-class precision for class cat of ours was 74.8% on the example-set test split.")
         self.assertEqual(text(aggregation="mean", selection="group_statistic", k=5),
-                         "The accuracy of ours was 74.8% on the example-set test split (mean over 5 runs).")
-        self.assertEqual(text(selection="best_of_runs", k=3), "The accuracy of ours was 74.8% on the example-set test split (best of 3 runs).")
+                         "The accuracy of ours was 74.8% on the example-set test split (mean over 5 registered runs in the specified group).")
+        self.assertEqual(text(selection="best_of_runs", k=3), "The accuracy of ours was 74.8% on the example-set test split (best of 3 registered runs in the specified group).")
         self.assertEqual(text(selection="preselected_run"),
                          "The accuracy of ours was 74.8% on the example-set test split (a run that the authors state was selected before the evaluation).")
-        self.assertEqual(text(selection="only_result"), "The accuracy of ours was 74.8% on the example-set test split (the only run).")
+        self.assertEqual(text(selection="only_result"), "The accuracy of ours was 74.8% on the example-set test split (the only registered run).")
         self.assertEqual(text(metric="recall", metric_variant="binary", positive_class="spam"),
                          "The binary recall for positive class spam of ours was 74.8% on the example-set test split.")
         self.assertEqual(text(source_role="secondary_report"), "The accuracy of ours was 74.8% on the example-set test split as cited from a secondary source.")

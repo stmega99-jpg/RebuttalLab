@@ -20,7 +20,7 @@ MODULES = ["tests.test_controls", "tests.test_states", "tests.test_render", "tes
            "tests.test_audit_round2", "tests.test_audit_round3", "tests.test_p1b1_controls", "tests.test_numeric", "tests.test_evidence",
            "tests.test_independent_checks", "tests.test_legacy_migration", "tests.test_p1b1_counterexample", "tests.test_p1b1_invariants",
            "tests.legacy.test_legacy", "tests.test_audit2", "tests.test_audit3",
-           "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope"]
+           "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope", "tests.test_audit4"]
 CODE = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x'] + %r)" % (MODULES,)
 
 MUTANTS = [
@@ -161,7 +161,7 @@ MUTANTS = [
     ("A-64: the evidence set of the document approval can be judged away", "approval.py", 'own = {doc, "inventory:" + doc, "policy:" + doc} | numeric', 'own = {doc, "inventory:" + doc, "policy:" + doc}'),
     ("A-65: a duplicate registration counts as another run", "evidence.py", 'and factlib.observation_relation(bound, g) == "distinct"]', 'and factlib.observation_relation(bound, g) != "unknown"]'),
     ("A-66: a selection need is not noticed", "evidence.py", "    elif differing:                                           # no selection disclosed", "    elif False:"),
-    ("A-66: the only result may have company", "evidence.py", 'if selection == "only_result" and others:', "if False:"),
+    ('A-66: the only result may have company', 'evidence.py', '        elif state == "excess":\n            out.append(_r("numeric_selection_conflict", cid, f"declared the only result', '        elif False:\n            out.append(_r("numeric_selection_conflict", cid, f"declared the only result'),
     ('A-66: more runs than k are accepted', 'evidence.py', 'if state == "excess":\n        out.append(_r("numeric_selection_conflict", cid, f"at least {n} distinct runs of the group are registered, the sentence says', 'if False:\n        out.append(_r("numeric_selection_conflict", cid, f"at least {n} distinct runs of the group are registered, the sentence says'),
     ('A-66: fewer runs than k are accepted', 'evidence.py', '    elif state == "fewer":\n        out.append(_r("numeric_selection_undisclosed", cid, f"only {n} run(s) of the {k}', '    elif False:\n        out.append(_r("numeric_selection_undisclosed", cid, f"only {n} run(s) of the {k}'),
     ("A-66: a preselection lifts the hold", "evidence.py", '        if differing:\n            out.append(_r("numeric_selection_undisclosed", cid, "a preselection', '        if False:\n            out.append(_r("numeric_selection_undisclosed", cid, "a preselection'),
@@ -244,10 +244,6 @@ MUTANTS = [
     ("A-83: two values that touch at an end owned by one of them are unordered", "numeric.py",
      "return self.hi < other.lo or (self.hi == other.lo and not (self.hi_in and other.lo_in))", "return self.hi < other.lo"),
     ("A-83: values that touch are not ordered at most", "numeric.py", "return self.hi <= other.lo", "return self.hi < other.lo"),
-    ("A-84: the members of a best_of selection are not checked on their own", "evidence.py",
-     "    out += member_consistency(cid, cands, cache)\n    if bound.group_id is None:", "    if bound.group_id is None:"),
-    ("A-84: the members of a group statistic are not checked on their own", "evidence.py",
-     "    out += member_consistency(cid, cands, cache)\n    classes = observation_classes(cands)\n    k = bound.k", "    classes = observation_classes(cands)\n    k = bound.k"),
     ('A-85: the records of one observation are not intersected', 'facts.py', 'iv = own if iv is None else iv.intersection(own)', 'iv = own if iv is None else iv'),
     ("A-86: a value recomputed from counts is an original report", "evidence.py", 'if b["basis"] == "observed_counts" and f.kind == "S":', "if False:"),
     ("A-87: the cited primary may be another version", "evidence.py", 'elif (target.version, target.digest) != (cp["version"], cp["fact_digest"]):', "elif False:"),
@@ -259,9 +255,9 @@ MUTANTS = [
     ("A-88: a register key listed twice is trusted", "evidence.py", "rows = {k: g[0] for k, g in groups.items() if len(g) == 1}", "rows = {k: g[0] for k, g in groups.items()}"),
     ("A-89: a correction need not name the successor", "evidence.py",
      'elif nxt is not None and cn != nxt:', "elif False:"),
-    ('A-89: a correction may name a fact that does not carry on', 'evidence.py', 'elif nxt is None and ((cn[0], cn[1]) == (tn[0], tn[1]) or cn not in live):', 'elif False:'),
+    ('A-89: a correction may name a fact that does not carry on', 'evidence.py', '                elif nxt is None and (cn[0], cn[1]) == (tn[0], tn[1]):', '                elif False:'),
     ("A-89: the observation record is not part of the identity", "facts.py", '"observation": self.d["run" if self.kind == "E" else "source"]})', '"observation": list(self.obs)})'),
-    ('A-90: the counts do not constrain the true value', 'facts.py', 'own = nm.Interval(p, True, p, True) if p is not None else f.fv.interval()', 'own = f.fv.interval()'),
+    ('A-90: the counts do not constrain the true value', 'facts.py', '            own = own.intersection(nm.Interval(p, True, p, True))\n', '            own = own\n'),
     ("A-90: the counts are not the value of a record", "facts.py", "return self.fv.exact if p is None else p", "return self.fv.exact"),
     ("A-90: n_eval of one record does not constrain the other", "facts.py",
      'if den is not None and _single_proportion(y) and y.eval_denominator() is None and not nm.successes_in(y.fv.interval(), den):', "if False:"),
@@ -275,9 +271,8 @@ MUTANTS = [
     ('A-94: classes of unknown identity count as exact', 'evidence.py', 'return ("ok", k) if lower == upper == k else ("ambiguous", (lower, upper))', 'return ("ok", k) if upper == k else ("ambiguous", (lower, upper))'),
     ('A-94: a proven clique of distinct runs above k is not refused', 'evidence.py', '    if lower > k:', '    if False:'),
     ('A-94: fewer classes than k are not reported', 'evidence.py', '    if upper < k:', '    if False:'),
-    ('A-94: an only result with unknown-identity others is accepted', 'evidence.py', 'elif selection == "only_result" and unknown_others:', 'elif False:'),
+    ('A-94: an only result with unknown-identity others is accepted', 'evidence.py', '        elif state == "ambiguous":\n            out.append(_r("numeric_selection_undisclosed", cid, "declared the only result', '        elif False:\n            out.append(_r("numeric_selection_undisclosed", cid, "declared the only result'),
     ('A-95: n_eval is not the number of items of a record without counts', 'facts.py', 'return c["denominator"] if c is not None else self.d["n_eval"]', 'return c["denominator"] if c is not None else None'),
-    ('A-96: a cited primary is not checked on its own', 'evidence.py', 'out += [dict(r, subject=cid, detail="cited primary: " + r["detail"]) for r in fact_consistency(target, cid)]', 'pass'),
     ('A-96: a citation may count other runs than its primary', 'evidence.py', 'if f.k != target.k:', 'if False:'),
     ('A-96: a local group_id is taken for a shared group', 'evidence.py', '                else:\n                    out.append(_r("numeric_source_unverified", cid, "a group_id is a local name', '                elif False:\n                    out.append(_r("numeric_source_unverified", cid, "a group_id is a local name'),
     ('A-96: a citation of itself is accepted', 'evidence.py', 'if tuple(f.d["source"][k] for k in ("study_id", "source_version", "locator")) == tuple(', 'if False and tuple(f.d["source"][k] for k in ("study_id", "source_version", "locator")) == tuple('),
@@ -293,7 +288,7 @@ MUTANTS = [
     ('A-99: an input of the earlier schema is evaluated', 'evaluate.py', 'if isinstance(frozen, dict) and frozen.get("schema") in vocab.SCHEMA_INPUT_SUPERSEDED:', 'if False:'),
     ('A-99: a migration needs no named origin', 'legacy.py', '    if origin is None:\n', '    if False:\n'),
     ('A-99: a migration guesses an unknown origin', 'legacy.py', '    if origin not in SHAPE_OF_ORIGIN:\n', '    origin = origin if origin in SHAPE_OF_ORIGIN else "c8bd0da"\n    if origin not in SHAPE_OF_ORIGIN:\n'),
-    ('DOTS: the lower bound of runs is a greedy pass in one order', 'evidence.py', '        return _max_matching([(c[0].d["run"]["run_id"], c[0].d["run"]["seed"]) for c in classes if c[0].d["run"]["seed"] is not None])\n', '        reps_, chosen = [c[0] for c in classes], []\n        for r in reps_:\n            if all(factlib.observation_relation(r, x) == "distinct" for x in chosen):\n                chosen.append(r)\n        return len(chosen)\n'),
+    ('DOTS: the lower bound of runs is a greedy pass in one order', 'evidence.py', '        return max(1, _max_matching([(c[0].d["run"]["run_id"], c[0].d["run"]["seed"]) for c in classes if c[0].d["run"]["seed"] is not None]))\n', '        reps_, chosen = [c[0] for c in classes], []\n        for r in reps_:\n            if all(factlib.observation_relation(r, x) == "distinct" for x in chosen):\n                chosen.append(r)\n        return len(chosen)\n'),
     ('DOTS: an augmenting path is not followed', 'evidence.py', 'if right not in owner or augment(owner[right], seen):', 'if right not in owner:'),
     ('DOTS: a same closure with a distinct pair is not refused', 'evidence.py', '    if pairs:\n        return "contradiction", pairs', '    if False:\n        return "contradiction", pairs'),
     ('DOTS: a correction ending in a retired fact resolves what it corrects', 'evidence.py', '        if terminal[n] != "active":\n', '        if False:\n'),
@@ -310,9 +305,25 @@ MUTANTS = [
     ('A-104: the mean uses the 1/n lattice of one run', 'evidence.py', '        total = k * n\n', '        total = n\n'),
     ('A-104: an undecided mean is accepted', 'evidence.py', '                elif verdict != "confirmed":', '                elif False:'),
     ('A-105: an end of an unknown rounding implementation is not held', 'evidence.py', '            elif not fe.empty and fe.boundary:', '            elif False:'),
-    ('A-105: the ends of 0 and 100 are boundary cases', 'facts.py', 'if ks[1] - ks[0] <= 1 and all(v in (own.lo, own.hi) for v in values):', 'if any(v in (own.lo, own.hi) or v in (0, 1) for v in values):'),
+    ('A-105: the ends of 0 and 100 are boundary cases', 'facts.py', '    return all(v in ends and 0 < v < 1 for v in values)', '    return all(v in ends or v in (0, 1) for v in values)'),
     ('A-106: a citation may be more precise than its primary', 'evidence.py', 'if theirs is not None and (mine is None or mine < theirs):', 'if False:'),
     ('A-106: the citation and its primary are not satisfied together', 'evidence.py', 'if joint is not None and joint.empty and problem is None:', 'if False:'),
+    ('A-111: a related record is not checked on its own', 'evidence.py', '    out += related_consistency(cid, a, b, cache)\n', '    pass\n'),
+    ('A-111: the counts replace the printed value of their record', 'facts.py', '        own = f.fv.interval()\n        p = f.count_point()\n', '        p = f.count_point()\n        own = f.fv.interval() if p is None else nm.Interval(p, True, p, True)\n'),
+    ('A-112: the statistic is checked against the bound record only', 'evidence.py', '        biv = bound.interval() if agg.empty else agg.interval\n', '        biv = bound.interval()\n'),
+    ('A-112: the aggregate class is the bound record only', 'evidence.py', '    return [g for g in a if g is bound or (g.family == bound.family and g.measure == bound.measure\n', '    return [g for g in a if g is bound or False and (g.family == bound.family and g.measure == bound.measure\n'),
+    ('A-113: the cited primary is the named record only', 'evidence.py', '            primaries = [g for g in pool if g is target or (', '            primaries = [g for g in pool if g is target or False and ('),
+    ('A-114: the boundary needs a lattice', 'facts.py', '        elif den is not None and ks is not None and ks[1] - ks[0] <= 1:\n            self.values', '        elif False:\n            self.values'),
+    ('A-114: the boundary ignores a point value', 'facts.py', '        if self.point is not None:\n            self.values = (self.point,)\n', '        if False:\n            self.values = (self.point,)\n'),
+    ('A-114: a recomputed statistic on an end is not held', 'evidence.py', '                if verdict == "confirmed" and factlib.boundary_only(values, own):', '                if False:'),
+    ('A-115: a precision denominator is taken for the evaluated items', 'facts.py', '        items = next(iter(nevals)) if nevals else None\n    else:', '        items = den if den is not None else (next(iter(nevals)) if nevals else None)\n    else:'),
+    ('A-115: the sample size is the metric denominator', 'evidence.py', '    dens = sorted({factlib.feasible(c).items for c in classes} - {None})', '    dens = sorted({factlib.feasible(c).den for c in classes} - {None})'),
+    ('A-116: a correction must name a current version', 'evidence.py', '                elif nxt is None and (cn[0], cn[1]) == (tn[0], tn[1]):', '                elif nxt is None and ((cn[0], cn[1]) == (tn[0], tn[1]) or cn not in live):'),
+    ('A-117: a run of unknown seed is no run', 'evidence.py', '        return max(1, _max_matching(', '        return max(0, _max_matching('),
+    ('A-118: the case-wide checks pass without a record', 'evaluate.py', '        rec = case_checks.get(name) if case_wide else records.get(name)\n', '        rec = "evaluated" if case_wide else records.get(name)\n'),
+    ('A-118: a check that did not run is a pass', 'evaluate.py', '        elif rec is None or mine or not isinstance(rec, str) or rec.startswith("not_evaluated"):', '        elif rec is None or mine or not isinstance(rec, str):'),
+    ('A-119: an aggregate observation may have two numbers of runs', 'facts.py', '    if len({f.k for f in records}) > 1:\n', '    if False:\n'),
+    ('A-119: the sentence does not say registered runs', 'render.py', '    own = role == "own_experiment"\n', '    own = False\n'),
 ]
 
 
@@ -322,10 +333,17 @@ MUTANTS = [
 # same inputs (the pair rule and the rule over the whole observation, A-101): they differ only in the diagnostics. They are not run as
 # detections; they are listed here, counted separately ("diagnostic only") and must stay out of MUTANTS (tests below).
 DIAGNOSTIC_ONLY = [
+    # A-111 (fourth audit): the members are in the relevant set A, so related_consistency reports the same numeric_fact_inconsistent
+    ("A-84: the members of a best_of selection are not checked on their own", "evidence.py",
+     "    out += member_consistency(cid, cands, cache)\n    if bound.group_id is None:", "    if bound.group_id is None:"),
+    ("A-84: the members of a group statistic are not checked on their own", "evidence.py",
+     "    out += member_consistency(cid, cands, cache)\n    classes = observation_classes(cands)\n    k = bound.k", "    classes = observation_classes(cands)\n    k = bound.k"),
+    # A-111 (fourth audit): the cited primary is in the relevant set A, so related_consistency reports the same numeric_fact_inconsistent
+    ('A-96: a cited primary is not checked on its own', 'evidence.py', '                out += [dict(r, subject=cid, detail="cited primary: " + r["detail"]) for r in fact_consistency(g, cid)]', '                pass'),
     ("A-87: the cited primary may have another value", "evidence.py", "elif _differs(f, target):", "elif False:"),
     ('A-95: one observation may have two numbers of items', 'facts.py', 'if da is not None and db is not None and da != db:\n        return', 'if False:\n        return'),
     ('A-96: a citation may count other items than its primary', 'evidence.py', 'if da is not None and db is not None and da != db:\n                out.append(', 'if False:\n                out.append('),
-    ('A-102: two n_eval of one observation are accepted', 'facts.py', '        if len(nevals) > 1:\n', '        if False:\n'),
+    ('A-102: two n_eval of one observation are accepted', 'facts.py', '        if len(nevals) > 1:\n            return Feasible(True, f"the records of the observation give {sorted(nevals)} evaluated items")\n        if any(', '        if False:\n            return Feasible(True, f"the records of the observation give {sorted(nevals)} evaluated items")\n        if any('),
 ]
 
 

@@ -117,6 +117,34 @@ class WholeSuccessesAgainstEnumeration(unittest.TestCase):
             if both:
                 self.assertEqual(fe.ks, (both[0], both[-1]), n)
 
+    def test_two_records_of_one_observation_against_the_enumeration(self):
+        """A-101, A-111: every pair of printed values and rules over n = 1..200 items, and the counts of one record checked against its own
+        printed value: the k that all constraints allow, enumerated, against facts.feasible (emptiness, lowest and highest k)."""
+        values = ("74.8", "74.84", "74.9", "75")
+        rules = ("nearest_even", "nearest_away", "truncate")
+        compared = 0
+        for n in range(1, 201):
+            for v1 in values:
+                for r1 in rules:
+                    for v2 in values:
+                        for r2 in rules:
+                            both = sorted(set(judge(v1, "percent", r1, n)) & set(judge(v2, "percent", r2, n)))
+                            mk = lambda fid, v, r, **o: factlib.Fact(dict(id="E1", kind="E", version=1), base_fact(
+                                fid, value_object=dict(original_string=v, scale="percent", exactness="rounded", rounding=r), **o))
+                            fe = factlib.feasible([mk("F1", v1, r1, n_eval=n), mk("F2", v2, r2)])
+                            self.assertEqual(fe.empty, not both, (n, v1, r1, v2, r2))
+                            if both:
+                                self.assertEqual(fe.ks, (both[0], both[-1]), (n, v1, r1, v2, r2))
+                            compared += 1
+            for v1 in values:
+                for k in range(n + 1):
+                    ok = prints_as(k, n, int(v1.replace(".", "")), len(v1.partition(".")[2]), "percent", "nearest_even")
+                    rec = factlib.Fact(dict(id="E1", kind="E", version=1), base_fact(
+                        "F", value_object=dict(original_string=v1, scale="percent", exactness="rounded", rounding="nearest_even"),
+                        observed_counts=dict(numerator=k, denominator=n), n_eval=n))
+                    self.assertEqual(factlib.feasible([rec]).empty, not ok, (v1, k, n))
+        self.assertEqual(compared, 200 * 144)
+
 
 if __name__ == "__main__":
     print(reference_tally())

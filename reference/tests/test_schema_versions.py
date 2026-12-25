@@ -23,7 +23,7 @@ class Roles(unittest.TestCase):
     def test_four_versions_four_roles(self):
         self.assertEqual((vocab.SCHEMA_INPUT, vocab.SCHEMA_RESULT), ("refeval-input/3", "refeval-result/3"))
         self.assertEqual(vocab.SCHEMA_INPUT_SUPERSEDED, ("refeval-input/2",))
-        self.assertEqual((vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION), ("ref-numeric-2", "p1b-1.3"))
+        self.assertEqual((vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION), ("ref-numeric-3", "p1b-1.4"))
         self.assertEqual(vocab.MAX_SPEC_VERSION, 2, "the approval and signature format did not change")
         data = Case().standard_approvals().finish()
         self.assertEqual({a["spec_version"] for a in data["approvals"]}, {2})

@@ -4,7 +4,7 @@ appeared and, for a rename, its earlier name. A new control gets the next number
 file; `tests/test_control_ids.py` refuses a control without an identifier or a registry that no longer matches.
 
 Baselines (names, kinds, expectations at the time): tests/baselines/p1b1_controls_110b371.json (153 controls), ..._5a23fb0.json (248) and
-..._c8bd0da.json (320, the baseline of the third audit)."""
+..._c8bd0da.json (320, the baseline of the third audit) and ..._5729adf.json (435, the baseline of the fourth audit)."""
 import json
 import pathlib
 import sys
@@ -26,6 +26,7 @@ def build(current):
     by110 = {r["name"]: r for r in b110}
     by5a2 = {r["name"]: r for r in b5a2}
     byc8 = {r["name"]: r for r in bc8}
+    by57 = {r["name"]: r for r in load("p1b1_controls_5729adf.json")}
     existing = {}
     if REGISTRY.exists():
         existing = {e["name"]: e["id"] for e in json.loads(REGISTRY.read_text(encoding="utf-8"))["controls"]}
@@ -47,11 +48,13 @@ def build(current):
     for name, kind, state, codes in current:
         entry = dict(id=ids[name], name=name, kind=kind)
         earlier = next((k for k, v in RENAMES.items() if v == name), name)
-        entry["first_in"] = "110b371" if name in by110 else "5a23fb0" if name in by5a2 else "second audit" if earlier in byc8 else "third audit"
+        entry["first_in"] = "110b371" if name in by110 else "5a23fb0" if name in by5a2 else "second audit" if earlier in byc8 else "third audit" if earlier in by57 else "fourth audit"
         if earlier != name:
             entry["earlier_name"] = earlier
         if earlier in byc8 and (byc8[earlier]["kind"], byc8[earlier]["state"], byc8[earlier]["codes"]) != (kind, state, sorted(codes)):
             entry["changed_since_c8bd0da"] = dict(kind=byc8[earlier]["kind"], state=byc8[earlier]["state"], codes=byc8[earlier]["codes"])
+        if earlier in by57 and (by57[earlier]["kind"], by57[earlier]["state"], by57[earlier]["codes"]) != (kind, state, sorted(codes)):
+            entry["changed_since_5729adf"] = dict(kind=by57[earlier]["kind"], state=by57[earlier]["state"], codes=by57[earlier]["codes"])
         if name in by5a2 and (by5a2[name]["state"], by5a2[name]["codes"]) != (state, sorted(codes)):
             entry["expectation_changed_since_5a23fb0"] = dict(state=by5a2[name]["state"], codes=by5a2[name]["codes"])
         if name in by110 and (by110[name]["state"], by110[name]["codes"]) != (state, sorted(codes)):

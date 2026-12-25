@@ -13,8 +13,8 @@ SCHEMA_INPUT = "refeval-input/3"
 SCHEMA_INPUT_SUPERSEDED = ("refeval-input/2",)     # the P1b-1 input before the audit round that made /3: identified, never evaluated
 SCHEMA_RESULT_V1 = "refeval-result/1"
 SCHEMA_RESULT = "refeval-result/3"
-EVALUATOR_VERSION = "p1b-1.3"
-NUMERIC_RULES_VERSION = "ref-numeric-2"
+EVALUATOR_VERSION = "p1b-1.4"
+NUMERIC_RULES_VERSION = "ref-numeric-3"
 RULES_V1 = "ref-rules-1"
 SUPPORTED_RULES_VERSIONS = frozenset({"ref-rules-2"})
 LEGACY_RULES_VERSIONS = frozenset({RULES_V1})
@@ -216,7 +216,7 @@ CHECK_REASONS = {
     "selection": ("numeric_selection_conflict", "numeric_selection_undisclosed", "run_identity_contradiction", "numeric_sample_size_differs"),
     "register": ("evidence_register_entry_missing", "evidence_register_conflict", "evidence_version_rollback", "evidence_change_unrecorded",
                  "evidence_resolution_invalid", "evidence_correction_unresolved"),
-    "document": ("document_claim_text_missing", "document_span_invalid", "document_unclaimed_text"),
+    "document": ("document_claim_text_missing", "document_span_invalid", "document_unclaimed_text", "document_reference_invalid"),
 }
 NOT_APPLICABLE_RECORDS = ("not_evaluated: not a literature fact",)
 EVALUATION_SCOPE = dict(

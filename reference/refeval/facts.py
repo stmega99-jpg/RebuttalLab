@@ -330,14 +330,24 @@ def _k_range(iv, den):
 
 
 class Feasible:
-    """What one observation can be, given ALL its records at once (A-101): `empty` with `why` when no value satisfies every record;
-    else `interval` (the exact hull of the possible true values), `den` (the number of items the records agree on, or None), `ks`
-    (lowest and highest whole number of successes when `den` is known), `point` (the value when it is one number) and `boundary` (every
-    possible value lies only on an end of a record whose rounding implementation is not known: nearest_unspecified, A-105)."""
+    """What one observation can be, given ALL its records at once (A-101, A-111): `empty` with `why` when no value satisfies every record;
+    else `interval` (the exact hull of the possible true values), `den` (the denominator of the metric the records agree on: the evaluated
+    items for accuracy, the predicted or actual positives for precision and recall; None when unknown), `items` (the number of evaluated
+    items, n_eval or, for accuracy, the denominator of the counts; never inferred from a precision or recall denominator, A-115), `ks`
+    (lowest and highest whole number of successes when `den` is known), `point` (the value when it is one number), `values` (the possible
+    values when there are at most two, else None) and `boundary` (A-105, A-114: every possible value lies on an end of the rounding
+    interval of a record whose rounding implementation is not known)."""
 
-    def __init__(self, empty=False, why=None, interval=None, den=None, ks=None, boundary=False):
-        self.empty, self.why, self.interval, self.den, self.ks, self.boundary = empty, why, interval, den, ks, boundary
+    def __init__(self, empty=False, why=None, interval=None, den=None, ks=None, items=None, records=()):
+        self.empty, self.why, self.interval, self.den, self.ks, self.items = empty, why, interval, den, ks, items
         self.point = interval.lo if interval is not None and interval.is_point() else None
+        if self.point is not None:
+            self.values = (self.point,)
+        elif den is not None and ks is not None and ks[1] - ks[0] <= 1:
+            self.values = tuple(Fraction(k, den) for k in range(ks[0], ks[1] + 1))
+        else:
+            self.values = None
+        self.boundary = not empty and boundary_only(self.values, records)
 
     @property
     def lattice(self):
@@ -345,32 +355,57 @@ class Feasible:
         return self.den is not None and self.ks is not None
 
 
+def boundary_only(values, records):
+    """A-114: the possible true values are known to be at most two numbers, and each of them is on an END of the rounding interval of some
+    record whose rounding implementation is not known (nearest_unspecified): how the source rounded is then not settled by the number,
+    however the number itself was found (from n_eval, counts in the same record, an exact record, a recomputed statistic). The constraint
+    of the reported value is kept even when the record also has counts. An exact record, 0 % and 100 % (the interval is clipped, the value
+    is not on an end) are not boundary cases."""
+    if not values:
+        return False
+    ends = set()
+    for f in records:
+        fv = f.fv
+        if fv.exactness == "rounded" and fv.rounding == "nearest_unspecified":
+            iv = fv.interval()
+            ends |= {iv.lo, iv.hi}
+    # every possible value is an end of SOME such record (two values may lean on the ends of two different records)
+    return all(v in ends and 0 < v < 1 for v in values)
+
+
 def feasible(records):
     """Intersect every constraint of the records of ONE observation (same measure; the caller has proven the identity), in this order:
-    (1) the measure is one (checked by the caller), (2) every value is an exact rational in the proportion scale (FactValue), (3) the
-    intersection of the exact values, the printed values under their rounding rules and the counts, (4) the numbers of items:
-    accuracy (standard, single): the denominators of the counts and every n_eval are one number; precision and recall (binary,
-    per_class): the denominators of the counts are one number, the n_eval are one number, the denominator is positive, at most n_eval
-    and the numerator at most the denominator (n_eval itself is never the denominator), (5) the whole successes of that number of items.
-    Other metrics: only (3). Nothing is enumerated."""
+    (1) the measure, the aggregation and the number of runs k are one (k differs: empty), (2) every value is an exact rational in the
+    proportion scale (FactValue), (3) the intersection of the exact values, the printed values under their rounding rules AND the counts
+    (the counts never replace the printed value of their record: both hold, A-111), (4) the numbers of items: accuracy (standard, single):
+    the denominators of the counts and every n_eval are one number; precision and recall (binary, per_class): the denominators of the
+    counts are one number, the n_eval are one number, the denominator is positive, at most n_eval and the numerator at most the
+    denominator (n_eval itself is never the denominator), (5) the whole successes of that denominator. Other metrics: (1) and (3).
+    Nothing is enumerated."""
+    records = list(records)
+    if len({f.k for f in records}) > 1:
+        return Feasible(True, f"the records of the observation give {sorted(f.k for f in records)} runs")
     iv = None
     for f in records:
+        own = f.fv.interval()
         p = f.count_point()
-        own = nm.Interval(p, True, p, True) if p is not None else f.fv.interval()
+        if p is not None:
+            own = own.intersection(nm.Interval(p, True, p, True))
+            if own is None:
+                return Feasible(True, f"{f.eid}/{f.id}: its counts are not its reported value")
         iv = own if iv is None else iv.intersection(own)
         if iv is None:
             return Feasible(True, "no value satisfies every record of the observation at once")
-    den = None
+    den = items = None
+    nevals = {f.d["n_eval"] for f in records if f.d["n_eval"] is not None}
     if all(_single_proportion(f) for f in records):
-        dens = {f.d["observed_counts"]["denominator"] for f in records if f.d["observed_counts"] is not None} | \
-            {f.d["n_eval"] for f in records if f.d["n_eval"] is not None}
+        dens = {f.d["observed_counts"]["denominator"] for f in records if f.d["observed_counts"] is not None} | nevals
         if len(dens) > 1:
             return Feasible(True, f"the records of the observation give {sorted(dens)} evaluated items")
-        den = next(iter(dens)) if dens else None
+        den = items = next(iter(dens)) if dens else None
     elif all(_count_ratio(f) for f in records):
         counts = [f.d["observed_counts"] for f in records if f.d["observed_counts"] is not None]
         cdens = {c["denominator"] for c in counts}
-        nevals = {f.d["n_eval"] for f in records if f.d["n_eval"] is not None}
         if len(cdens) > 1:
             return Feasible(True, f"the records of the observation give the denominators {sorted(cdens)}")
         if len(nevals) > 1:
@@ -380,20 +415,18 @@ def feasible(records):
         if cdens and nevals and next(iter(cdens)) > next(iter(nevals)):
             return Feasible(True, "more predicted or actual positives than evaluated items, across the records of the observation")
         den = next(iter(cdens)) if cdens else None
+        items = next(iter(nevals)) if nevals else None
+    else:
+        items = next(iter(nevals)) if len(nevals) == 1 else None
+        if len(nevals) > 1:
+            return Feasible(True, f"the records of the observation give {sorted(nevals)} evaluated items")
     if den is None:
-        return Feasible(interval=iv)
+        return Feasible(interval=iv, items=items, records=records)
     ks = _k_range(iv, den)
     if ks is None:
         return Feasible(True, f"no whole number of successes out of {den} satisfies every record of the observation at once")
     hull = nm.Interval(Fraction(ks[0], den), True, Fraction(ks[1], den), True)
-    boundary = False
-    for f in records:
-        if f.d["observed_counts"] is None and f.fv.exactness == "rounded" and f.fv.rounding == "nearest_unspecified":
-            own = f.fv.interval()
-            values = {Fraction(k, den) for k in ks}           # the two ends of the range; the inner values are inside every record
-            if ks[1] - ks[0] <= 1 and all(v in (own.lo, own.hi) for v in values):
-                boundary = True
-    return Feasible(interval=hull, den=den, ks=ks, boundary=boundary)
+    return Feasible(interval=hull, den=den, ks=ks, items=items, records=records)
 
 
 def resolution_step(f):

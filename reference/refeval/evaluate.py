@@ -37,7 +37,7 @@ def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None,
         ordered.append(dict(code="p1b1_checks_incomplete", subject=None, detail="required v2 checks not implemented: " + ",".join(gate)))
     for r in ordered:
         r["severity"] = vocab.REASONS[r["code"]][0]
-    status = {cid: check_status(cid, c, ordered) for cid, c in (claims or {}).items() if isinstance(c, dict) and isinstance(c.get("checks"), dict)}
+    status = {cid: check_status(cid, c, ordered, checks) for cid, c in (claims or {}).items() if isinstance(c, dict) and isinstance(c.get("checks"), dict)}
     if not {r["severity"] for r in ordered} and any("unknown" in st.values() for st in status.values()):
         # A-108: a required check that could not be established never gives ready (a safety net: every unknown check of the current
         # evaluator already comes with its own stop reason)
@@ -59,26 +59,30 @@ def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None,
                 evaluation_scope=json.loads(json.dumps(vocab.EVALUATION_SCOPE)))
 
 
-def check_status(cid, claim, reasons):
-    """A-108: pass, fail, unknown or not_applicable for every check of one claim. A check that ran is not a check that passed: a block
-    reason of the check gives fail, a hold reason unknown, none pass. A check that did not run is unknown (it is required and could not
-    be established) unless its record says it does not apply to this claim. Out-of-scope matters are listed once in evaluation_scope and
-    never counted as passed. Approvals, signatures and judgements do not enter."""
+def check_status(cid, claim, reasons, case_checks=None):
+    """A-108, A-118: pass, fail, unknown or not_applicable for every check of one claim, from what REALLY ran. The per-claim records are
+    claims.<id>.checks; the case-wide checks (register, document) are the records in the result's `checks`. A check with no record did
+    not run: unknown, never pass. A block reason of the check gives fail (also when the check could not run because its input is
+    broken: a structural contradiction), a hold reason or a check that did not run gives unknown, a record that says the check does
+    not apply gives not_applicable, and only a check that ran with no reason of its own gives pass. Approvals, signatures and judgements
+    do not enter."""
     out = {}
     records = claim["checks"]
-    case_wide = {"register", "document"}
+    case_checks = case_checks or {}
     for name, codes in vocab.CHECK_REASONS.items():
-        mine = [r for r in reasons if r["code"] in codes and (name in case_wide or r["subject"] == cid)]
-        rec = records.get(name) if name not in case_wide else "evaluated"
-        if name == "document":
-            rec = "evaluated"
-        if rec is None:
-            continue
+        case_wide = name in ("register", "document")
+        mine = [r for r in reasons if r["code"] in codes and (case_wide or r["subject"] == cid)]
+        rec = case_checks.get(name) if case_wide else records.get(name)
+        if not case_wide and rec is None:
+            continue                                   # a check this kind of claim does not have (no value statement)
         if isinstance(rec, str) and rec in vocab.NOT_APPLICABLE_RECORDS:
             out[name] = "not_applicable"
         elif any(r["severity"] == vocab.BLOCK for r in mine):
             out[name] = "fail"
-        elif mine or (isinstance(rec, str) and rec.startswith("not_evaluated")):
+        elif rec is None or mine or not isinstance(rec, str) or rec.startswith("not_evaluated"):
+            out[name] = "unknown"
+        elif name == "document" and rec.startswith("evaluated; sentence comparison not evaluated for ") and \
+                cid in rec[len("evaluated; sentence comparison not evaluated for "):].split(" (")[0].split(", "):
             out[name] = "unknown"
         else:
             out[name] = "pass"
@@ -257,6 +261,7 @@ def _evaluate(frozen):
         real["numeric:" + cid] = numeric_digest(claim, bound)
         real["evidence_set:" + cid] = evidence.set_digest(evidence.claim_core(claim, fact_by_ref), all_facts, register, resolutions)
     found, excluded = evidence.check_registry(all_facts, register_rows, register_conflicts, resolutions, elements, now)
+    register_check = "evaluated"
     reasons += found
     numctx = SimpleNamespace(elements=elements, fact_by_ref=fact_by_ref, register_rows=register_rows, excluded=excluded, now=now, authors_cf=authors_cf, independent=frozen["mode"] == "independent",
                              closure=lambda ref: ap.closure(ref, SimpleNamespace(elements=elements)))
@@ -478,7 +483,7 @@ def _evaluate(frozen):
                for sid, s in sorted(signatures.items())}
     history = [dict(approval_id=aid, kind="invalidated_by_combined_change")
                for aid, rec in sorted(records.items()) if rec["invalidation_basis"] == "current_state"]
-    return _finish(frozen, reasons, records, sig_out, requirements, claim_out, history, gate, dict(document=document_check))
+    return _finish(frozen, reasons, records, sig_out, requirements, claim_out, history, gate, dict(document=document_check, register=register_check))
 
 
 _ABSENT = object()

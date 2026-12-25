@@ -43,10 +43,32 @@ def format_scaled(scaled, places):
 
 VARIANT_PHRASE = {"standard": "", "balanced": "balanced ", "binary": "binary ", "micro": "micro-averaged ", "macro": "macro-averaged ",
                   "weighted": "weighted-averaged ", "per_class": "per-class "}
-SELECTION_PHRASE = {"none": "", "only_result": " (the only run)", "best_of_runs": " (best of {k} runs)",
+# A-119: the evaluator checks only the REGISTERED runs (it cannot know that every run was registered), so the sentence of an own experiment
+# says "registered runs in the specified group"; a source's aggregate or selection is what the source reports (its runs are not
+# registered here). The keys are the closed vocabularies; the phrase depends on whether the number is from an own experiment.
+SELECTION_PHRASE = {"none": "", "only_result": " (the only registered run)", "best_of_runs": " (best of {k} registered runs in the specified group)",
                     "preselected_run": " (a run that the authors state was selected before the evaluation)", "group_statistic": ""}
-AGGREGATION_PHRASE = {"single": "", "mean": " (mean over {k} runs)", "median": " (median over {k} runs)",
-                      "max": " (maximum over {k} runs)", "min": " (minimum over {k} runs)"}
+AGGREGATION_PHRASE = {"single": "", "mean": " (mean over {k} registered runs in the specified group)",
+                      "median": " (median over {k} registered runs in the specified group)",
+                      "max": " (maximum over {k} registered runs in the specified group)",
+                      "min": " (minimum over {k} registered runs in the specified group)"}
+REPORTED_SELECTION_PHRASE = {"none": "", "only_result": " (the only run reported by the source)",
+                             "best_of_runs": " (best of {k} runs reported by the source)",
+                             "preselected_run": " (a run that the source states was selected before the evaluation)", "group_statistic": ""}
+REPORTED_AGGREGATION_PHRASE = {"single": "", "mean": " (mean over {k} runs reported by the source)",
+                               "median": " (median over {k} runs reported by the source)",
+                               "max": " (maximum over {k} runs reported by the source)",
+                               "min": " (minimum over {k} runs reported by the source)"}
+
+
+def runs_phrase(aggregation, selection, k, role):
+    """The phrase for the aggregate and the selection: registered runs for an own experiment, the source's runs otherwise."""
+    own = role == "own_experiment"
+    agg = (AGGREGATION_PHRASE if own else REPORTED_AGGREGATION_PHRASE)[aggregation]
+    sel = (SELECTION_PHRASE if own else REPORTED_SELECTION_PHRASE)[selection]
+    return (agg + sel).format(k=k)
+
+
 ROLE_PHRASE = {"own_experiment": "", "original_report": " as reported in the original study",
                "secondary_report": " as cited from a secondary source", "author_summary": " as summarized by the authors of a source",
                "figure_reading": " as read from a figure of a source", "recomputed": " as recomputed from the original report"}
@@ -104,7 +126,7 @@ def _value_statement(slots):
             f"{'' if positive is None else ' for positive class ' + _opt_id('positive_class', positive)} "
             f"of {entity} was {value} on the {dataset} {split} split")
     text += f" ({qtext})" if qtext else ""
-    text += (AGGREGATION_PHRASE[aggregation] + SELECTION_PHRASE[selection]).format(k=k)
+    text += runs_phrase(aggregation, selection, k, role)
     return text + ROLE_PHRASE[role] + "."
 
 

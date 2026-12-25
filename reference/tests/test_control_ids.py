@@ -25,9 +25,11 @@ class ControlIds(unittest.TestCase):
         changed = [e["name"] for e in registry["controls"] if "expectation_changed_since_5a23fb0" in e]
         # one change in the third audit (A-97), recorded in P1B1-NUMERIC.md section 10: a note-only edit of a retired fact is the same
         # fact and stays retired (numeric_source_retired); the old semantics (the id reused for another content) has its own control
-        self.assertEqual(changed, ["a retired fact id is used again in a later version (A-64)"])
+        # and one in the fourth audit (A-114, P1B1-247): the common value of the two unspecified values is an end of both intervals
+        self.assertEqual(changed, ["a retired fact id is used again in a later version (A-64)",
+                                   "the same two values with an unspecified tie rule: they may be one value (A-80)"])
         by = {e["first_in"] for e in registry["controls"]}
-        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit"})
+        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit"})
         kept = sum(1 for e in registry["controls"] if e["first_in"] == "110b371")
         self.assertEqual(kept + len(registry["in_110b371_but_not_current"]), 153, "every control of the first round is kept or accounted for")
 
@@ -36,7 +38,8 @@ class ControlIds(unittest.TestCase):
         Each is documented in P1B1-NUMERIC.md section 10 with the old input, the old and the new expectation and the reason."""
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         changed = sorted(e["id"] for e in registry["controls"] if "changed_since_c8bd0da" in e)
-        self.assertEqual(changed, ["P1B1-075", "P1B1-250", "P1B1-254", "P1B1-264", "P1B1-289", "P1B1-290"])
+        # P1B1-247 changed in the fourth audit (A-114); the six others in the third
+        self.assertEqual(changed, ["P1B1-075", "P1B1-247", "P1B1-250", "P1B1-254", "P1B1-264", "P1B1-289", "P1B1-290"])
         base = g.load("p1b1_controls_c8bd0da.json")
         self.assertEqual(len(base), 320)
         current = {e["name"]: e for e in registry["controls"]}
@@ -51,6 +54,31 @@ class ControlIds(unittest.TestCase):
             key = ("normal" if r["kind"] == "normal" else "anomaly", r["state"])
             counts[key] = counts.get(key, 0) + 1
         self.assertEqual(counts, {("normal", "ready"): 22, ("anomaly", "blocked"): 44, ("anomaly", "draft_only"): 6})
+
+    def test_the_expectation_changes_of_the_fourth_audit_are_exactly_the_documented_ones(self):
+        """Since 5729adf (435 controls): P1B1-247 (A-114) and P1B1-434 (A-116) only, each in P1B1-NUMERIC.md section 11."""
+        registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
+        changed = sorted(e["id"] for e in registry["controls"] if "changed_since_5729adf" in e)
+        self.assertEqual(changed, ["P1B1-247", "P1B1-434"])
+        base = g.load("p1b1_controls_5729adf.json")
+        self.assertEqual(len(base), 435)
+        current = {e["name"] for e in registry["controls"]}
+        self.assertEqual([r["name"] for r in base if r["name"] not in current], [])
+        self.assertEqual(sum(1 for e in registry["controls"] if e["first_in"] == "fourth audit"), 83)
+
+    def test_the_sentence_changes_of_the_fourth_audit_are_recorded(self):
+        """A-119: the 96 P1b-1 controls whose sentence changed (the earlier phrase, the registered-runs phrase), by identifier; P1a: none."""
+        rows = g.load("p1b1_text_changes_5729adf.json")
+        self.assertEqual(len(rows), 96)
+        self.assertEqual(len({r["id"] for r in rows}), 96)
+        by_name = {n: b for n, k, b, s, c, t in NEW}
+        for r in rows:
+            data = by_name[r["name"]]()
+            self.assertEqual([c["rendering"]["text"] for c in data["claims"]], r["new"], r["id"])
+            for old, new in zip(r["old"], r["new"]):
+                if old != new:
+                    self.assertNotIn("registered", old)
+                    self.assertTrue("registered run" in new or "reported by the source" in new, r["id"])
 
 
 if __name__ == "__main__":

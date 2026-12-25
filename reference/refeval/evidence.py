@@ -68,6 +68,7 @@ def set_digest(core, facts, register, resolutions):
 # numeric checks of one claim (SPEC 13.4): the displayed number against the bound fact. Every check that can run, runs.
 # ======================================================================================================================
 import json
+from fractions import Fraction
 
 from . import facts as factlib  # noqa: E402
 from . import numeric as nm  # noqa: E402
@@ -402,8 +403,10 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
                     problem = "a correction names the same fact content it corrects"
                 elif nxt is not None and cn != nxt:
                     problem = "the fact continues with a changed content: a correction names that next content, and every change has its own record"
-                elif nxt is None and ((cn[0], cn[1]) == (tn[0], tn[1]) or cn not in live):
-                    problem = "the correction target is not another live fact"
+                elif nxt is None and (cn[0], cn[1]) == (tn[0], tn[1]):
+                    problem = "the fact does not continue, and the correction names an earlier content of the same fact"
+                # A-116: a correction to another fact need not name its CURRENT version: the path is followed through the later
+                # corrections and judged by its terminal (active, retired, unresolved), below
                 elif nxt is None and cn[2] != tn[2]:
                     problem = ("the correction target is another observation or measure (identity differs): a replacement by another "
                                "observation does not remove the original one")
@@ -580,7 +583,8 @@ def distinct_lower_bound(classes, relation=None):
     Adding a fact never lowers L (a set that was pairwise distinct stays so), so a proven excess is never lost by adding records."""
     reps = [c[0] for c in classes]
     if relation is None and reps and all(r.kind == "E" for r in reps) and len({r.d["run"]["protocol_id"] for r in reps}) == 1:
-        return _max_matching([(c[0].d["run"]["run_id"], c[0].d["run"]["seed"]) for c in classes if c[0].d["run"]["seed"] is not None])
+        # a class of unknown seed is distinct from nothing, but it is a run: a non-empty set has at least one run (A-117)
+        return max(1, _max_matching([(c[0].d["run"]["run_id"], c[0].d["run"]["seed"]) for c in classes if c[0].d["run"]["seed"] is not None]))
     if relation is None and reps and all(r.kind == "S" for r in reps):
         return len({r.d["source"]["study_id"] for r in reps})
     rel = relation or factlib.observation_relation
@@ -673,6 +677,19 @@ def members_of(bound, a):
             and (bound.kind != "E" or g.d["run"]["protocol_id"] == protocol)]
 
 
+def related_consistency(cid, a, binding, cache):
+    """A-111: every record of the relevant set A (the same core key; retired and corrected records are not in A) is sound on its own,
+    bound or not, cited or not: a record whose own numbers cannot hold is evidence the claim stands next to. The bound record is checked
+    by check_claim_numbers already."""
+    ref = None if binding is None else (binding["source"]["element_id"], binding["source"]["fact_id"])
+    others = [g for g in a if (g.eid, g.id) != ref]
+    found = [dict(r, detail="related " + r["detail"][len("constituent "):]) for r in member_consistency(cid, others, cache)]
+    if len(found) > MAX_DETAILS:                         # the code, and so the state, never depends on the cap
+        found = found[:MAX_DETAILS] + [_r("numeric_fact_inconsistent", cid, f"... and {len(found) - MAX_DETAILS} more related record finding(s)",
+                                         more=len(found) - MAX_DETAILS)]
+    return found
+
+
 def member_consistency(cid, members, cache):
     """The numbers of every member must be sound on their own (fact_consistency), once per fact however many claims use it."""
     out = []
@@ -712,6 +729,7 @@ def check_competition(claim, facts, excluded, record, cache=None):
     record["notes"] = list(notes)
     b = next((x for x in claim.get("numeric_bindings", []) if x["slot"] == "value"), None)
     bound = None if b is None else next((f for f in a if (f.eid, f.id) == (b["source"]["element_id"], b["source"]["fact_id"])), None)
+    out += related_consistency(cid, a, b, cache)
     if b is not None and bound is None and (b["source"]["element_id"], b["source"]["fact_id"]) in excluded:
         out.append(_r("numeric_source_retired", cid, f"{b['source']['element_id']}/{b['source']['fact_id']} was retired or corrected",
                       fact=[b["source"]["element_id"], b["source"]["fact_id"]]))
@@ -736,11 +754,22 @@ def check_competition(claim, facts, excluded, record, cache=None):
     record["selection"] = "evaluated"
     unknown_others = [g for g in a if g is not bound and g.family == bound.family and g.measure == bound.measure
                       and factlib.observation_relation(bound, g) == "unknown"]
-    if selection == "only_result" and others:
-        out.append(_r("numeric_selection_conflict", cid, f"declared the only result, but {len(others)} other observation(s) are registered", others=len(others)))
-    elif selection == "only_result" and unknown_others:
-        out.append(_r("numeric_selection_undisclosed", cid, "declared the only result, but records of unknown identity may be other observations",
-                      others=len(unknown_others)))
+    if selection == "only_result":
+        # A-117: the scope is every registered record of the same measure in A (the bound one included); the runs are counted with the
+        # same lower bound as a group (records of unknown identity among themselves can still prove two runs)
+        pool = [bound] + [g for g in a if g is not bound and g.family == bound.family and g.measure == bound.measure]
+        classes = observation_classes(pool)
+        state, n = run_count(classes, 1)
+        if state == "contradiction":
+            out.append(_r("run_identity_contradiction", cid, "records joined as one observation are also known to be distinct runs", pairs=n[:MAX_DETAILS]))
+        elif state == "excess":
+            out.append(_r("numeric_selection_conflict", cid, f"declared the only result, but at least {n} distinct runs are registered",
+                          others=len(others), registered=n))
+        elif state == "ambiguous":
+            out.append(_r("numeric_selection_undisclosed", cid, "declared the only result, but records of unknown identity may be other observations",
+                          others=len(unknown_others), registered=len(classes)))
+    elif selection == "best_of_runs" and not (isinstance(k, int) and not isinstance(k, bool) and k >= 1):
+        record["selection"] = "not_evaluated: k is not a number of runs (the template reports it)"
     elif selection == "best_of_runs":
         out += best_of_runs(cid, bound, a, k, differing, cache)
     elif selection == "preselected_run":
@@ -757,7 +786,7 @@ def check_competition(claim, facts, excluded, record, cache=None):
 def sample_size_differs(cid, classes):
     """A-103: the runs of one group claim one dataset, split and version; when their numbers of evaluated items differ, the difference of
     the samples needs an explanation (hold). This is a separate reason: the order of the values is still decided and reported."""
-    dens = sorted({factlib.feasible(c).den for c in classes} - {None})
+    dens = sorted({factlib.feasible(c).items for c in classes} - {None})       # evaluated items, never a precision or recall denominator (A-115)
     if len(dens) > 1:
         return [_r("numeric_sample_size_differs", cid, f"the runs of the group were evaluated on {dens} items: the difference of the samples is not explained",
                    items=dens[:MAX_DETAILS])]
@@ -821,26 +850,33 @@ def recompute(aggregation, runs, reported):
       (P1b-2): undecided, held."""
     k = len(runs)
     if any(r.empty for r in runs):
-        return "a constituent run is itself contradictory"
+        return "a constituent run is itself contradictory", None
     if all(r.point is not None for r in runs):
         values = sorted(r.point for r in runs)
         if aggregation == "mean":
             stat = sum(values) / k
         else:
             stat = values[k // 2] if k % 2 else (values[k // 2 - 1] + values[k // 2]) / 2
-        return "confirmed" if reported.contains(stat) else "impossible"
+        return ("confirmed" if reported.contains(stat) else "impossible"), (stat,)
     dens = {r.den for r in runs}
     if aggregation == "mean" and all(r.lattice for r in runs) and len(dens) == 1:
         n = dens.pop()
         lo_sum, hi_sum = sum(r.ks[0] for r in runs), sum(r.ks[1] for r in runs)
         total = k * n
         ks = factlib._k_range(reported, total)
+        values = tuple(Fraction(t, total) for t in range(lo_sum, hi_sum + 1)) if hi_sum - lo_sum <= 1 else None
         if ks is None or ks[1] < lo_sum or ks[0] > hi_sum:
-            return "impossible"
-        return "confirmed" if ks[0] <= lo_sum and hi_sum <= ks[1] else "some possible values of the runs give another mean"
+            return "impossible", values
+        return ("confirmed" if ks[0] <= lo_sum and hi_sum <= ks[1] else "some possible values of the runs give another mean"), values
     if aggregation == "mean":
-        return "the runs have different or unknown numbers of items: the mean is not recomputed (P1b-2)"
-    return "a median of values that are not single numbers is not recomputed (P1b-2)"
+        return "the runs have different or unknown numbers of items: the mean is not recomputed (P1b-2)", None
+    return "a median of values that are not single numbers is not recomputed (P1b-2)", None
+
+
+def aggregate_class(bound, a):
+    """The records of the bound fact's observation (relation same: the same aggregate of the same group, role and protocol), A-112."""
+    return [g for g in a if g is bound or (g.family == bound.family and g.measure == bound.measure
+                                           and factlib.observation_relation(bound, g) == "same")]
 
 
 def group_statistic(cid, bound, a, differing, record, cache):
@@ -868,9 +904,13 @@ def group_statistic(cid, bound, a, differing, record, cache):
     elif state == "ambiguous":
         out.append(_r("numeric_selection_undisclosed", cid, "the number of constituent runs cannot be fixed: some records have an unknown identity", registered=len(classes), k=k))
     out += sample_size_differs(cid, classes)
+    # A-112: the aggregate observation is ALL its records (proven the same aggregate of the same group): the statistic is checked against
+    # what all of them allow at once, not against the bound record alone. Their own contradictions are reported by core_findings.
+    own = aggregate_class(bound, a)
+    agg = factlib.feasible(own)
     if state in ("ok", "ambiguous"):
         ivs = [component_interval(c) for c in classes]
-        biv = bound.interval()
+        biv = bound.interval() if agg.empty else agg.interval
         bkey = biv.lo if biv.is_point() else None
         aggregation = bound.d["aggregation"]
         refs = dict(facts=[[g.eid, g.id, g.version] for g in cands])
@@ -878,7 +918,10 @@ def group_statistic(cid, bound, a, differing, record, cache):
             if all(biv.certainly_less(iv) for iv, _ in ivs) or all(iv.certainly_less(biv) for iv, _ in ivs):
                 out.append(_r("numeric_selection_conflict", cid, f"the {aggregation} lies outside the range of its constituent runs", **refs))
             else:
-                verdict = recompute(aggregation, [factlib.feasible(c) for c in classes], biv) if state == "ok" else "undecided"
+                verdict, values = recompute(aggregation, [factlib.feasible(c) for c in classes], biv) if state == "ok" else ("undecided", None)
+                if verdict == "confirmed" and factlib.boundary_only(values, own):
+                    out.append(_r("numeric_rounding_boundary", cid, f"the recomputed {aggregation} is on an end of the rounding interval of a record whose "
+                                                                    "rounding implementation is not known (nearest_unspecified): the computation path must be confirmed", **refs))
                 if verdict == "impossible":
                     out.append(_r("numeric_selection_conflict", cid, f"no possible values of the constituent runs give this {aggregation}", **refs))
                 elif verdict != "confirmed":
@@ -938,8 +981,16 @@ def check_literature(claim, f, ctx):
         if target is not None and target.kind == "S" and target.d["source"]["source_kind"] == "primary_text":
             # the primary must be sound on its own (a value its own counts contradict cannot back a citation), and the two records must
             # agree on the explicit numbers of the one estimate: the items evaluated and, for an aggregate, the number of runs
-            out += [dict(r, subject=cid, detail="cited primary: " + r["detail"]) for r in fact_consistency(target, cid)]
-            joint = factlib.feasible([f, target]) if target.what == f.what else None
+            # A-113: the primary is EVERY record proven to be its observation (and the citation every record of the citation's): a
+            # contradiction cannot be lifted by naming another record of the same source
+            pool = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.excluded]
+            primaries = [g for g in pool if g is target or (g.family == target.family and g.what == target.what and g.measure == target.measure
+                                                              and factlib.observation_relation(target, g) == "same")]
+            citations = [g for g in pool if g is f or (g.family == f.family and g.what == f.what and g.measure == f.measure
+                                                       and factlib.observation_relation(f, g) == "same")]
+            for g in sorted(primaries, key=lambda x: (x.eid, x.id)):
+                out += [dict(r, subject=cid, detail="cited primary: " + r["detail"]) for r in fact_consistency(g, cid)]
+            joint = factlib.feasible(citations + [g for g in primaries if g not in citations]) if target.what == f.what else None
             if joint is not None and joint.empty and problem is None:
                 out.append(_r("numeric_source_record_mismatch", cid, "the citation and its cited primary cannot be one measurement: " + joint.why,
                               cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
@@ -949,7 +1000,7 @@ def check_literature(claim, f, ctx):
                 # does not print cannot come from it, so the more precise citation is held until an independent basis is recorded
                 out.append(_r("numeric_source_unverified", cid, "the citation reports a finer value than its cited primary prints: the extra "
                                                               "digits do not come from the primary", cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
-            da, db = f.eval_denominator(), target.eval_denominator()
+            da, db = factlib.feasible(citations).items, factlib.feasible(primaries).items
             if da is not None and db is not None and da != db:
                 out.append(_r("numeric_source_record_mismatch", cid, f"the citation says {da} evaluated items, the cited primary {db}", cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
             if f.d["aggregation"] != "single":

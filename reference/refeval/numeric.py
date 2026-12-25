@@ -1,4 +1,4 @@
-"""Exact numbers of P1b-1 (ref-numeric-2): fact values, display slots, comparison. Pure; no float anywhere.
+"""Exact numbers of P1b-1 (ref-numeric-3): fact values, display slots, comparison. Pure; no float anywhere.
 
 Every quantity is a Fraction in PROPORTION units (74.84 percent is 1871/2500). A fact value is either exact
 (exact_decimal, exact_ratio) or a printed, rounded value with a resolution. The comparison of a displayed number with a fact
@@ -10,7 +10,7 @@ from fractions import Fraction
 
 from .render import RenderError, format_scaled, round_half_even
 
-NUMERIC_VERSION = "ref-numeric-2"
+NUMERIC_VERSION = "ref-numeric-3"
 MAX_PLACES = 6
 MAX_DIGITS = 16                  # characters of a decimal string (input size limit; checked before any Fraction is built)
 MAX_INT = 10 ** 12               # numerators, denominators and counts

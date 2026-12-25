@@ -68,7 +68,7 @@ def as_facts(records):
     return out
 
 
-def tally(max_size=5, ks=(2, 3, 4)):
+def tally(max_size=5, ks=(1, 2, 3, 4, 5)):
     counts = dict(conditions=0, agree=0, safe_hold=0, wrong_pass=[], wrong_refusal=[])
     for size in range(1, max_size + 1):
         for records in itertools.combinations_with_replacement(KINDS, size):
@@ -102,13 +102,34 @@ def tally(max_size=5, ks=(2, 3, 4)):
     return counts
 
 
+def bound_tally(max_size=5):
+    """A-117: the lower bound L itself against the judge's minimum number of runs, and the upper bound U against its maximum."""
+    counts = dict(inputs=0, lower_differs=[], upper_differs=[])
+    for size in range(1, max_size + 1):
+        for records in itertools.combinations_with_replacement(KINDS, size):
+            truth = judge(list(records))
+            classes = evidence.observation_classes(as_facts(records))
+            counts["inputs"] += 1
+            if evidence.distinct_lower_bound(classes) != truth[0]:
+                counts["lower_differs"].append((records, evidence.distinct_lower_bound(classes), truth))
+            if len(classes) != truth[1]:
+                counts["upper_differs"].append((records, len(classes), truth))
+    return counts
+
+
 class IdentityOracle(unittest.TestCase):
+    def test_the_lower_and_upper_bounds_are_the_least_and_largest_number_of_runs(self):
+        result = bound_tally()
+        self.assertEqual(result["inputs"], 6187)
+        self.assertEqual(result["lower_differs"], [])
+        self.assertEqual(result["upper_differs"], [])
+
     def test_the_judge_counts_the_partitions_of_five_records(self):
         self.assertEqual(sum(1 for _ in partitions(list(range(5)))), 52)
 
     def test_no_wrong_pass_and_no_wrong_refusal_up_to_five_records(self):
         result = tally()
-        self.assertGreater(result["conditions"], 18000)
+        self.assertEqual(result["conditions"], 6187 * 5)
         self.assertEqual(result["wrong_pass"], [])
         self.assertEqual(result["wrong_refusal"], [])
         # the lower bound is exact under the current rule (the distinct graph is perfect), so there is no safe hold either
@@ -206,5 +227,7 @@ class InjectedRelations(unittest.TestCase):
 if __name__ == "__main__":
     import json
     result = tally()
+    bounds = bound_tally()
+    print(json.dumps(dict(inputs=bounds["inputs"], lower_differs=len(bounds["lower_differs"]), upper_differs=len(bounds["upper_differs"]))))
     print(json.dumps(dict(conditions=result["conditions"], agree=result["agree"], safe_hold=result["safe_hold"],
                           wrong_pass=len(result["wrong_pass"]), wrong_refusal=len(result["wrong_refusal"]))))

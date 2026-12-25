@@ -5,6 +5,9 @@ fixtures.original_edits(); its expected value is written out by hand below); `no
 must refuse or hold. Expected values are hand-written from SPEC 13 / P1B1-NUMERIC.md.
 """
 import copy
+import re
+
+from refeval import render as render_mod
 
 from refeval import digest
 
@@ -64,10 +67,31 @@ for _n in TWIN_B:
 
 
 # ---- helpers ---------------------------------------------------------------------------------------------------------
+_OLD_RUNS = re.compile(r" \((?:the only run|best of (\d+) runs|(mean|median|maximum|minimum) over (\d+) runs)\)")
+_WORD = dict(mean="mean", median="median", maximum="max", minimum="min")
+
+
+def current_text(text, slots):
+    """A-119: the builders write the sentence with the earlier short phrases ("best of 2 runs"); this gives the sentence of the current
+    templates (registered runs, or the runs a source reports), with the aggregation, selection, k and role of the slots. Only the
+    phrase changes: what the sentence says about the number is the same, and a sentence written this way is approved afresh (the
+    approvals of a control are made after its text)."""
+    role = slots.get("source_role", "own_experiment")
+
+    def one(m):
+        if m.group(0) == " (the only run)":
+            return render_mod.runs_phrase("single", "only_result", None, role)
+        if m.group(1):
+            return render_mod.runs_phrase("single", "best_of_runs", int(m.group(1)), role)
+        return render_mod.runs_phrase(_WORD[m.group(2)], "none", int(m.group(3)), role)
+    return _OLD_RUNS.sub(one, text)
+
+
 def restate(case, value_slot, text, **slot_extra):
     """Change what the single value statement says (slots, rendering text, C1 text, document text and span) before approvals."""
     claim = case.claim()
     claim["rendering"]["slots"] = dict(claim["rendering"]["slots"], value=value_slot, **slot_extra)
+    text = current_text(text, claim["rendering"]["slots"])
     claim["rendering"]["text"] = text
     case.set_content("C1", dict(text=text))
     case.set_content("D1", Case.doc_content(text))
@@ -1805,11 +1829,23 @@ def _():
     return finished(case)
 
 
-@new("the same two values with an unspecified tie rule: they may be one value (A-80)", "normal", "ready")
+# A-114: the only value both records allow is 74.85, an END of both intervals whose rounding implementation is not known: the
+# observation is consistent, but how each source rounded is not settled (the expectation changed from ready in the fourth audit; the
+# input is unchanged). The normal control after it keeps "two unspecified values that may be one value" with an inner common value.
+@new("the same two values with an unspecified tie rule: they may be one value (A-80)", "anomaly", "draft_only", "numeric_rounding_boundary")
 def _():
     case = Case()
     case.reset_fact(value_object=dict(original_string="74.8", scale="percent", exactness="rounded", rounding="nearest_unspecified"))
     second(case, run_id="RUN-1", seed=1, value_object=dict(original_string="74.9", scale="percent", exactness="rounded", rounding="nearest_unspecified"))
+    restate(case, pct(1, decimal="74.8"), "The accuracy of ours was 74.8% on the example-set test split.")
+    return finished(case)
+
+
+@new("74.8 and 74.81 with an unspecified tie rule: one observation, an inner common value (A-80, A-114)", "normal", "ready")
+def _():
+    case = Case()
+    case.reset_fact(value_object=dict(original_string="74.8", scale="percent", exactness="rounded", rounding="nearest_unspecified"))
+    second(case, run_id="RUN-1", seed=1, value_object=dict(original_string="74.81", scale="percent", exactness="rounded", rounding="nearest_unspecified"))
     restate(case, pct(1, decimal="74.8"), "The accuracy of ours was 74.8% on the example-set test split.")
     return finished(case)
 
@@ -2287,8 +2323,10 @@ def correction_to_a_stale_version():
     return finished(case)
 
 
-add("a correction of another fact to a version that no longer carries on (A-89, DOTS)", "anomaly", "blocked",
-    ("evidence_resolution_invalid", "numeric_fact_contradiction"), correction_to_a_stale_version)
+# A-116 (fourth audit): the version named is not current, but the path goes on through the recorded correction of E3 v1 to E3 v2, which is
+# live and the same observation: a valid path with an active terminal (the expectation changed from blocked; the input is unchanged).
+# The anomaly it stood for (a stale version with no recorded way on) is kept by the A-116 control with the change of E3 unrecorded.
+add("a correction of another fact to a version that no longer carries on (A-89, DOTS)", "normal", "ready", (), correction_to_a_stale_version)
 
 
 def cited_lattice():
@@ -2314,7 +2352,7 @@ def cited_lattice():
     case.claim()["cites"].append("S2")
     case.claim()["rendering"]["slots"]["value"] = dict(case.claim()["rendering"]["slots"]["value"], decimal="74.9")
     text = case.claim()["rendering"]["text"].replace("74.8%", "74.9%")
-    case.claim()["rendering"]["text"] = text
+    case.claim()["rendering"]["text"] = text = current_text(text, case.claim()["rendering"]["slots"])
     case.set_content("C1", dict(text=text))
     case.set_content("D1", Case.doc_content(text))
     case.refresh_deps()
@@ -2323,3 +2361,103 @@ def cited_lattice():
 
 add("a citation 74.9 (truncated) of a primary 75 over 701 items: not one measurement (A-106)", "anomaly", "blocked",
     ("numeric_source_record_mismatch", "numeric_source_unverified"), cited_lattice)
+
+
+# ==== fourth independent audit (A-111 .. A-119): the cases of tests/repro_audit5.py (run against 5729adf as well) ====
+def _r5():
+    from . import repro_audit5
+    return repro_audit5
+
+
+# (repro id, the label without its mode, state, codes): written by hand from SPEC.md 13.16
+_FOURTH = [
+    ("A-111", "E1 74.84; the same observation 61.00 with counts 7484/10000; bound to E1 ({mode}, cited True)", "blocked",
+     ("numeric_fact_contradiction", "numeric_fact_inconsistent")),
+    ("A-111", "E1 74.84; the same observation 61.00 with counts 7484/10000; bound to E1 ({mode}, cited False)", "blocked",
+     ("numeric_fact_contradiction", "numeric_fact_inconsistent")),
+    ("A-111", "E1 74.84; another run 74.84 over 100 items (impossible); no selection ({mode}, cited True)", "blocked", ("numeric_fact_inconsistent",)),
+    ("A-111", "E1 74.84; another run 74.84 over 100 items (impossible); no selection ({mode}, cited False)", "blocked", ("numeric_fact_inconsistent",)),
+    ("A-111", "the same, bound to the broken record ({mode})", "blocked",
+     ("numeric_fact_contradiction", "numeric_fact_inconsistent", "numeric_value_mismatch")),
+    ("A-111", "E1 74.84; the same observation 74.84 with counts 7484/10000 ({mode})", "ready", ()),
+    ("A-111", "E1 74.84; another run 74.84 over 10000 items ({mode})", "ready", ()),
+    ("A-119", "mean 50.0 over 2 runs bound; the same aggregate recorded with k=99 ({mode})", "blocked", ("numeric_fact_contradiction",)),
+    ("A-119", "mean 50.0 over 2 runs; another group's mean 50.0 over 99 runs ({mode})", "ready", ()),
+    ("A-113", "the same with the citation over 10000 items ({mode})", "ready", ()),
+    ("A-114", "(1) 14.37 unspecified over 160 items ({mode})", "draft_only", ("numeric_rounding_boundary",)),
+    ("A-114", "(2) the same record with counts 23/160 ({mode})", "draft_only", ("numeric_rounding_boundary",)),
+    ("A-114", "(3) n_eval 160, and an exact 14.375 with counts 23/160 of the same observation ({mode})", "draft_only", ("numeric_rounding_boundary",)),
+    ("A-114", "(4) no n_eval, and an exact 14.375 of the same observation ({mode})", "draft_only", ("numeric_rounding_boundary",)),
+    ("A-114", "(5) a mean 14.37 unspecified of exact 12.50 and 16.25 over 160 items each ({mode})", "draft_only", ("numeric_rounding_boundary",)),
+    ("A-114", "14.4 unspecified over 160 items: 23/160 is inside its interval ({mode})", "ready", ()),
+    ("A-114", "a mean 14.4 unspecified of exact 12.50 and 16.25 over 160 items each ({mode})", "ready", ()),
+    ("A-116", "E2 -> E3 v1 (at 200), E3 v1 -> E3 v2 (at 300), approvals at 500 ({mode})", "ready", ()),
+    ("A-116", "E2 -> E3 v1, and the change of E3 is not recorded ({mode})", "blocked", ("evidence_change_unrecorded", "evidence_correction_unresolved")),
+    ("A-116", "E2 -> E3 v1 -> E3 v2, and E3 v2 is retired ({mode})", "draft_only", ("evidence_correction_unresolved",)),
+    ("A-116", "E2 -> E3 v2 directly, and E3 v1 -> E3 v2 ({mode})", "ready", ()),
+    ("A-117", "the only run RUN-1 (seed unknown); RUN-2 seed 2 and RUN-3 seed 3 are two runs ({mode})", "blocked", ("numeric_selection_conflict",)),
+    ("A-117", "the only run RUN-1 (seed unknown); RUN-2 seed 2 may be the same run ({mode})", "draft_only", ("numeric_selection_undisclosed",)),
+    ("A-117", "the only run RUN-1 (seed unknown), nothing else ({mode})", "ready", ()),
+]
+for _agg in ("mean", "median"):
+    _FOURTH += [
+        ("A-112", _agg + " 50.0 bound; the same aggregate recorded as exact 50.04; runs 20.0 and 80.0 over 10 ({mode}, cited True)", "blocked",
+         ("numeric_selection_conflict",)),
+        ("A-112", _agg + " 50.0 bound; the same aggregate recorded as exact 50.04; runs 20.0 and 80.0 over 10 ({mode}, cited False)", "blocked",
+         ("numeric_selection_conflict",)),
+        ("A-112", _agg + ": the same, bound to the exact 50.04 ({mode})", "blocked", ("numeric_selection_conflict", "numeric_value_mismatch")),
+        ("A-112", _agg + " 50.0 bound; the same aggregate recorded as exact 50.00 ({mode})", "ready", ()),
+    ]
+for _cite in ("P1", "P2"):
+    for _swap in (False, True):
+        _FOURTH.append(("A-113", f"the primary has 74.84 and 74.84 over 10000; the citation says 20000 items; cited {_cite} ({{mode}}, swapped {_swap})",
+                        "blocked", ("numeric_source_record_mismatch",)))
+for _metric in ("precision", "recall"):
+    _FOURTH += [
+        ("A-115", f"{_metric} 75.0 (30/40, 100 items) and 50.0 (20/40, 200 items): another sample ({{mode}})", "draft_only", ("numeric_sample_size_differs",)),
+        ("A-115", f"{_metric} 75.0 (30/40) and 50.0 (30/60), both over 100 items ({{mode}})", "ready", ()),
+    ]
+
+
+def _from_repro5(ident, label):
+    def build():
+        return next(fn for i, lab, fn, _e in _r5().CASES if i == ident and lab == label)()
+    return build
+
+
+for _mode in ("self_confirmed", "independent"):
+    for _ident, _label, _state, _codes in _FOURTH:
+        _name = _label.format(mode=_mode)
+        add(f"{_name} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro5(_ident, _name))
+
+
+# ---- controls added after the mutation run of the fourth audit
+def two_unspecified_ends():
+    """A-114: proportion 0.2 and 0.25, both nearest_unspecified, one observation of 200 items: the possible values are 49/200 (an end of
+    0.25) and 50/200 (an end of 0.2) only. Each relies on the tie rounding of one record: the computation path must be confirmed."""
+    case = Case()
+    prop = lambda v: dict(original_string=v, scale="proportion", exactness="rounded", rounding="nearest_unspecified")
+    case.reset_fact(value="0.25", value_object=prop("0.25"), n_eval=200)
+    second(case, run_id="RUN-1", seed=1, value_object=prop("0.2"), cite=False)
+    case.bind("CL1", "E1", "F1", conversion="proportion_to_percent")
+    restate(case, pct(0, decimal="25"), "The accuracy of ours was 25% on the example-set test split.")
+    return finished(case)
+
+
+add("0.2 and 0.25 unspecified over 200 items: each possible value is an end of one of them (A-114)", "anomaly", "draft_only",
+    ("numeric_rounding_boundary",), two_unspecified_ends)
+
+
+def correction_to_an_earlier_content():
+    """A-116: E2 (the observation of E1) changed from 61.00 to 62.00 without a record, and its current version is 'corrected' to its own
+    earlier content: a fact that does not continue is not corrected to what it was before (invalid), the change stays unrecorded and
+    the contradiction stays."""
+    case = conflicting(Case())
+    v1 = entry_of(case, "E2", "F2")
+    case.set_content("E2", dict(facts=[base_fact("F2", run_id="RUN-1", seed=1, value="62.00")]))
+    resolve(case, "RES-1", "corrected", entry_of(case, "E2", "F2"), v1)
+    return finished(case)
+
+
+add("the current version of a fact corrected to its own earlier content (A-116)", "anomaly", "blocked",
+    ("evidence_change_unrecorded", "evidence_resolution_invalid", "numeric_fact_contradiction"), correction_to_an_earlier_content)

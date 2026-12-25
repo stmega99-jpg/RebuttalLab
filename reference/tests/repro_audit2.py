@@ -31,7 +31,10 @@ def best_of_pair(mode, other, k=2, bound="74.84", bound_object=None, other_objec
            **({"value_object": other_object} if other_object else {}), **over)
     restate(c, SLOTS["value"], f"The accuracy of ours was {bound}% on the example-set test split (best of {k} runs).", selection="best_of_runs", k=k)
     c.claim()["rendering"]["slots"]["value"] = dict(decimal=bound, places=2, display_unit="percent")
-    c.claim()["rendering"]["text"] = f"The accuracy of ours was {bound}% on the example-set test split (best of {k} runs)."
+    from . import controls_p1b1
+    fix = getattr(controls_p1b1, "current_text", lambda t, _s: t)          # the current phrase (A-119); the earlier trees have none
+    c.claim()["rendering"]["text"] = fix(f"The accuracy of ours was {bound}% on the example-set test split (best of {k} runs).",
+                                         c.claim()["rendering"]["slots"])
     c.set_content("C1", dict(text=c.claim()["rendering"]["text"]))
     c.set_content("D1", Case.doc_content(c.claim()["rendering"]["text"]))
     c.refresh_deps()

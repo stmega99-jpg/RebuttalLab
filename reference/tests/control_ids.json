@@ -1665,10 +1665,30 @@
    "name": "the same two values, rounded half to even with 74.8 even: the touching end belongs to 74.8 only (A-80)"
   },
   {
+   "changed_since_5729adf": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_c8bd0da": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "expectation_changed_since_5a23fb0": {
+    "codes": [],
+    "state": "ready"
+   },
    "first_in": "5a23fb0",
    "id": "P1B1-247",
-   "kind": "normal",
+   "kind": "anomaly",
    "name": "the same two values with an unspecified tie rule: they may be one value (A-80)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-436",
+   "kind": "normal",
+   "name": "74.8 and 74.81 with an unspecified tie rule: one observation, an inner common value (A-80, A-114)"
   },
   {
    "first_in": "5a23fb0",
@@ -2809,9 +2829,17 @@
    "name": "a mean over 2 runs cited from a primary mean over 2 runs: group_id is a local name (A-96)"
   },
   {
+   "changed_since_5729adf": {
+    "codes": [
+     "evidence_resolution_invalid",
+     "numeric_fact_contradiction"
+    ],
+    "kind": "anomaly",
+    "state": "blocked"
+   },
    "first_in": "third audit",
    "id": "P1B1-434",
-   "kind": "anomaly",
+   "kind": "normal",
    "name": "a correction of another fact to a version that no longer carries on (A-89, DOTS)"
   },
   {
@@ -2819,6 +2847,498 @@
    "id": "P1B1-435",
    "kind": "anomaly",
    "name": "a citation 74.9 (truncated) of a primary 75 over 701 items: not one measurement (A-106)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-437",
+   "kind": "anomaly",
+   "name": "E1 74.84; the same observation 61.00 with counts 7484/10000; bound to E1 (self_confirmed, cited True) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-438",
+   "kind": "anomaly",
+   "name": "E1 74.84; the same observation 61.00 with counts 7484/10000; bound to E1 (self_confirmed, cited False) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-439",
+   "kind": "anomaly",
+   "name": "E1 74.84; another run 74.84 over 100 items (impossible); no selection (self_confirmed, cited True) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-440",
+   "kind": "anomaly",
+   "name": "E1 74.84; another run 74.84 over 100 items (impossible); no selection (self_confirmed, cited False) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-441",
+   "kind": "anomaly",
+   "name": "the same, bound to the broken record (self_confirmed) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-442",
+   "kind": "normal",
+   "name": "E1 74.84; the same observation 74.84 with counts 7484/10000 (self_confirmed) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-443",
+   "kind": "normal",
+   "name": "E1 74.84; another run 74.84 over 10000 items (self_confirmed) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-444",
+   "kind": "anomaly",
+   "name": "mean 50.0 over 2 runs bound; the same aggregate recorded with k=99 (self_confirmed) (A-119)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-445",
+   "kind": "normal",
+   "name": "mean 50.0 over 2 runs; another group's mean 50.0 over 99 runs (self_confirmed) (A-119)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-446",
+   "kind": "normal",
+   "name": "the same with the citation over 10000 items (self_confirmed) (A-113)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-447",
+   "kind": "anomaly",
+   "name": "(1) 14.37 unspecified over 160 items (self_confirmed) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-448",
+   "kind": "anomaly",
+   "name": "(2) the same record with counts 23/160 (self_confirmed) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-449",
+   "kind": "anomaly",
+   "name": "(3) n_eval 160, and an exact 14.375 with counts 23/160 of the same observation (self_confirmed) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-450",
+   "kind": "anomaly",
+   "name": "(4) no n_eval, and an exact 14.375 of the same observation (self_confirmed) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-451",
+   "kind": "anomaly",
+   "name": "(5) a mean 14.37 unspecified of exact 12.50 and 16.25 over 160 items each (self_confirmed) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-452",
+   "kind": "normal",
+   "name": "14.4 unspecified over 160 items: 23/160 is inside its interval (self_confirmed) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-453",
+   "kind": "normal",
+   "name": "a mean 14.4 unspecified of exact 12.50 and 16.25 over 160 items each (self_confirmed) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-454",
+   "kind": "normal",
+   "name": "E2 -> E3 v1 (at 200), E3 v1 -> E3 v2 (at 300), approvals at 500 (self_confirmed) (A-116)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-455",
+   "kind": "anomaly",
+   "name": "E2 -> E3 v1, and the change of E3 is not recorded (self_confirmed) (A-116)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-456",
+   "kind": "anomaly",
+   "name": "E2 -> E3 v1 -> E3 v2, and E3 v2 is retired (self_confirmed) (A-116)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-457",
+   "kind": "normal",
+   "name": "E2 -> E3 v2 directly, and E3 v1 -> E3 v2 (self_confirmed) (A-116)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-458",
+   "kind": "anomaly",
+   "name": "the only run RUN-1 (seed unknown); RUN-2 seed 2 and RUN-3 seed 3 are two runs (self_confirmed) (A-117)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-459",
+   "kind": "anomaly",
+   "name": "the only run RUN-1 (seed unknown); RUN-2 seed 2 may be the same run (self_confirmed) (A-117)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-460",
+   "kind": "normal",
+   "name": "the only run RUN-1 (seed unknown), nothing else (self_confirmed) (A-117)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-461",
+   "kind": "anomaly",
+   "name": "mean 50.0 bound; the same aggregate recorded as exact 50.04; runs 20.0 and 80.0 over 10 (self_confirmed, cited True) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-462",
+   "kind": "anomaly",
+   "name": "mean 50.0 bound; the same aggregate recorded as exact 50.04; runs 20.0 and 80.0 over 10 (self_confirmed, cited False) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-463",
+   "kind": "anomaly",
+   "name": "mean: the same, bound to the exact 50.04 (self_confirmed) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-464",
+   "kind": "normal",
+   "name": "mean 50.0 bound; the same aggregate recorded as exact 50.00 (self_confirmed) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-465",
+   "kind": "anomaly",
+   "name": "median 50.0 bound; the same aggregate recorded as exact 50.04; runs 20.0 and 80.0 over 10 (self_confirmed, cited True) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-466",
+   "kind": "anomaly",
+   "name": "median 50.0 bound; the same aggregate recorded as exact 50.04; runs 20.0 and 80.0 over 10 (self_confirmed, cited False) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-467",
+   "kind": "anomaly",
+   "name": "median: the same, bound to the exact 50.04 (self_confirmed) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-468",
+   "kind": "normal",
+   "name": "median 50.0 bound; the same aggregate recorded as exact 50.00 (self_confirmed) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-469",
+   "kind": "anomaly",
+   "name": "the primary has 74.84 and 74.84 over 10000; the citation says 20000 items; cited P1 (self_confirmed, swapped False) (A-113)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-470",
+   "kind": "anomaly",
+   "name": "the primary has 74.84 and 74.84 over 10000; the citation says 20000 items; cited P1 (self_confirmed, swapped True) (A-113)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-471",
+   "kind": "anomaly",
+   "name": "the primary has 74.84 and 74.84 over 10000; the citation says 20000 items; cited P2 (self_confirmed, swapped False) (A-113)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-472",
+   "kind": "anomaly",
+   "name": "the primary has 74.84 and 74.84 over 10000; the citation says 20000 items; cited P2 (self_confirmed, swapped True) (A-113)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-473",
+   "kind": "anomaly",
+   "name": "precision 75.0 (30/40, 100 items) and 50.0 (20/40, 200 items): another sample (self_confirmed) (A-115)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-474",
+   "kind": "normal",
+   "name": "precision 75.0 (30/40) and 50.0 (30/60), both over 100 items (self_confirmed) (A-115)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-475",
+   "kind": "anomaly",
+   "name": "recall 75.0 (30/40, 100 items) and 50.0 (20/40, 200 items): another sample (self_confirmed) (A-115)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-476",
+   "kind": "normal",
+   "name": "recall 75.0 (30/40) and 50.0 (30/60), both over 100 items (self_confirmed) (A-115)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-477",
+   "kind": "anomaly",
+   "name": "E1 74.84; the same observation 61.00 with counts 7484/10000; bound to E1 (independent, cited True) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-478",
+   "kind": "anomaly",
+   "name": "E1 74.84; the same observation 61.00 with counts 7484/10000; bound to E1 (independent, cited False) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-479",
+   "kind": "anomaly",
+   "name": "E1 74.84; another run 74.84 over 100 items (impossible); no selection (independent, cited True) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-480",
+   "kind": "anomaly",
+   "name": "E1 74.84; another run 74.84 over 100 items (impossible); no selection (independent, cited False) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-481",
+   "kind": "anomaly",
+   "name": "the same, bound to the broken record (independent) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-482",
+   "kind": "normal",
+   "name": "E1 74.84; the same observation 74.84 with counts 7484/10000 (independent) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-483",
+   "kind": "normal",
+   "name": "E1 74.84; another run 74.84 over 10000 items (independent) (A-111)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-484",
+   "kind": "anomaly",
+   "name": "mean 50.0 over 2 runs bound; the same aggregate recorded with k=99 (independent) (A-119)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-485",
+   "kind": "normal",
+   "name": "mean 50.0 over 2 runs; another group's mean 50.0 over 99 runs (independent) (A-119)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-486",
+   "kind": "normal",
+   "name": "the same with the citation over 10000 items (independent) (A-113)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-487",
+   "kind": "anomaly",
+   "name": "(1) 14.37 unspecified over 160 items (independent) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-488",
+   "kind": "anomaly",
+   "name": "(2) the same record with counts 23/160 (independent) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-489",
+   "kind": "anomaly",
+   "name": "(3) n_eval 160, and an exact 14.375 with counts 23/160 of the same observation (independent) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-490",
+   "kind": "anomaly",
+   "name": "(4) no n_eval, and an exact 14.375 of the same observation (independent) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-491",
+   "kind": "anomaly",
+   "name": "(5) a mean 14.37 unspecified of exact 12.50 and 16.25 over 160 items each (independent) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-492",
+   "kind": "normal",
+   "name": "14.4 unspecified over 160 items: 23/160 is inside its interval (independent) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-493",
+   "kind": "normal",
+   "name": "a mean 14.4 unspecified of exact 12.50 and 16.25 over 160 items each (independent) (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-494",
+   "kind": "normal",
+   "name": "E2 -> E3 v1 (at 200), E3 v1 -> E3 v2 (at 300), approvals at 500 (independent) (A-116)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-495",
+   "kind": "anomaly",
+   "name": "E2 -> E3 v1, and the change of E3 is not recorded (independent) (A-116)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-496",
+   "kind": "anomaly",
+   "name": "E2 -> E3 v1 -> E3 v2, and E3 v2 is retired (independent) (A-116)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-497",
+   "kind": "normal",
+   "name": "E2 -> E3 v2 directly, and E3 v1 -> E3 v2 (independent) (A-116)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-498",
+   "kind": "anomaly",
+   "name": "the only run RUN-1 (seed unknown); RUN-2 seed 2 and RUN-3 seed 3 are two runs (independent) (A-117)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-499",
+   "kind": "anomaly",
+   "name": "the only run RUN-1 (seed unknown); RUN-2 seed 2 may be the same run (independent) (A-117)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-500",
+   "kind": "normal",
+   "name": "the only run RUN-1 (seed unknown), nothing else (independent) (A-117)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-501",
+   "kind": "anomaly",
+   "name": "mean 50.0 bound; the same aggregate recorded as exact 50.04; runs 20.0 and 80.0 over 10 (independent, cited True) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-502",
+   "kind": "anomaly",
+   "name": "mean 50.0 bound; the same aggregate recorded as exact 50.04; runs 20.0 and 80.0 over 10 (independent, cited False) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-503",
+   "kind": "anomaly",
+   "name": "mean: the same, bound to the exact 50.04 (independent) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-504",
+   "kind": "normal",
+   "name": "mean 50.0 bound; the same aggregate recorded as exact 50.00 (independent) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-505",
+   "kind": "anomaly",
+   "name": "median 50.0 bound; the same aggregate recorded as exact 50.04; runs 20.0 and 80.0 over 10 (independent, cited True) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-506",
+   "kind": "anomaly",
+   "name": "median 50.0 bound; the same aggregate recorded as exact 50.04; runs 20.0 and 80.0 over 10 (independent, cited False) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-507",
+   "kind": "anomaly",
+   "name": "median: the same, bound to the exact 50.04 (independent) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-508",
+   "kind": "normal",
+   "name": "median 50.0 bound; the same aggregate recorded as exact 50.00 (independent) (A-112)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-509",
+   "kind": "anomaly",
+   "name": "the primary has 74.84 and 74.84 over 10000; the citation says 20000 items; cited P1 (independent, swapped False) (A-113)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-510",
+   "kind": "anomaly",
+   "name": "the primary has 74.84 and 74.84 over 10000; the citation says 20000 items; cited P1 (independent, swapped True) (A-113)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-511",
+   "kind": "anomaly",
+   "name": "the primary has 74.84 and 74.84 over 10000; the citation says 20000 items; cited P2 (independent, swapped False) (A-113)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-512",
+   "kind": "anomaly",
+   "name": "the primary has 74.84 and 74.84 over 10000; the citation says 20000 items; cited P2 (independent, swapped True) (A-113)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-513",
+   "kind": "anomaly",
+   "name": "precision 75.0 (30/40, 100 items) and 50.0 (20/40, 200 items): another sample (independent) (A-115)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-514",
+   "kind": "normal",
+   "name": "precision 75.0 (30/40) and 50.0 (30/60), both over 100 items (independent) (A-115)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-515",
+   "kind": "anomaly",
+   "name": "recall 75.0 (30/40, 100 items) and 50.0 (20/40, 200 items): another sample (independent) (A-115)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-516",
+   "kind": "normal",
+   "name": "recall 75.0 (30/40) and 50.0 (30/60), both over 100 items (independent) (A-115)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-517",
+   "kind": "anomaly",
+   "name": "0.2 and 0.25 unspecified over 200 items: each possible value is an end of one of them (A-114)"
+  },
+  {
+   "first_in": "fourth audit",
+   "id": "P1B1-518",
+   "kind": "anomaly",
+   "name": "the current version of a fact corrected to its own earlier content (A-116)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -2835,13 +3355,16 @@
   "110b371 / anomaly / draft_only": 36,
   "110b371 / normal / ready": 24,
   "5a23fb0 / anomaly / blocked": 61,
-  "5a23fb0 / anomaly / draft_only": 10,
-  "5a23fb0 / normal / ready": 30,
+  "5a23fb0 / anomaly / draft_only": 11,
+  "5a23fb0 / normal / ready": 29,
+  "fourth audit / anomaly / blocked": 37,
+  "fourth audit / anomaly / draft_only": 19,
+  "fourth audit / normal / ready": 27,
   "second audit / anomaly / blocked": 44,
   "second audit / anomaly / draft_only": 10,
   "second audit / normal / ready": 18,
-  "third audit / anomaly / blocked": 38,
+  "third audit / anomaly / blocked": 37,
   "third audit / anomaly / draft_only": 25,
-  "third audit / normal / ready": 52
+  "third audit / normal / ready": 53
  }
 }

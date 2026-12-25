@@ -34,7 +34,7 @@ def check_document(doc_element, claim_texts, subject):
     spans = content.get("claim_spans", _MISSING)
     undetermined = sorted(c for c, t in claim_texts.items() if t is None)
     known = {c: t for c, t in claim_texts.items() if t is not None}
-    record = "evaluated" if not undetermined else "evaluated; sentence comparison not evaluated for " + ", ".join(undetermined[:5]) + \
+    record = "evaluated" if not undetermined else "evaluated; sentence comparison not evaluated for " + ", ".join(undetermined) + \
         " (the sentence cannot be determined)"
     if "text" in content and not isinstance(text, str):
         r("document_span_invalid", "the document text is not a string")

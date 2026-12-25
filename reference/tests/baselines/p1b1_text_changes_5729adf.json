@@ -1,0 +1,962 @@
+[
+{
+"id": "P1B1-061",
+"name": "the contradiction stays when a best_of_runs selection is declared (A-63)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-086",
+"name": "declared the only result while another run exists (A-66)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (the only registered run)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (the only run)."
+]
+},
+{
+"id": "P1B1-087",
+"name": "best of two runs with both runs registered and the maximum reported (A-66)",
+"new": [
+"The accuracy of ours was 80.0% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 80.0% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-088",
+"name": "best of three runs when two are registered (A-66)",
+"new": [
+"The accuracy of ours was 80.0% on the example-set test split (best of 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 80.0% on the example-set test split (best of 3 runs)."
+]
+},
+{
+"id": "P1B1-089",
+"name": "best of one run when two are registered (A-66): k below 2 is no selection, and the registered runs still say so",
+"new": [
+"The accuracy of ours was 80.0% on the example-set test split (best of 1 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 80.0% on the example-set test split (best of 1 runs)."
+]
+},
+{
+"id": "P1B1-090",
+"name": "best of two runs but the reported value is not the maximum (A-66)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-091",
+"name": "best of runs with no run group (A-66)",
+"new": [
+"The accuracy of ours was 80.0% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 80.0% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-093",
+"name": "a mean over 3 runs with the 3 single runs registered (A-66, A-78)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 runs)."
+]
+},
+{
+"id": "P1B1-094",
+"name": "a mean over 3 runs with no single run registered (A-78; the old normal control)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 runs)."
+]
+},
+{
+"id": "P1B1-095",
+"name": "a mean over 3 runs with one single run registered (A-78)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 runs)."
+]
+},
+{
+"id": "P1B1-096",
+"name": "a mean over 3 runs with 4 single runs registered (A-78)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 runs)."
+]
+},
+{
+"id": "P1B1-097",
+"name": "a mean that lies outside its runs (A-78)",
+"new": [
+"The accuracy of ours was 85.00% on the example-set test split (mean over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 85.00% on the example-set test split (mean over 3 runs)."
+]
+},
+{
+"id": "P1B1-098",
+"name": "a maximum that is the maximum of its 3 runs (A-78)",
+"new": [
+"The accuracy of ours was 79.68% on the example-set test split (maximum over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 79.68% on the example-set test split (maximum over 3 runs)."
+]
+},
+{
+"id": "P1B1-099",
+"name": "a maximum that is not the maximum of its runs (A-78)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (maximum over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (maximum over 3 runs)."
+]
+},
+{
+"id": "P1B1-100",
+"name": "a minimum that is not the minimum of its runs (A-78)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (minimum over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (minimum over 3 runs)."
+]
+},
+{
+"id": "P1B1-101",
+"name": "a minimum that is the minimum of its runs (A-78)",
+"new": [
+"The accuracy of ours was 70.00% on the example-set test split (minimum over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 70.00% on the example-set test split (minimum over 3 runs)."
+]
+},
+{
+"id": "P1B1-102",
+"name": "a mean over 3 runs whose single runs were made under another protocol (A-78)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 runs)."
+]
+},
+{
+"id": "P1B1-103",
+"name": "the same run registered twice does not make the 3 constituent runs (A-77, A-78)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (mean over 3 runs)."
+]
+},
+{
+"id": "P1B1-231",
+"name": "best of 3 runs with two real runs and the second registered twice, in the same element (A-77)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 3 runs)."
+]
+},
+{
+"id": "P1B1-232",
+"name": "best of 2 runs with two real runs and a duplicate registration (element) (A-77)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-233",
+"name": "best of 3 runs with two real runs and the second registered again in another element (A-77)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 3 runs)."
+]
+},
+{
+"id": "P1B1-234",
+"name": "best of 2 runs with two real runs and a duplicate registration (another element) (A-77)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-249",
+"name": "best of 2 runs, the bound 74.84 and the other run 74.83 (self_confirmed) (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-250",
+"name": "best of 2 runs, the bound 74.84 and the other run 74.84 (self_confirmed) (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-251",
+"name": "best of 2 runs, the bound 74.84 and the other run 74.85 (self_confirmed) (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-252",
+"name": "best of 2 runs, the bound 74.84 and the other run 74.86 (self_confirmed) (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-253",
+"name": "best of 2 runs, the bound 74.84 and the other run 74.83 (independent) (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-254",
+"name": "best of 2 runs, the bound 74.84 and the other run 74.84 (independent) (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-255",
+"name": "best of 2 runs, the bound 74.84 and the other run 74.85 (independent) (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-256",
+"name": "best of 2 runs, the bound 74.84 and the other run 74.86 (independent) (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-257",
+"name": "an odd last digit: the bound 74.85 above the other run 74.84 (A-83)",
+"new": [
+"The accuracy of ours was 74.85% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.85% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-258",
+"name": "an odd last digit: the bound 74.85 below the other run 74.86 (A-83)",
+"new": [
+"The accuracy of ours was 74.85% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.85% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-259",
+"name": "two exact values: the bound 74.84 below the other run 74.85 (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-260",
+"name": "rounded away from zero: the bound 74.84 and the other run 74.85 meet at an end that belongs to 74.85 only (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-261",
+"name": "an unspecified tie rule: the bound 74.84 and the other run 74.85 may be one value, the order is undecidable (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-262",
+"name": "truncated values: the bound 74.84 and the other run 74.85 do not meet (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-263",
+"name": "an unknown rounding: the bound 74.84 and the other run 74.85 overlap (A-83)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-264",
+"name": "the same reported value twice: the true order is not known (A-83, A-93)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-265",
+"name": "near zero: the bound 0.00 below the other run 0.01 (A-83)",
+"new": [
+"The accuracy of ours was 0.00% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 0.00% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-266",
+"name": "near one hundred: the bound 100.00 above the other run 99.99 (A-83)",
+"new": [
+"The accuracy of ours was 100.00% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 100.00% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-267",
+"name": "near one hundred: the bound 99.99 below the other run 100.00 (A-83)",
+"new": [
+"The accuracy of ours was 99.99% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 99.99% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-268",
+"name": "a constituent run of 61.00 with counts 98/100 (self_confirmed) (A-84)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-269",
+"name": "a constituent run of exact 61.23 over 100 items (self_confirmed) (A-84)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-270",
+"name": "a constituent run under another protocol is no member (self_confirmed) (A-84)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-271",
+"name": "a constituent run of 61.00 with counts 98/100 (independent) (A-84)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-272",
+"name": "a constituent run of exact 61.23 over 100 items (independent) (A-84)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-273",
+"name": "a constituent run under another protocol is no member (independent) (A-84)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-274",
+"name": "a maximum over two runs, one with counts that contradict its value (A-84)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 runs)."
+]
+},
+{
+"id": "P1B1-275",
+"name": "a maximum over two sound runs (A-84)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 runs)."
+]
+},
+{
+"id": "P1B1-276",
+"name": "best of 2 runs, the bound run registered a second time (A-85)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-277",
+"name": "best of 2 runs, the other run registered a second time (A-85)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-278",
+"name": "a maximum over two runs; the exact record of run 1 has the id A and the rounded one Z (A-85)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 runs)."
+]
+},
+{
+"id": "P1B1-279",
+"name": "the same with the ids exchanged (A-85)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 runs)."
+]
+},
+{
+"id": "P1B1-280",
+"name": "the same, the rounded record listed before the exact one, ids ('A', 'Z') (A-85)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 runs)."
+]
+},
+{
+"id": "P1B1-281",
+"name": "the same, the rounded record listed before the exact one, ids ('Z', 'A') (A-85)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (maximum over 2 runs)."
+]
+},
+{
+"id": "P1B1-303",
+"name": "the k of a registered maximum changed from 2 to 3 without a record (A-89)",
+"new": [
+"The accuracy of ours was 79.68% on the example-set test split (maximum over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 79.68% on the example-set test split (maximum over 3 runs)."
+]
+},
+{
+"id": "P1B1-322",
+"name": "the same EXACT value twice: a true tie, both are best (self_confirmed) (A-93)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-323",
+"name": "the same EXACT value twice: a true tie, both are best (independent) (A-93)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-347",
+"name": "three distinct runs, best of 2 (self_confirmed) (DOTS-1)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-348",
+"name": "three distinct runs and an unknown bridge, best of 2 (self_confirmed, (0, 1, 2)) (DOTS-1)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-349",
+"name": "three distinct runs and an unknown bridge, best of 2 (independent, (2, 1, 0)) (DOTS-1)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-350",
+"name": "the only run (self_confirmed) (DOTS-3)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (the only registered run)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (the only run)."
+]
+},
+{
+"id": "P1B1-351",
+"name": "the only run, and an equal value of unknown identity (self_confirmed) (DOTS-3)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (the only registered run)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (the only run)."
+]
+},
+{
+"id": "P1B1-352",
+"name": "the only run, and an equal value of unknown identity (independent) (DOTS-3)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (the only registered run)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (the only run)."
+]
+},
+{
+"id": "P1B1-362",
+"name": "best 66.7 over 3 items (2/3) next to 66.7 over 1000 (667/1000): the other is higher (self_confirmed) (A-103)",
+"new": [
+"The accuracy of ours was 66.7% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 66.7% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-363",
+"name": "best 66.7 over 1000 next to 66.7 over 3: higher, but the samples differ (self_confirmed) (A-103)",
+"new": [
+"The accuracy of ours was 66.7% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 66.7% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-364",
+"name": "best 74.8 over 5000 next to 74.8 over 4000: the order is not known (self_confirmed) (A-103)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-380",
+"name": "mean 41.7 of 1/3 (33.3) and 2/3 (66.7) over 3 items (self_confirmed) (A-104)",
+"new": [
+"The accuracy of ours was 41.7% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 41.7% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-381",
+"name": "mean 49.9 of 1/3 (33.3) and 2/3 (66.7) over 3 items (self_confirmed) (A-104)",
+"new": [
+"The accuracy of ours was 49.9% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 49.9% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-382",
+"name": "mean 50.0 of 1/3 (33.3) and 2/3 (66.7) over 3 items (self_confirmed) (A-104)",
+"new": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-383",
+"name": "mean 45.0 of 2/10 and 8/10 (self_confirmed) (A-104)",
+"new": [
+"The accuracy of ours was 45.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 45.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-384",
+"name": "mean 50.0 of 2/10 and 8/10 (self_confirmed) (A-104)",
+"new": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-385",
+"name": "median 60.0 of 2/10, 5/10 and 8/10 (self_confirmed) (A-104)",
+"new": [
+"The accuracy of ours was 60.0% on the example-set test split (median over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 60.0% on the example-set test split (median over 3 runs)."
+]
+},
+{
+"id": "P1B1-386",
+"name": "median 50.0 of 2/10, 5/10 and 8/10 (self_confirmed) (A-104)",
+"new": [
+"The accuracy of ours was 50.0% on the example-set test split (median over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 50.0% on the example-set test split (median over 3 runs)."
+]
+},
+{
+"id": "P1B1-390",
+"name": "best 66.7 over 3 items (2/3) next to 66.7 over 1000 (667/1000): the other is higher (independent) (A-103)",
+"new": [
+"The accuracy of ours was 66.7% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 66.7% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-391",
+"name": "best 66.7 over 1000 next to 66.7 over 3: higher, but the samples differ (independent) (A-103)",
+"new": [
+"The accuracy of ours was 66.7% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 66.7% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-392",
+"name": "best 74.8 over 5000 next to 74.8 over 4000: the order is not known (independent) (A-103)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-408",
+"name": "mean 41.7 of 1/3 (33.3) and 2/3 (66.7) over 3 items (independent) (A-104)",
+"new": [
+"The accuracy of ours was 41.7% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 41.7% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-409",
+"name": "mean 49.9 of 1/3 (33.3) and 2/3 (66.7) over 3 items (independent) (A-104)",
+"new": [
+"The accuracy of ours was 49.9% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 49.9% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-410",
+"name": "mean 50.0 of 1/3 (33.3) and 2/3 (66.7) over 3 items (independent) (A-104)",
+"new": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-411",
+"name": "mean 45.0 of 2/10 and 8/10 (independent) (A-104)",
+"new": [
+"The accuracy of ours was 45.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 45.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-412",
+"name": "mean 50.0 of 2/10 and 8/10 (independent) (A-104)",
+"new": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-413",
+"name": "median 60.0 of 2/10, 5/10 and 8/10 (independent) (A-104)",
+"new": [
+"The accuracy of ours was 60.0% on the example-set test split (median over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 60.0% on the example-set test split (median over 3 runs)."
+]
+},
+{
+"id": "P1B1-414",
+"name": "median 50.0 of 2/10, 5/10 and 8/10 (independent) (A-104)",
+"new": [
+"The accuracy of ours was 50.0% on the example-set test split (median over 3 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 50.0% on the example-set test split (median over 3 runs)."
+]
+},
+{
+"id": "P1B1-418",
+"name": "best of 2 runs, run 2 also reports another metric (balanced accuracy 90.00): still 2 runs (self_confirmed) (DOTS)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-419",
+"name": "best of 2 runs, run 2 also reports another metric (balanced accuracy 90.00): still 2 runs (independent) (DOTS)",
+"new": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 74.84% on the example-set test split (best of 2 runs)."
+]
+},
+{
+"id": "P1B1-424",
+"name": "mean 50 of runs printed 20 and 80 over 1000 items each: every combination gives 50 (self_confirmed) (A-104)",
+"new": [
+"The accuracy of ours was 50% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 50% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-425",
+"name": "mean 50.0 of runs printed 20 and 80 over 1000 items each: only some combinations give 50.0 (self_confirmed) (A-104)",
+"new": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-426",
+"name": "mean 52.0 of runs printed 20 and 80 over 1000 items each: no combination gives it (self_confirmed) (A-104)",
+"new": [
+"The accuracy of ours was 52.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 52.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-427",
+"name": "mean 50 of runs printed 20 and 80 over 1000 items each: every combination gives 50 (independent) (A-104)",
+"new": [
+"The accuracy of ours was 50% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 50% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-428",
+"name": "mean 50.0 of runs printed 20 and 80 over 1000 items each: only some combinations give 50.0 (independent) (A-104)",
+"new": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 50.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-429",
+"name": "mean 52.0 of runs printed 20 and 80 over 1000 items each: no combination gives it (independent) (A-104)",
+"new": [
+"The accuracy of ours was 52.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 52.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-430",
+"name": "mean 90.0 of runs printed 70.0 and 79.7 with no numbers of items: outside their range (A-78, A-104)",
+"new": [
+"The accuracy of ours was 90.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 90.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-431",
+"name": "mean 75.0 of runs printed 70.0 and 79.7 with no numbers of items: not recomputed, held (A-104)",
+"new": [
+"The accuracy of ours was 75.0% on the example-set test split (mean over 2 registered runs in the specified group)."
+],
+"old": [
+"The accuracy of ours was 75.0% on the example-set test split (mean over 2 runs)."
+]
+},
+{
+"id": "P1B1-432",
+"name": "a mean over 99 runs cited from a primary mean over 2 runs (A-96)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (mean over 99 runs reported by the source) as cited from a secondary source."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (mean over 99 runs) as cited from a secondary source."
+]
+},
+{
+"id": "P1B1-433",
+"name": "a mean over 2 runs cited from a primary mean over 2 runs: group_id is a local name (A-96)",
+"new": [
+"The accuracy of ours was 74.8% on the example-set test split (mean over 2 runs reported by the source) as cited from a secondary source."
+],
+"old": [
+"The accuracy of ours was 74.8% on the example-set test split (mean over 2 runs) as cited from a secondary source."
+]
+}
+]

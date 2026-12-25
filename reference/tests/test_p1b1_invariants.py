@@ -185,7 +185,7 @@ class NoCrash(unittest.TestCase):
                 self.assertNotIn("evaluator_error", r["reason_codes"], (name, path))
                 if schema.problems(damaged):
                     self.assertEqual(r["submission"], "blocked", (name, path))
-                    self.assertTrue({"input_invalid", "unsupported_schema_version", "legacy_input_not_submittable"} & set(r["reason_codes"]), (name, path))
+                    self.assertTrue({"input_invalid", "unsupported_schema_version", "legacy_input_not_submittable", "input_schema_superseded"} & set(r["reason_codes"]), (name, path))
                     rejected += 1
                 if removed and schema_node(schema.INPUT, path)[1]:
                     self.assertEqual(r["submission"], "blocked", (name, path))
