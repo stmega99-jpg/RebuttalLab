@@ -4,6 +4,7 @@ under the stated rule and keeps the k that print as the reported value. It calls
 The evaluator's answer (facts.feasible on one record with n_eval) must agree on: whether any k exists, the lowest and highest k,
 whether k is unique, and the order of the possible values against a reference value. `python -B -m tests.test_numeric_oracle` prints
 the tally of the reference case 74.84% (nearest_even, 2 places, n = 1..1000)."""
+import math
 import unittest
 from fractions import Fraction as F
 
@@ -256,13 +257,135 @@ class RatioDenominators(unittest.TestCase):
         self.assertEqual([nm.ratio_possible(rounded.interval(), n, rounded.exact) for n in (10, 154, 155, 10 ** 12)], [False, False, True, True])
         self.assertEqual([nm.ratio_possible(exact.interval(), n, exact.exact) for n in (10, 2499, 2500, 10 ** 12)], [False, False, True, True])
 
-    def test_beyond_the_search_limit_the_answer_is_undecided_not_false(self):
+    def test_a_single_point_is_decided_by_its_reduced_denominator_at_any_size(self):
+        """A-131: no search limit: the value 123456789/10^9 (already reduced) needs a denominator of exactly 10^9."""
         from refeval import numeric as nm
-        value = F(123456789, 10 ** 9)                       # a value whose smallest denominator may exceed the search limit
-        self.assertIsNone(nm.ratio_possible(nm.Interval(value, True, value, True), 10 ** 12, value))
-        self.assertTrue(nm.ratio_possible(nm.Interval(value, True, value, True), 10 ** 9, value) in (None, True))
+        value = F(123456789, 10 ** 9)
+        point = nm.Interval(value, True, value, True)
+        self.assertEqual([nm.ratio_possible(point, n, value) for n in (10 ** 9 - 1, 10 ** 9, 10 ** 12)], [False, True, True])
+        half = F(500001, 10 ** 6)
+        self.assertEqual([nm.ratio_possible(nm.Interval(half, True, half, True), n) for n in (200000, 200001, 999999, 10 ** 6)], [False, False, False, True])
+
+    def test_the_smallest_denominator_and_the_values_against_the_enumeration(self):
+        from refeval import numeric as nm
+        import random
+        rng = random.Random(7)
+        for _ in range(400):
+            lo = F(rng.randint(0, 60), rng.randint(1, 60))
+            hi = lo + F(rng.randint(0, 5), rng.randint(1, 80))
+            iv = nm.Interval(lo / 10, rng.random() < .5, hi / 10, rng.random() < .5) if lo != hi else nm.Interval(lo / 10, True, hi / 10, True)
+            n = rng.randint(1, 30)
+            every = sorted({F(p, q) for q in range(1, n + 1) for p in range(q + 1) if iv.contains(F(p, q))})
+            self.assertEqual(nm.ratio_possible(iv, n), bool(every), (iv.lo, iv.hi, n))
+            self.assertEqual(nm.ratio_values(iv, n), every if len(every) <= 2 else None, (iv.lo, iv.lo_in, iv.hi, iv.hi_in, n))
+
+
+# ---- A-132: the 1,800 conditions of a ratio whose denominator is free (1..n) ---------------------------------------------------------
+# For a precision or recall without counts and n_eval = n, the true value is any p/q with 1 <= q <= n and 0 <= p <= q. The judge below
+# enumerates every such fraction as a Fraction (its own integer arithmetic, no function of the evaluator) and answers, for each printed
+# value and rounding rule: (1) is some fraction one that prints so, (2) can the true value be the printed value taken as an exact number
+# (its reduced denominator is at most n), (3) are the possible values confined to the ends of the rounding interval (the printed value
+# comes from nothing but a tie, so nearest_unspecified cannot be settled). The evaluator's answers: facts.feasible, facts.can_be_equal
+# against an exact record of the printed value, and Feasible.boundary.
+RATIO_N = (1, 2, 3, 4, 5, 8, 10, 15, 33, 63, 100, 154, 155, 159, 160, 161, 200, 250)
+RATIO_SHOWN = ("14.37", "14.38", "74.84", "74.85", "74.8", "74.9", "61.00", "33.3", "12.5", "16.6", "0", "100", "50", "1", "2", "99", "0.1",
+               "99.9", "25.0", "10.1")
+RATIO_RULES = ("nearest_even", "nearest_away", "nearest_unspecified", "truncate", "unknown")
+
+
+def fractions_upto(n):
+    """Every distinct p/q in [0, 1] with 1 <= q <= n, as (p, q) in lowest terms."""
+    out = []
+    for q in range(1, n + 1):
+        for p in range(q + 1):
+            if math.gcd(p, q) == 1:
+                out.append((p, q))
+    return out
+
+
+def prints_ratio(p, q, shown, rule):
+    """Does p/q (a proportion) print as `shown` (a percent string) under the rule? Integers only."""
+    whole, _, frac = shown.partition(".")
+    places = len(frac)
+    digits = int(whole + frac)
+    num = p * 100 * 10 ** places                             # the value in units of the last printed digit is num / q
+    if rule == "unknown":
+        return (digits - 1) * q <= num <= (digits + 1) * q
+    if rule == "truncate":
+        return digits * q <= num < (digits + 1) * q
+    low, high = (2 * digits - 1) * q, (2 * digits + 1) * q    # 2 * num against the two ends of the interval of `digits`
+    if low < 2 * num < high:
+        return True
+    if 2 * num in (low, high):                               # a tie: which way it goes is the rule's; unspecified allows both
+        if rule == "nearest_unspecified":
+            return True
+        if 2 * num == low:                                   # the lower end: a tie that rounds up
+            return rule == "nearest_away" or digits % 2 == 0
+        return rule == "nearest_even" and digits % 2 == 0    # the upper end: a tie that rounds down
+    return False
+
+
+def ratio_judge(shown, rule, n, fractions):
+    """(some fraction prints so, the printed value as an exact number has a denominator of at most n, only interval ends are possible)."""
+    hits = [(p, q) for p, q in fractions if prints_ratio(p, q, shown, rule)]
+    exists = bool(hits)
+    exact = F(F(shown) / 100).denominator <= n
+    ends = False
+    if hits and rule == "nearest_unspecified":
+        half = F(1, 10 ** len(shown.partition(".")[2])) / 2
+        edges = {(F(shown) - half) / 100, (F(shown) + half) / 100}
+        ends = all(F(p, q) in edges and 0 < F(p, q) < 1 for p, q in hits) and len(hits) <= 2
+    return exists, exact and exists, ends
+
+
+def ratio_records(shown, rule, n):
+    mk = lambda obj, **o: factlib.Fact(dict(id="E1", kind="E", version=1), base_fact(
+        "F1", metric="precision", metric_variant="per_class", class_name="cat", value_object=obj, **o))
+    rounded = mk(dict(original_string=shown, scale="percent", exactness="rounded", rounding=rule), n_eval=n)
+    exact = mk(dict(original_string=shown, scale="percent", exactness="exact_decimal"))
+    return rounded, exact
+
+
+def ratio_oracle_tally():
+    """The comparison of the 1,800 conditions: the judge against facts.feasible / can_be_equal / boundary. `conditions` is the number of
+    conditions, `possible` those for which some fraction prints so, `existence_differs` the disagreements on that, `equal_wrong` the
+    conditions where can_be_equal is true for a printed value that no fraction of the allowed denominators equals, `boundary_wrong` the
+    disagreements on the boundary-only judgement."""
+    out = dict(conditions=0, possible=0, existence_differs=0, equal_wrong=0, boundary_wrong=0)
+    for n in RATIO_N:
+        fractions = fractions_upto(n)
+        for shown in RATIO_SHOWN:
+            for rule in RATIO_RULES:
+                exists, exact, ends = ratio_judge(shown, rule, n, fractions)
+                rounded, exact_rec = ratio_records(shown, rule, n)
+                fe = factlib.feasible([rounded])
+                out["conditions"] += 1
+                out["possible"] += exists
+                out["existence_differs"] += (not fe.empty) != exists
+                if exists and not fe.empty:
+                    out["equal_wrong"] += factlib.can_be_equal(fe, factlib.feasible([exact_rec])) != exact
+                    out["boundary_wrong"] += fe.boundary != ends
+    return out
+
+
+class RatioWithFreeDenominatorAgainstEnumeration(unittest.TestCase):
+    def test_the_judge_itself_on_named_cases(self):
+        fr = fractions_upto(160)
+        self.assertEqual(ratio_judge("14.37", "nearest_unspecified", 160, fr), (True, False, True))      # 23/160 = 14.375, on the end only
+        self.assertEqual(ratio_judge("14.37", "nearest_even", 160, fr)[0], False)
+        self.assertEqual(ratio_judge("14.37", "nearest_unspecified", 159, fractions_upto(159))[0], False)
+        self.assertEqual(ratio_judge("74.84", "nearest_even", 155, fractions_upto(155)), (True, False, False))   # 116/155 only; 74.84 % = 1871/2500
+        self.assertEqual(ratio_judge("74.84", "nearest_even", 2500, [(1871, 2500)]), (True, True, False))
+
+    def test_the_evaluator_agrees_on_all_1800_conditions(self):
+        tally = ratio_oracle_tally()
+        self.assertEqual(tally["conditions"], 1800)
+        self.assertEqual(tally["existence_differs"], 0)
+        self.assertEqual(tally["equal_wrong"], 0, tally)
+        self.assertEqual(tally["boundary_wrong"], 0, tally)
 
 
 if __name__ == "__main__":
     print(reference_tally())
     print(five_rule_tally())
+    print(ratio_oracle_tally())

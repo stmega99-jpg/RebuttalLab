@@ -1,4 +1,4 @@
-"""Exact numbers of P1b-1 (ref-numeric-4): fact values, display slots, comparison. Pure; no float anywhere.
+"""Exact numbers of P1b-1 (ref-numeric-5): fact values, display slots, comparison. Pure; no float anywhere.
 
 Every quantity is a Fraction in PROPORTION units (74.84 percent is 1871/2500). A fact value is either exact
 (exact_decimal, exact_ratio) or a printed, rounded value with a resolution. The comparison of a displayed number with a fact
@@ -10,7 +10,7 @@ from fractions import Fraction
 
 from .render import RenderError, format_scaled, round_half_even
 
-NUMERIC_VERSION = "ref-numeric-4"
+NUMERIC_VERSION = "ref-numeric-5"
 MAX_PLACES = 6
 MAX_DIGITS = 16                  # characters of a decimal string (input size limit; checked before any Fraction is built)
 MAX_INT = 10 ** 12               # numerators, denominators and counts
@@ -326,21 +326,78 @@ def successes_possible(fv, n):
 RATIO_SEARCH_LIMIT = 200000
 
 
-def ratio_possible(iv, max_den, centre):
-    """A-125: is there p/q with 1 <= q <= max_den and 0 <= p <= q in the Interval (ends with their inclusion)? True, False, or None
-    (undecided: the search would pass RATIO_SEARCH_LIMIT). `centre` is a value the Interval contains (the reported value), so the
-    smallest q is at most its reduced denominator: q runs from 1 to min(max_den, centre.denominator), in integers, and stops at the first
-    hit. No search to 10^12: above the limit the answer is left undecided (held by the caller)."""
-    bound = min(max_den, centre.denominator) if iv.contains(centre) else max_den
-    if bound > RATIO_SEARCH_LIMIT:
+def _simplest(lo, lo_in, hi, hi_in):
+    """The fraction of smallest denominator in the Interval (0 <= lo; `hi` None is no upper end; the Interval is not empty): the integer
+    when one is inside, else the continued-fraction step x = n + 1/y with y in the inverted Interval. The depth is that of the continued
+    fraction of the ends (logarithmic in their size), no search over denominators."""
+    n = lo.numerator // lo.denominator
+    if lo_in and lo == n:
+        return Fraction(n)
+    c = n + 1
+    if hi is None or c < hi or (c == hi and hi_in):
+        return Fraction(c)
+    y_lo, y_hi = 1 / (hi - n), (None if lo == n else 1 / (lo - n))
+    return n + 1 / _simplest(y_lo, hi_in, y_hi, lo_in)
+
+
+def _clip_unit(iv):
+    """The part of the Interval inside 0..1 (ends included there), or None."""
+    return iv.intersection(Interval(Fraction(0), True, Fraction(1), True))
+
+
+def min_denominator(iv):
+    """The smallest q >= 1 with a whole p, 0 <= p <= q, and p/q in the Interval (ends with their inclusion); None when there is none.
+    Exact for any size of the numbers (A-131): a single point is decided by its reduced denominator, never by a search."""
+    iv = _clip_unit(iv)
+    return None if iv is None else _simplest(iv.lo, iv.lo_in, iv.hi, iv.hi_in).denominator
+
+
+def ratio_possible(iv, max_den, centre=None):
+    """A-125, A-131: is there p/q with 1 <= q <= max_den and 0 <= p <= q in the Interval? Always decided (min_denominator); `centre` is
+    kept for the old call signature and is not needed."""
+    q = min_denominator(iv)
+    return q is not None and q <= max_den
+
+
+def ratio_values(iv, max_den, cap=2):
+    """The distinct values p/q (1 <= q <= max_den, 0 <= p <= q) in the Interval, sorted, when there are at most `cap` of them; else None.
+    The smallest-denominator value is found exactly (min_denominator); its neighbours in the Farey sequence of order max_den follow by
+    modular arithmetic, so no denominator is searched. An empty list: no such value."""
+    clipped = _clip_unit(iv)
+    if clipped is None:
+        return []
+    v = _simplest(clipped.lo, clipped.lo_in, clipped.hi, clipped.hi_in)
+    if v.denominator > max_den:
+        return []
+    found = [v]
+    for side in (-1, 1):
+        cur = v
+        while len(found) <= cap:
+            nxt = _farey_neighbour(cur, max_den, side)
+            if nxt is None or not (clipped.contains(nxt)):
+                break
+            found.append(nxt)
+            cur = nxt
+    found.sort()
+    return found if len(found) <= cap else None
+
+
+def _farey_neighbour(v, n, side):
+    """The next (side 1) or previous (side -1) fraction after v in the Farey sequence of order n (all p/q in [0, 1], q <= n), or None."""
+    a, b = v.numerator, v.denominator
+    if side == 1 and v == 1 or side == -1 and v == 0:
         return None
-    ln, ld, hn, hd = iv.lo.numerator, iv.lo.denominator, iv.hi.numerator, iv.hi.denominator
-    for q in range(1, bound + 1):
-        k_lo = -((-ln * q) // ld) if iv.lo_in else (ln * q) // ld + 1
-        k_hi = (hn * q) // hd if iv.hi_in else -((-hn * q) // hd) - 1
-        if max(k_lo, 0) <= min(k_hi, q):
-            return True
-    return False if bound == max_den or iv.contains(centre) else None
+    if b == 1:
+        d = n
+    else:
+        d0 = (-pow(a, -1, b)) % b if side == 1 else pow(a, -1, b) % b
+        if d0 == 0:
+            d0 = b
+        d = d0 + b * ((n - d0) // b) if n >= d0 else None
+        if d is None:
+            return None
+    c = (1 + a * d) // b if side == 1 else (a * d - 1) // b
+    return Fraction(c, d)
 
 
 def _ceil(x):

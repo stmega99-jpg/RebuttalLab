@@ -122,13 +122,9 @@ def fact_consistency(f, claim_id):
     elif n is not None and kind == SINGLE_PROPORTION and d["aggregation"] == "single" and not nm.successes_possible(f.fv, n):
         out.append(_r("numeric_fact_inconsistent", claim_id, f"{f.eid}/{f.id}: no whole number of successes out of {n} items gives the value", fact=[f.eid, f.id, f.version]))
     elif n is not None and kind in COUNTS_METRICS and d["aggregation"] == "single":
-        # A-125: the denominator is the predicted or actual positives, some q with 1 <= q <= n (never n by assumption)
-        possible = nm.ratio_possible(f.fv.interval(), n, f.fv.exact)
-        if possible is False:
+        # A-125, A-131: the denominator is the predicted or actual positives, some q with 1 <= q <= n (never n by assumption); decided exactly
+        if not nm.ratio_possible(f.fv.interval(), n):
             out.append(_r("numeric_fact_inconsistent", claim_id, f"{f.eid}/{f.id}: no ratio with a denominator of at most {n} gives the value", fact=[f.eid, f.id, f.version]))
-        elif possible is None:
-            out.append(_r("numeric_fact_incomplete", claim_id, f"{f.eid}/{f.id}: whether a denominator of at most {n} gives the value is not decided "
-                                                             f"(the search stops at {nm.RATIO_SEARCH_LIMIT})", fact=[f.eid, f.id, f.version]))
     return out
 
 
@@ -275,7 +271,9 @@ def check_claim_numbers(claim, ctx):
         # printed: the evaluator then says what the source printed, not the measured value.)
         same = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.excluded and g.family == f.family and g.measure == f.measure
                 and (g is f or factlib.observation_relation(f, g) == "same")]
-        fe = factlib.feasible(same if f in same else same + [f])
+        records = same if f in same else same + [f]
+        pool = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.excluded]
+        fe = aggregate_feasible(factlib.feasible(records), records, pool)
         shown = nm.slot_proportion(number)[0]
         if not fe.empty and shown == 0 and fe.interval.lo > 0:
             out.append(_r("numeric_boundary_misrepresented", cid, "the observation is not zero, and the sentence shows zero"))
@@ -513,28 +511,53 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
     return out, excluded
 
 
-def _differs(a, b, values=None):
-    """The true values the two facts can have cannot be the same value (A-121): each fact stands for its WHOLE observation (the Feasible of
-    every record proven the same, `values`), and the values are compared with their lattices (facts.can_be_equal), not by the hulls."""
+def _equal(a, b, values=None):
+    """Can the two facts have the same true value (A-121, A-132)? True, False, or None: not decided (held by the caller, never taken as
+    'different' or as 'the same' on its own). Each fact stands for its WHOLE observation (the Feasible of every record proven the same,
+    `values`), and the values are compared with every constraint the observations kept (facts.can_be_equal)."""
     fa = (values.get(id(a)) if values else None) or factlib.feasible([a])
     fb = (values.get(id(b)) if values else None) or factlib.feasible([b])
     if fa.empty or fb.empty:                    # a contradictory observation (reported elsewhere): compare the records themselves
-        return not factlib.overlap(a, b)
-    return not factlib.can_be_equal(fa, fb)
+        return factlib.overlap(a, b)
+    return factlib.can_be_equal(fa, fb)
+
+
+def _differs(a, b, values=None):
+    """The true values cannot be shown to be one value: they differ, or it is not decided (a hold, never a pass)."""
+    return _equal(a, b, values) is not True
 
 
 def observation_values(a):
     """id(fact) -> the Feasible of the fact's observation (its `same` class among the facts of A with the same measure), A-121: every
-    judgement about a true value uses this, whichever record of the observation is bound."""
+    judgement about a true value uses this, whichever record of the observation is bound. An aggregate whose constituent runs are all
+    registered also keeps what they give (A-135: aggregate_feasible), so later checks compare the value it can have, not only the
+    printed one."""
     out, groups = {}, {}
     for f in a:
         groups.setdefault((f.family, f.measure), []).append(f)
     for group in groups.values():
         for cls in observation_classes(group):
-            fe = factlib.feasible(cls)
+            fe = aggregate_feasible(factlib.feasible(cls), cls, a)
             for f in cls:
                 out[id(f)] = fe
     return out
+
+
+def aggregate_feasible(fe, cls, pool):
+    """A-134, A-135: the Feasible of an observation that is a mean or median of registered runs, narrowed to the values the constituent
+    runs allow (recompute). The constituents must be exactly the k distinct runs of the group (run_count ok) and the recomputation must be
+    possible; otherwise, and for every other observation, `fe` itself (undecided is not empty and is not narrowed)."""
+    rep = cls[0]
+    if fe.empty or rep.kind != "E" or rep.d["aggregation"] not in ("mean", "median") or rep.group_id is None or rep.k is None:
+        return fe
+    classes = observation_classes(members_of(rep, pool))
+    if not classes or run_count(classes, rep.k)[0] != "ok":
+        return fe
+    verdict, vals = recompute(rep.d["aggregation"], [factlib.feasible(c) for c in classes], fe.interval)
+    vals = [v for v in (vals or ()) if fe.interval.contains(v)]
+    if verdict == "impossible" or not vals:
+        return fe
+    return factlib.Feasible(interval=fe.interval, items=fe.items, records=cls, given_values=vals)
 
 
 def components(members, relations, relation=None):
@@ -684,6 +707,7 @@ def core_findings(a):
     by_measure = {}
     for f in a:
         by_measure.setdefault((f.family, f.measure), []).append(f)
+    values = observation_values(a) if any(len(g) > 1 for g in by_measure.values()) else {}
     for _key, group in sorted(by_measure.items(), key=lambda kv: repr(kv[0])):
         for i, f in enumerate(group):
             for g in group[i + 1:]:
@@ -696,6 +720,11 @@ def core_findings(a):
                 elif label == "UNKNOWN":
                     if not factlib.same_value(f, g):
                         candidates.append((f"{names}: values differ and it is not known whether they are one observation", refs))
+                    elif _equal(f, g, values) is not True:
+                        # A-133: the same printed value is no evidence of one observation: each observation keeps what it can be, and when
+                        # those cannot be one value (or it is not decided) the records are competing candidates. Nothing is merged.
+                        candidates.append((f"{names}: the values print alike but the observations cannot be shown to have one true value, "
+                                           "and it is not known whether they are one observation", refs))
                     else:
                         notes.append(f"same_value_identity_unconfirmed: {pair[0].eid}/{pair[0].id} {pair[1].eid}/{pair[1].id}")
     # ---- A-101, A-102: every class of records PROVEN to be one observation must be satisfiable as a whole, not only pair by pair
@@ -750,10 +779,24 @@ def related_consistency(cid, a, binding, cache):
     ref = None if binding is None else (binding["source"]["element_id"], binding["source"]["fact_id"])
     others = [g for g in a if (g.eid, g.id) != ref]
     found = [dict(r, detail="related " + r["detail"][len("constituent "):]) for r in member_consistency(cid, others, cache)]
-    if len(found) > MAX_DETAILS:                         # the code, and so the state, never depends on the cap
-        found = found[:MAX_DETAILS] + [_r("numeric_fact_inconsistent", cid, f"... and {len(found) - MAX_DETAILS} more related record finding(s)",
-                                         more=len(found) - MAX_DETAILS)]
-    return found
+    return capped_findings(cid, found)
+
+
+def capped_findings(cid, found):
+    """A-136: the code of every finding, and so the state, is fixed BEFORE anything is left out of the report. At most MAX_DETAILS lines per
+    code are listed; the rest of a code is counted in ONE line that carries that same code (never another one), with the number of findings
+    and of different target facts left out, so an omitted line never adds or changes a reason."""
+    out, seen, omitted = [], {}, {}
+    for r in found:
+        n = seen[r["code"]] = seen.get(r["code"], 0) + 1
+        if n <= MAX_DETAILS:
+            out.append(r)
+        else:
+            omitted.setdefault(r["code"], []).append(tuple(r.get("refs", {}).get("fact", ())))
+    for code in sorted(omitted):
+        targets = omitted[code]
+        out.append(_r(code, cid, f"... and {len(targets)} more related record finding(s) of {code}", more=len(targets), targets=len(set(targets))))
+    return out
 
 
 def member_consistency(cid, members, cache):
@@ -1054,8 +1097,11 @@ def check_literature(claim, f, ctx):
             problem = "cited_primary is not reachable from the claim's citations"
         elif target.what != f.what or any(target.cond(k) != f.cond(k) for k in factlib.CONDITION_KEYS):
             problem = "cited_primary measures something else (metric, variant, class, dataset, split or conditions differ)"
-        elif _differs(f, target):
+        elif _equal(f, target) is False:
             problem = "the value of the secondary citation cannot be the value of the cited primary"
+        elif _equal(f, target) is None:
+            out.append(_r("numeric_fact_incomplete", cid, "whether the citation and its cited primary can have one value is not decided",
+                          cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
         if problem:
             out.append(_r("numeric_source_record_mismatch", cid, problem, cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
         if target is not None and target.kind == "S" and target.d["source"]["source_kind"] == "primary_text":

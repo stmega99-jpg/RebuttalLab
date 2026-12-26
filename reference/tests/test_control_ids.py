@@ -29,7 +29,7 @@ class ControlIds(unittest.TestCase):
         self.assertEqual(changed, ["a retired fact id is used again in a later version (A-64)",
                                    "the same two values with an unspecified tie rule: they may be one value (A-80)"])
         by = {e["first_in"] for e in registry["controls"]}
-        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit", "fifth audit"})
+        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit", "fifth audit", "sixth audit"})
         kept = sum(1 for e in registry["controls"] if e["first_in"] == "110b371")
         self.assertEqual(kept + len(registry["in_110b371_but_not_current"]), 153, "every control of the first round is kept or accounted for")
 
@@ -59,8 +59,8 @@ class ControlIds(unittest.TestCase):
         """Since 5729adf (435 controls): P1B1-247 (A-114) and P1B1-434 (A-116) only, each in P1B1-NUMERIC.md section 11."""
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         changed = sorted(e["id"] for e in registry["controls"] if "changed_since_5729adf" in e)
-        # P1B1-435 changed later, in the fifth audit (A-121)
-        self.assertEqual(changed, ["P1B1-247", "P1B1-434", "P1B1-435"])
+        # P1B1-435 changed later, in the fifth audit (A-121); P1B1-432 and P1B1-433 in the sixth (A-137)
+        self.assertEqual(changed, ["P1B1-247", "P1B1-432", "P1B1-433", "P1B1-434", "P1B1-435"])
         base = g.load("p1b1_controls_5729adf.json")
         self.assertEqual(len(base), 435)
         current = {e["name"] for e in registry["controls"]}
@@ -85,12 +85,38 @@ class ControlIds(unittest.TestCase):
         """Since ca70869 (518 controls): P1B1-435 only (A-121), in P1B1-NUMERIC.md section 12; 148 new controls; no sentence change."""
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         changed = sorted(e["id"] for e in registry["controls"] if "changed_since_ca70869" in e)
-        self.assertEqual(changed, ["P1B1-435"])
+        # P1B1-432 and P1B1-433 changed later, in the sixth audit (A-137)
+        self.assertEqual(changed, ["P1B1-432", "P1B1-433", "P1B1-435"])
         base = g.load("p1b1_controls_ca70869.json")
         self.assertEqual(len(base), 518)
         current = {e["name"] for e in registry["controls"]}
         self.assertEqual([r["name"] for r in base if r["name"] not in current], [])
         self.assertEqual(sum(1 for e in registry["controls"] if e["first_in"] == "fifth audit"), 148)
+
+    def test_the_new_controls_of_the_sixth_audit(self):
+        """268 new controls (P1B1-667 ..): 252 of tests/repro_audit7.py (A-131 80, A-132 64, A-133 20, A-134 16, A-135 24, A-136 32, A-137 16)
+        and 16 added after the mutation run; their expectations are written by hand in controls_p1b1.py, none is taken from a run."""
+        registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
+        new = [e for e in registry["controls"] if e["first_in"] == "sixth audit"]
+        self.assertEqual(len(new), 268)
+        self.assertEqual(new[0]["id"], "P1B1-667")
+        self.assertEqual(new[-1]["id"], "P1B1-934")
+        self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(667, 935)])
+        self.assertEqual(len(registry["controls"]), 934)
+        self.assertEqual(sum(1 for e in new if e["kind"] == "normal"), sum(1 for c in NEW[666:] if c[1] == "normal"))
+        self.assertFalse(any("changed_since_94bc1aa" in e for e in new))
+
+    def test_the_expectation_changes_of_the_sixth_audit_are_exactly_the_documented_ones(self):
+        """Since 94bc1aa (666 controls): P1B1-432 and P1B1-433 only (A-137: a literature aggregate's selection check keeps its own
+        required_check_unknown beside the independent literature reasons), in P1B1-NUMERIC.md section 13."""
+        registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
+        changed = {e["id"]: e["changed_since_94bc1aa"] for e in registry["controls"] if "changed_since_94bc1aa" in e}
+        self.assertEqual(changed, {"P1B1-432": dict(kind="anomaly", state="blocked", codes=["numeric_source_record_mismatch"]),
+                                   "P1B1-433": dict(kind="anomaly", state="draft_only", codes=["numeric_source_unverified"])})
+        base = g.load("p1b1_controls_94bc1aa.json")
+        self.assertEqual(len(base), 666)
+        current = {e["name"] for e in registry["controls"]}
+        self.assertEqual([r["name"] for r in base if r["name"] not in current], [])
 
 
 if __name__ == "__main__":

@@ -335,11 +335,22 @@ class Feasible:
     values when there are at most two, else None) and `boundary` (A-105, A-114: every possible value lies on an end of the rounding
     interval of a record whose rounding implementation is not known)."""
 
-    def __init__(self, empty=False, why=None, interval=None, den=None, ks=None, items=None, records=(), undecided=None):
+    def __init__(self, empty=False, why=None, interval=None, den=None, ks=None, items=None, records=(), undecided=None,
+                 ratio_n=None, given_values=None):
         self.empty, self.why, self.interval, self.den, self.ks, self.items = empty, why, interval, den, ks, items
-        self.undecided = undecided                   # why the consistency could not be decided (held by the caller), A-125
+        self.undecided = undecided                   # why a question about this set could not be decided: held by the caller, never "empty"
+        self.ratio_n = ratio_n                       # A-132: no counts, so the true value is p/q with ANY 1 <= q <= ratio_n (not only n)
+        exact_values = list(given_values) if given_values else None   # a set known to be these numbers (a recomputed statistic, A-135)
+        if given_values:
+            interval = self.interval = nm.Interval(min(given_values), True, max(given_values), True)
+        if ratio_n is not None and den is None and interval is not None and not empty:
+            exact_values = nm.ratio_values(interval, ratio_n)
+            if exact_values:                         # at most two values: the set IS them, the hull narrows to them (A-132)
+                interval = self.interval = nm.Interval(exact_values[0], True, exact_values[-1], True)
         self.point = interval.lo if interval is not None and interval.is_point() else None
-        if self.point is not None:
+        if exact_values:
+            self.values = tuple(exact_values)
+        elif self.point is not None:
             self.values = (self.point,)
         elif den is not None and ks is not None and ks[1] - ks[0] <= 1:
             self.values = tuple(Fraction(k, den) for k in range(ks[0], ks[1] + 1))
@@ -415,15 +426,11 @@ def feasible(records):
         den = next(iter(cdens)) if cdens else None
         items = next(iter(nevals)) if nevals else None
         if den is None and items is not None:
-            # A-125: no counts, n_eval known: the denominator (predicted or actual positives) is some q with 1 <= q <= n_eval, never n_eval
-            # by assumption. A value no fraction with such a denominator gives cannot be this observation; undecided above the limit.
-            centre = next(f.fv.exact for f in records)
-            possible = nm.ratio_possible(iv, items, centre)
-            if possible is False:
+            # A-125, A-131: no counts, n_eval known: the denominator (predicted or actual positives) is some q with 1 <= q <= n_eval, never
+            # n_eval by assumption. Decided exactly (a single point by its reduced denominator): never left open, never searched.
+            if not nm.ratio_possible(iv, items):
                 return Feasible(True, f"no ratio with a denominator of at most {items} evaluated items gives the value")
-            if possible is None:
-                return Feasible(interval=iv, items=items, records=records, undecided="the possible denominators up to "
-                                f"{items} are not searched beyond {nm.RATIO_SEARCH_LIMIT}")
+            return Feasible(interval=iv, items=items, records=records, ratio_n=items)
     else:
         items = next(iter(nevals)) if len(nevals) == 1 else None
         if len(nevals) > 1:
@@ -445,21 +452,51 @@ def resolution_step(f):
     return f.fv.step
 
 
+def can_hold(fe, v):
+    """Is the number v one of the true values the Feasible allows (not only inside its hull): a whole multiple of 1/den inside the range of
+    successes for a lattice, a ratio of denominator at most ratio_n (no counts), inside the interval always."""
+    if fe.empty or not fe.interval.contains(v):
+        return False
+    if fe.lattice:
+        return (v * fe.den).denominator == 1 and nm.success_range(nm.Interval(v, True, v, True), fe.den) is not None
+    return fe.ratio_n is None or v.denominator <= fe.ratio_n
+
+
 def can_be_equal(fa, fb):
-    """A-121: can two observations (each a Feasible of ALL its records) have the SAME true value? Not only the hulls: a point must be a
-    whole multiple of 1/n of a lattice, two lattices can meet only on multiples of 1/gcd(n1, n2) (a common value k1/n1 = k2/n2 has a
-    denominator dividing both), inside both hulls. No enumeration. An empty Feasible (a contradiction, reported elsewhere) is compared
-    by nothing: True (no second reason is invented from it)."""
+    """A-121, A-132: can two observations (each a Feasible of ALL its records) have the SAME true value? True, False, or None when the
+    question is not decided (never False for want of an answer). The constraints each observation keeps are the ones that decided its
+    existence: the interval, a lattice of k/den (counts, or accuracy over n items), a ratio with ANY denominator up to ratio_n (no counts),
+    a point or at most two values. Two lattices can meet only on multiples of 1/gcd(n1, n2); a ratio set meets another ratio set where the
+    smallest denominator of the common interval is at most the smaller bound (exact, no search). An empty Feasible (a contradiction,
+    reported elsewhere) is compared by nothing: True (no second reason is invented from it)."""
     if fa.empty or fb.empty:
         return True
     common = fa.interval.intersection(fb.interval)
     if common is None:
         return False
+    for fe, other in ((fa, fb), (fb, fa)):                  # a set of one or two numbers: look at them
+        if fe.values is not None and not fe.lattice:
+            return any(can_hold(fa, v) and can_hold(fb, v) for v in fe.values if common.contains(v))
     lattices = [x.den for x in (fa, fb) if x.lattice]
+    bounds = [x.ratio_n for x in (fa, fb) if x.ratio_n is not None]
     if not lattices:
-        return True
+        return True if not bounds else (min_den := nm.min_denominator(common)) is not None and min_den <= min(bounds)
     g = lattices[0] if len(lattices) == 1 else math.gcd(*lattices)
-    return nm.success_range(common, g) is not None
+    ks = nm.success_range(common, g)
+    if ks is None:
+        return False
+    if not bounds or g <= min(bounds):
+        return True
+    # a multiple m/g whose reduced denominator g / gcd(m, g) is at most the bound: m must share a large factor with g
+    limit = min(bounds)
+    if ks[1] - ks[0] <= nm.RATIO_SEARCH_LIMIT:
+        return any(g // math.gcd(m, g) <= limit for m in range(ks[0], ks[1] + 1))
+    if limit <= nm.RATIO_SEARCH_LIMIT:
+        for q in range(1, limit + 1):
+            if g % q == 0 and nm.success_range(common, q) is not None:
+                return True
+        return False
+    return None
 
 
 def observation_relation(a, b):

@@ -2817,12 +2817,54 @@
    "name": "mean 75.0 of runs printed 70.0 and 79.7 with no numbers of items: not recomputed, held (A-104)"
   },
   {
+   "changed_since_5729adf": {
+    "codes": [
+     "numeric_source_record_mismatch"
+    ],
+    "kind": "anomaly",
+    "state": "blocked"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [
+     "numeric_source_record_mismatch"
+    ],
+    "kind": "anomaly",
+    "state": "blocked"
+   },
+   "changed_since_ca70869": {
+    "codes": [
+     "numeric_source_record_mismatch"
+    ],
+    "kind": "anomaly",
+    "state": "blocked"
+   },
    "first_in": "third audit",
    "id": "P1B1-432",
    "kind": "anomaly",
    "name": "a mean over 99 runs cited from a primary mean over 2 runs (A-96)"
   },
   {
+   "changed_since_5729adf": {
+    "codes": [
+     "numeric_source_unverified"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [
+     "numeric_source_unverified"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_ca70869": {
+    "codes": [
+     "numeric_source_unverified"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
    "first_in": "third audit",
    "id": "P1B1-433",
    "kind": "anomaly",
@@ -4243,6 +4285,1614 @@
    "id": "P1B1-666",
    "kind": "anomaly",
    "name": "a citation 74.9 (truncated) of one of two records of a primary 75, the other over 701 items (A-106, A-113)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-667",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-668",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-669",
+   "kind": "normal",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-670",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-671",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-672",
+   "kind": "normal",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-673",
+   "kind": "anomaly",
+   "name": "precision binary: one record exact 50.0001 with n_eval 200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-674",
+   "kind": "normal",
+   "name": "precision binary: one record exact 50.0001 with n_eval 1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-675",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-676",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-677",
+   "kind": "normal",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-678",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-679",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-680",
+   "kind": "normal",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-681",
+   "kind": "anomaly",
+   "name": "precision per_class: one record exact 50.0001 with n_eval 200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-682",
+   "kind": "normal",
+   "name": "precision per_class: one record exact 50.0001 with n_eval 1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-683",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-684",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-685",
+   "kind": "normal",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-686",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-687",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-688",
+   "kind": "normal",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-689",
+   "kind": "anomaly",
+   "name": "recall binary: one record exact 50.0001 with n_eval 200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-690",
+   "kind": "normal",
+   "name": "recall binary: one record exact 50.0001 with n_eval 1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-691",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-692",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-693",
+   "kind": "normal",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-694",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-695",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-696",
+   "kind": "normal",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-697",
+   "kind": "anomaly",
+   "name": "recall per_class: one record exact 50.0001 with n_eval 200001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-698",
+   "kind": "normal",
+   "name": "recall per_class: one record exact 50.0001 with n_eval 1000000 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-699",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-700",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-701",
+   "kind": "normal",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-702",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-703",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-704",
+   "kind": "normal",
+   "name": "precision binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-705",
+   "kind": "anomaly",
+   "name": "precision binary: one record exact 50.0001 with n_eval 200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-706",
+   "kind": "normal",
+   "name": "precision binary: one record exact 50.0001 with n_eval 1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-707",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-708",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-709",
+   "kind": "normal",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-710",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-711",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-712",
+   "kind": "normal",
+   "name": "precision per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-713",
+   "kind": "anomaly",
+   "name": "precision per_class: one record exact 50.0001 with n_eval 200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-714",
+   "kind": "normal",
+   "name": "precision per_class: one record exact 50.0001 with n_eval 1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-715",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-716",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-717",
+   "kind": "normal",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-718",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-719",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-720",
+   "kind": "normal",
+   "name": "recall binary: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-721",
+   "kind": "anomaly",
+   "name": "recall binary: one record exact 50.0001 with n_eval 200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-722",
+   "kind": "normal",
+   "name": "recall binary: one record exact 50.0001 with n_eval 1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-723",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-724",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=200000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-725",
+   "kind": "normal",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E1; N=1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-726",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-727",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=200000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-728",
+   "kind": "normal",
+   "name": "recall per_class: E1 rounded 50 over n_eval N, E2 exact 50.0001 without n_eval, same observation; bound E2; N=1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-729",
+   "kind": "anomaly",
+   "name": "recall per_class: one record exact 50.0001 with n_eval 200001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-730",
+   "kind": "normal",
+   "name": "recall per_class: one record exact 50.0001 with n_eval 1000000 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-731",
+   "kind": "anomaly",
+   "name": "precision binary: a citation 50 over 200001 items of an original exact 50.0001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-732",
+   "kind": "normal",
+   "name": "precision binary: a citation 50 over 1000000 items of an original exact 50.0001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-733",
+   "kind": "anomaly",
+   "name": "precision per_class: a citation 50 over 200001 items of an original exact 50.0001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-734",
+   "kind": "normal",
+   "name": "precision per_class: a citation 50 over 1000000 items of an original exact 50.0001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-735",
+   "kind": "anomaly",
+   "name": "recall binary: a citation 50 over 200001 items of an original exact 50.0001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-736",
+   "kind": "normal",
+   "name": "recall binary: a citation 50 over 1000000 items of an original exact 50.0001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-737",
+   "kind": "anomaly",
+   "name": "recall per_class: a citation 50 over 200001 items of an original exact 50.0001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-738",
+   "kind": "normal",
+   "name": "recall per_class: a citation 50 over 1000000 items of an original exact 50.0001 (self_confirmed) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-739",
+   "kind": "anomaly",
+   "name": "precision binary: a citation 50 over 200001 items of an original exact 50.0001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-740",
+   "kind": "normal",
+   "name": "precision binary: a citation 50 over 1000000 items of an original exact 50.0001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-741",
+   "kind": "anomaly",
+   "name": "precision per_class: a citation 50 over 200001 items of an original exact 50.0001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-742",
+   "kind": "normal",
+   "name": "precision per_class: a citation 50 over 1000000 items of an original exact 50.0001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-743",
+   "kind": "anomaly",
+   "name": "recall binary: a citation 50 over 200001 items of an original exact 50.0001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-744",
+   "kind": "normal",
+   "name": "recall binary: a citation 50 over 1000000 items of an original exact 50.0001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-745",
+   "kind": "anomaly",
+   "name": "recall per_class: a citation 50 over 200001 items of an original exact 50.0001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-746",
+   "kind": "normal",
+   "name": "recall per_class: a citation 50 over 1000000 items of an original exact 50.0001 (independent) (A-131)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-747",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E1 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-748",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E2 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-749",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 74.84 over 159, E2 exact 74.84 over 2500, other runs (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-750",
+   "kind": "normal",
+   "name": "precision binary: E1 rounded 74.84 over 2500, E2 exact 74.84 over 2500 (control) (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-751",
+   "kind": "anomaly",
+   "name": "precision binary: 14.37 unspecified over 160 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-752",
+   "kind": "anomaly",
+   "name": "precision binary: 14.37 unspecified over 159 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-753",
+   "kind": "normal",
+   "name": "precision binary: 14.37 unspecified over 320 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-754",
+   "kind": "anomaly",
+   "name": "precision binary: 14.37 unspecified over 160 and the same observation exact 14.375 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-755",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E1 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-756",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E2 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-757",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 74.84 over 159, E2 exact 74.84 over 2500, other runs (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-758",
+   "kind": "normal",
+   "name": "precision per_class: E1 rounded 74.84 over 2500, E2 exact 74.84 over 2500 (control) (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-759",
+   "kind": "anomaly",
+   "name": "precision per_class: 14.37 unspecified over 160 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-760",
+   "kind": "anomaly",
+   "name": "precision per_class: 14.37 unspecified over 159 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-761",
+   "kind": "normal",
+   "name": "precision per_class: 14.37 unspecified over 320 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-762",
+   "kind": "anomaly",
+   "name": "precision per_class: 14.37 unspecified over 160 and the same observation exact 14.375 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-763",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E1 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-764",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E2 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-765",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 74.84 over 159, E2 exact 74.84 over 2500, other runs (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-766",
+   "kind": "normal",
+   "name": "recall binary: E1 rounded 74.84 over 2500, E2 exact 74.84 over 2500 (control) (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-767",
+   "kind": "anomaly",
+   "name": "recall binary: 14.37 unspecified over 160 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-768",
+   "kind": "anomaly",
+   "name": "recall binary: 14.37 unspecified over 159 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-769",
+   "kind": "normal",
+   "name": "recall binary: 14.37 unspecified over 320 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-770",
+   "kind": "anomaly",
+   "name": "recall binary: 14.37 unspecified over 160 and the same observation exact 14.375 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-771",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E1 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-772",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E2 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-773",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 74.84 over 159, E2 exact 74.84 over 2500, other runs (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-774",
+   "kind": "normal",
+   "name": "recall per_class: E1 rounded 74.84 over 2500, E2 exact 74.84 over 2500 (control) (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-775",
+   "kind": "anomaly",
+   "name": "recall per_class: 14.37 unspecified over 160 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-776",
+   "kind": "anomaly",
+   "name": "recall per_class: 14.37 unspecified over 159 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-777",
+   "kind": "normal",
+   "name": "recall per_class: 14.37 unspecified over 320 items, no counts (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-778",
+   "kind": "anomaly",
+   "name": "recall per_class: 14.37 unspecified over 160 and the same observation exact 14.375 (self_confirmed) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-779",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E1 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-780",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E2 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-781",
+   "kind": "anomaly",
+   "name": "precision binary: E1 rounded 74.84 over 159, E2 exact 74.84 over 2500, other runs (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-782",
+   "kind": "normal",
+   "name": "precision binary: E1 rounded 74.84 over 2500, E2 exact 74.84 over 2500 (control) (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-783",
+   "kind": "anomaly",
+   "name": "precision binary: 14.37 unspecified over 160 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-784",
+   "kind": "anomaly",
+   "name": "precision binary: 14.37 unspecified over 159 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-785",
+   "kind": "normal",
+   "name": "precision binary: 14.37 unspecified over 320 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-786",
+   "kind": "anomaly",
+   "name": "precision binary: 14.37 unspecified over 160 and the same observation exact 14.375 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-787",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E1 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-788",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E2 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-789",
+   "kind": "anomaly",
+   "name": "precision per_class: E1 rounded 74.84 over 159, E2 exact 74.84 over 2500, other runs (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-790",
+   "kind": "normal",
+   "name": "precision per_class: E1 rounded 74.84 over 2500, E2 exact 74.84 over 2500 (control) (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-791",
+   "kind": "anomaly",
+   "name": "precision per_class: 14.37 unspecified over 160 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-792",
+   "kind": "anomaly",
+   "name": "precision per_class: 14.37 unspecified over 159 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-793",
+   "kind": "normal",
+   "name": "precision per_class: 14.37 unspecified over 320 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-794",
+   "kind": "anomaly",
+   "name": "precision per_class: 14.37 unspecified over 160 and the same observation exact 14.375 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-795",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E1 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-796",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E2 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-797",
+   "kind": "anomaly",
+   "name": "recall binary: E1 rounded 74.84 over 159, E2 exact 74.84 over 2500, other runs (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-798",
+   "kind": "normal",
+   "name": "recall binary: E1 rounded 74.84 over 2500, E2 exact 74.84 over 2500 (control) (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-799",
+   "kind": "anomaly",
+   "name": "recall binary: 14.37 unspecified over 160 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-800",
+   "kind": "anomaly",
+   "name": "recall binary: 14.37 unspecified over 159 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-801",
+   "kind": "normal",
+   "name": "recall binary: 14.37 unspecified over 320 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-802",
+   "kind": "anomaly",
+   "name": "recall binary: 14.37 unspecified over 160 and the same observation exact 14.375 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-803",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E1 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-804",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 74.84 over 155, E2 exact 74.84 over 2500, other runs; bound E2 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-805",
+   "kind": "anomaly",
+   "name": "recall per_class: E1 rounded 74.84 over 159, E2 exact 74.84 over 2500, other runs (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-806",
+   "kind": "normal",
+   "name": "recall per_class: E1 rounded 74.84 over 2500, E2 exact 74.84 over 2500 (control) (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-807",
+   "kind": "anomaly",
+   "name": "recall per_class: 14.37 unspecified over 160 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-808",
+   "kind": "anomaly",
+   "name": "recall per_class: 14.37 unspecified over 159 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-809",
+   "kind": "normal",
+   "name": "recall per_class: 14.37 unspecified over 320 items, no counts (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-810",
+   "kind": "anomaly",
+   "name": "recall per_class: 14.37 unspecified over 160 and the same observation exact 14.375 (independent) (A-132)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-811",
+   "kind": "anomaly",
+   "name": "E1 74.84 over 10000 (RUN-1, G, seed 1), E2 74.84 over 155 (RUN-2, H, seed None); bound E1 (self_confirmed) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-812",
+   "kind": "anomaly",
+   "name": "E1 74.84 over 10000 (RUN-1, G, seed 1), E2 74.84 over 155 (RUN-2, H, seed 1); bound E1 (self_confirmed) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-813",
+   "kind": "anomaly",
+   "name": "the same with E2 seed 2: the selection is undisclosed, as before; bound E1 (self_confirmed) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-814",
+   "kind": "normal",
+   "name": "E2 over 10000 items (compatible): ready; bound E1, seed 1 (self_confirmed) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-815",
+   "kind": "normal",
+   "name": "E2 over 10000 items, no seed (compatible): ready; bound E1 (self_confirmed) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-816",
+   "kind": "anomaly",
+   "name": "E1 74.84 over 10000 (RUN-1, G, seed 1), E2 74.84 over 155 (RUN-2, H, seed None); bound E2 (self_confirmed) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-817",
+   "kind": "anomaly",
+   "name": "E1 74.84 over 10000 (RUN-1, G, seed 1), E2 74.84 over 155 (RUN-2, H, seed 1); bound E2 (self_confirmed) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-818",
+   "kind": "anomaly",
+   "name": "the same with E2 seed 2: the selection is undisclosed, as before; bound E2 (self_confirmed) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-819",
+   "kind": "normal",
+   "name": "E2 over 10000 items (compatible): ready; bound E2, seed 1 (self_confirmed) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-820",
+   "kind": "normal",
+   "name": "E2 over 10000 items, no seed (compatible): ready; bound E2 (self_confirmed) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-821",
+   "kind": "anomaly",
+   "name": "E1 74.84 over 10000 (RUN-1, G, seed 1), E2 74.84 over 155 (RUN-2, H, seed None); bound E1 (independent) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-822",
+   "kind": "anomaly",
+   "name": "E1 74.84 over 10000 (RUN-1, G, seed 1), E2 74.84 over 155 (RUN-2, H, seed 1); bound E1 (independent) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-823",
+   "kind": "anomaly",
+   "name": "the same with E2 seed 2: the selection is undisclosed, as before; bound E1 (independent) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-824",
+   "kind": "normal",
+   "name": "E2 over 10000 items (compatible): ready; bound E1, seed 1 (independent) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-825",
+   "kind": "normal",
+   "name": "E2 over 10000 items, no seed (compatible): ready; bound E1 (independent) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-826",
+   "kind": "anomaly",
+   "name": "E1 74.84 over 10000 (RUN-1, G, seed 1), E2 74.84 over 155 (RUN-2, H, seed None); bound E2 (independent) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-827",
+   "kind": "anomaly",
+   "name": "E1 74.84 over 10000 (RUN-1, G, seed 1), E2 74.84 over 155 (RUN-2, H, seed 1); bound E2 (independent) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-828",
+   "kind": "anomaly",
+   "name": "the same with E2 seed 2: the selection is undisclosed, as before; bound E2 (independent) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-829",
+   "kind": "normal",
+   "name": "E2 over 10000 items (compatible): ready; bound E2, seed 1 (independent) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-830",
+   "kind": "normal",
+   "name": "E2 over 10000 items, no seed (compatible): ready; bound E2 (independent) (A-133)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-831",
+   "kind": "anomaly",
+   "name": "mean of rounded 0.1 and 0.3 over 1000 items shown as 0 (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-832",
+   "kind": "anomaly",
+   "name": "mean of rounded 99.9 and 99.7 over 1000 items shown as 100 (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-833",
+   "kind": "normal",
+   "name": "mean of rounded 0.0 and 0.0 shown as 0 (control) (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-834",
+   "kind": "normal",
+   "name": "mean of rounded 100.0 and 100.0 shown as 100 (control) (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-835",
+   "kind": "anomaly",
+   "name": "median of rounded 0.1 and 0.3 over 1000 items shown as 0 (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-836",
+   "kind": "anomaly",
+   "name": "median of rounded 99.9 and 99.7 over 1000 items shown as 100 (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-837",
+   "kind": "normal",
+   "name": "median of rounded 0.0 and 0.0 shown as 0 (control) (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-838",
+   "kind": "normal",
+   "name": "median of rounded 100.0 and 100.0 shown as 100 (control) (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-839",
+   "kind": "anomaly",
+   "name": "mean of rounded 0.1 and 0.3 over 1000 items shown as 0 (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-840",
+   "kind": "anomaly",
+   "name": "mean of rounded 99.9 and 99.7 over 1000 items shown as 100 (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-841",
+   "kind": "normal",
+   "name": "mean of rounded 0.0 and 0.0 shown as 0 (control) (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-842",
+   "kind": "normal",
+   "name": "mean of rounded 100.0 and 100.0 shown as 100 (control) (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-843",
+   "kind": "anomaly",
+   "name": "median of rounded 0.1 and 0.3 over 1000 items shown as 0 (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-844",
+   "kind": "anomaly",
+   "name": "median of rounded 99.9 and 99.7 over 1000 items shown as 100 (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-845",
+   "kind": "normal",
+   "name": "median of rounded 0.0 and 0.0 shown as 0 (control) (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-846",
+   "kind": "normal",
+   "name": "median of rounded 100.0 and 100.0 shown as 100 (control) (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-847",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.04; its runs registered False (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-848",
+   "kind": "normal",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.00; its runs registered False (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-849",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 51.00; its runs registered False (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-850",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.04; its runs registered True (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-851",
+   "kind": "normal",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.00; its runs registered True (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-852",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 51.00; its runs registered True (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-853",
+   "kind": "anomaly",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.04; its runs registered False (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-854",
+   "kind": "normal",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.00; its runs registered False (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-855",
+   "kind": "anomaly",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 51.00; its runs registered False (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-856",
+   "kind": "anomaly",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.04; its runs registered True (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-857",
+   "kind": "normal",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.00; its runs registered True (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-858",
+   "kind": "anomaly",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 51.00; its runs registered True (self_confirmed) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-859",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.04; its runs registered False (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-860",
+   "kind": "normal",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.00; its runs registered False (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-861",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 51.00; its runs registered False (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-862",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.04; its runs registered True (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-863",
+   "kind": "normal",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.00; its runs registered True (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-864",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 51.00; its runs registered True (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-865",
+   "kind": "anomaly",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.04; its runs registered False (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-866",
+   "kind": "normal",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.00; its runs registered False (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-867",
+   "kind": "anomaly",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 51.00; its runs registered False (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-868",
+   "kind": "anomaly",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.04; its runs registered True (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-869",
+   "kind": "normal",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 50.00; its runs registered True (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-870",
+   "kind": "anomaly",
+   "name": "median G = 50.0 (runs 20.0, 80.0); another group's aggregate exact 51.00; its runs registered True (independent) (A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-871",
+   "kind": "normal",
+   "name": "E1 exact 50.0001 with no n_eval and 19 other runs over 10^6 items, none cited: never blocked by the omission line (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-872",
+   "kind": "normal",
+   "name": "the same, the records in the opposite order (self_confirmed, 19) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-873",
+   "kind": "anomaly",
+   "name": "19 other runs and one impossible record (first): blocked by it (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-874",
+   "kind": "anomaly",
+   "name": "19 other runs and one impossible record (last): blocked by it (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-875",
+   "kind": "normal",
+   "name": "E1 exact 50.0001 with no n_eval and 20 other runs over 10^6 items, none cited: never blocked by the omission line (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-876",
+   "kind": "normal",
+   "name": "the same, the records in the opposite order (self_confirmed, 20) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-877",
+   "kind": "anomaly",
+   "name": "20 other runs and one impossible record (first): blocked by it (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-878",
+   "kind": "anomaly",
+   "name": "20 other runs and one impossible record (last): blocked by it (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-879",
+   "kind": "normal",
+   "name": "E1 exact 50.0001 with no n_eval and 21 other runs over 10^6 items, none cited: never blocked by the omission line (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-880",
+   "kind": "normal",
+   "name": "the same, the records in the opposite order (self_confirmed, 21) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-881",
+   "kind": "anomaly",
+   "name": "21 other runs and one impossible record (first): blocked by it (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-882",
+   "kind": "anomaly",
+   "name": "21 other runs and one impossible record (last): blocked by it (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-883",
+   "kind": "normal",
+   "name": "E1 exact 50.0001 with no n_eval and 22 other runs over 10^6 items, none cited: never blocked by the omission line (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-884",
+   "kind": "normal",
+   "name": "the same, the records in the opposite order (self_confirmed, 22) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-885",
+   "kind": "anomaly",
+   "name": "22 other runs and one impossible record (first): blocked by it (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-886",
+   "kind": "anomaly",
+   "name": "22 other runs and one impossible record (last): blocked by it (self_confirmed) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-887",
+   "kind": "normal",
+   "name": "E1 exact 50.0001 with no n_eval and 19 other runs over 10^6 items, none cited: never blocked by the omission line (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-888",
+   "kind": "normal",
+   "name": "the same, the records in the opposite order (independent, 19) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-889",
+   "kind": "anomaly",
+   "name": "19 other runs and one impossible record (first): blocked by it (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-890",
+   "kind": "anomaly",
+   "name": "19 other runs and one impossible record (last): blocked by it (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-891",
+   "kind": "normal",
+   "name": "E1 exact 50.0001 with no n_eval and 20 other runs over 10^6 items, none cited: never blocked by the omission line (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-892",
+   "kind": "normal",
+   "name": "the same, the records in the opposite order (independent, 20) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-893",
+   "kind": "anomaly",
+   "name": "20 other runs and one impossible record (first): blocked by it (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-894",
+   "kind": "anomaly",
+   "name": "20 other runs and one impossible record (last): blocked by it (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-895",
+   "kind": "normal",
+   "name": "E1 exact 50.0001 with no n_eval and 21 other runs over 10^6 items, none cited: never blocked by the omission line (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-896",
+   "kind": "normal",
+   "name": "the same, the records in the opposite order (independent, 21) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-897",
+   "kind": "anomaly",
+   "name": "21 other runs and one impossible record (first): blocked by it (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-898",
+   "kind": "anomaly",
+   "name": "21 other runs and one impossible record (last): blocked by it (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-899",
+   "kind": "normal",
+   "name": "E1 exact 50.0001 with no n_eval and 22 other runs over 10^6 items, none cited: never blocked by the omission line (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-900",
+   "kind": "normal",
+   "name": "the same, the records in the opposite order (independent, 22) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-901",
+   "kind": "anomaly",
+   "name": "22 other runs and one impossible record (first): blocked by it (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-902",
+   "kind": "anomaly",
+   "name": "22 other runs and one impossible record (last): blocked by it (independent) (A-136)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-903",
+   "kind": "anomaly",
+   "name": "a literature mean of 2 without runs: the selection check keeps its reason (approved False, self_confirmed) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-904",
+   "kind": "anomaly",
+   "name": "the same with setting.kind unknown (approved False, self_confirmed) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-905",
+   "kind": "anomaly",
+   "name": "the same with the check of the source disagreeing (approved False, self_confirmed) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-906",
+   "kind": "anomaly",
+   "name": "the same with a reported 35.00 and the text slot 74.84 (approved False, self_confirmed) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-907",
+   "kind": "anomaly",
+   "name": "a literature mean of 2 without runs: the selection check keeps its reason (approved True, self_confirmed) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-908",
+   "kind": "anomaly",
+   "name": "the same with setting.kind unknown (approved True, self_confirmed) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-909",
+   "kind": "anomaly",
+   "name": "the same with the check of the source disagreeing (approved True, self_confirmed) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-910",
+   "kind": "anomaly",
+   "name": "the same with a reported 35.00 and the text slot 74.84 (approved True, self_confirmed) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-911",
+   "kind": "anomaly",
+   "name": "a literature mean of 2 without runs: the selection check keeps its reason (approved False, independent) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-912",
+   "kind": "anomaly",
+   "name": "the same with setting.kind unknown (approved False, independent) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-913",
+   "kind": "anomaly",
+   "name": "the same with the check of the source disagreeing (approved False, independent) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-914",
+   "kind": "anomaly",
+   "name": "the same with a reported 35.00 and the text slot 74.84 (approved False, independent) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-915",
+   "kind": "anomaly",
+   "name": "a literature mean of 2 without runs: the selection check keeps its reason (approved True, independent) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-916",
+   "kind": "anomaly",
+   "name": "the same with setting.kind unknown (approved True, independent) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-917",
+   "kind": "anomaly",
+   "name": "the same with the check of the source disagreeing (approved True, independent) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-918",
+   "kind": "anomaly",
+   "name": "the same with a reported 35.00 and the text slot 74.84 (approved True, independent) (A-137)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-919",
+   "kind": "anomaly",
+   "name": "mean of 2 shown as 0 with 1 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-920",
+   "kind": "anomaly",
+   "name": "mean of 2 shown as 100 with 1 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-921",
+   "kind": "anomaly",
+   "name": "mean of 2 shown as 0 with 3 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-922",
+   "kind": "anomaly",
+   "name": "median of 2 shown as 0 with 1 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-923",
+   "kind": "anomaly",
+   "name": "median of 2 shown as 100 with 1 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-924",
+   "kind": "anomaly",
+   "name": "median of 2 shown as 0 with 3 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (self_confirmed) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-925",
+   "kind": "anomaly",
+   "name": "mean of 2 shown as 0 with 1 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-926",
+   "kind": "anomaly",
+   "name": "mean of 2 shown as 100 with 1 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-927",
+   "kind": "anomaly",
+   "name": "mean of 2 shown as 0 with 3 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-928",
+   "kind": "anomaly",
+   "name": "median of 2 shown as 0 with 1 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-929",
+   "kind": "anomaly",
+   "name": "median of 2 shown as 100 with 1 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-930",
+   "kind": "anomaly",
+   "name": "median of 2 shown as 0 with 3 registered run(s) of 0.1 .. 99.9: the runs do not narrow it (independent) (A-134)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-931",
+   "kind": "anomaly",
+   "name": "a mean of 48.8 from runs of 50 and 48 over 125 items (122/250 or 123/250), another aggregate observation 49.2 (self_confirmed) (A-134, A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-932",
+   "kind": "anomaly",
+   "name": "the same, the other aggregate observation 48.8 (self_confirmed) (A-134, A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-933",
+   "kind": "anomaly",
+   "name": "a mean of 48.8 from runs of 50 and 48 over 125 items (122/250 or 123/250), another aggregate observation 49.2 (independent) (A-134, A-135)"
+  },
+  {
+   "first_in": "sixth audit",
+   "id": "P1B1-934",
+   "kind": "anomaly",
+   "name": "the same, the other aggregate observation 48.8 (independent) (A-134, A-135)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -4270,6 +5920,9 @@
   "second audit / anomaly / blocked": 44,
   "second audit / anomaly / draft_only": 10,
   "second audit / normal / ready": 18,
+  "sixth audit / anomaly / blocked": 88,
+  "sixth audit / anomaly / draft_only": 92,
+  "sixth audit / normal / ready": 88,
   "third audit / anomaly / blocked": 37,
   "third audit / anomaly / draft_only": 25,
   "third audit / normal / ready": 53

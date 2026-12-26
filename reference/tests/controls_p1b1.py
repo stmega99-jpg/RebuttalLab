@@ -2305,10 +2305,12 @@ def _r3():
 
 
 # A-96: the number of runs of a cited aggregate
-add("a mean over 99 runs cited from a primary mean over 2 runs (A-96)", "anomaly", "blocked", ("numeric_source_record_mismatch",),
+# A-137 (sixth audit): the selection check of a literature aggregate cannot run (no registered members), and the literature reasons are
+# independent of it: it keeps its own required_check_unknown beside them
+add("a mean over 99 runs cited from a primary mean over 2 runs (A-96)", "anomaly", "blocked", ("numeric_source_record_mismatch", "required_check_unknown"),
     (lambda: _r3().cited_aggregate(99)))
 add("a mean over 2 runs cited from a primary mean over 2 runs: group_id is a local name (A-96)", "anomaly", "draft_only",
-    ("numeric_source_unverified",), (lambda: _r3().cited_aggregate(2)))
+    ("numeric_source_unverified", "required_check_unknown"), (lambda: _r3().cited_aggregate(2)))
 
 
 def correction_to_a_stale_version():
@@ -2588,3 +2590,98 @@ def cited_one_of_two_primaries():
 
 add("a citation 74.9 (truncated) of one of two records of a primary 75, the other over 701 items (A-106, A-113)", "anomaly", "blocked",
     ("numeric_source_record_mismatch", "numeric_selection_undisclosed", "numeric_source_unverified"), cited_one_of_two_primaries)
+
+
+# ==== sixth independent audit (A-131 .. A-137): the cases of tests/repro_audit7.py (run against 94bc1aa as well) ====
+def _r7():
+    from . import repro_audit7
+    return repro_audit7
+
+
+def _sixth_expectation(ident, label):
+    """(state, codes) written by hand from the audit's requirements, per finding and per kind of case; never taken from a run."""
+    approved = "approved True" in label
+    if ident == "A-131":
+        if "a citation 50 over 200001" in label:
+            return "blocked", ("numeric_selection_undisclosed", "numeric_source_record_mismatch")
+        if "one record exact 50.0001 with n_eval 200001" in label:
+            return "blocked", ("numeric_fact_inconsistent",)
+        if "N=200001" in label or "N=200000" in label:
+            return "blocked", ("numeric_fact_contradiction",)
+        return "ready", ()                                  # a citation over 10^6 items, one record over 10^6, N=1000000: 500001/1000000
+    if ident == "A-132":
+        if "over 159, E2 exact" in label or "over 155, E2 exact" in label:
+            return "draft_only", ("numeric_selection_undisclosed",)
+        if "unspecified over 160" in label:
+            return "draft_only", ("numeric_rounding_boundary",)
+        if "unspecified over 159" in label:
+            return "blocked", ("numeric_fact_inconsistent",)
+        return "ready", ()                                  # over 2500 both, 14.37 over 320
+    if ident == "A-133":
+        if "seed 2" in label:
+            return "draft_only", ("numeric_selection_undisclosed",)
+        if "compatible" in label:
+            return "ready", ()
+        return "draft_only", ("numeric_competing_candidate",)
+    if ident == "A-134":
+        return ("ready", ()) if "(control)" in label else ("blocked", ("numeric_boundary_misrepresented",))
+    if ident == "A-135":
+        return ("ready", ()) if "exact 50.00;" in label else ("draft_only", ("numeric_competing_candidate",))
+    if ident == "A-136":
+        return ("blocked", ("numeric_fact_inconsistent",)) if "impossible record" in label else ("ready", ())
+    held = () if approved else ("approval_missing",)
+    if "setting.kind unknown" in label:
+        return "draft_only", held + ("numeric_condition_unknown", "required_check_unknown")
+    if "disagreeing" in label:
+        return "draft_only", held + ("numeric_source_unverified", "required_check_unknown")
+    if "reported 35.00" in label:
+        return "blocked", held + ("numeric_value_mismatch", "required_check_unknown")
+    return "draft_only", held + ("required_check_unknown",)
+
+
+def _from_repro7(ident, label):
+    def build():
+        return next(fn for i, lab, fn, _e in _r7().CASES if i == ident and lab == label)()
+    return build
+
+
+for _ident, _label, _fn, _e in _r7().CASES:
+    _state, _codes = _sixth_expectation(_ident, _label)
+    add(f"{_label} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro7(_ident, _label))
+
+
+# ---- controls added after the mutation run of the sixth audit
+# A-134: the values of the constituent runs narrow an aggregate only when they are exactly the k runs of its group; fewer or more
+# registered runs leave it as printed (the count is reported by the selection check: held when fewer, refused when more)
+for _mode in ("self_confirmed", "independent"):
+    for _agg in ("mean", "median"):
+        for _parts, _shown, _state, _codes in ((("0.1",), "0", "draft_only", ("numeric_selection_undisclosed",)),
+                                               (("99.9",), "100", "draft_only", ("numeric_selection_undisclosed",)),
+                                               (("0.1", "0.3", "0.2"), "0", "blocked", ("numeric_selection_conflict",))):
+            add(f"{_agg} of 2 shown as {_shown} with {len(_parts)} registered run(s) of 0.1 .. 99.9: the runs do not narrow it ({_mode}) (A-134)",
+                "anomaly", _state, _codes, (lambda m=_mode, a=_agg, p=_parts, s=_shown: _r7().aggregate_display(m, a, p, s)))
+
+
+def mean_with_two_values(mode, other):
+    """A-134, A-135: a mean of two runs over 125 items. RUN-1 prints 50 (62 or 63 successes), RUN-2 prints 48 (60): the mean is 122/250 = 48.8 % or
+    123/250 = 49.2 %; the aggregate prints 48.8, so only the first value is the mean it can have. Another aggregate observation of 49.2 % (or
+    48.8 %) is then a competing candidate (or not): the narrowing to the values that the reported statistic allows is kept."""
+    r7 = _r7()
+    c = Case(mode)
+    c.reset_fact(aggregation="mean", run=r7.agg_run("G", 2, "RUN-G", 1), value="48.8", value_object=ROUND("48.8"))
+    for i, v in enumerate(("50", "48")):
+        r7.second(c, f"E{i + 2}", f"F{i + 2}", run_id=f"RUN-{i + 1}", seed=i + 1, run=r7.run("G", i + 1, f"RUN-{i + 1}"), value=v,
+                  value_object=ROUND(v), n_eval=125, cite=False)
+    c.add("E9", "E", dict(facts=[base_fact("F9", aggregation="mean", run=r7.agg_run("H", 2, "RUN-H", 2), run_id="RUN-H", seed=2, value=other,
+                                           value_object=EXACT(other))]))
+    c.claim()["cites"].append("E9")
+    restate(c, pct(1, decimal="48.8"), "The accuracy of ours was 48.8% on the example-set test split (mean over 2 runs).",
+            aggregation="mean", selection="group_statistic", k=2)
+    return finished(c)
+
+
+for _mode in ("self_confirmed", "independent"):
+    add(f"a mean of 48.8 from runs of 50 and 48 over 125 items (122/250 or 123/250), another aggregate observation 49.2 ({_mode}) (A-134, A-135)",
+        "anomaly", "draft_only", ("numeric_selection_undisclosed", "numeric_competing_candidate"), lambda m=_mode: mean_with_two_values(m, "49.2"))
+    add(f"the same, the other aggregate observation 48.8 ({_mode}) (A-134, A-135)", "anomaly", "draft_only", ("numeric_selection_undisclosed",),
+        lambda m=_mode: mean_with_two_values(m, "48.8"))

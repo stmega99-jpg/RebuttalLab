@@ -46,9 +46,11 @@ def _finish(frozen, reasons, approvals=None, signatures=None, requirements=None,
             if state != "unknown" or name in ("register", "document"):
                 continue
             own = [r for r in ordered if r["code"] in vocab.CHECK_REASONS[name] and r["subject"] == cid]
-            # the cause of a check that could not run, when it is a stop reason of the same claim's content (its template, its numbers,
-            # its evidence), already explains it; approvals, signatures and other claims never do
-            cause = [r for r in ordered if r["subject"] == cid and vocab.REASONS[r["code"]][1] in CAUSE_FAMILIES]
+            # A-137: only a reason of the same claim that DIRECTLY explains why this check could not run (vocab.DIRECT_CAUSES: the bound
+            # fact is missing or retired, the sentence cannot be rendered, the numbers cannot be compared) stands for it. Any other reason
+            # of the claim is an independent finding about another check: this check keeps its own named reason beside it. Approvals,
+            # signatures and other claims never explain it.
+            cause = [r for r in ordered if r["subject"] == cid and r["code"] in vocab.DIRECT_CAUSES.get(name, ())]
             if not own and not cause:
                 ordered.append(dict(code="required_check_unknown", subject=cid, detail=f"the {name} check could not be established",
                                     severity=vocab.REASONS["required_check_unknown"][0], refs=dict(check=name)))

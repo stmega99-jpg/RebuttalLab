@@ -13,8 +13,8 @@ SCHEMA_INPUT = "refeval-input/3"
 SCHEMA_INPUT_SUPERSEDED = ("refeval-input/2",)     # the P1b-1 input before the audit round that made /3: identified, never evaluated
 SCHEMA_RESULT_V1 = "refeval-result/1"
 SCHEMA_RESULT = "refeval-result/3"
-EVALUATOR_VERSION = "p1b-1.5"
-NUMERIC_RULES_VERSION = "ref-numeric-4"
+EVALUATOR_VERSION = "p1b-1.6"
+NUMERIC_RULES_VERSION = "ref-numeric-5"
 RULES_V1 = "ref-rules-1"
 SUPPORTED_RULES_VERSIONS = frozenset({"ref-rules-2"})
 LEGACY_RULES_VERSIONS = frozenset({RULES_V1})
@@ -217,6 +217,20 @@ CHECK_REASONS = {
     "register": ("evidence_register_entry_missing", "evidence_register_conflict", "evidence_version_rollback", "evidence_change_unrecorded",
                  "evidence_resolution_invalid", "evidence_correction_unresolved"),
     "document": ("document_claim_text_missing", "document_span_invalid", "document_unclaimed_text", "document_reference_invalid"),
+}
+# A-137: the reasons that DIRECTLY explain why a check did not run (its input is missing or unusable): the bound fact is not there or was
+# retired, the sentence cannot be rendered, or (for the checks that read the numbers) the binding or the numbers themselves cannot be
+# compared. Any other reason of the same claim is an independent finding about another check and does not explain this one.
+_SOURCE_CAUSES = ("numeric_source_not_found", "numeric_binding_missing", "numeric_source_retired")
+_TEMPLATE_CAUSES = ("unsupported_template", "template_incomplete", "template_slot_invalid", "render_mismatch", "claim_template_mismatch",
+                    "unsupported_free_text")
+DIRECT_CAUSES = {
+    "source": _SOURCE_CAUSES, "version": _SOURCE_CAUSES, "mode": _SOURCE_CAUSES, "literature": _SOURCE_CAUSES,
+    "context": _SOURCE_CAUSES + _TEMPLATE_CAUSES + ("numeric_source_changed",),
+    "value": _SOURCE_CAUSES + _TEMPLATE_CAUSES + ("numeric_source_changed", "numeric_scale_mismatch", "unsupported_numeric_rule",
+                                                  "numeric_fact_incomplete"),
+    "competition": _SOURCE_CAUSES + _TEMPLATE_CAUSES,
+    "selection": _SOURCE_CAUSES + _TEMPLATE_CAUSES,
 }
 NOT_APPLICABLE_RECORDS = ("not_evaluated: not a literature fact",)
 EVALUATION_SCOPE = dict(

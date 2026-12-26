@@ -20,7 +20,7 @@ MODULES = ["tests.test_controls", "tests.test_states", "tests.test_render", "tes
            "tests.test_audit_round2", "tests.test_audit_round3", "tests.test_p1b1_controls", "tests.test_numeric", "tests.test_evidence",
            "tests.test_independent_checks", "tests.test_legacy_migration", "tests.test_p1b1_counterexample", "tests.test_p1b1_invariants",
            "tests.legacy.test_legacy", "tests.test_audit2", "tests.test_audit3",
-           "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope", "tests.test_audit4", "tests.test_audit5"]
+           "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope", "tests.test_audit4", "tests.test_audit5", "tests.test_audit6"]
 CODE = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x'] + %r)" % (MODULES,)
 
 MUTANTS = [
@@ -314,7 +314,7 @@ MUTANTS = [
     ('A-112: the aggregate class is the bound record only', 'evidence.py', '    return [g for g in a if g is bound or (g.family == bound.family and g.measure == bound.measure\n', '    return [g for g in a if g is bound or False and (g.family == bound.family and g.measure == bound.measure\n'),
     ('A-113: the cited primary is the named record only', 'evidence.py', '            primaries = [g for g in pool if g is target or (', '            primaries = [g for g in pool if g is target or False and ('),
     ('A-114: the boundary needs a lattice', 'facts.py', '        elif den is not None and ks is not None and ks[1] - ks[0] <= 1:\n            self.values', '        elif False:\n            self.values'),
-    ('A-114: the boundary ignores a point value', 'facts.py', '        if self.point is not None:\n            self.values = (self.point,)\n', '        if False:\n            self.values = (self.point,)\n'),
+    ('A-114: the boundary ignores a point value', 'facts.py', '        elif self.point is not None:\n            self.values = (self.point,)\n', '        elif False:\n            self.values = (self.point,)\n'),
     ('A-114: a recomputed statistic on an end is not held', 'evidence.py', '                if verdict == "confirmed" and factlib.boundary_only(values, own):', '                if False:'),
     ('A-115: a precision denominator is taken for the evaluated items', 'facts.py', '        items = next(iter(nevals)) if nevals else None\n        if den is None and items is not None:', '        items = den if den is not None else (next(iter(nevals)) if nevals else None)\n        if den is None and items is not None:'),
     ('A-115: the sample size is the metric denominator', 'evidence.py', '    dens = sorted({factlib.feasible(c).items for c in classes} - {None})', '    dens = sorted({factlib.feasible(c).den for c in classes} - {None})'),
@@ -329,16 +329,45 @@ MUTANTS = [
     ('A-120: a literature group crosses sources', 'evidence.py', '    return (sx["study_id"], sx["source_version"]) == (sy["study_id"], sy["source_version"])', '    return True'),
     ('A-120: a literature only result or preselection is accepted', 'evidence.py', '    if bound.kind == "S" and selection in ("only_result", "preselected_run"):', '    if False:'),
     ('A-121: a true value is compared by the bound record only', 'evidence.py', '    values = observation_values(a)\n', '    values = {}\n'),
-    ('A-121: two lattices meet wherever their hulls meet', 'facts.py', '    return nm.success_range(common, g) is not None\n', '    return True\n'),
+    ('A-121: two lattices meet wherever their hulls meet', 'facts.py', '    if ks is None:\n        return False\n    if not bounds or g <= min(bounds):', '    if False:\n        return False\n    if not bounds or g <= min(bounds):'),
     ('A-122: the joint boundary of a citation and its primary is ignored', 'evidence.py', '            elif joint is not None and joint.boundary and problem is None:', '            elif False:'),
     ('A-123: counts make the printed resolution of a source finer', 'facts.py', '    if f.fv.exactness != "rounded":\n        return None\n    return f.fv.step', '    if f.fv.exactness != "rounded" or f.d["observed_counts"] is not None:\n        return None\n    return f.fv.step'),
     ('A-124: a correction path may reach another observation', 'evidence.py', '        if crossed and cur[2] != n[2] and cur not in trail:', '        if False:'),
-    ('A-125: n_eval is not a bound of the precision denominator', 'evidence.py', '        if possible is False:\n            out.append(_r("numeric_fact_inconsistent", claim_id, f"{f.eid}/{f.id}: no ratio', '        if False:\n            out.append(_r("numeric_fact_inconsistent", claim_id, f"{f.eid}/{f.id}: no ratio'),
-    ('A-125: the ratio search ignores the open ends', 'numeric.py', '        k_hi = (hn * q) // hd if iv.hi_in else -((-hn * q) // hd) - 1', '        k_hi = (hn * q) // hd'),
+    ('A-125: n_eval is not a bound of the precision denominator', 'evidence.py', '        if not nm.ratio_possible(f.fv.interval(), n):\n            out.append(_r("numeric_fact_inconsistent", claim_id, f"{f.eid}/{f.id}: no ratio', '        if False:\n            out.append(_r("numeric_fact_inconsistent", claim_id, f"{f.eid}/{f.id}: no ratio'),
+    ('A-125: the smallest denominator ignores the open ends', 'numeric.py', '    if hi is None or c < hi or (c == hi and hi_in):', '    if hi is None or c <= hi:'),
     ('A-126: a 0 or 100 display of an own measured value is not checked', 'evidence.py', '        if not fe.empty and shown == 0 and fe.interval.lo > 0:', '        if False:'),
     ('A-127: the success range is clipped before the ends are used', 'numeric.py', '    k_lo, k_hi = max(k_lo, 0), min(k_hi, n)\n    return (k_lo, k_hi) if k_lo <= k_hi else None', '    k_lo, k_hi = max(k_lo, 0), min(k_hi, n, k_lo + 1)\n    return (k_lo, k_hi) if k_lo <= k_hi else None'),
     ('A-128: a lineage that contradicts the register is a register pass', 'evaluate.py', '            mine += [r for r in reasons if r["code"] == "lineage_inconsistent" and (r.get("refs") or {}).get("register")]', '            pass'),
     ('A-129: a required unknown check is hidden by other reasons', 'evaluate.py', '            if not own and not cause:\n', '            if not own and not cause and not ordered:\n'),
+    # sixth audit (A-131 .. A-137)
+    ('A-131: a ratio is possible whatever its denominator', 'numeric.py', '    return q is not None and q <= max_den', '    return q is not None'),
+    ('A-131: a point ratio is decided by the integer search limit', 'numeric.py', '    v = _simplest(clipped.lo, clipped.lo_in, clipped.hi, clipped.hi_in)\n    if v.denominator > max_den:', '    v = _simplest(clipped.lo, clipped.lo_in, clipped.hi, clipped.hi_in)\n    if v.denominator > max_den and max_den < RATIO_SEARCH_LIMIT:'),
+    ('A-131: an undecided citation is a pass', 'evidence.py', '        elif _equal(f, target) is None:', '        elif False:'),
+    ('A-131: an undecided pair is taken as different', 'evidence.py', '    return _equal(a, b, values) is not True', '    return _equal(a, b, values) is False'),
+    ('A-131: an undecided comparison is a pass for the same value', 'evidence.py', '                    elif _equal(f, g, values) is not True:', '                    elif _equal(f, g, values) is False:'),
+    ('A-132: a free denominator is not a constraint of the comparison', 'facts.py', '        return True if not bounds else (min_den := nm.min_denominator(common)) is not None and min_den <= min(bounds)', '        return True'),
+    ('A-132: the at most two values of a ratio are not compared', 'facts.py', '        if fe.values is not None and not fe.lattice:', '        if False:'),
+    ('A-132: the values of a ratio of a free denominator are not narrowed', 'facts.py', '            exact_values = nm.ratio_values(interval, ratio_n)', '            exact_values = None'),
+    ('A-132: a value is held with any denominator', 'facts.py', '    return fe.ratio_n is None or v.denominator <= fe.ratio_n', '    return True'),
+    ('A-132: a lattice and a ratio meet wherever the lattice does', 'facts.py', '    if not bounds or g <= min(bounds):', '    if True:'),
+    ('A-132: the ratio set does not keep its bound', 'facts.py', '            return Feasible(interval=iv, items=items, records=records, ratio_n=items)', '            return Feasible(interval=iv, items=items, records=records)'),
+    ('A-132: the Farey neighbour is taken above only', 'numeric.py', '    for side in (-1, 1):\n        cur = v', '    for side in (1,):\n        cur = v'),
+    ('A-133: the same printed value of two unknown observations is one observation', 'evidence.py', '                    elif _equal(f, g, values) is not True:', '                    elif False:'),
+    ('A-134: the 0 or 100 display ignores the values of the constituent runs', 'evidence.py', '        fe = aggregate_feasible(factlib.feasible(records), records, pool)', '        fe = factlib.feasible(records)'),
+    ('A-134: an aggregate is narrowed without the exact number of runs', 'evidence.py', '    if not classes or run_count(classes, rep.k)[0] != "ok":', '    if not classes:'),
+    ('A-134: the recomputed values are not kept', 'evidence.py', '    return factlib.Feasible(interval=fe.interval, items=fe.items, records=cls, given_values=vals)', '    return fe'),
+    ('A-134: the median is narrowed like the mean only', 'evidence.py', '    if fe.empty or rep.kind != "E" or rep.d["aggregation"] not in ("mean", "median") or rep.group_id is None or rep.k is None:', '    if fe.empty or rep.kind != "E" or rep.d["aggregation"] != "mean" or rep.group_id is None or rep.k is None:'),
+    ('A-135: the later checks compare the printed aggregate only', 'evidence.py', '            fe = aggregate_feasible(factlib.feasible(cls), cls, a)', '            fe = factlib.feasible(cls)'),
+    ('A-135: a set of given values keeps the printed interval', 'facts.py', '            interval = self.interval = nm.Interval(min(given_values), True, max(given_values), True)', '            pass'),
+    ('A-136: the omission line has a code of its own', 'evidence.py', '        out.append(_r(code, cid, f"... and {len(targets)} more related record finding(s) of {code}", more=len(targets), targets=len(set(targets))))', '        out.append(_r("numeric_fact_inconsistent", cid, f"... and {len(targets)} more related record finding(s) of {code}", more=len(targets), targets=len(set(targets))))'),
+    ('A-136: the cap counts all codes together', 'evidence.py', '        n = seen[r["code"]] = seen.get(r["code"], 0) + 1', '        n = seen[r["code"]] = len(out) + 1'),
+    ('A-136: the omitted findings are not counted', 'evidence.py', '            omitted.setdefault(r["code"], []).append(tuple(r.get("refs", {}).get("fact", ())))', '            omitted.setdefault(r["code"], []).append(())'),
+    ('A-136: the omission line is dropped', 'evidence.py', '    for code in sorted(omitted):\n        targets = omitted[code]', '    for code in sorted(omitted)[:0]:\n        targets = omitted[code]'),
+    ('A-137: every reason of the claim explains an unknown check', 'evaluate.py', '            cause = [r for r in ordered if r["subject"] == cid and r["code"] in vocab.DIRECT_CAUSES.get(name, ())]', '            cause = [r for r in ordered if r["subject"] == cid and vocab.REASONS[r["code"]][1] in CAUSE_FAMILIES]'),
+    ('A-137: a retired source does not explain an unknown check', 'vocab.py', '_SOURCE_CAUSES = ("numeric_source_not_found", "numeric_binding_missing", "numeric_source_retired")', '_SOURCE_CAUSES = ("numeric_source_not_found", "numeric_binding_missing")'),
+    ('A-137: an unrenderable sentence does not explain an unknown check', 'vocab.py', '_TEMPLATE_CAUSES = ("unsupported_template", "template_incomplete", "template_slot_invalid", "render_mismatch", "claim_template_mismatch",\n                    "unsupported_free_text")', '_TEMPLATE_CAUSES = ()'),
+    ('A-131: the smallest denominator takes an open lower end', 'numeric.py', '    if lo_in and lo == n:\n        return Fraction(n)', '    if lo == n:\n        return Fraction(n)'),
+    ('A-134: the recomputed values are not cut to the reported interval', 'evidence.py', '    vals = [v for v in (vals or ()) if fe.interval.contains(v)]', '    vals = list(vals or ())'),
 ]
 
 
@@ -353,7 +382,9 @@ DIAGNOSTIC_ONLY = [
      "    out += member_consistency(cid, cands, cache)\n    if bound.group_id is None:", "    if bound.group_id is None:"),
     ("A-84: the members of a group statistic are not checked on their own", "evidence.py",
      "    out += member_consistency(cid, cands, cache)\n    classes = observation_classes(cands)\n    k = bound.k", "    classes = observation_classes(cands)\n    k = bound.k"),
-    ("A-87: the cited primary may have another value", "evidence.py", "elif _differs(f, target):", "elif False:"),
+    ("A-87: the cited primary may have another value", "evidence.py", "        elif _equal(f, target) is False:", "        elif False:"),
+    # A-133 (sixth audit): the observation values only add a second finding of the same code for a pair whose records conflict alone
+    ('A-133: the unknown identity is judged without the values of the observations', 'evidence.py', '    values = observation_values(a) if any(len(g) > 1 for g in by_measure.values()) else {}', '    values = {}'),
     ('A-95: one observation may have two numbers of items', 'facts.py', 'if da is not None and db is not None and da != db:\n        return', 'if False:\n        return'),
     ('A-96: a citation may count other items than its primary', 'evidence.py', 'if da is not None and db is not None and da != db:\n                out.append(', 'if False:\n                out.append('),
     ('A-102: two n_eval of one observation are accepted', 'facts.py', '        if len(nevals) > 1:\n            return Feasible(True, f"the records of the observation give {sorted(nevals)} evaluated items")\n        if any(', '        if False:\n            return Feasible(True, f"the records of the observation give {sorted(nevals)} evaluated items")\n        if any('),
@@ -375,8 +406,14 @@ FROZEN_MUTANTS = [
     ("frozen A-98: an approval may predate the record it covers", "approval.py", '            return "after"\n', '            pass\n'),
     ("frozen A-101: the records of one observation are not satisfied together", "evidence.py", "            if fe.empty and len(cls) > 1:", "            if False:"),
     ("frozen A-121: a true value is compared by the bound record only", "evidence.py", "    values = observation_values(a)\n", "    values = None\n"),
-    ("frozen A-125: n_eval is not a bound of the precision denominator", "evidence.py", "        if possible is False:\n            out.append(_r(\"numeric_fact_inconsistent\", claim_id, f\"{f.eid}/{f.id}: no ratio", "        if False:\n            out.append(_r(\"numeric_fact_inconsistent\", claim_id, f\"{f.eid}/{f.id}: no ratio"),
+    ("frozen A-125: n_eval is not a bound of the precision denominator", "evidence.py", "        if not nm.ratio_possible(f.fv.interval(), n):\n            out.append(_r(\"numeric_fact_inconsistent\", claim_id, f\"{f.eid}/{f.id}: no ratio", "        if False:\n            out.append(_r(\"numeric_fact_inconsistent\", claim_id, f\"{f.eid}/{f.id}: no ratio"),
     ("frozen A-126: a 0 or 100 display of an own measured value is not checked", "evidence.py", "        elif not fe.empty and shown == 1 and fe.interval.hi < 1:", "        elif False:"),
+    ('frozen A-133: the same printed value of two unknown observations is one observation', 'evidence.py', '                    elif _equal(f, g, values) is not True:', '                    elif False:'),
+    ('frozen A-134: the 0 or 100 display ignores the values of the constituent runs', 'evidence.py', '        fe = aggregate_feasible(factlib.feasible(records), records, pool)', '        fe = factlib.feasible(records)'),
+    ('frozen A-135: the later checks compare the printed aggregate only', 'evidence.py', '            fe = aggregate_feasible(factlib.feasible(cls), cls, a)', '            fe = factlib.feasible(cls)'),
+    ('frozen A-137: every reason of the claim explains an unknown check', 'evaluate.py', '            cause = [r for r in ordered if r["subject"] == cid and r["code"] in vocab.DIRECT_CAUSES.get(name, ())]', '            cause = [r for r in ordered if r["subject"] == cid and vocab.REASONS[r["code"]][1] in CAUSE_FAMILIES]'),
+    ('frozen A-131: a ratio is possible whatever its denominator', 'numeric.py', '    return q is not None and q <= max_den', '    return q is not None'),
+    ('frozen A-132: the values of a ratio of a free denominator are not narrowed', 'facts.py', '            exact_values = nm.ratio_values(interval, ratio_n)', '            exact_values = None'),
 ]
 
 
