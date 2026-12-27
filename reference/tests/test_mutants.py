@@ -21,7 +21,7 @@ MODULES = ["tests.test_controls", "tests.test_states", "tests.test_render", "tes
            "tests.test_independent_checks", "tests.test_legacy_migration", "tests.test_p1b1_counterexample", "tests.test_p1b1_invariants",
            "tests.legacy.test_legacy", "tests.test_audit2", "tests.test_audit3",
            "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope", "tests.test_audit4", "tests.test_audit5", "tests.test_audit6",
-           "tests.test_audit7", "tests.test_mean_oracle", "tests.test_common_oracle"]
+           "tests.test_audit7", "tests.test_mean_oracle", "tests.test_common_oracle", "tests.test_audit8"]
 CODE = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x'] + %r)" % (MODULES,)
 
 MUTANTS = [
@@ -400,6 +400,13 @@ MUTANTS = [
     ('A-141: the lower bound of runs is the largest per-protocol bound', 'evidence.py', '        return sum(max(1, _max_matching([(r.d["run"]["run_id"]', '        return max(max(1, _max_matching([(r.d["run"]["run_id"]'),
     ('A-141: the lower bound of runs is one matching over all protocols', 'evidence.py', '            by_protocol.setdefault(c[0].d["run"]["protocol_id"], []).append(c[0])', '            by_protocol.setdefault(0, []).append(c[0])'),
     ('A-141: the lower bound of runs counts a protocol once', 'evidence.py', '                   for rs in by_protocol.values())', '                   for rs in by_protocol.values()) if False else len(by_protocol)'),
+    # eighth audit (A-142 .. A-149)
+    ('A-146: every retirement removes the record from the relevant set', 'evidence.py', '        if "same" in relations or (f.kind == "S" and reason == "withdrawn_by_source"):', '        if True:'),
+    ('A-146: a retirement of a self-experiment record as withdrawn by the source is accepted', 'evidence.py', '(f.kind == "S" and reason == "withdrawn_by_source")', 'reason == "withdrawn_by_source"'),
+    ('A-146: a record retired too can confirm a duplicate', 'evidence.py', 'peers = [g for g in facts if g is not f and (g.eid, g.id) not in retired and g.family', 'peers = [g for g in facts if g is not f and g.family'),
+    ('A-146: an unknown identity confirms a duplicate', 'evidence.py', '        if "same" in relations or (f.kind', '        if "same" in relations or "unknown" in relations or (f.kind'),
+    ('A-146: a retired bound fact is bound again when it stays in the set', 'evidence.py', '                                         and (f.eid, f.id) not in retired), None)', '                                         ), None)'),
+    ('A-146: a duplicate registration of a distinct run is not reported', 'evidence.py', 'if reason == "duplicate_registration" and relations and all(r == "distinct" for r in relations):', 'if False:'),
 ]
 
 

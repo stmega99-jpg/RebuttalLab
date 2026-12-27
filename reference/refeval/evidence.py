@@ -507,8 +507,31 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
         retired = [r for r in entries if node(r) in valid and valid[node(r)]["kind"] == "retired"]
         if retired and now_fact is not None and fact_node(now_fact) not in valid and now_fact.version > min(r["version"] for r in retired):
             out.append(_r("evidence_resolution_invalid", key[0], f"the retired fact {key[1]} is used again in a later version", fact=[key[0], key[1]]))
-    excluded = {(f.eid, f.id) for f in facts if fact_node(f) in valid and valid[fact_node(f)]["kind"] in ("retired", "corrected")}
-    return out, excluded
+    retired = {(f.eid, f.id) for f in facts if fact_node(f) in valid and valid[fact_node(f)]["kind"] in ("retired", "corrected")}
+    excluded = set(retired)
+    # ---- A-146: a retirement removes a record from the evidence only when the removal cannot change what the other records say. Guaranteed
+    # scope (SPEC 13.14): a retired record leaves the relevant set A when (a) it is the SAME observation (run identity proven) as a record that
+    # stays live (not itself retired or corrected, so cycles and retirements of both records confirm nothing) with the same core key and measure,
+    # so the number of runs, their order and the competition are those of the live record; or (b) it is a literature record (S) retired
+    # as withdrawn_by_source. Any other retirement (another run, an observation of unknown identity, a self-experiment withdrawn "by the
+    # source", no live record) is a declaration the evaluator cannot verify: the record stays in A and competes as before, so the selection
+    # count, the ranking and the competition are never changed by it. A duplicate registration of a record that is proven distinct from
+    # every live record of its measure is reported (evidence_resolution_invalid). The recorder, and an independent approval, never decide this.
+    for f in sorted(facts, key=lambda g: (g.eid, g.id)):
+        if (f.eid, f.id) not in retired or valid[fact_node(f)]["kind"] != "retired":
+            continue
+        reason = valid[fact_node(f)].get("reason")
+        peers = [g for g in facts if g is not f and (g.eid, g.id) not in retired and g.family == f.family and list(g.core) == list(f.core)
+                 and g.measure == f.measure]
+        relations = [factlib.observation_relation(f, g) for g in peers]
+        if "same" in relations or (f.kind == "S" and reason == "withdrawn_by_source"):
+            continue
+        excluded.discard((f.eid, f.id))
+        if reason == "duplicate_registration" and relations and all(r == "distinct" for r in relations):
+            out.append(_r("evidence_resolution_invalid", valid[fact_node(f)]["resolution_id"],
+                          f"{f.eid}/{f.id} is retired as a duplicate registration but is another observation than every live record of its measure",
+                          resolution=valid[fact_node(f)]["resolution_id"], fact=[f.eid, f.id, f.version]))
+    return out, excluded, retired
 
 
 def _equal(a, b, values=None):
@@ -849,7 +872,7 @@ def member_consistency(cid, members, cache):
     return out
 
 
-def check_competition(claim, facts, excluded, record, cache=None):
+def check_competition(claim, facts, excluded, record, cache=None, retired=None):
     """A-63, A-65, A-66, A-67, A-77, A-78, A-83..A-85: contradictions inside A, other candidates, the selection that has to be disclosed
     and the conditions that the sentence does not show. A is built from the claim's core key, never from its citations. The findings of
     a core key are computed once and shared by every claim of that key (cache)."""
@@ -858,6 +881,7 @@ def check_competition(claim, facts, excluded, record, cache=None):
     slots = value_slots(claim)
     if core is None or slots is None:
         return out
+    retired = excluded if retired is None else retired            # A-146: a retired record that is not confirmed as a duplicate stays in A
     a = [f for f in relevant_facts(core, facts) if (f.eid, f.id) not in excluded]
     record["competition"] = "evaluated"
     key = (tuple(core), tuple(sorted((f.eid, f.id) for f in a)))
@@ -872,9 +896,10 @@ def check_competition(claim, facts, excluded, record, cache=None):
     out += _capped("numeric_competing_candidate", cid, candidates)
     record["notes"] = list(notes)
     b = next((x for x in claim.get("numeric_bindings", []) if x["slot"] == "value"), None)
-    bound = None if b is None else next((f for f in a if (f.eid, f.id) == (b["source"]["element_id"], b["source"]["fact_id"])), None)
+    bound = None if b is None else next((f for f in a if (f.eid, f.id) == (b["source"]["element_id"], b["source"]["fact_id"])
+                                         and (f.eid, f.id) not in retired), None)
     out += related_consistency(cid, a, b, cache)
-    if b is not None and bound is None and (b["source"]["element_id"], b["source"]["fact_id"]) in excluded:
+    if b is not None and bound is None and (b["source"]["element_id"], b["source"]["fact_id"]) in retired:
         out.append(_r("numeric_source_retired", cid, f"{b['source']['element_id']}/{b['source']['fact_id']} was retired or corrected",
                       fact=[b["source"]["element_id"], b["source"]["fact_id"]]))
     if bound is None:
