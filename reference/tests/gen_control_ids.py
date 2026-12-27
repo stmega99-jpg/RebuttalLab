@@ -14,6 +14,10 @@ REGISTRY = HERE / "control_ids.json"
 # earlier name -> current name. The identifier stays with the control: its construction (the two equal PRINTED values) is the one the
 # second audit introduced; its expectation changed in the third audit (A-93) and the name now says why.
 RENAMES = {"the same reported value twice: both are best (A-83)": "the same reported value twice: the true order is not known (A-83, A-93)"}
+# eighth audit, second ruling on A-146: the same observation with an incompatible value is no duplicate, so the two controls that said "ready" say "blocked"
+for _m in ("self_confirmed", "independent"):
+    RENAMES[f"control: one observation recorded twice with two values, one retired as duplicate_registration ({_m}) (A-146)"] = \
+        f"one observation recorded twice with two values, one retired as duplicate_registration is blocked as a contradiction ({_m}) (A-146)"
 
 
 def load(name):

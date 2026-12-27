@@ -41,6 +41,31 @@ class A146Retirement(unittest.TestCase):
         self.assertIn("numeric_selection_conflict", distinct[1])
         self.assertEqual(result(r9.retire_case("self_confirmed", "only_result", "data_entry_error", "P-rev", f2="same")), ("ready", ()))
 
+    def test_a_same_observation_with_an_incompatible_value_is_no_duplicate_whatever_the_reason(self):
+        """Second ruling: the retired record must be the same observation AND compatible. 61.00 against 74.84 for one run stays and is reported;
+        the same value, or a rounded value of the other record, is a duplicate; another count (n_eval) is a contradiction."""
+        for mode in r9.MODES:
+            for reason in r9.REASONS:
+                for by in ("P-author", "P-rev"):
+                    state, codes = result(r9.retire_case(mode, "only_result", reason, by, f2="conflicting"))
+                    self.assertEqual((state, "numeric_fact_contradiction" in codes), ("blocked", True), (mode, reason, by))
+                    self.assertEqual(result(r9.retire_case(mode, "only_result", reason, by, f2="same")), ("ready", ()), (mode, reason, by))
+
+    def test_a_same_observation_with_a_rounded_value_of_the_live_record_is_a_duplicate_and_another_count_is_not(self):
+        for mode, value, n_eval, expected in (("self_confirmed", "74.8", None, "ready"), ("independent", "74.8", None, "ready"),
+                                              ("self_confirmed", "74.84", 500, "blocked"), ("independent", "74.84", 500, "blocked")):
+            c = Case(mode)
+            c.reset_fact(run=r9.run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, value_object=r9.EXACT("74.84"))
+            over = dict(n_eval=n_eval) if n_eval else {}
+            vo = r9.ROUND(value) if value == "74.8" else r9.EXACT(value)
+            r9.second(c, "E2", "F2", run_id="RUN-1", seed=1, run=r9.run("G", 1, "RUN-1"), value=value, value_object=vo, **over)
+            r9.say(c, "74.84", 2, selection="only_result")
+            resolve(c, "RES-1", "retired", entry_of(c, "E2", "F2"), reason="duplicate_registration")
+            state, codes = result(c.standard_approvals().finish())
+            self.assertEqual(state, expected, (mode, value, n_eval, codes))
+            if expected == "blocked":
+                self.assertIn("numeric_fact_contradiction", codes)
+
     def test_a_retirement_of_a_record_of_unknown_identity_confirms_no_duplicate(self):
         for mode in r9.MODES:
             c = Case(mode)

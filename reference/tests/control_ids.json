@@ -533,9 +533,47 @@
    "name": "the same move with a recorded relevance change (A-64)"
   },
   {
+   "changed_since_032f9f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_5729adf": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_c8bd0da": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_ca70869": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_e2859f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "expectation_changed_since_110b371": {
+    "codes": [],
+    "state": "ready"
+   },
+   "expectation_changed_since_5a23fb0": {
+    "codes": [],
+    "state": "ready"
+   },
    "first_in": "110b371",
    "id": "P1B1-065",
-   "kind": "normal",
+   "kind": "anomaly",
    "name": "a duplicate registration retired with a record (A-64)"
   },
   {
@@ -545,12 +583,128 @@
    "name": "a retired fact is bound (A-64)"
   },
   {
+   "changed_since_032f9f0": {
+    "codes": [
+     "approval_impact_pending"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_5729adf": {
+    "codes": [
+     "approval_impact_pending"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [
+     "approval_impact_pending"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_c8bd0da": {
+    "codes": [
+     "approval_impact_pending"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_ca70869": {
+    "codes": [
+     "approval_impact_pending"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_e2859f0": {
+    "codes": [
+     "approval_impact_pending"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending"
+    ],
+    "state": "draft_only"
+   },
+   "expectation_changed_since_5a23fb0": {
+    "codes": [
+     "approval_impact_pending"
+    ],
+    "state": "draft_only"
+   },
    "first_in": "110b371",
    "id": "P1B1-067",
    "kind": "anomaly",
    "name": "a resolution after the approval leaves the approval pending (A-64)"
   },
   {
+   "changed_since_032f9f0": {
+    "codes": [
+     "approval_impact_pending",
+     "signature_not_applicable"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_5729adf": {
+    "codes": [
+     "approval_impact_pending",
+     "signature_not_applicable"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [
+     "approval_impact_pending",
+     "signature_not_applicable"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_c8bd0da": {
+    "codes": [
+     "approval_impact_pending",
+     "signature_not_applicable"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_ca70869": {
+    "codes": [
+     "approval_impact_pending",
+     "signature_not_applicable"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_e2859f0": {
+    "codes": [
+     "approval_impact_pending",
+     "signature_not_applicable"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "expectation_changed_since_110b371": {
+    "codes": [
+     "approval_impact_pending",
+     "signature_not_applicable"
+    ],
+    "state": "draft_only"
+   },
+   "expectation_changed_since_5a23fb0": {
+    "codes": [
+     "approval_impact_pending",
+     "signature_not_applicable"
+    ],
+    "state": "draft_only"
+   },
    "first_in": "110b371",
    "id": "P1B1-068",
    "kind": "anomaly",
@@ -2073,51 +2227,271 @@
    "name": "a check dated 1001, after the evaluation, approvals given at 1000 (independent) (A-98)"
   },
   {
+   "changed_since_032f9f0": {
+    "codes": [
+     "approval_predates_record"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_5729adf": {
+    "codes": [
+     "approval_predates_record"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [
+     "approval_predates_record"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_ca70869": {
+    "codes": [
+     "approval_predates_record"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_e2859f0": {
+    "codes": [
+     "approval_predates_record"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
    "first_in": "third audit",
    "id": "P1B1-338",
    "kind": "anomaly",
    "name": "a retirement recorded at 900, approvals given at 500 (self_confirmed) (A-98)"
   },
   {
+   "changed_since_032f9f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_5729adf": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_ca70869": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_e2859f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
    "first_in": "third audit",
    "id": "P1B1-339",
-   "kind": "normal",
+   "kind": "anomaly",
    "name": "a retirement recorded at 400, approvals given at 500 (self_confirmed) (A-98)"
   },
   {
+   "changed_since_032f9f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_5729adf": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_ca70869": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_e2859f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
    "first_in": "third audit",
    "id": "P1B1-340",
-   "kind": "normal",
+   "kind": "anomaly",
    "name": "a retirement recorded at 900, approvals given afterwards at 950 (self_confirmed) (A-98)"
   },
   {
+   "changed_since_032f9f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_5729adf": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_ca70869": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_e2859f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
    "first_in": "third audit",
    "id": "P1B1-341",
-   "kind": "normal",
+   "kind": "anomaly",
    "name": "a later retirement of an unrelated fact does not touch the approvals (self_confirmed) (A-98)"
   },
   {
+   "changed_since_032f9f0": {
+    "codes": [
+     "approval_predates_record"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_5729adf": {
+    "codes": [
+     "approval_predates_record"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [
+     "approval_predates_record"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_ca70869": {
+    "codes": [
+     "approval_predates_record"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
+   "changed_since_e2859f0": {
+    "codes": [
+     "approval_predates_record"
+    ],
+    "kind": "anomaly",
+    "state": "draft_only"
+   },
    "first_in": "third audit",
    "id": "P1B1-342",
    "kind": "anomaly",
    "name": "a retirement recorded at 900, approvals given at 500 (independent) (A-98)"
   },
   {
+   "changed_since_032f9f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_5729adf": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_ca70869": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_e2859f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
    "first_in": "third audit",
    "id": "P1B1-343",
-   "kind": "normal",
+   "kind": "anomaly",
    "name": "a retirement recorded at 400, approvals given at 500 (independent) (A-98)"
   },
   {
+   "changed_since_032f9f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_5729adf": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_ca70869": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_e2859f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
    "first_in": "third audit",
    "id": "P1B1-344",
-   "kind": "normal",
+   "kind": "anomaly",
    "name": "a retirement recorded at 900, approvals given afterwards at 950 (independent) (A-98)"
   },
   {
+   "changed_since_032f9f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_5729adf": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_94bc1aa": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_ca70869": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
+   "changed_since_e2859f0": {
+    "codes": [],
+    "kind": "normal",
+    "state": "ready"
+   },
    "first_in": "third audit",
    "id": "P1B1-345",
-   "kind": "normal",
+   "kind": "anomaly",
    "name": "a later retirement of an unrelated fact does not touch the approvals (independent) (A-98)"
   },
   {
@@ -7461,10 +7835,11 @@
    "name": "control: a true duplicate retired as data_entry_error, none (self_confirmed) (A-146)"
   },
   {
+   "earlier_name": "control: one observation recorded twice with two values, one retired as duplicate_registration (self_confirmed) (A-146)",
    "first_in": "eighth audit",
    "id": "P1B1-1196",
-   "kind": "normal",
-   "name": "control: one observation recorded twice with two values, one retired as duplicate_registration (self_confirmed) (A-146)"
+   "kind": "anomaly",
+   "name": "one observation recorded twice with two values, one retired as duplicate_registration is blocked as a contradiction (self_confirmed) (A-146)"
   },
   {
    "first_in": "eighth audit",
@@ -7821,10 +8196,11 @@
    "name": "control: a true duplicate retired as data_entry_error, none (independent) (A-146)"
   },
   {
+   "earlier_name": "control: one observation recorded twice with two values, one retired as duplicate_registration (independent) (A-146)",
    "first_in": "eighth audit",
    "id": "P1B1-1256",
-   "kind": "normal",
-   "name": "control: one observation recorded twice with two values, one retired as duplicate_registration (independent) (A-146)"
+   "kind": "anomaly",
+   "name": "one observation recorded twice with two values, one retired as duplicate_registration is blocked as a contradiction (independent) (A-146)"
   },
   {
    "first_in": "eighth audit",
@@ -10309,15 +10685,15 @@
  ],
  "note": "stable identifiers of the P1b-1 controls; see tests/gen_control_ids.py",
  "summary": {
-  "110b371 / anomaly / blocked": 87,
-  "110b371 / anomaly / draft_only": 36,
-  "110b371 / normal / ready": 24,
+  "110b371 / anomaly / blocked": 90,
+  "110b371 / anomaly / draft_only": 34,
+  "110b371 / normal / ready": 23,
   "5a23fb0 / anomaly / blocked": 61,
   "5a23fb0 / anomaly / draft_only": 11,
   "5a23fb0 / normal / ready": 29,
-  "eighth audit / anomaly / blocked": 292,
+  "eighth audit / anomaly / blocked": 294,
   "eighth audit / anomaly / draft_only": 144,
-  "eighth audit / normal / ready": 94,
+  "eighth audit / normal / ready": 92,
   "fifth audit / anomaly / blocked": 55,
   "fifth audit / anomaly / draft_only": 42,
   "fifth audit / normal / ready": 51,
@@ -10333,8 +10709,8 @@
   "sixth audit / anomaly / blocked": 88,
   "sixth audit / anomaly / draft_only": 92,
   "sixth audit / normal / ready": 88,
-  "third audit / anomaly / blocked": 37,
-  "third audit / anomaly / draft_only": 25,
-  "third audit / normal / ready": 53
+  "third audit / anomaly / blocked": 45,
+  "third audit / anomaly / draft_only": 23,
+  "third audit / normal / ready": 47
  }
 }

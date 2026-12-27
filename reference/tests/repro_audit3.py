@@ -215,9 +215,9 @@ for _at, _exp in ((400, "ready"), (500, "ready"), (501, "not_ready"), (999, "not
 
 
 def retired_late(at):
-    from .controls_p1b1 import conflicting
-    c = conflicting(Case())
-    resolve(c, "RES-1", "retired", entry_of(c, "E2", "F2"), reason="duplicate_registration", at=at)
+    from .controls_p1b1 import second
+    c = second(Case(), run_id="RUN-1", seed=1)       # a true duplicate (the same run, the same value 74.84); with another value the retirement
+    resolve(c, "RES-1", "retired", entry_of(c, "E2", "F2"), reason="duplicate_registration", at=at)   # would hide a contradiction (A-146, second ruling)
     return finished(c)
 
 

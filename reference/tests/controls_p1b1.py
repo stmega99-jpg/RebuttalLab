@@ -516,7 +516,7 @@ def _():
     return finished(case)
 
 
-@new("a duplicate registration retired with a record (A-64)", "normal", "ready")
+@new("a duplicate registration retired with a record (A-64)", "anomaly", "blocked", "numeric_fact_contradiction")
 def _():
     case = conflicting(Case())
     resolve(case, "RES-1", "retired", entry_of(case, "E2", "F2"), reason="duplicate_registration")
@@ -530,7 +530,7 @@ def _():
     return finished(case)
 
 
-@new("a resolution after the approval leaves the approval pending (A-64)", "anomaly", "draft_only", "approval_impact_pending")
+@new("a resolution after the approval leaves the approval pending (A-64)", "anomaly", "blocked", "approval_impact_pending", "numeric_fact_contradiction")
 def _():
     case = conflicting(Case())
     case.standard_approvals()
@@ -538,8 +538,8 @@ def _():
     return case.finish()
 
 
-@new("a resolution after an independent approval cannot be judged away (A-64)", "anomaly", "draft_only", "approval_impact_pending",
-     "signature_not_applicable")
+@new("a resolution after an independent approval cannot be judged away (A-64)", "anomaly", "blocked", "approval_impact_pending",
+     "numeric_fact_contradiction", "signature_not_applicable")
 def _():
     case = conflicting(Case("independent"))
     case.standard_approvals()
@@ -1980,10 +1980,10 @@ def retired_at(at, mode="self_confirmed", granted_at=None, unrelated=False):
 
 
 for _mode in ("self_confirmed", "independent"):
-    add(f"a retirement recorded at 900, approvals given at 500 ({_mode}) (A-98)", "anomaly", "draft_only", ("approval_predates_record",), (lambda m=_mode: retired_at(900, m)))
-    add(f"a retirement recorded at 400, approvals given at 500 ({_mode}) (A-98)", "normal", "ready", (), (lambda m=_mode: retired_at(400, m)))
-    add(f"a retirement recorded at 900, approvals given afterwards at 950 ({_mode}) (A-98)", "normal", "ready", (), (lambda m=_mode: retired_at(900, m, granted_at=950)))
-    add(f"a later retirement of an unrelated fact does not touch the approvals ({_mode}) (A-98)", "normal", "ready", (), (lambda m=_mode: retired_at(900, m, unrelated=True)))
+    add(f"a retirement recorded at 900, approvals given at 500 ({_mode}) (A-98)", "anomaly", "blocked", ("approval_predates_record", "numeric_fact_contradiction"), (lambda m=_mode: retired_at(900, m)))
+    add(f"a retirement recorded at 400, approvals given at 500 ({_mode}) (A-98)", "anomaly", "blocked", ("numeric_fact_contradiction",), (lambda m=_mode: retired_at(400, m)))
+    add(f"a retirement recorded at 900, approvals given afterwards at 950 ({_mode}) (A-98)", "anomaly", "blocked", ("numeric_fact_contradiction",), (lambda m=_mode: retired_at(900, m, granted_at=950)))
+    add(f"a later retirement of an unrelated fact does not touch the approvals ({_mode}) (A-98)", "anomaly", "blocked", ("numeric_fact_contradiction",), (lambda m=_mode: retired_at(900, m, unrelated=True)))
 add("a check record without checked_at (A-87)", "anomaly", "draft_only", ("numeric_source_unverified",), (lambda: _no_checked_at()))
 
 
@@ -2842,6 +2842,8 @@ def _eighth_expectation(ident, label):
     label = re.sub(r" \((?:self_confirmed|independent)(?:, exact=\w+)?\)", "", label).replace(": the arithmetic contradiction is found", "")
     ready = label.startswith("control") and "stays blocked" not in label and "the real conflict is kept" not in label
     if ident == "A-146":
+        if "two values" in label:      # the same observation with an incompatible value is no duplicate: the contradiction is reported
+            return "blocked", ("numeric_fact_contradiction",)
         if ready:
             if "recorded at 600" in label:
                 return "draft_only", ("approval_predates_record",)

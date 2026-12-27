@@ -364,10 +364,10 @@
 | N62 | P1B1-062 | a contradiction about another estimand does not stop an unrelated claim (A-63) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N63 | P1B1-063 | a fact is moved to another split under the same id without a record (A-64) | anomaly |  | blocked | blocked | `evidence_change_unrecorded` | `evidence_change_unrecorded` | はい |
 | N64 | P1B1-064 | the same move with a recorded relevance change (A-64) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N65 | P1B1-065 | a duplicate registration retired with a record (A-64) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N65 | P1B1-065 | a duplicate registration retired with a record (A-64) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
 | N66 | P1B1-066 | a retired fact is bound (A-64) | anomaly |  | blocked | blocked | `numeric_source_retired` | `numeric_source_retired` | はい |
-| N67 | P1B1-067 | a resolution after the approval leaves the approval pending (A-64) | anomaly |  | draft_only | draft_only | `approval_impact_pending` | `approval_impact_pending` | はい |
-| N68 | P1B1-068 | a resolution after an independent approval cannot be judged away (A-64) | anomaly |  | draft_only | draft_only | `approval_impact_pending`, `signature_not_applicable` | `approval_impact_pending`, `signature_not_applicable` | はい |
+| N67 | P1B1-067 | a resolution after the approval leaves the approval pending (A-64) | anomaly |  | blocked | blocked | `approval_impact_pending`, `numeric_fact_contradiction` | `approval_impact_pending`, `numeric_fact_contradiction` | はい |
+| N68 | P1B1-068 | a resolution after an independent approval cannot be judged away (A-64) | anomaly |  | blocked | blocked | `approval_impact_pending`, `numeric_fact_contradiction`, `signature_not_applicable` | `approval_impact_pending`, `numeric_fact_contradiction`, `signature_not_applicable` | はい |
 | N69 | P1B1-069 | a resolution of a row that is not in the register (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
 | N70 | P1B1-070 | a resolution that corrects a fact to itself (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
 | N71 | P1B1-071 | a correction without a correction target (A-64) | anomaly |  | blocked | blocked | `evidence_resolution_invalid` | `evidence_resolution_invalid` | はい |
@@ -608,14 +608,14 @@
 | N306 | P1B1-335 | a check dated 999, approvals given afterwards at 999 (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N307 | P1B1-336 | a check dated 999, new approvals at 1000 next to the old ones at 500 (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N308 | P1B1-337 | a check dated 1001, after the evaluation, approvals given at 1000 (independent) (A-98) | anomaly |  | blocked | blocked | `approval_predates_record`, `numeric_source_record_mismatch` | `approval_predates_record`, `numeric_source_record_mismatch` | はい |
-| N309 | P1B1-338 | a retirement recorded at 900, approvals given at 500 (self_confirmed) (A-98) | anomaly |  | draft_only | draft_only | `approval_predates_record` | `approval_predates_record` | はい |
-| N310 | P1B1-339 | a retirement recorded at 400, approvals given at 500 (self_confirmed) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N311 | P1B1-340 | a retirement recorded at 900, approvals given afterwards at 950 (self_confirmed) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N312 | P1B1-341 | a later retirement of an unrelated fact does not touch the approvals (self_confirmed) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N313 | P1B1-342 | a retirement recorded at 900, approvals given at 500 (independent) (A-98) | anomaly |  | draft_only | draft_only | `approval_predates_record` | `approval_predates_record` | はい |
-| N314 | P1B1-343 | a retirement recorded at 400, approvals given at 500 (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N315 | P1B1-344 | a retirement recorded at 900, approvals given afterwards at 950 (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N316 | P1B1-345 | a later retirement of an unrelated fact does not touch the approvals (independent) (A-98) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N309 | P1B1-338 | a retirement recorded at 900, approvals given at 500 (self_confirmed) (A-98) | anomaly |  | blocked | blocked | `approval_predates_record`, `numeric_fact_contradiction` | `approval_predates_record`, `numeric_fact_contradiction` | はい |
+| N310 | P1B1-339 | a retirement recorded at 400, approvals given at 500 (self_confirmed) (A-98) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N311 | P1B1-340 | a retirement recorded at 900, approvals given afterwards at 950 (self_confirmed) (A-98) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N312 | P1B1-341 | a later retirement of an unrelated fact does not touch the approvals (self_confirmed) (A-98) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N313 | P1B1-342 | a retirement recorded at 900, approvals given at 500 (independent) (A-98) | anomaly |  | blocked | blocked | `approval_predates_record`, `numeric_fact_contradiction` | `approval_predates_record`, `numeric_fact_contradiction` | はい |
+| N314 | P1B1-343 | a retirement recorded at 400, approvals given at 500 (independent) (A-98) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N315 | P1B1-344 | a retirement recorded at 900, approvals given afterwards at 950 (independent) (A-98) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N316 | P1B1-345 | a later retirement of an unrelated fact does not touch the approvals (independent) (A-98) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
 | N317 | P1B1-291 | a check record without checked_at (A-87) | anomaly |  | draft_only | draft_only | `numeric_source_unverified` | `numeric_source_unverified` | はい |
 | N318 | P1B1-292 | a duplicated register row, the sound row first: the same stop reasons (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
 | N319 | P1B1-293 | a duplicated register row, the unsound row first: the same stop reasons (A-88) | anomaly |  | blocked | blocked | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | `evidence_register_conflict`, `evidence_resolution_invalid`, `numeric_fact_contradiction` | はい |
@@ -1495,7 +1495,7 @@
 | N1193 | P1B1-1193 | only_result: the distinct run retired as duplicate_registration by the second recorder is reported as an invalid resolution (self_confirmed) (A-146) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_selection_conflict` | `evidence_resolution_invalid`, `numeric_selection_conflict` | はい |
 | N1194 | P1B1-1194 | control: a true duplicate retired as duplicate_registration by P-rev, only_result (self_confirmed) (A-146) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N1195 | P1B1-1195 | control: a true duplicate retired as data_entry_error, none (self_confirmed) (A-146) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N1196 | P1B1-1196 | control: one observation recorded twice with two values, one retired as duplicate_registration (self_confirmed) (A-146) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1196 | P1B1-1196 | one observation recorded twice with two values, one retired as duplicate_registration is blocked as a contradiction (self_confirmed) (A-146) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
 | N1197 | P1B1-1197 | control: a retirement recorded at 600, after the approvals at 500, still reports approval_predates_record (self_confirmed) (A-146) | anomaly |  | draft_only | draft_only | `approval_predates_record` | `approval_predates_record` | はい |
 | N1198 | P1B1-1198 | control: the bound fact itself retired stays blocked (self_confirmed) (A-146) | anomaly |  | blocked | blocked | `numeric_source_retired` | `numeric_source_retired` | はい |
 | N1199 | P1B1-1199 | only_result: another run retired as duplicate_registration by P-author (independent) (A-146) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_selection_conflict` | `evidence_resolution_invalid`, `numeric_selection_conflict` | はい |
@@ -1555,7 +1555,7 @@
 | N1253 | P1B1-1253 | only_result: the distinct run retired as duplicate_registration by the second recorder is reported as an invalid resolution (independent) (A-146) | anomaly |  | blocked | blocked | `evidence_resolution_invalid`, `numeric_selection_conflict` | `evidence_resolution_invalid`, `numeric_selection_conflict` | はい |
 | N1254 | P1B1-1254 | control: a true duplicate retired as duplicate_registration by P-rev, only_result (independent) (A-146) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N1255 | P1B1-1255 | control: a true duplicate retired as data_entry_error, none (independent) (A-146) | normal |  | ready | ready | （なし） | （なし） | はい |
-| N1256 | P1B1-1256 | control: one observation recorded twice with two values, one retired as duplicate_registration (independent) (A-146) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1256 | P1B1-1256 | one observation recorded twice with two values, one retired as duplicate_registration is blocked as a contradiction (independent) (A-146) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
 | N1257 | P1B1-1257 | control: a retirement recorded at 600, after the approvals at 500, still reports approval_predates_record (independent) (A-146) | anomaly |  | draft_only | draft_only | `approval_predates_record` | `approval_predates_record` | はい |
 | N1258 | P1B1-1258 | control: the bound fact itself retired stays blocked (independent) (A-146) | anomaly |  | blocked | blocked | `numeric_source_retired` | `numeric_source_retired` | はい |
 | N1259 | P1B1-1259 | none: E1 (seed unknown, n_eval 310000) bound, E2 and E3 distinct with other true values (self_confirmed) (A-142) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
@@ -1969,4 +1969,4 @@
 | N1667 | P1B1-1667 | literature preselected_run: another study retired as protocol_change still competes (independent) (A-146S) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
 | N1668 | P1B1-1668 | literature only_result: another study retired as data_entry_error by P-author still competes (independent) (A-146S) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
 
-追加 1668 件（twin_b 38、normal 456、anomaly 1174）。期待と実測の一致 1668 件。
+追加 1668 件（twin_b 38、normal 447、anomaly 1183）。期待と実測の一致 1668 件。

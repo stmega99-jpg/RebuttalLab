@@ -111,7 +111,9 @@ for _mode in MODES:
             lambda m=_mode, b=_by: retire_case(m, "only_result", "duplicate_registration", b, f2="same"))
     case("A-146", f"control: a true duplicate retired as data_entry_error, none ({_mode})", "ready")(
         lambda m=_mode: retire_case(m, "none", "data_entry_error", "P-rev", f2="same"))
-    case("A-146", f"control: one observation recorded twice with two values, one retired as duplicate_registration ({_mode})", "ready")(
+    # second ruling: the same observation with a value that cannot be the live record's is no duplicate: it stays and the contradiction is reported
+    case("A-146", f"one observation recorded twice with two values, one retired as duplicate_registration is blocked as a contradiction ({_mode})",
+         blocked_with("numeric_fact_contradiction"))(
         lambda m=_mode: retire_case(m, "only_result", "duplicate_registration", "P-rev", f2="conflicting"))
     case("A-146", f"control: a retirement recorded at 600, after the approvals at 500, still reports approval_predates_record ({_mode})",
          lambda r: r["submission"] == "draft_only" and "approval_predates_record" in r["reason_codes"])(

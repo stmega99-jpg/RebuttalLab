@@ -7,6 +7,11 @@ from .controls import CONTROLS
 from .controls_p1b1 import NEW
 
 
+# The 11 controls whose expectation changed in the eighth audit (second ruling on A-146, see test_the_expectation_changes_of_the_eighth_audit...):
+# they appear in every "changed since" list of the earlier audits too, because the earlier baselines hold their old expectation.
+EIGHTH = ["P1B1-065", "P1B1-067", "P1B1-068", "P1B1-338", "P1B1-339", "P1B1-340", "P1B1-341", "P1B1-342", "P1B1-343", "P1B1-344", "P1B1-345"]
+
+
 class ControlIds(unittest.TestCase):
     def current(self):
         return [(n, k, s, sorted(c)) for n, k, b, s, c, t in NEW]
@@ -26,7 +31,11 @@ class ControlIds(unittest.TestCase):
         # one change in the third audit (A-97), recorded in P1B1-NUMERIC.md section 10: a note-only edit of a retired fact is the same
         # fact and stays retired (numeric_source_retired); the old semantics (the id reused for another content) has its own control
         # and one in the fourth audit (A-114, P1B1-247): the common value of the two unspecified values is an end of both intervals
-        self.assertEqual(changed, ["a retired fact id is used again in a later version (A-64)",
+        # and the three of the eighth audit (P1B1-065, 067, 068: a same-observation duplicate with another value is no duplicate, A-146)
+        self.assertEqual(changed, ["a duplicate registration retired with a record (A-64)",
+                                   "a resolution after the approval leaves the approval pending (A-64)",
+                                   "a resolution after an independent approval cannot be judged away (A-64)",
+                                   "a retired fact id is used again in a later version (A-64)",
                                    "the same two values with an unspecified tie rule: they may be one value (A-80)"])
         by = {e["first_in"] for e in registry["controls"]}
         self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit", "fifth audit", "sixth audit", "seventh audit", "eighth audit"})
@@ -39,7 +48,7 @@ class ControlIds(unittest.TestCase):
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         changed = sorted(e["id"] for e in registry["controls"] if "changed_since_c8bd0da" in e)
         # P1B1-247 changed in the fourth audit (A-114); the six others in the third
-        self.assertEqual(changed, ["P1B1-075", "P1B1-247", "P1B1-250", "P1B1-254", "P1B1-264", "P1B1-289", "P1B1-290"])
+        self.assertEqual(changed, sorted(["P1B1-075", "P1B1-247", "P1B1-250", "P1B1-254", "P1B1-264", "P1B1-289", "P1B1-290"] + EIGHTH[:3]))  # 338 .. 345 are new in the third audit
         base = g.load("p1b1_controls_c8bd0da.json")
         self.assertEqual(len(base), 320)
         current = {e["name"]: e for e in registry["controls"]}
@@ -60,7 +69,7 @@ class ControlIds(unittest.TestCase):
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         changed = sorted(e["id"] for e in registry["controls"] if "changed_since_5729adf" in e)
         # P1B1-435 changed later, in the fifth audit (A-121); P1B1-432 and P1B1-433 in the sixth (A-137)
-        self.assertEqual(changed, ["P1B1-247", "P1B1-432", "P1B1-433", "P1B1-434", "P1B1-435"])
+        self.assertEqual(changed, sorted(["P1B1-247", "P1B1-432", "P1B1-433", "P1B1-434", "P1B1-435"] + EIGHTH))
         base = g.load("p1b1_controls_5729adf.json")
         self.assertEqual(len(base), 435)
         current = {e["name"] for e in registry["controls"]}
@@ -86,7 +95,7 @@ class ControlIds(unittest.TestCase):
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         changed = sorted(e["id"] for e in registry["controls"] if "changed_since_ca70869" in e)
         # P1B1-432 and P1B1-433 changed later, in the sixth audit (A-137)
-        self.assertEqual(changed, ["P1B1-432", "P1B1-433", "P1B1-435"])
+        self.assertEqual(changed, sorted(["P1B1-432", "P1B1-433", "P1B1-435"] + EIGHTH))
         base = g.load("p1b1_controls_ca70869.json")
         self.assertEqual(len(base), 518)
         current = {e["name"] for e in registry["controls"]}
@@ -111,8 +120,10 @@ class ControlIds(unittest.TestCase):
         required_check_unknown beside the independent literature reasons), in P1B1-NUMERIC.md section 13."""
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         changed = {e["id"]: e["changed_since_94bc1aa"] for e in registry["controls"] if "changed_since_94bc1aa" in e}
-        self.assertEqual(changed, {"P1B1-432": dict(kind="anomaly", state="blocked", codes=["numeric_source_record_mismatch"]),
-                                   "P1B1-433": dict(kind="anomaly", state="draft_only", codes=["numeric_source_unverified"])})
+        self.assertEqual({i: c for i, c in changed.items() if i not in EIGHTH},
+                         {"P1B1-432": dict(kind="anomaly", state="blocked", codes=["numeric_source_record_mismatch"]),
+                          "P1B1-433": dict(kind="anomaly", state="draft_only", codes=["numeric_source_unverified"])})
+        self.assertEqual(sorted(i for i in changed if i in EIGHTH), EIGHTH)
         base = g.load("p1b1_controls_94bc1aa.json")
         self.assertEqual(len(base), 666)
         current = {e["name"] for e in registry["controls"]}
@@ -140,13 +151,14 @@ class ControlIds(unittest.TestCase):
         unchanged too (tests/test_controls.py, tests/baselines). A change would need its id, old and new expectation and reason here."""
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         changed = {e["id"]: e["changed_since_e2859f0"] for e in registry["controls"] if "changed_since_e2859f0" in e}
-        self.assertEqual(changed, {})
+        self.assertEqual(sorted(changed), EIGHTH, "only the 11 of the eighth audit (second ruling on A-146), documented in the test below")
         base = g.load("p1b1_controls_e2859f0.json")
         self.assertEqual(len(base), 934)
         current = {e["name"] for e in registry["controls"]}
         self.assertEqual([r["name"] for r in base if r["name"] not in current], [])
         by_name = {n: (k, s, sorted(c)) for n, k, b, s, c, t in NEW}
-        self.assertEqual([r["name"] for r in base if by_name[r["name"]] != (r["kind"], r["state"], r["codes"])], [])
+        eighth = {e["name"] for e in registry["controls"] if e["id"] in EIGHTH}
+        self.assertEqual({r["name"] for r in base if by_name[r["name"]] != (r["kind"], r["state"], r["codes"])}, eighth)
 
     def test_the_new_controls_of_the_eighth_audit(self):
         """530 new controls (P1B1-1139 .. P1B1-1668) from the cases of tests/repro_audit9.py in both modes (A-142 50, A-143 64, A-144 16, A-145 52,
@@ -165,20 +177,41 @@ class ControlIds(unittest.TestCase):
         self.assertEqual(by, {"A-142": 50, "A-143": 64, "A-144": 16, "A-145": 52, "A-146": 120, "A-146S": 10, "A-147": 86, "A-148": 102, "A-149": 30})
         self.assertGreater(sum(1 for e in new if e["kind"] == "normal"), 40, "normal controls stay ready: nothing is held to pass")
         self.assertFalse(any("changed_since_032f9f0" in e for e in new))
+        self.assertEqual([e["id"] for e in new if "earlier_name" in e], ["P1B1-1196", "P1B1-1256"], "renamed in the second ruling: ready -> blocked (A-146)")
 
     def test_the_expectation_changes_of_the_eighth_audit_are_exactly_the_documented_ones(self):
-        """Since 032f9f0 (1138 controls): none. No control of the audited commit changes its name, kind, state or codes, and no construction
-        changed (the 11 controls P1B1-065, 067, 068 and 338 .. 345 that rely on a same-observation duplicate with another value stay as they were).
-        A change would need its id, old and new expectation and reason here."""
+        """Since 032f9f0 (1138 controls): exactly the 11 controls below, all because of the second ruling on A-146 (a retired record leaves the
+        evidence only when it is the same observation AND compatible with a live record; the construction of every one of them registers the
+        same run twice with 74.84 and 61.00, so the retirement as duplicate_registration used to hide a contradiction and now the contradiction
+        is reported: numeric_fact_contradiction, a block). Names and constructions are unchanged; kind follows the state."""
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         changed = {e["id"]: e["changed_since_032f9f0"] for e in registry["controls"] if "changed_since_032f9f0" in e}
-        self.assertEqual(changed, {})
+        ready, pending = dict(kind="normal", state="ready", codes=[]), dict(kind="anomaly", state="draft_only")
+        self.assertEqual(changed, {
+            "P1B1-065": ready,
+            "P1B1-067": dict(pending, codes=["approval_impact_pending"]),
+            "P1B1-068": dict(pending, codes=["approval_impact_pending", "signature_not_applicable"]),
+            "P1B1-338": dict(pending, codes=["approval_predates_record"]),
+            "P1B1-339": ready, "P1B1-340": ready, "P1B1-341": ready,
+            "P1B1-342": dict(pending, codes=["approval_predates_record"]),
+            "P1B1-343": ready, "P1B1-344": ready, "P1B1-345": ready})
+        now = {e["id"]: (e["kind"], e["name"]) for e in registry["controls"]}
+        by_name = {n: (k, s, sorted(c)) for n, k, b, s, c, t in NEW}
+        new_expectation = {"P1B1-065": ("anomaly", "blocked", ["numeric_fact_contradiction"]),
+                           "P1B1-067": ("anomaly", "blocked", ["approval_impact_pending", "numeric_fact_contradiction"]),
+                           "P1B1-068": ("anomaly", "blocked", ["approval_impact_pending", "numeric_fact_contradiction", "signature_not_applicable"]),
+                           "P1B1-338": ("anomaly", "blocked", ["approval_predates_record", "numeric_fact_contradiction"]),
+                           "P1B1-342": ("anomaly", "blocked", ["approval_predates_record", "numeric_fact_contradiction"])}
+        for i in ("P1B1-339", "P1B1-340", "P1B1-341", "P1B1-343", "P1B1-344", "P1B1-345"):
+            new_expectation[i] = ("anomaly", "blocked", ["numeric_fact_contradiction"])
+        for i, expected in new_expectation.items():
+            self.assertEqual(by_name[now[i][1]], expected, i)
         base = g.load("p1b1_controls_032f9f0.json")
         self.assertEqual(len(base), 1138)
         current = {e["name"] for e in registry["controls"]}
         self.assertEqual([r["name"] for r in base if r["name"] not in current], [])
         by_name = {n: (k, s, sorted(c)) for n, k, b, s, c, t in NEW}
-        self.assertEqual([r["name"] for r in base if by_name[r["name"]] != (r["kind"], r["state"], r["codes"])], [])
+        self.assertEqual(sorted(now[i][1] for i in changed), sorted(r["name"] for r in base if by_name[r["name"]] != (r["kind"], r["state"], r["codes"])))
         self.assertEqual([r["name"] for r in base], [n for n, *_ in NEW[:1138]], "the order of the first 1138 is kept")
 
 

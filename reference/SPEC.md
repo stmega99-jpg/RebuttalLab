@@ -441,7 +441,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 - `trusted_evidence_register`（必須）: `{element_id, fact_id, version, fact_digest, identity_digest, value_digest, core}`（`value_digest` は値・観測件数・`n_eval` のダイジェスト。P1b-1 の初版から後で足したので、旧い登録簿の行は `legacy.migrate_v1_to_v2` の `supplied` で与える）。要素の版が登録簿の最新の行の版より古ければ `evidence_version_rollback`。同じ (要素, 事実, 版) の行は一つ。現在のすべての事実に、その版の行がなければ `evidence_register_entry_missing`。行は増える一方（単調）で、過去の行が残る。**登録簿が信頼済みで外部から与えられること、入力ごと過去に戻ることは保証対象外**（P1a と同じ）。
 - 連続する行の間で、識別（測るもの、条件、観測の記録の全体）**または数値の内容（値、観測件数、`n_eval`）**が変わった、または事実が消えたとき、旧い行を対象とする `evidence_resolutions` の記録が必要（`evidence_change_unrecorded`）。数値以外の注記だけの変更は記録を要さない。記録は集合として全体を検査してから適用する: 同じ対象への複数の記録はすべて無効、同じ `resolution_id` は入力不正、訂正が何に対するものかを束縛する（現行の規則。経緯は §13.13〜§13.17）: 事実が同じ ID の後の版として続くときは、**その次の内容の節点**（同じ事実）を訂正先にしなければならず、飛ばすと無効。事実が続かないときは、**同じ識別（観測と測るもの）の別の事実**を訂正先にでき、その版は現在の版でなくてよい（経路をその後の訂正記録でたどる）。経路の終端は active・retired・unresolved で判定し、active だけが解消する。別 ID への訂正の経路は、途中でその事実の識別が変わっても、**到達した終端の識別が訂正された記録の識別と同じ**でなければ無効（別観測へのすり替え、A-124）。自分の以前の内容への訂正、循環（全員無効）、同じ節点への複数の記録は無効。登録簿の同じ (要素, 事実, 版) の行が複数あれば、そのキーの行はどれも信頼せず（`evidence_register_conflict`）、順序で結果は変わらない。無効な記録は適用されず、記録の順序で結果は変わらない。系譜の行は事実を一度だけ挙げ、登録簿と一致する。
-- 記録は `{resolution_id, kind: retired|corrected|relevance_changed, reason（閉じた語彙）, target（要素・事実・版・ダイジェスト）, corrected_to（訂正先または null）, recorded_by, at}`。`retired` と `corrected` は対象の事実を A から除く（唯一の除去の経路）。不正な記録は適用されない。**ただし `retired` が別の実行を除いて競合・選択の件数・順位を変えることは許さない（A-146、§13.14）**: 廃止した記録が A から除かれるのは、(a) A に残る（廃止・訂正されていない）同じ核と測るものの記録と**同一観測（`same`）と証明される**重複のとき（理由の語彙は問わない。記録者が著者かどうか、独立承認の有無は判断に使わない）、または (b) 文献 S の記録が `withdrawn_by_source` で廃止されたときだけ。それ以外（別の実行、同一性が不明（UNKNOWN だけでは重複を確定しない）、互いに廃止した記録・循環・連鎖の末端に生きた記録がない場合、自己実験 E の `withdrawn_by_source`、`data_entry_error`・`protocol_change`・`relevance_changed` の申告だけ）は、記録を A に残したまま扱い（競合・選択の判定に加わる）、`duplicate_registration` で廃止した記録が残る全記録と別観測と証明されれば `evidence_resolution_invalid`（block）。束縛した事実そのものの廃止は従来どおり `numeric_source_retired`。
+- 記録は `{resolution_id, kind: retired|corrected|relevance_changed, reason（閉じた語彙）, target（要素・事実・版・ダイジェスト）, corrected_to（訂正先または null）, recorded_by, at}`。`retired` と `corrected` は対象の事実を A から除く（唯一の除去の経路）。不正な記録は適用されない。**ただし `retired` が別の実行を除いて競合・選択の件数・順位を変えることは許さない（A-146、§13.14）**: 廃止した記録が A から除かれるのは、(a) A に残る（廃止・訂正されていない）同じ核と測るものの記録と**同一観測（`same`）と証明され、かつ値・件数がその記録と両立する（`classify` が `SAME` か `COMPATIBLE`）**重複のとき（理由の語彙は問わない。記録者が著者かどうか、独立承認の有無は判断に使わない。同一観測でも値や件数が両立しない記録は重複ではなく、A に残って `numeric_fact_contradiction`）、または (b) 文献 S の記録が `withdrawn_by_source` で廃止されたときだけ。それ以外（別の実行、同一性が不明（UNKNOWN だけでは重複を確定しない）、互いに廃止した記録・循環・連鎖の末端に生きた記録がない場合、自己実験 E の `withdrawn_by_source`、`data_entry_error`・`protocol_change`・`relevance_changed` の申告だけ）は、記録を A に残したまま扱い（競合・選択の判定に加わる）、`duplicate_registration` で廃止した記録が残る全記録と別観測と証明されれば `evidence_resolution_invalid`（block）。束縛した事実そのものの廃止は従来どおり `numeric_source_retired`。
 - `evidence_set:<claim>` が登録簿の行と記録を含むので、記録を足しても旧承認は有効なままにならない（独立モードでは、その後の独立承認が必要）。
 
 ### 13.7 選択の開示
@@ -552,7 +552,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 **A-146 廃止による競合実行の除外（第 8 回、工程 1）**
 
-- 保証する範囲: 廃止の記録が A から除いてよいのは、同一観測の重複（run_id・seed・protocol・条件が同じで `same`、値が互いに食い違っても同じ観測の別記録）と、文献 S の撤回だけ。別の実行の廃止は理由・記録者・独立承認によらず除去に使えず、選択の件数（`only_result`、`best_of_runs` の `k`、`group_statistic` の `k`）と順位、競合の有無は、廃止がないときと同じに判定される（`none`・`preselected_run` も同じ）。
+- 保証する範囲: 廃止の記録が A から除いてよいのは、同一観測の重複（run_id・seed・protocol・条件が同じで `same`、かつ値・件数が両立する）と、文献 S の撤回だけ。同一観測でも値や件数が両立しない記録は、廃止の理由によらず A に残り、`numeric_fact_contradiction`（block）として報告される。別の実行の廃止は理由・記録者・独立承認によらず除去に使えず、選択の件数（`only_result`、`best_of_runs` の `k`、`group_statistic` の `k`）と順位、競合の有無は、廃止がないときと同じに判定される（`none`・`preselected_run` も同じ）。
 - 保証しない範囲: 廃止された全データの現在の真実性、同一性が不明な記録が本当の重複かどうかの復元。これらは確認できないものとして記録を残し、競合・未開示（hold または block）として現れる。
 - `evaluate` の内部では `check_registry` が (除去する集合, 廃止された全集合) を返し、`check_competition` は除去する集合だけを A から除き、束縛した事実が廃止された集合にあれば `numeric_source_retired`。理由コードの追加はない（`evidence_resolution_invalid` を使う）。
 
@@ -664,7 +664,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 | 項目 | 内容 | 保証する範囲 | 保証しない範囲 |
 |---|---|---|---|
-| A-146 | 廃止の記録は、別の実行を A から除かない。除けるのは、A に残る記録と同一観測（`same`）と証明される重複と、文献 S の `withdrawn_by_source` だけ（理由の語彙・記録者・独立承認の有無で変わらない）。`duplicate_registration` で廃止した記録が残る全記録と別観測と証明されれば `evidence_resolution_invalid` | 選択の件数・順位・競合は、別の実行の廃止で変わらない。`only_result`・`none`・`preselected_run`・`best_of_runs`・`group_statistic` で同じ | 廃止された全データの現在の真実性。同一性が不明な記録が本当の重複かの復元。**同一観測の重複の値の両立は確認しない**（下記） |
+| A-146 | 廃止の記録は、別の実行を A から除かない。除けるのは、A に残る記録と同一観測（`same`）と証明され値・件数が両立する重複と、文献 S の `withdrawn_by_source` だけ（理由の語彙・記録者・独立承認の有無で変わらない）。`duplicate_registration` で廃止した記録が残る全記録と別観測と証明されれば `evidence_resolution_invalid` | 選択の件数・順位・競合は、別の実行の廃止で変わらない。`only_result`・`none`・`preselected_run`・`best_of_runs`・`group_statistic` で同じ | 廃止された全データの現在の真実性。同一性が不明な記録が本当の重複かの復元。同一観測の重複の値の両立は `classify` の範囲（下記）。丸めと厳密値など、`classify` が両立とする組は重複として除く |
 | A-142 | 束縛した観測と同一性が不明な記録は統合の根拠にならず、他の二つの観測の確定した競合を消さない | どの記録を束縛しても、`distinct` と証明され値が一つになれない対を保留にする（3〜5 観測、seed 不明の位置、run_id の再使用、別 protocol、束縛先・引用・登録順、`best_of_runs` の群外候補） | 三つ以上が一組ずつ両立する集合の共通値は、`unknown` を含む集合には広げない |
 | A-145 | 本文に示されない条件をまたぐ競合を、粗い丸めの束縛値が免除しない | 束縛先によらず `numeric_condition_unreviewed`。共通の値があるとき、本文が条件を明示するときは ready | 条件の同一性が `unknown` の記録は条件違いとして扱い保留 |
 | A-143 | 束縛していない集約観測（mean・median・max・min）の算術的矛盾 | 構成実行がすべて登録済みで確定値のとき、再計算で成立しないと証明できれば `numeric_selection_conflict` | 構成実行の不足、確定しない最大・最小・中央値、未対応の集約は矛盾にしない |
@@ -673,8 +673,23 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | A-148 | 矛盾した観測の記録順で理由が変わらない | 理由集合・詳細・構造化診断が、事実の順序・要素の分割・ID だけの変更で変わらない。矛盾した実行の順位は未評価（`numeric_selection_undisclosed`）で、矛盾は別に報告 | 矛盾した実行の順位を区間で近似することはしない |
 | A-149 | §9 の `numeric_source_unverified` の記述を実際の役割別の確認に合わせた | `agrees` の確認記録があれば `secondary_citation`・`author_summary`・`figure_reading` は自分の役割で ready。原典報告へは昇格しない | 規則の変更なし（仕様と定数の整理）。`UNVERIFIED_KINDS` は未使用なので削除 |
 
-**範囲の限界（A-146、同一観測の重複の値）**: 裁定は、重複として除く記録を「測定条件・値・件数が両立する本当の重複」に限るとした。実装は、同じ run_id・seed・protocol・条件（`same`）の記録について、**値や件数が食い違っていても**重複として除くことを受け入れる。値が食い違う同一観測の廃止を拒否すると、既存の対照 11 件（P1B1-065、067、068、338〜345）の期待が変わるため（試験で確かめた: 拒否すると 11 件が `numeric_fact_contradiction` で block に変わる）、既存の期待は変えず、この限界を残した。同一観測の値の食い違いは選択の件数・順位・競合を変えず（別の実行ではない）、その訂正の経路は `corrected` と `numeric_fact_contradiction`。別の実行（`distinct`・`unknown`）の廃止は、値によらず除外されない。
+**第 2 の裁定（A-146、同一観測の重複の値）**: 重複として除く記録は、同一観測（`same`）で、かつ値・件数が生きた記録と両立するもの（`facts.classify` が `SAME` か `COMPATIBLE`）に限る。同一観測で値や件数が両立しない記録（`CONFLICT`）は、廃止の理由が何であっても A に残り、`numeric_fact_contradiction`（block）が報告される。初版は `same` だけで除き、値の食い違いを隠していた（対照 11 件の期待を保つための逸脱で、技術統括の裁定に反した）ため、この版で改めた。`evidence.check_registry` が `same` の相手との `classify` を使う（変更はこの 1 か所）。文献 S の `withdrawn_by_source` の除外は変わらない。別の実行（`distinct`・`unknown`）の廃止は、値によらず除外されない。
+
+変更した既存の対照（P1a の 287 件は変えない。P1b-1 の対照は ID、旧、新、理由。構成は変えず、どれも run RUN-1 seed 1 を 74.84 と 61.00 の二つの値で登録し、E2 の 61.00 を廃止する。新しい期待は、廃止した記録が A に残るので `numeric_fact_contradiction`（block）が出る、という手書きの推論による。種別 kind は状態に従う）:
+
+| ID | 旧 | 新 | 理由 |
+|---|---|---|---|
+| P1B1-065 | normal / ready | anomaly / blocked `numeric_fact_contradiction` | 61.00 の記録は 74.84 と同じ観測で値が両立しない。廃止（`duplicate_registration`）しても矛盾は消えない |
+| P1B1-067 | anomaly / draft_only `approval_impact_pending` | anomaly / blocked `approval_impact_pending`, `numeric_fact_contradiction` | 承認後の廃止で承認は保留のまま（従来）、矛盾が残るので block が加わる |
+| P1B1-068 | anomaly / draft_only `approval_impact_pending`, `signature_not_applicable` | anomaly / blocked 同 2 件 + `numeric_fact_contradiction` | 同上（独立承認の版） |
+| P1B1-338 | anomaly / draft_only `approval_predates_record` | anomaly / blocked `approval_predates_record`, `numeric_fact_contradiction` | 廃止の記録（900）が承認（500）より後で `approval_predates_record` は従来どおり。矛盾が加わる |
+| P1B1-342 | 338 と同じ（independent） | 338 と同じ（independent） | 同上 |
+| P1B1-339、340、341 | normal / ready | anomaly / blocked `numeric_fact_contradiction` | 承認の時刻に関する検査は従来どおり問題がない（`approval_predates_record` は出ない）が、E2 の矛盾が残る |
+| P1B1-343、344、345 | 339〜341 と同じ（independent） | 同上 | 同上 |
+| P1B1-1196、1256（第 8 回の新しい対照。名前を変えた） | ready | blocked `numeric_fact_contradiction` | 「同一観測で値が二つ、一方を `duplicate_registration` で廃止」は誤 ready の反例。名前は「…is blocked as a contradiction」 |
+
+注意: P1B1-339〜341、343〜345 は元は承認の時刻の検査を示す正常対照だった。構成は値が食い違うため、新しい期待は「矛盾が出る」ことだけを示し、承認の時刻の検査は `tests/controls_p1b1.py` の `check_dated`（A-98）の対照が引き続き示す。
 
 **版（第 8 回）**: 評価器 `p1b-1.8`、数値規則 `ref-numeric-7`（入力・結果の形は変わらない）。規則版の擬似項目が変わるので、032f9f0 の承認は新しい保証を自動では満たさない（`tests/legacy7/`、`tests/test_audit8.py`）。
 
-**再現と対照**: `tests/repro_audit9.py` は 566 条件（両モード）。032f9f0 で 282 成立、修正後 0（拒否 0、構築失敗 0）。内訳は A-142 50 中 24、A-143 72 中 40、A-144 20 中 8、A-145 52 中 20、A-146 120 中 108、A-146 文献 10 中 6、A-147 110 中 30（理由の誤り）、A-148 102 中 46（診断の差）、A-149 30 中 0。新しい対照は 530 件（P1B1-1139 〜 P1B1-1668）。既存の対照（P1a 287、P1b-1 1138）の期待値・構築は変わらない。
+**再現と対照**: `tests/repro_audit9.py` は 566 条件（両モード）。032f9f0 で 284 成立、修正後 0（拒否 0、構築失敗 0）。内訳は A-142 50 中 24、A-143 72 中 40、A-144 20 中 8、A-145 52 中 20、A-146 120 中 110（同一観測で値が食い違う記録の廃止 2 件を含む）、A-146 文献 10 中 6、A-147 110 中 30（理由の誤り）、A-148 102 中 46（診断の差）、A-149 30 中 0。新しい対照は 530 件（P1B1-1139 〜 P1B1-1668）。既存の対照のうち P1a の 287 件は期待値・構築とも変わらない。P1b-1 の 1138 件のうち 11 件（上の表）の期待値を変えた（構築は変えない）。第 8 回の新しい対照 2 件（P1B1-1196、1256）は期待を ready から blocked に変えて名前を改めた。

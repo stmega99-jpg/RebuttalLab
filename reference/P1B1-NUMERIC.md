@@ -743,7 +743,7 @@ fixtures と評価器は `canonicalization`、ダイジェスト、署名核、`
 
 | 項目 | 変更 | 032f9f0（成立/条件） | 修正後 |
 |---|---|---|---|
-| A-146 | 廃止は、同一観測の重複と文献 S の撤回だけを A から除く。別の実行の廃止は競合を消さない | 108/120 | 0/120 |
+| A-146 | 廃止は、同一観測の重複と文献 S の撤回だけを A から除く。別の実行の廃止は競合を消さない | 110/120 | 0/120 |
 | A-146（文献） | 文献 S の `withdrawn_by_source` だけが他の研究を除く（最終工程で追加） | 6/10 | 0/10 |
 | A-142 | 束縛先と同一性不明の記録があっても、他の二観測の確定した競合を消さない | 24/50 | 0/50 |
 | A-145 | 条件をまたぐ競合を粗い丸めの束縛値が免除しない | 20/52 | 0/52 |
@@ -752,9 +752,9 @@ fixtures と評価器は `canonicalization`、ダイジェスト、署名核、`
 | A-147 | 役割と選択方法が合わない組合せは具体的な理由にする（`evaluator_error` ではない） | 30/110（理由の誤り） | 0/110 |
 | A-148 | 矛盾した観測の記録順で理由・診断が変わらない | 46/102（診断の差） | 0/102 |
 | A-149 | 仕様の訂正（判定の変更なし） | 0/30 | 0/30 |
-| 合計 | | 282/566 | 0/566 |
+| 合計 | | 284/566 | 0/566 |
 
-- 集計の区分（誤 ready、過剰拒否、診断差、仕様変更は別）: 誤 ready 200（A-146 108、A-142 24、A-145 20、A-143 40、A-144 8。文献 A-146 の 6 は競合理由の欠落で、ready ではなく hold のまま理由が足りない）、理由の誤り 30（A-147）、診断・順序の差 46（A-148）、過剰拒否 0、仕様の変更あり（A-146 の保証範囲、A-149）。
+- 集計の区分（誤 ready、過剰拒否、診断差、仕様変更は別）: 誤 ready 202（A-146 110、A-142 24、A-145 20、A-143 40、A-144 8。文献 A-146 の 6 は競合理由の欠落で、ready ではなく hold のまま理由が足りない）、理由の誤り 30（A-147）、診断・順序の差 46（A-148）、過剰拒否 0、仕様の変更あり（A-146 の保証範囲、A-149）。
 - 拒否（入力不正）0、構築失敗 0（旧・新とも）。`repro_audit1`〜`repro_audit8` は修正後も成立 0。
 
 ### 15.2 再現の同一性（三段階）
@@ -771,23 +771,25 @@ fixtures と評価器は `canonicalization`、ダイジェスト、署名核、`
 ### 15.3 対照への影響
 
 - P1a の 287 対照: 期待値・構築・英文の変更 0（`python3 /projects/sandbox/probe/cmp_controls.py` 相当の比較が `differences: []`）。
-- 032f9f0 の P1b-1 1,138 対照（基準 `tests/baselines/p1b1_controls_032f9f0.json`）: **期待値の変更 0 件**、種別の変更 0、構築の変更 0、名前の変更 0（`tests/test_control_ids.py` が `changed_since_032f9f0` が空であることを確認する）。変更した ID、旧い期待、新しい期待、理由の表は該当なし。
+- 032f9f0 の P1b-1 1,138 対照（基準 `tests/baselines/p1b1_controls_032f9f0.json`）: **期待値を変えたもの 11 件**（第 2 の裁定、A-146: 値が両立しない同一観測の廃止は重複でない）。構築・名前は変えない。ID、旧、新、理由の表は SPEC §13.20。要約: P1B1-065（ready → blocked `numeric_fact_contradiction`）、067・068（draft_only → blocked、`numeric_fact_contradiction` を追加）、338・342（draft_only → blocked、同）、339〜341・343〜345（ready → blocked `numeric_fact_contradiction`）。どれも同じ run を 74.84 と 61.00 で登録して 61.00 を廃止する構成で、廃止した記録が A に残るので矛盾が報告される、という手書きの推論から新しい期待を決めた（実行結果を写していない）。`tests/test_control_ids.py` が `changed_since_032f9f0` の ID と新旧の内容を完全に固定する。承認の時刻と廃止の検査は、`repro_audit3` の A-98（同じ値の重複に構成を替えた）と `test_evidence` の承認後の廃止の試験（同）が引き続き守る。
+- 第 8 回の新しい対照のうち P1B1-1196・1256 は、期待を ready から blocked `numeric_fact_contradiction` に変え、名前を「one observation recorded twice with two values, one retired as duplicate_registration is blocked as a contradiction」に改めた（ID は `gen_control_ids.RENAMES` で保つ）。
 - 追加: 530 件（P1B1-1139〜P1B1-1668）。A-142 50、A-143 64、A-144 16、A-145 52、A-146 120 + 文献 10、A-147 86、A-148 102、A-149 30。期待値は `controls_p1b1.py` に、各項目の要求（監査の指示）から規則として手で書き、実行結果から写していない。除いたのは、不成立の集約そのものを束縛する A-143・A-144 の 12 件と、A-147 の要求でない組合せ 24 件（`repro_audit9` と `test_audit8` に残る）。`repro_audit9` が同じ名前を二つ持つ一組（二人の記録者）は、二つ目に「by the second recorder」を足して区別した。P1b-1 は 1,668 件、P1a の 287 件と合わせて 1,955 件。
-- 正常対照は A-142〜A-149 のすべてに含む（ready のまま）。
+- 正常対照は A-142〜A-149 のすべてに含む（ready のまま。A-146 の「同一観測で値が二つ」の 2 件は上のとおり反例に変えた。同じ値の重複の正常対照は残る）。
 
 ### 15.4 変異の集計
 
-- 通常の変異: 349 件（032f9f0 の 321 + 追加 28）。追加の内訳は A-146 7（工程 1 の 6 + 文献の撤回 1）、A-142 4、A-145 3、A-143 4、A-144 2、A-147 3、A-148 5。
+- 通常の変異: 351 件（032f9f0 の 321 + 追加 30）。追加の内訳は A-146 9（工程 1 の 6 + 文献の撤回 1 + 値の両立 2）、A-142 4、A-145 3、A-143 4、A-144 2、A-147 3、A-148 5。
 - 凍結入力の変異: 28 件（変更なし。うち 1 件は置換の文字列を再配置）。診断差のみ: 7 件で変更なし。
 - 置換の文字列を変えたもの 9 件（コードの移動に合わせた。判定の狙いは同じ）: 「A-66: a preselection lifts the hold」、「A-67: an undisplayed condition goes unreviewed」、「A-120: a literature only result or preselection is accepted」、「A-134: the recomputed values are not kept」、「A-134: the median is narrowed like the mean only」、「A-138: the lattice of a mean is widened to its range」、「A-138: a reported constraint outside the sums does not fall back」、「A-140: a preselection lifts the hold for a set without a common value」、凍結の「A-138: the lattice of a mean is widened to its range」。
-- 削除・統合・無効化した既存の変異: 0。検出の確認は新規と直接影響する既存の変異（A-64、A-66、A-67、A-72、A-73、A-78、A-93、A-97、A-98、A-104、A-112、A-117、A-119〜A-121、A-124、A-132〜A-135、A-138〜A-140、A-143）。全 349 件の一括と凍結 28 件、診断差のみ 7 件の公式実行は Windows 側。
-- 検出できない既知の点: A-143 の変異は、`related_aggregates` の詳細文（最小の id を示す）の変更を検出しない。判定と理由コードは試験が守り、詳細文は A-148 の試験（順序と ID 改名での不変）が守る。「同じ集合を主張ごとに再計算する」性能だけの変異は、動作を変えないので変異の試験にしない（`tests.perf_multiclaim` で確認）。
+- 削除・統合・無効化した既存の変異: 0。検出の確認（第 2 の裁定の後、Linux、38 件、全件検出。A-146 の 12 件、A-64、A-72、A-73、A-97、A-98、A-124、retire）は新規と直接影響する既存の変異（A-64、A-66、A-67、A-72、A-73、A-78、A-93、A-97、A-98、A-104、A-112、A-117、A-119〜A-121、A-124、A-132〜A-135、A-138〜A-140、A-143）。全 351 件の一括と凍結 28 件、診断差のみ 7 件の公式実行は Windows 側。
+- 検出できない既知の点: A-143 の変異は、`related_aggregates` の詳細文（最小の id を示す）の変更を検出しない（審査の指摘 4）。重要度は低い（判定・理由コード・対象・`refs` は試験が守り、診断文は人が読む補足で、新しい誤 ready を生まない）ので、文言の試験は足さず、このまま残す。詳細文は A-148 の試験（順序と ID 改名での不変）が守る。「同じ集合を主張ごとに再計算する」性能だけの変異は、動作を変えないので変異の試験にしない（`tests.perf_multiclaim` で確認）。
 
 ### 15.5 試験の数（Linux、Python 3.11）
 
 - `python3 -B -m tests.run_suites --exclude test_mutants`: legacy 16/16、v2 449/449（失敗・エラー・スキップ・expectedFailure・unexpectedSuccess 0。約 12 分 17 秒）。これは非変異の試験で、032f9f0 の 410 に対して 39 メソッド増えた（`test_audit8.py` 37 メソッド、`test_control_ids.py` 2）。
 - 変異の試験（`test_mutants`）のうち、一覧の一意性（`MutantTable` 3 メソッド）と、変異なしの複製の完全通過、分類器の三つの試験（計 7 メソッド）を実行し、合格。全変異の一括、凍結入力の変異の試験、診断差のみの試験は Windows の公式実行に委ねる。
-- メソッドの数（449 + 変異の試験 9 = 458）と変異の件数（349 + 28 + 7）は別の数である。
+- 第 2 の裁定の後（A-146）: `test_audit8.py` に 2 メソッド（理由・記録者・モードによらず値の食い違う同一観測は残る、丸めた値は重複、件数の食い違いは矛盾）を足し、39 メソッドになった。一括の再実行はしていない（449 → 451 の見込み）。影響する試験（`test_p1b1_controls`、`test_control_ids`、`test_audit2`〜`test_audit8`、`test_audit_regressions`、`test_audit_round2`、`test_audit_round3`、`test_evidence`、`test_spec_consistency`、`test_schema_versions`、各判定器、`test_scope`、`test_independent_checks`、`test_invariants`、`test_independence`、`test_states`、`test_render`、`test_determinism`、`test_frozen`、`test_numeric`、`test_gate`）は合格。
+- メソッドの数（449 + 変異の試験 9 = 458）と変異の件数（351 + 28 + 7）は別の数である。
 
 ### 15.6 性能
 
@@ -795,7 +797,7 @@ fixtures と評価器は `canonicalization`、ダイジェスト、署名核、`
 
 ### 15.7 保証範囲と残る課題
 
-- **A-146**: 同一観測の重複の廃止は、値や件数が互いに食い違っていても受け入れる（裁定は「値・件数が両立する本当の重複」）。拒否すると既存対照 11 件（P1B1-065、067、068、338〜345）の期待が変わるので、既存の期待は変えず範囲の限界として残した（SPEC §13.20）。別の実行（`distinct`・`unknown`）の廃止はこの限界に含まれず、除外されない。
+- **A-146**: 重複として除くのは、同一観測（`same`）で値・件数が生きた記録と両立する（`classify` が `SAME` か `COMPATIBLE`）記録だけ。値が両立しない同一観測の記録は、廃止の理由によらず A に残り `numeric_fact_contradiction`（block）で報告される（第 2 の裁定。初版の範囲の限界は撤回）。このため既存の P1b-1 対照 11 件（P1B1-065、067、068、338〜345）の期待を変えた。ID・旧・新・理由は SPEC §13.20 の表。同じ run を 61.00 と 74.84 で登録する構成は変えていない。丸めと厳密値のように `classify` が両立とする組は重複として除く。別の実行（`distinct`・`unknown`）の廃止は除外されない。
 - **A-142**: 対の競合だけ。`unknown` を含む集合の全体の共通値までは広げない（`distinct` だけの全体の検査は A-140）。
 - **A-143・A-144**: 構成実行がすべて登録済みで一点に確定する場合だけ。丸めた構成実行の max・min、一点でない中央値、構成実行の不足は再計算しない。
 - **A-148**: 矛盾した実行の順位は未評価（hold）。区間で近似しない。
@@ -804,4 +806,4 @@ fixtures と評価器は `canonicalization`、ダイジェスト、署名核、`
 ### 15.8 実行記録と旧集計の訂正
 
 - §14.7 の「v2 406/406」は訂正する。032f9f0 の Windows 公式実測（Python 3.13.7）は legacy 16/16、v2 419/419（非変異 410 + 変異の試験 9 メソッド）。所要 9,431 秒。
-- 第 8 回の Linux 実行は §15.5。Windows の公式実行（全 349 通常変異、凍結変異、診断差のみを含む）は未実施で、技術統括の担当。
+- 第 8 回の Linux 実行は §15.5。Windows の公式実行（全 351 通常変異、凍結変異、診断差のみを含む）は未実施で、技術統括の担当。

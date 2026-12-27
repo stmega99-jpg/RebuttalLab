@@ -160,9 +160,9 @@ class SizeLimits(unittest.TestCase):
         self.assertEqual(evaluate(legacy)["submission"], "blocked")
 
     def test_a_resolution_recorded_after_approval_cannot_be_judged_away(self):                # A-64, the own pseudo id
-        case = conflicting(Case("independent")).standard_approvals()
+        from .controls_p1b1 import entry_of, resolve, second
+        case = second(Case("independent"), run_id="RUN-1", seed=1).standard_approvals()      # a true duplicate (A-146: another value would stay and contradict)
         before = case.claim_items(case.claim())["evidence_set:CL1"][1]
-        from .controls_p1b1 import entry_of, resolve
         resolve(case, "RES-1", "retired", entry_of(case, "E2", "F2"), reason="duplicate_registration")
         after = case.claim_items(case.claim())["evidence_set:CL1"][1]
         self.assertNotEqual(before, after)

@@ -512,7 +512,8 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
     # ---- A-146: a retirement removes a record from the evidence only when the removal cannot change what the other records say. Guaranteed
     # scope (SPEC 13.14): a retired record leaves the relevant set A when (a) it is the SAME observation (run identity proven) as a record that
     # stays live (not itself retired or corrected, so cycles and retirements of both records confirm nothing) with the same core key and measure,
-    # so the number of runs, their order and the competition are those of the live record; or (b) it is a literature record (S) retired
+    # so the number of runs, their order and the competition are those of the live record, and its value and counts are compatible with that
+    # record (classify is SAME or COMPATIBLE: a value that cannot be the live record's value is a contradiction to report); or (b) it is a literature record (S) retired
     # as withdrawn_by_source. Any other retirement (another run, an observation of unknown identity, a self-experiment withdrawn "by the
     # source", no live record) is a declaration the evaluator cannot verify: the record stays in A and competes as before, so the selection
     # count, the ranking and the competition are never changed by it. A duplicate registration of a record that is proven distinct from
@@ -524,7 +525,11 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
         peers = [g for g in facts if g is not f and (g.eid, g.id) not in retired and g.family == f.family and list(g.core) == list(f.core)
                  and g.measure == f.measure]
         relations = [factlib.observation_relation(f, g) for g in peers]
-        if "same" in relations or (f.kind == "S" and reason == "withdrawn_by_source"):
+        # A-146 (second ruling): the SAME observation is not enough, the retired record must also be COMPATIBLE with it (one observation
+        # whose values, counts and conditions can be one record); a same-observation record with an incompatible value is a contradiction
+        # the retirement would hide, so it stays in A and is reported (numeric_fact_contradiction), whatever the reason.
+        compatible = any(r == "same" and factlib.classify(f, g)[0] in ("SAME", "COMPATIBLE") for r, g in zip(relations, peers))
+        if compatible or (f.kind == "S" and reason == "withdrawn_by_source"):
             continue
         excluded.discard((f.eid, f.id))
         if reason == "duplicate_registration" and relations and all(r == "distinct" for r in relations):
