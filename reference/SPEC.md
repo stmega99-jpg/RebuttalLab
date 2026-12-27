@@ -1,6 +1,6 @@
 # 独立参照評価器 仕様（P1a、P1b-1）
 
-> P1b-1（`p1b-1.7`、`ref-numeric-6`、入力 `refeval-input/3`、結果 `refeval-result/3`、規則 `ref-rules-2`）の追加は §13 と `P1B1-NUMERIC.md`。P1a の入力（`refeval-input/1`）は閲覧と移行だけで、提出できない（§13.1）。以下 §2〜§12 は P1a の記述で、v2 で変わった点は §13 に書く。
+> P1b-1（`p1b-1.8`、`ref-numeric-7`、入力 `refeval-input/3`、結果 `refeval-result/3`、規則 `ref-rules-2`）の追加は §13 と `P1B1-NUMERIC.md`。P1a の入力（`refeval-input/1`）は閲覧と移行だけで、提出できない（§13.1）。以下 §2〜§12 は P1a の記述で、v2 で変わった点は §13 に書く。
 
 - 基準コミット: `9b965d0a85b96201ec7f2cd30f54ed96ce927782`
 - 実装: `refeval/`（Python 標準ライブラリだけ）、試験: `tests/`（標準ライブラリの `unittest`）
@@ -397,7 +397,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 
 ### 13.1 入力の版と旧形式
 
-- 入力は `refeval-input/3`、結果は `refeval-result/3`（`refeval-input/2` は旧形式。§13.13）。規則版は `ref-rules-2`（`rules.trusted_min_rules_version` を信頼済みの最低版として必須とし、下回れば `rules_version_below_trusted`）。数値規則の版は `ref-numeric-6`、評価器の版は `p1b-1.7`（第 7 回監査で更新。§13.19）。
+- 入力は `refeval-input/3`、結果は `refeval-result/3`（`refeval-input/2` は旧形式。§13.13）。規則版は `ref-rules-2`（`rules.trusted_min_rules_version` を信頼済みの最低版として必須とし、下回れば `rules_version_below_trusted`）。数値規則の版は `ref-numeric-7`、評価器の版は `p1b-1.8`（第 8 回監査で更新。§13.20、第 7 回は §13.19）。
 - `refeval-input/1` は `refeval/p1a/`（基準コミット `ba88e28` の凍結複製）で評価した P1a の結果を `legacy_view` に付け、**必ず `blocked`（`legacy_input_not_submittable`）**とする。フォールバックはない。旧承認・旧署名は新しい形式の承認に自動では昇格しない。
 - 未完成の v2 検査がある間は `p1b1_checks_incomplete`（`block`）が付き、v2 入力は ready にならない（実装完了時に消える）。
 
@@ -416,7 +416,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 - `value` は `original_string`（正式な原表記）、`scale`（`percent`/`proportion`）、`exactness`（`exact_decimal`/`exact_ratio`/`rounded`）、丸めた値の `rounding`（`nearest_even`/`nearest_away`/`nearest_unspecified`/`truncate`/`unknown`）、`resolution_places`（**印刷された小数の桁数と等しいときだけ書ける**。それより細かい分解能は宣言できない。細かい値が要るときは正確な値か観測件数を登録する）、`display_places_max`（**すべての種類の値**に適用する表示の上限）。`fact_digest` は原表記・分解能・件数・識別をすべて含み、`verification` だけを含めない（74.84 と 74.840 は別のダイジェスト、値は同じ）。
 - 主張の `numeric_bindings` は `{slot: "value", source: {element_id, fact_id, version, fact_digest}, scale_conversion, basis}`。`basis` は `value` か `observed_counts`。
 
-### 13.4 数値の検査（`ref-numeric-6`）
+### 13.4 数値の検査（`ref-numeric-7`）
 
 - 厳密な有理数（比率の単位は割合）で、丸める前に比べる（V1 と V2）。表示は厳密な値から**一度だけ**偶数丸め。
 - 丸めた報告値の許容区間（`Interval`）は丸め規則ごとに端点を決める: `nearest_even` は両端を、報告値の最後の桁が偶数のときだけ含む。`nearest_away` は下端を含み上端を含まない。`nearest_unspecified`（同点の規則が不明）は両端を含む（保守的で、同点では過剰に保留しうる）。`truncate` は `[v, v+step)`。`unknown`（丸め規則が不明）は `[v−step, v+step]`（半刻み幅を仮定しない）。桁を減らした表示は、`nearest_*` で区間の両端が同じ文字列になるときだけ機械確認、そうでなければ `numeric_display_ambiguous`。丸め方法が不明（`truncate`、`unknown`）な値の印刷どおりの引用は許し、新しく桁を減らす表示は保留。
@@ -657,3 +657,24 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 **保証範囲**: 実現可能集合と共通の値の判定は、登録された記録と明示された制約が許す真の値の集合について。観測の網羅性、原典の内容、登録されていない実行、統計的独立性は保証しない。未確定は成立にも矛盾にもせず保留。入力・結果の形と理由コードは変わらない。
 
 **版（第 7 回）**: 評価器 `p1b-1.7`、数値規則 `ref-numeric-6`（入力・結果の形は変わらない）。規則版の擬似項目が変わるので、e2859f0 の承認は新しい保証を自動では満たさない（`tests/legacy6/`、`tests/test_audit7.py`）。第 7 回の対照は 204 件（P1B1-935 〜 P1B1-1138、A-138 28、A-139 64、A-140 74、A-141 38。うち 20 件は変異試験で見つかった未検出箇所（文献、束縛先に run group がない best_of_runs、二つの他の統計をもつ group statistic、三つの run の平均）を守る対照）。既存の対照（P1a 287、P1b-1 934）の期待値は変わらない。
+
+### 13.20 第 8 回独立監査の変更（A-142〜A-149）
+
+基準コミット `032f9f0`。理由コードの追加・削除・重大度の変更はない（理由表は変わらない。`evidence_resolution_invalid` の説明に「別観測と証明される記録の `duplicate_registration` 廃止」を足しただけ）。各項目の詳細は §13.6、§13.7、§13.14 の「A-142」〜「A-149」の項に置いた。
+
+| 項目 | 内容 | 保証する範囲 | 保証しない範囲 |
+|---|---|---|---|
+| A-146 | 廃止の記録は、別の実行を A から除かない。除けるのは、A に残る記録と同一観測（`same`）と証明される重複と、文献 S の `withdrawn_by_source` だけ（理由の語彙・記録者・独立承認の有無で変わらない）。`duplicate_registration` で廃止した記録が残る全記録と別観測と証明されれば `evidence_resolution_invalid` | 選択の件数・順位・競合は、別の実行の廃止で変わらない。`only_result`・`none`・`preselected_run`・`best_of_runs`・`group_statistic` で同じ | 廃止された全データの現在の真実性。同一性が不明な記録が本当の重複かの復元。**同一観測の重複の値の両立は確認しない**（下記） |
+| A-142 | 束縛した観測と同一性が不明な記録は統合の根拠にならず、他の二つの観測の確定した競合を消さない | どの記録を束縛しても、`distinct` と証明され値が一つになれない対を保留にする（3〜5 観測、seed 不明の位置、run_id の再使用、別 protocol、束縛先・引用・登録順、`best_of_runs` の群外候補） | 三つ以上が一組ずつ両立する集合の共通値は、`unknown` を含む集合には広げない |
+| A-145 | 本文に示されない条件をまたぐ競合を、粗い丸めの束縛値が免除しない | 束縛先によらず `numeric_condition_unreviewed`。共通の値があるとき、本文が条件を明示するときは ready | 条件の同一性が `unknown` の記録は条件違いとして扱い保留 |
+| A-143 | 束縛していない集約観測（mean・median・max・min）の算術的矛盾 | 構成実行がすべて登録済みで確定値のとき、再計算で成立しないと証明できれば `numeric_selection_conflict` | 構成実行の不足、確定しない最大・最小・中央値、未対応の集約は矛盾にしない |
+| A-144 | 別群の max・min の厳密値の再計算 | 全構成実行が厳密な一点のとき、極値を厳密値に狭め、束縛した観測と一つになれなければ `numeric_competing_candidate` | 未確定の最大・最小の一般解 |
+| A-147 | 役割と選択方法が合わない組合せは `evaluator_error` ではなく `numeric_context_mismatch` と、選択の検査の未評価 | 他の独立した検査の結果と理由を保つ。未知の内部障害は従来どおり `evaluator_error` | 広い例外処理で合格にはしない |
+| A-148 | 矛盾した観測の記録順で理由が変わらない | 理由集合・詳細・構造化診断が、事実の順序・要素の分割・ID だけの変更で変わらない。矛盾した実行の順位は未評価（`numeric_selection_undisclosed`）で、矛盾は別に報告 | 矛盾した実行の順位を区間で近似することはしない |
+| A-149 | §9 の `numeric_source_unverified` の記述を実際の役割別の確認に合わせた | `agrees` の確認記録があれば `secondary_citation`・`author_summary`・`figure_reading` は自分の役割で ready。原典報告へは昇格しない | 規則の変更なし（仕様と定数の整理）。`UNVERIFIED_KINDS` は未使用なので削除 |
+
+**範囲の限界（A-146、同一観測の重複の値）**: 裁定は、重複として除く記録を「測定条件・値・件数が両立する本当の重複」に限るとした。実装は、同じ run_id・seed・protocol・条件（`same`）の記録について、**値や件数が食い違っていても**重複として除くことを受け入れる。値が食い違う同一観測の廃止を拒否すると、既存の対照 11 件（P1B1-065、067、068、338〜345）の期待が変わるため（試験で確かめた: 拒否すると 11 件が `numeric_fact_contradiction` で block に変わる）、既存の期待は変えず、この限界を残した。同一観測の値の食い違いは選択の件数・順位・競合を変えず（別の実行ではない）、その訂正の経路は `corrected` と `numeric_fact_contradiction`。別の実行（`distinct`・`unknown`）の廃止は、値によらず除外されない。
+
+**版（第 8 回）**: 評価器 `p1b-1.8`、数値規則 `ref-numeric-7`（入力・結果の形は変わらない）。規則版の擬似項目が変わるので、032f9f0 の承認は新しい保証を自動では満たさない（`tests/legacy7/`、`tests/test_audit8.py`）。
+
+**再現と対照**: `tests/repro_audit9.py` は 566 条件（両モード）。032f9f0 で 282 成立、修正後 0（拒否 0、構築失敗 0）。内訳は A-142 50 中 24、A-143 72 中 40、A-144 20 中 8、A-145 52 中 20、A-146 120 中 108、A-146 文献 10 中 6、A-147 110 中 30（理由の誤り）、A-148 102 中 46（診断の差）、A-149 30 中 0。新しい対照は 530 件（P1B1-1139 〜 P1B1-1668）。既存の対照（P1a 287、P1b-1 1138）の期待値・構築は変わらない。

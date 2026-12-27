@@ -2823,3 +2823,96 @@ for _mode in ("self_confirmed", "independent"):
         ("numeric_boundary_misrepresented",), lambda m=_mode: _mean_of_three(m, ("0.1", "0.2", "0.3"), "0", 10000))
     add(f"mean of rounded 0.0, 0.0 and 0.0 over 10000 items shown as 0 (three runs, control) ({_mode}) (A-138)", "normal", "ready", (),
         lambda m=_mode: _mean_of_three(m, ("0.0", "0.0", "0.0"), "0", 10000))
+
+
+# ======================================================================================================================
+# Eighth audit (A-142 .. A-149): the cases of tests/repro_audit9.py, one control each, in both modes. The expectation of each is written
+# here from the requirement of the finding (the instruction of the audit) and the label of the case, never taken from a run. Not taken
+# as controls: the cases that bind the impossible aggregate itself (A-143, A-144: the old verdict is kept, numeric_selection_conflict is
+# not new) and the combinations of A-147 that the finding does not require (they stay in repro_audit9 and tests/test_audit8.py).
+# ======================================================================================================================
+def _r9():
+    from . import repro_audit9
+    return repro_audit9
+
+
+def _eighth_expectation(ident, label):
+    """(state, codes) or None for a case that is not a control."""
+    import re
+    label = re.sub(r" \((?:self_confirmed|independent)(?:, exact=\w+)?\)", "", label).replace(": the arithmetic contradiction is found", "")
+    ready = label.startswith("control") and "stays blocked" not in label and "the real conflict is kept" not in label
+    if ident == "A-146":
+        if ready:
+            if "recorded at 600" in label:
+                return "draft_only", ("approval_predates_record",)
+            return "ready", ()
+        if "the bound fact itself" in label:
+            return "blocked", ("numeric_source_retired",)
+        if "is blocked as a conflict" in label or "reported as an invalid resolution" in label:
+            return "blocked", ("evidence_resolution_invalid", "numeric_selection_conflict")
+        selection = label.split(":")[0]
+        duplicate = "retired as duplicate_registration" in label    # a duplicate of a distinct run is no duplicate: invalid resolution
+        undisclosed = ("numeric_selection_undisclosed",) if selection in ("none", "preselected_run") else ("numeric_selection_conflict",)
+        if duplicate:
+            return "blocked", ("evidence_resolution_invalid",) + undisclosed
+        return ("draft_only" if selection in ("none", "preselected_run") else "blocked"), undisclosed
+    if ident == "A-146S":      # a literature study: the only run of the claim is held anyway (A-120); the other study competes unless withdrawn
+        return "draft_only", (("numeric_selection_undisclosed",) if "withdrawn_by_source" in label
+                              else ("numeric_competing_candidate", "numeric_selection_undisclosed"))
+    if ident == "A-142":
+        if ready:
+            return "ready", ()
+        if "bound record E2 has" in label or "bound record E3 has" in label or "reuses the run id" in label or "conflict outside the group" in label:
+            return "draft_only", ("numeric_competing_candidate",)
+        if "E1 and E4 unknown" in label:
+            return "draft_only", ("numeric_selection_undisclosed", "numeric_competing_candidate")
+        return "draft_only", ("numeric_selection_undisclosed",)
+    if ident == "A-145":
+        return ("ready", ()) if ready else ("draft_only", ("numeric_condition_unreviewed",))
+    if ident in ("A-143", "A-144"):
+        if "bound (the same" in label or "aggregate of H bound" in label:
+            return None
+        if ready:
+            return "ready", ()
+        return ("blocked", ("numeric_selection_conflict",)) if ident == "A-143" else ("draft_only", ("numeric_competing_candidate",))
+    if ident == "A-147":
+        if label.startswith("control"):
+            return "ready", ()
+        if label.startswith("combination") or label.startswith("normal combination"):
+            return None
+        if label[:2] in ("A:", "B:", "C:") or "role and method do not fit" in label:
+            if "bound role single" in label or label[:2] in ("B:", "C:"):
+                return "blocked", ("numeric_context_mismatch", "required_check_unknown")      # the selection is not evaluated, the checks run
+            return "blocked", ("numeric_context_mismatch", "numeric_selection_conflict")       # an aggregate record against its own runs
+        return None
+    if ident == "A-148":
+        if ready:
+            return "ready", ()
+        if "the real conflict is kept" in label:
+            return "blocked", ("numeric_selection_conflict",)
+        return "blocked", ("numeric_fact_contradiction", "numeric_selection_undisclosed")      # the contradiction stays; no rank is invented
+    if ident == "A-149":
+        if label.startswith("control") or "recorded check that agrees stays ready" in label:
+            return "ready", ()
+        if "promoted to an original report" in label:
+            return "blocked", ("numeric_source_mode_mismatch",)
+        return "draft_only", ("numeric_source_unverified",)
+    raise AssertionError(ident)
+
+
+def _from_repro9(index):
+    def build():
+        return _r9().CASES[index][2]()
+    return build
+
+
+_seen9 = {}
+for _index, (_ident, _label, _fn, _e) in enumerate(_r9().CASES):
+    _exp = _eighth_expectation(_ident, _label)
+    if _exp is None:
+        continue
+    _state, _codes = _exp
+    _seen9[_label] = _seen9.get(_label, 0) + 1
+    # the audit repeats one label for the two recorders of a retirement (P-author, P-rev): the second is named for it
+    _shown = _label if _seen9[_label] == 1 else _label.replace("retired as duplicate_registration", "retired as duplicate_registration by the second recorder", 1)
+    add(f"{_shown} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro9(_index))

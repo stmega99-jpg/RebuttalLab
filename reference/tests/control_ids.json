@@ -7117,6 +7117,3186 @@
    "id": "P1B1-1138",
    "kind": "normal",
    "name": "mean of rounded 0.0, 0.0 and 0.0 over 10000 items shown as 0 (three runs, control) (independent) (A-138)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1139",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as duplicate_registration by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1140",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as withdrawn_by_source by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1141",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as protocol_change by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1142",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as relevance_changed by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1143",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as data_entry_error by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1144",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as duplicate_registration by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1145",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as withdrawn_by_source by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1146",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as protocol_change by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1147",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as relevance_changed by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1148",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as data_entry_error by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1149",
+   "kind": "anomaly",
+   "name": "none: another run retired as duplicate_registration by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1150",
+   "kind": "anomaly",
+   "name": "none: another run retired as withdrawn_by_source by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1151",
+   "kind": "anomaly",
+   "name": "none: another run retired as protocol_change by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1152",
+   "kind": "anomaly",
+   "name": "none: another run retired as relevance_changed by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1153",
+   "kind": "anomaly",
+   "name": "none: another run retired as data_entry_error by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1154",
+   "kind": "anomaly",
+   "name": "none: another run retired as duplicate_registration by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1155",
+   "kind": "anomaly",
+   "name": "none: another run retired as withdrawn_by_source by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1156",
+   "kind": "anomaly",
+   "name": "none: another run retired as protocol_change by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1157",
+   "kind": "anomaly",
+   "name": "none: another run retired as relevance_changed by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1158",
+   "kind": "anomaly",
+   "name": "none: another run retired as data_entry_error by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1159",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as duplicate_registration by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1160",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as withdrawn_by_source by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1161",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as protocol_change by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1162",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as relevance_changed by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1163",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as data_entry_error by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1164",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as duplicate_registration by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1165",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as withdrawn_by_source by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1166",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as protocol_change by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1167",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as relevance_changed by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1168",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as data_entry_error by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1169",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as duplicate_registration by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1170",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as withdrawn_by_source by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1171",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as protocol_change by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1172",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as relevance_changed by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1173",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as data_entry_error by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1174",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as duplicate_registration by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1175",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as withdrawn_by_source by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1176",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as protocol_change by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1177",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as relevance_changed by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1178",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as data_entry_error by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1179",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as duplicate_registration by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1180",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as withdrawn_by_source by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1181",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as protocol_change by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1182",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as relevance_changed by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1183",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as data_entry_error by P-author (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1184",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as duplicate_registration by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1185",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as withdrawn_by_source by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1186",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as protocol_change by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1187",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as relevance_changed by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1188",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as data_entry_error by P-rev (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1189",
+   "kind": "anomaly",
+   "name": "only_result: another run (RUN-2 seed 2) retired as duplicate_registration by P-author is blocked as a conflict (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1190",
+   "kind": "anomaly",
+   "name": "only_result: the distinct run retired as duplicate_registration is reported as an invalid resolution (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1191",
+   "kind": "normal",
+   "name": "control: a true duplicate retired as duplicate_registration by P-author, only_result (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1192",
+   "kind": "anomaly",
+   "name": "only_result: another run (RUN-2 seed 2) retired as duplicate_registration by P-rev is blocked as a conflict (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1193",
+   "kind": "anomaly",
+   "name": "only_result: the distinct run retired as duplicate_registration by the second recorder is reported as an invalid resolution (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1194",
+   "kind": "normal",
+   "name": "control: a true duplicate retired as duplicate_registration by P-rev, only_result (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1195",
+   "kind": "normal",
+   "name": "control: a true duplicate retired as data_entry_error, none (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1196",
+   "kind": "normal",
+   "name": "control: one observation recorded twice with two values, one retired as duplicate_registration (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1197",
+   "kind": "anomaly",
+   "name": "control: a retirement recorded at 600, after the approvals at 500, still reports approval_predates_record (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1198",
+   "kind": "anomaly",
+   "name": "control: the bound fact itself retired stays blocked (self_confirmed) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1199",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as duplicate_registration by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1200",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as withdrawn_by_source by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1201",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as protocol_change by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1202",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as relevance_changed by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1203",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as data_entry_error by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1204",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as duplicate_registration by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1205",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as withdrawn_by_source by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1206",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as protocol_change by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1207",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as relevance_changed by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1208",
+   "kind": "anomaly",
+   "name": "only_result: another run retired as data_entry_error by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1209",
+   "kind": "anomaly",
+   "name": "none: another run retired as duplicate_registration by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1210",
+   "kind": "anomaly",
+   "name": "none: another run retired as withdrawn_by_source by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1211",
+   "kind": "anomaly",
+   "name": "none: another run retired as protocol_change by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1212",
+   "kind": "anomaly",
+   "name": "none: another run retired as relevance_changed by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1213",
+   "kind": "anomaly",
+   "name": "none: another run retired as data_entry_error by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1214",
+   "kind": "anomaly",
+   "name": "none: another run retired as duplicate_registration by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1215",
+   "kind": "anomaly",
+   "name": "none: another run retired as withdrawn_by_source by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1216",
+   "kind": "anomaly",
+   "name": "none: another run retired as protocol_change by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1217",
+   "kind": "anomaly",
+   "name": "none: another run retired as relevance_changed by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1218",
+   "kind": "anomaly",
+   "name": "none: another run retired as data_entry_error by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1219",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as duplicate_registration by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1220",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as withdrawn_by_source by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1221",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as protocol_change by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1222",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as relevance_changed by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1223",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as data_entry_error by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1224",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as duplicate_registration by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1225",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as withdrawn_by_source by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1226",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as protocol_change by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1227",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as relevance_changed by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1228",
+   "kind": "anomaly",
+   "name": "preselected_run: another run retired as data_entry_error by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1229",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as duplicate_registration by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1230",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as withdrawn_by_source by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1231",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as protocol_change by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1232",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as relevance_changed by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1233",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as data_entry_error by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1234",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as duplicate_registration by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1235",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as withdrawn_by_source by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1236",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as protocol_change by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1237",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as relevance_changed by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1238",
+   "kind": "anomaly",
+   "name": "best_of_runs: another run retired as data_entry_error by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1239",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as duplicate_registration by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1240",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as withdrawn_by_source by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1241",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as protocol_change by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1242",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as relevance_changed by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1243",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as data_entry_error by P-author (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1244",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as duplicate_registration by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1245",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as withdrawn_by_source by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1246",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as protocol_change by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1247",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as relevance_changed by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1248",
+   "kind": "anomaly",
+   "name": "group_statistic: another run retired as data_entry_error by P-rev (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1249",
+   "kind": "anomaly",
+   "name": "only_result: another run (RUN-2 seed 2) retired as duplicate_registration by P-author is blocked as a conflict (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1250",
+   "kind": "anomaly",
+   "name": "only_result: the distinct run retired as duplicate_registration is reported as an invalid resolution (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1251",
+   "kind": "normal",
+   "name": "control: a true duplicate retired as duplicate_registration by P-author, only_result (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1252",
+   "kind": "anomaly",
+   "name": "only_result: another run (RUN-2 seed 2) retired as duplicate_registration by P-rev is blocked as a conflict (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1253",
+   "kind": "anomaly",
+   "name": "only_result: the distinct run retired as duplicate_registration by the second recorder is reported as an invalid resolution (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1254",
+   "kind": "normal",
+   "name": "control: a true duplicate retired as duplicate_registration by P-rev, only_result (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1255",
+   "kind": "normal",
+   "name": "control: a true duplicate retired as data_entry_error, none (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1256",
+   "kind": "normal",
+   "name": "control: one observation recorded twice with two values, one retired as duplicate_registration (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1257",
+   "kind": "anomaly",
+   "name": "control: a retirement recorded at 600, after the approvals at 500, still reports approval_predates_record (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1258",
+   "kind": "anomaly",
+   "name": "control: the bound fact itself retired stays blocked (independent) (A-146)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1259",
+   "kind": "anomaly",
+   "name": "none: E1 (seed unknown, n_eval 310000) bound, E2 and E3 distinct with other true values (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1260",
+   "kind": "anomaly",
+   "name": "none: E1 (seed unknown, n_eval None) bound, E2 and E3 distinct with other true values (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1261",
+   "kind": "anomaly",
+   "name": "none: E2 bound, the same three records (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1262",
+   "kind": "anomaly",
+   "name": "none: E3 bound, the same three records (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1263",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (seed unknown, n_eval 310000) bound, E2 and E3 distinct with other true values (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1264",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (seed unknown, n_eval None) bound, E2 and E3 distinct with other true values (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1265",
+   "kind": "anomaly",
+   "name": "preselected_run: E2 bound, the same three records (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1266",
+   "kind": "anomaly",
+   "name": "preselected_run: E3 bound, the same three records (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1267",
+   "kind": "anomaly",
+   "name": "none: E1 bound, the claim cites only E1 (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1268",
+   "kind": "anomaly",
+   "name": "none: E1 bound, the elements in the reverse order (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1269",
+   "kind": "anomaly",
+   "name": "none: E1 bound, the claim says nothing about runs and E3 reuses the run id of E2 (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1270",
+   "kind": "anomaly",
+   "name": "none: E1 bound, E3 of another protocol (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1271",
+   "kind": "anomaly",
+   "name": "none: E1 bound, E2 of another protocol (E1 is distinct from E2) (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1272",
+   "kind": "anomaly",
+   "name": "none: the bound record E1 has the unknown seed (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1273",
+   "kind": "anomaly",
+   "name": "none: the bound record E2 has the unknown seed (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1274",
+   "kind": "anomaly",
+   "name": "none: the bound record E3 has the unknown seed (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1275",
+   "kind": "anomaly",
+   "name": "none: four observations, E1 unknown, E2 and E3 conflict, E4 agrees with E2 (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1276",
+   "kind": "anomaly",
+   "name": "none: five observations, E1 unknown, three distinct values (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1277",
+   "kind": "anomaly",
+   "name": "none: four observations, E1 and E4 unknown, E2 and E3 conflict (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1278",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2: E2 and E3 conflict outside the group G of the bound E1 and E4 (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1279",
+   "kind": "normal",
+   "name": "control: E2 and E3 print alike with n_eval 155 (one value), E1 bound (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1280",
+   "kind": "normal",
+   "name": "control: E2 and E3 with n_eval 155, E1 n_eval None, preselected_run (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1281",
+   "kind": "normal",
+   "name": "control: E2 and E3 with n_eval 155, E4 n_eval 155 and E5 unknown (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1282",
+   "kind": "normal",
+   "name": "control: best_of_runs k=2, E2 and E3 outside the group G with one value (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1283",
+   "kind": "normal",
+   "name": "control: best_of_runs k=3 over the group G, the runs of the group differ and are disclosed (self_confirmed) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1284",
+   "kind": "anomaly",
+   "name": "none: E1 (seed unknown, n_eval 310000) bound, E2 and E3 distinct with other true values (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1285",
+   "kind": "anomaly",
+   "name": "none: E1 (seed unknown, n_eval None) bound, E2 and E3 distinct with other true values (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1286",
+   "kind": "anomaly",
+   "name": "none: E2 bound, the same three records (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1287",
+   "kind": "anomaly",
+   "name": "none: E3 bound, the same three records (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1288",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (seed unknown, n_eval 310000) bound, E2 and E3 distinct with other true values (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1289",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (seed unknown, n_eval None) bound, E2 and E3 distinct with other true values (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1290",
+   "kind": "anomaly",
+   "name": "preselected_run: E2 bound, the same three records (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1291",
+   "kind": "anomaly",
+   "name": "preselected_run: E3 bound, the same three records (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1292",
+   "kind": "anomaly",
+   "name": "none: E1 bound, the claim cites only E1 (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1293",
+   "kind": "anomaly",
+   "name": "none: E1 bound, the elements in the reverse order (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1294",
+   "kind": "anomaly",
+   "name": "none: E1 bound, the claim says nothing about runs and E3 reuses the run id of E2 (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1295",
+   "kind": "anomaly",
+   "name": "none: E1 bound, E3 of another protocol (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1296",
+   "kind": "anomaly",
+   "name": "none: E1 bound, E2 of another protocol (E1 is distinct from E2) (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1297",
+   "kind": "anomaly",
+   "name": "none: the bound record E1 has the unknown seed (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1298",
+   "kind": "anomaly",
+   "name": "none: the bound record E2 has the unknown seed (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1299",
+   "kind": "anomaly",
+   "name": "none: the bound record E3 has the unknown seed (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1300",
+   "kind": "anomaly",
+   "name": "none: four observations, E1 unknown, E2 and E3 conflict, E4 agrees with E2 (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1301",
+   "kind": "anomaly",
+   "name": "none: five observations, E1 unknown, three distinct values (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1302",
+   "kind": "anomaly",
+   "name": "none: four observations, E1 and E4 unknown, E2 and E3 conflict (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1303",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2: E2 and E3 conflict outside the group G of the bound E1 and E4 (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1304",
+   "kind": "normal",
+   "name": "control: E2 and E3 print alike with n_eval 155 (one value), E1 bound (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1305",
+   "kind": "normal",
+   "name": "control: E2 and E3 with n_eval 155, E1 n_eval None, preselected_run (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1306",
+   "kind": "normal",
+   "name": "control: E2 and E3 with n_eval 155, E4 n_eval 155 and E5 unknown (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1307",
+   "kind": "normal",
+   "name": "control: best_of_runs k=2, E2 and E3 outside the group G with one value (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1308",
+   "kind": "normal",
+   "name": "control: best_of_runs k=3 over the group G, the runs of the group differ and are disclosed (independent) (A-142)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1309",
+   "kind": "anomaly",
+   "name": "none: E1 (rounded 50 %) bound, E3 differs in dataset_version (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1310",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (rounded 50 %) bound, E3 differs in dataset_version (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1311",
+   "kind": "anomaly",
+   "name": "none: E2 bound, E3 differs in dataset_version (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1312",
+   "kind": "anomaly",
+   "name": "none: E3 bound, E1 and E2 differ from it in dataset_version (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1313",
+   "kind": "normal",
+   "name": "control: E3 49.9 % (one common value), E3 differs in dataset_version, E1 bound (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1314",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 and E2 (dataset_version), E3 differs (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1315",
+   "kind": "anomaly",
+   "name": "none: E1 (rounded 50 %) bound, E3 differs in setting (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1316",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (rounded 50 %) bound, E3 differs in setting (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1317",
+   "kind": "anomaly",
+   "name": "none: E2 bound, E3 differs in setting (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1318",
+   "kind": "anomaly",
+   "name": "none: E3 bound, E1 and E2 differ from it in setting (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1319",
+   "kind": "normal",
+   "name": "control: E3 49.9 % (one common value), E3 differs in setting, E1 bound (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1320",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 and E2 (setting), E3 differs (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1321",
+   "kind": "anomaly",
+   "name": "none: E1 (rounded 50 %) bound, E3 differs in population_id (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1322",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (rounded 50 %) bound, E3 differs in population_id (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1323",
+   "kind": "anomaly",
+   "name": "none: E2 bound, E3 differs in population_id (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1324",
+   "kind": "anomaly",
+   "name": "none: E3 bound, E1 and E2 differ from it in population_id (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1325",
+   "kind": "normal",
+   "name": "control: E3 49.9 % (one common value), E3 differs in population_id, E1 bound (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1326",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 and E2 (population_id), E3 differs (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1327",
+   "kind": "anomaly",
+   "name": "none: E1 (rounded 50 %) bound, E3 differs in time_id (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1328",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (rounded 50 %) bound, E3 differs in time_id (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1329",
+   "kind": "anomaly",
+   "name": "none: E2 bound, E3 differs in time_id (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1330",
+   "kind": "anomaly",
+   "name": "none: E3 bound, E1 and E2 differ from it in time_id (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1331",
+   "kind": "normal",
+   "name": "control: E3 49.9 % (one common value), E3 differs in time_id, E1 bound (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1332",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 and E2 (time_id), E3 differs (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1333",
+   "kind": "anomaly",
+   "name": "none: E1 bound, the elements in the reverse order (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1334",
+   "kind": "anomaly",
+   "name": "none: E1 bound, the condition of E3 is unknown (self_confirmed) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1335",
+   "kind": "anomaly",
+   "name": "none: E1 (rounded 50 %) bound, E3 differs in dataset_version (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1336",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (rounded 50 %) bound, E3 differs in dataset_version (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1337",
+   "kind": "anomaly",
+   "name": "none: E2 bound, E3 differs in dataset_version (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1338",
+   "kind": "anomaly",
+   "name": "none: E3 bound, E1 and E2 differ from it in dataset_version (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1339",
+   "kind": "normal",
+   "name": "control: E3 49.9 % (one common value), E3 differs in dataset_version, E1 bound (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1340",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 and E2 (dataset_version), E3 differs (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1341",
+   "kind": "anomaly",
+   "name": "none: E1 (rounded 50 %) bound, E3 differs in setting (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1342",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (rounded 50 %) bound, E3 differs in setting (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1343",
+   "kind": "anomaly",
+   "name": "none: E2 bound, E3 differs in setting (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1344",
+   "kind": "anomaly",
+   "name": "none: E3 bound, E1 and E2 differ from it in setting (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1345",
+   "kind": "normal",
+   "name": "control: E3 49.9 % (one common value), E3 differs in setting, E1 bound (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1346",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 and E2 (setting), E3 differs (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1347",
+   "kind": "anomaly",
+   "name": "none: E1 (rounded 50 %) bound, E3 differs in population_id (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1348",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (rounded 50 %) bound, E3 differs in population_id (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1349",
+   "kind": "anomaly",
+   "name": "none: E2 bound, E3 differs in population_id (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1350",
+   "kind": "anomaly",
+   "name": "none: E3 bound, E1 and E2 differ from it in population_id (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1351",
+   "kind": "normal",
+   "name": "control: E3 49.9 % (one common value), E3 differs in population_id, E1 bound (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1352",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 and E2 (population_id), E3 differs (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1353",
+   "kind": "anomaly",
+   "name": "none: E1 (rounded 50 %) bound, E3 differs in time_id (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1354",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 (rounded 50 %) bound, E3 differs in time_id (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1355",
+   "kind": "anomaly",
+   "name": "none: E2 bound, E3 differs in time_id (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1356",
+   "kind": "anomaly",
+   "name": "none: E3 bound, E1 and E2 differ from it in time_id (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1357",
+   "kind": "normal",
+   "name": "control: E3 49.9 % (one common value), E3 differs in time_id, E1 bound (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1358",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 and E2 (time_id), E3 differs (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1359",
+   "kind": "anomaly",
+   "name": "none: E1 bound, the elements in the reverse order (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1360",
+   "kind": "anomaly",
+   "name": "none: E1 bound, the condition of E3 is unknown (independent) (A-145)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1361",
+   "kind": "anomaly",
+   "name": "mean: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % rounded (self_confirmed): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1362",
+   "kind": "anomaly",
+   "name": "mean: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % exact (self_confirmed): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1363",
+   "kind": "anomaly",
+   "name": "mean: G bound, the records of H are not cited (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1364",
+   "kind": "anomaly",
+   "name": "mean: G bound, the elements in the reverse order (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1365",
+   "kind": "anomaly",
+   "name": "mean: G bound, other ids and seeds (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1366",
+   "kind": "normal",
+   "name": "control: mean, G bound, the aggregate of H follows from its runs 50.0, 50.0 (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1367",
+   "kind": "normal",
+   "name": "control: mean, G bound, only one of the two constituent runs of H is registered: not a contradiction (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1368",
+   "kind": "anomaly",
+   "name": "median: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % rounded (self_confirmed): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1369",
+   "kind": "anomaly",
+   "name": "median: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % exact (self_confirmed): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1370",
+   "kind": "anomaly",
+   "name": "median: G bound, the records of H are not cited (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1371",
+   "kind": "anomaly",
+   "name": "median: G bound, the elements in the reverse order (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1372",
+   "kind": "anomaly",
+   "name": "median: G bound, other ids and seeds (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1373",
+   "kind": "normal",
+   "name": "control: median, G bound, the aggregate of H follows from its runs 50.0, 50.0 (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1374",
+   "kind": "normal",
+   "name": "control: median, G bound, only one of the two constituent runs of H is registered: not a contradiction (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1375",
+   "kind": "normal",
+   "name": "control: median, G bound, the runs of H are rounded (not single numbers): not an arithmetic contradiction (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1376",
+   "kind": "anomaly",
+   "name": "max: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % rounded (self_confirmed): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1377",
+   "kind": "anomaly",
+   "name": "max: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % exact (self_confirmed): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1378",
+   "kind": "anomaly",
+   "name": "max: G bound, the records of H are not cited (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1379",
+   "kind": "anomaly",
+   "name": "max: G bound, the elements in the reverse order (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1380",
+   "kind": "anomaly",
+   "name": "max: G bound, other ids and seeds (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1381",
+   "kind": "normal",
+   "name": "control: max, G bound, the aggregate of H follows from its runs 50.0, 50.0 (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1382",
+   "kind": "normal",
+   "name": "control: max, G bound, only one of the two constituent runs of H is registered: not a contradiction (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1383",
+   "kind": "normal",
+   "name": "control: max, G bound, the runs of H are rounded (not single numbers): not an arithmetic contradiction (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1384",
+   "kind": "anomaly",
+   "name": "min: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % rounded (self_confirmed): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1385",
+   "kind": "anomaly",
+   "name": "min: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % exact (self_confirmed): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1386",
+   "kind": "anomaly",
+   "name": "min: G bound, the records of H are not cited (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1387",
+   "kind": "anomaly",
+   "name": "min: G bound, the elements in the reverse order (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1388",
+   "kind": "anomaly",
+   "name": "min: G bound, other ids and seeds (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1389",
+   "kind": "normal",
+   "name": "control: min, G bound, the aggregate of H follows from its runs 50.0, 50.0 (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1390",
+   "kind": "normal",
+   "name": "control: min, G bound, only one of the two constituent runs of H is registered: not a contradiction (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1391",
+   "kind": "normal",
+   "name": "control: min, G bound, the runs of H are rounded (not single numbers): not an arithmetic contradiction (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1392",
+   "kind": "normal",
+   "name": "control: mean, the constituent runs of H have two numbers of items (no recomputation): not a contradiction (self_confirmed) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1393",
+   "kind": "anomaly",
+   "name": "max: G bound, H runs 49.9 and 50.1, H aggregate 50 % rounded: a competing statistic, held (self_confirmed) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1394",
+   "kind": "anomaly",
+   "name": "max: the same, not cited and in the reverse order, other ids (self_confirmed) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1395",
+   "kind": "anomaly",
+   "name": "min: G bound, H runs 49.9 and 50.1, H aggregate 50 % rounded: a competing statistic, held (self_confirmed) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1396",
+   "kind": "anomaly",
+   "name": "min: the same, not cited and in the reverse order, other ids (self_confirmed) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1397",
+   "kind": "normal",
+   "name": "control: max, H runs 49.9 and 50.0 (the extreme can be 50.0), H aggregate 50 % (self_confirmed, exact=False) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1398",
+   "kind": "normal",
+   "name": "control: max, H runs 49.9 and 50.0 (the extreme can be 50.0), H aggregate 50 % (self_confirmed, exact=True) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1399",
+   "kind": "normal",
+   "name": "control: min, H runs 50.0 and 50.1 (the extreme can be 50.0), H aggregate 50 % (self_confirmed, exact=False) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1400",
+   "kind": "normal",
+   "name": "control: min, H runs 50.0 and 50.1 (the extreme can be 50.0), H aggregate 50 % (self_confirmed, exact=True) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1401",
+   "kind": "anomaly",
+   "name": "mean: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % rounded (independent): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1402",
+   "kind": "anomaly",
+   "name": "mean: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % exact (independent): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1403",
+   "kind": "anomaly",
+   "name": "mean: G bound, the records of H are not cited (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1404",
+   "kind": "anomaly",
+   "name": "mean: G bound, the elements in the reverse order (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1405",
+   "kind": "anomaly",
+   "name": "mean: G bound, other ids and seeds (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1406",
+   "kind": "normal",
+   "name": "control: mean, G bound, the aggregate of H follows from its runs 50.0, 50.0 (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1407",
+   "kind": "normal",
+   "name": "control: mean, G bound, only one of the two constituent runs of H is registered: not a contradiction (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1408",
+   "kind": "anomaly",
+   "name": "median: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % rounded (independent): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1409",
+   "kind": "anomaly",
+   "name": "median: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % exact (independent): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1410",
+   "kind": "anomaly",
+   "name": "median: G bound, the records of H are not cited (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1411",
+   "kind": "anomaly",
+   "name": "median: G bound, the elements in the reverse order (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1412",
+   "kind": "anomaly",
+   "name": "median: G bound, other ids and seeds (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1413",
+   "kind": "normal",
+   "name": "control: median, G bound, the aggregate of H follows from its runs 50.0, 50.0 (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1414",
+   "kind": "normal",
+   "name": "control: median, G bound, only one of the two constituent runs of H is registered: not a contradiction (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1415",
+   "kind": "normal",
+   "name": "control: median, G bound, the runs of H are rounded (not single numbers): not an arithmetic contradiction (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1416",
+   "kind": "anomaly",
+   "name": "max: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % rounded (independent): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1417",
+   "kind": "anomaly",
+   "name": "max: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % exact (independent): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1418",
+   "kind": "anomaly",
+   "name": "max: G bound, the records of H are not cited (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1419",
+   "kind": "anomaly",
+   "name": "max: G bound, the elements in the reverse order (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1420",
+   "kind": "anomaly",
+   "name": "max: G bound, other ids and seeds (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1421",
+   "kind": "normal",
+   "name": "control: max, G bound, the aggregate of H follows from its runs 50.0, 50.0 (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1422",
+   "kind": "normal",
+   "name": "control: max, G bound, only one of the two constituent runs of H is registered: not a contradiction (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1423",
+   "kind": "normal",
+   "name": "control: max, G bound, the runs of H are rounded (not single numbers): not an arithmetic contradiction (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1424",
+   "kind": "anomaly",
+   "name": "min: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % rounded (independent): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1425",
+   "kind": "anomaly",
+   "name": "min: G bound (exact 50.0 %), H runs 20.0 and 40.0, H aggregate 50 % exact (independent): the arithmetic contradiction of H is reported (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1426",
+   "kind": "anomaly",
+   "name": "min: G bound, the records of H are not cited (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1427",
+   "kind": "anomaly",
+   "name": "min: G bound, the elements in the reverse order (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1428",
+   "kind": "anomaly",
+   "name": "min: G bound, other ids and seeds (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1429",
+   "kind": "normal",
+   "name": "control: min, G bound, the aggregate of H follows from its runs 50.0, 50.0 (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1430",
+   "kind": "normal",
+   "name": "control: min, G bound, only one of the two constituent runs of H is registered: not a contradiction (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1431",
+   "kind": "normal",
+   "name": "control: min, G bound, the runs of H are rounded (not single numbers): not an arithmetic contradiction (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1432",
+   "kind": "normal",
+   "name": "control: mean, the constituent runs of H have two numbers of items (no recomputation): not a contradiction (independent) (A-143)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1433",
+   "kind": "anomaly",
+   "name": "max: G bound, H runs 49.9 and 50.1, H aggregate 50 % rounded: a competing statistic, held (independent) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1434",
+   "kind": "anomaly",
+   "name": "max: the same, not cited and in the reverse order, other ids (independent) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1435",
+   "kind": "anomaly",
+   "name": "min: G bound, H runs 49.9 and 50.1, H aggregate 50 % rounded: a competing statistic, held (independent) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1436",
+   "kind": "anomaly",
+   "name": "min: the same, not cited and in the reverse order, other ids (independent) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1437",
+   "kind": "normal",
+   "name": "control: max, H runs 49.9 and 50.0 (the extreme can be 50.0), H aggregate 50 % (independent, exact=False) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1438",
+   "kind": "normal",
+   "name": "control: max, H runs 49.9 and 50.0 (the extreme can be 50.0), H aggregate 50 % (independent, exact=True) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1439",
+   "kind": "normal",
+   "name": "control: min, H runs 50.0 and 50.1 (the extreme can be 50.0), H aggregate 50 % (independent, exact=False) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1440",
+   "kind": "normal",
+   "name": "control: min, H runs 50.0 and 50.1 (the extreme can be 50.0), H aggregate 50 % (independent, exact=True) (A-144)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1441",
+   "kind": "anomaly",
+   "name": "A: a mean record k=3 bound, best_of_runs k=3, aggregation single (self_confirmed): a concrete reason (numeric_context_mismatch), no evaluator_error, independent checks kept (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1442",
+   "kind": "anomaly",
+   "name": "B: a single run bound, group_statistic mean k=2 (self_confirmed): a concrete reason (numeric_context_mismatch), no evaluator_error, independent checks kept (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1443",
+   "kind": "anomaly",
+   "name": "C: the same, the bound fact has no group (self_confirmed): a concrete reason (numeric_context_mismatch), no evaluator_error, independent checks kept (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1444",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation mean, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1445",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation mean, group None (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1446",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation median, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1447",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation median, group None (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1448",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation max, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1449",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation max, group None (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1450",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation min, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1451",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation min, group None (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1452",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection none, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1453",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection only_result, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1454",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection preselected_run, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1455",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection best_of_runs, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1456",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection group_statistic, sentence aggregation median, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1457",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection group_statistic, sentence aggregation max, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1458",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection group_statistic, sentence aggregation min, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1459",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection none, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1460",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection only_result, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1461",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection preselected_run, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1462",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection best_of_runs, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1463",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection group_statistic, sentence aggregation mean, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1464",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection group_statistic, sentence aggregation max, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1465",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection group_statistic, sentence aggregation min, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1466",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection none, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1467",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection only_result, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1468",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection preselected_run, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1469",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection best_of_runs, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1470",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection group_statistic, sentence aggregation mean, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1471",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection group_statistic, sentence aggregation median, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1472",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection group_statistic, sentence aggregation min, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1473",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection none, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1474",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection only_result, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1475",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection preselected_run, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1476",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection best_of_runs, sentence aggregation single, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1477",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection group_statistic, sentence aggregation mean, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1478",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection group_statistic, sentence aggregation median, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1479",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection group_statistic, sentence aggregation max, group G (self_confirmed): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1480",
+   "kind": "normal",
+   "name": "control: a normal single run, selection none (self_confirmed) (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1481",
+   "kind": "normal",
+   "name": "control: a normal single run, selection only_result (self_confirmed) (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1482",
+   "kind": "normal",
+   "name": "control: a normal single run, selection preselected_run (self_confirmed) (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1483",
+   "kind": "normal",
+   "name": "control: a normal single run, selection best_of_runs (self_confirmed) (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1484",
+   "kind": "anomaly",
+   "name": "A: a mean record k=3 bound, best_of_runs k=3, aggregation single (independent): a concrete reason (numeric_context_mismatch), no evaluator_error, independent checks kept (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1485",
+   "kind": "anomaly",
+   "name": "B: a single run bound, group_statistic mean k=2 (independent): a concrete reason (numeric_context_mismatch), no evaluator_error, independent checks kept (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1486",
+   "kind": "anomaly",
+   "name": "C: the same, the bound fact has no group (independent): a concrete reason (numeric_context_mismatch), no evaluator_error, independent checks kept (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1487",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation mean, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1488",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation mean, group None (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1489",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation median, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1490",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation median, group None (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1491",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation max, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1492",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation max, group None (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1493",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation min, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1494",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role single, selection group_statistic, sentence aggregation min, group None (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1495",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection none, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1496",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection only_result, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1497",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection preselected_run, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1498",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection best_of_runs, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1499",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection group_statistic, sentence aggregation median, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1500",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection group_statistic, sentence aggregation max, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1501",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role mean, selection group_statistic, sentence aggregation min, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1502",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection none, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1503",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection only_result, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1504",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection preselected_run, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1505",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection best_of_runs, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1506",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection group_statistic, sentence aggregation mean, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1507",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection group_statistic, sentence aggregation max, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1508",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role median, selection group_statistic, sentence aggregation min, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1509",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection none, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1510",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection only_result, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1511",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection preselected_run, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1512",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection best_of_runs, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1513",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection group_statistic, sentence aggregation mean, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1514",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection group_statistic, sentence aggregation median, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1515",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role max, selection group_statistic, sentence aggregation min, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1516",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection none, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1517",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection only_result, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1518",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection preselected_run, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1519",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection best_of_runs, sentence aggregation single, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1520",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection group_statistic, sentence aggregation mean, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1521",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection group_statistic, sentence aggregation median, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1522",
+   "kind": "anomaly",
+   "name": "role and method do not fit: bound role min, selection group_statistic, sentence aggregation max, group G (independent): numeric_context_mismatch, not evaluator_error (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1523",
+   "kind": "normal",
+   "name": "control: a normal single run, selection none (independent) (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1524",
+   "kind": "normal",
+   "name": "control: a normal single run, selection only_result (independent) (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1525",
+   "kind": "normal",
+   "name": "control: a normal single run, selection preselected_run (independent) (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1526",
+   "kind": "normal",
+   "name": "control: a normal single run, selection best_of_runs (independent) (A-147)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1527",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order A1,A2,F1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1528",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order A1,F1,A2 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1529",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order A2,A1,F1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1530",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order A2,F1,A1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1531",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order F1,A1,A2 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1532",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order F1,A2,A1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1533",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the contradiction is kept and no order of the runs is invented from a record of the contradictory one (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1534",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: one element per fact, order A1,A2,F1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1535",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: one element per fact, order F1,A2,A1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1536",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: one element per fact, order A2,F1,A1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1537",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: other fact ids: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1538",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order A1,A2,F1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1539",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order A1,F1,A2 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1540",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order A2,A1,F1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1541",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order A2,F1,A1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1542",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order F1,A1,A2 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1543",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order F1,A2,A1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1544",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the contradiction is kept and no order of the runs is invented from a record of the contradictory one (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1545",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: one element per fact, order A1,A2,F1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1546",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: one element per fact, order F1,A2,A1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1547",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: one element per fact, order A2,F1,A1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1548",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: other fact ids: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1549",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order A1,A2,F1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1550",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order A1,F1,A2 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1551",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order A2,A1,F1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1552",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order A2,F1,A1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1553",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order F1,A1,A2 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1554",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order F1,A2,A1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1555",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the contradiction is kept and no order of the runs is invented from a record of the contradictory one (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1556",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: one element per fact, order A1,A2,F1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1557",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: one element per fact, order F1,A2,A1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1558",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: one element per fact, order A2,F1,A1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1559",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: other fact ids: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1560",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order A1,A2,F1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1561",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order A1,F1,A2 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1562",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order A2,A1,F1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1563",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order A2,F1,A1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1564",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order F1,A1,A2 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1565",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order F1,A2,A1 give the reasons and diagnostics of the order A1,A2,F1 (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1566",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the contradiction is kept and no order of the runs is invented from a record of the contradictory one (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1567",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: one element per fact, order A1,A2,F1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1568",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: one element per fact, order F1,A2,A1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1569",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: one element per fact, order A2,F1,A1: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1570",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: other fact ids: the same codes, details and check states (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1571",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order A1,A2,F1: ready (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1572",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order A1,F1,A2: ready (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1573",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order A2,A1,F1: ready (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1574",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order A2,F1,A1: ready (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1575",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order F1,A1,A2: ready (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1576",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order F1,A2,A1: ready (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1577",
+   "kind": "anomaly",
+   "name": "control: A1 and A2 agree, F1 bound 70.0 (certainly lower): the real conflict is kept in the same way (self_confirmed) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1578",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order A1,A2,F1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1579",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order A1,F1,A2 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1580",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order A2,A1,F1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1581",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order A2,F1,A1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1582",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order F1,A1,A2 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1583",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the facts in the order F1,A2,A1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1584",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: the contradiction is kept and no order of the runs is invented from a record of the contradictory one (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1585",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: one element per fact, order A1,A2,F1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1586",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: one element per fact, order F1,A2,A1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1587",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: one element per fact, order A2,F1,A1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1588",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, F1 bound: other fact ids: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1589",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order A1,A2,F1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1590",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order A1,F1,A2 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1591",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order A2,A1,F1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1592",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order A2,F1,A1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1593",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order F1,A1,A2 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1594",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the facts in the order F1,A2,A1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1595",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: the contradiction is kept and no order of the runs is invented from a record of the contradictory one (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1596",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: one element per fact, order A1,A2,F1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1597",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: one element per fact, order F1,A2,A1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1598",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: one element per fact, order A2,F1,A1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1599",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A1 bound: other fact ids: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1600",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order A1,A2,F1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1601",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order A1,F1,A2 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1602",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order A2,A1,F1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1603",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order A2,F1,A1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1604",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order F1,A1,A2 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1605",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the facts in the order F1,A2,A1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1606",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: the contradiction is kept and no order of the runs is invented from a record of the contradictory one (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1607",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: one element per fact, order A1,A2,F1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1608",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: one element per fact, order F1,A2,A1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1609",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: one element per fact, order A2,F1,A1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1610",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, A2 bound: other fact ids: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1611",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order A1,A2,F1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1612",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order A1,F1,A2 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1613",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order A2,A1,F1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1614",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order A2,F1,A1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1615",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order F1,A1,A2 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1616",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the facts in the order F1,A2,A1 give the reasons and diagnostics of the order A1,A2,F1 (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1617",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: the contradiction is kept and no order of the runs is invented from a record of the contradictory one (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1618",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: one element per fact, order A1,A2,F1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1619",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: one element per fact, order F1,A2,A1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1620",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: one element per fact, order A2,F1,A1: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1621",
+   "kind": "anomaly",
+   "name": "group_statistic mean k=2, AG bound: other fact ids: the same codes, details and check states (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1622",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order A1,A2,F1: ready (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1623",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order A1,F1,A2: ready (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1624",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order A2,A1,F1: ready (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1625",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order A2,F1,A1: ready (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1626",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order F1,A1,A2: ready (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1627",
+   "kind": "normal",
+   "name": "control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order F1,A2,A1: ready (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1628",
+   "kind": "anomaly",
+   "name": "control: A1 and A2 agree, F1 bound 70.0 (certainly lower): the real conflict is kept in the same way (independent) (A-148)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1629",
+   "kind": "normal",
+   "name": "control: a primary_text with a recorded check that agrees stays ready in its own role (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1630",
+   "kind": "anomaly",
+   "name": "a primary_text with no recorded check is held as numeric_source_unverified (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1631",
+   "kind": "anomaly",
+   "name": "a primary_text whose recorded check says disagrees is held as numeric_source_unverified (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1632",
+   "kind": "normal",
+   "name": "control: a secondary_citation with a recorded check that agrees stays ready in its own role (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1633",
+   "kind": "anomaly",
+   "name": "a secondary_citation with no recorded check is held as numeric_source_unverified (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1634",
+   "kind": "anomaly",
+   "name": "a secondary_citation whose recorded check says disagrees is held as numeric_source_unverified (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1635",
+   "kind": "anomaly",
+   "name": "a secondary_citation with a recorded check that agrees is not promoted to an original report (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1636",
+   "kind": "normal",
+   "name": "control: a author_summary with a recorded check that agrees stays ready in its own role (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1637",
+   "kind": "anomaly",
+   "name": "a author_summary with no recorded check is held as numeric_source_unverified (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1638",
+   "kind": "anomaly",
+   "name": "a author_summary whose recorded check says disagrees is held as numeric_source_unverified (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1639",
+   "kind": "anomaly",
+   "name": "a author_summary with a recorded check that agrees is not promoted to an original report (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1640",
+   "kind": "normal",
+   "name": "control: a figure_reading with a recorded check that agrees stays ready in its own role (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1641",
+   "kind": "anomaly",
+   "name": "a figure_reading with no recorded check is held as numeric_source_unverified (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1642",
+   "kind": "anomaly",
+   "name": "a figure_reading whose recorded check says disagrees is held as numeric_source_unverified (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1643",
+   "kind": "anomaly",
+   "name": "a figure_reading with a recorded check that agrees is not promoted to an original report (self_confirmed) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1644",
+   "kind": "normal",
+   "name": "control: a primary_text with a recorded check that agrees stays ready in its own role (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1645",
+   "kind": "anomaly",
+   "name": "a primary_text with no recorded check is held as numeric_source_unverified (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1646",
+   "kind": "anomaly",
+   "name": "a primary_text whose recorded check says disagrees is held as numeric_source_unverified (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1647",
+   "kind": "normal",
+   "name": "control: a secondary_citation with a recorded check that agrees stays ready in its own role (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1648",
+   "kind": "anomaly",
+   "name": "a secondary_citation with no recorded check is held as numeric_source_unverified (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1649",
+   "kind": "anomaly",
+   "name": "a secondary_citation whose recorded check says disagrees is held as numeric_source_unverified (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1650",
+   "kind": "anomaly",
+   "name": "a secondary_citation with a recorded check that agrees is not promoted to an original report (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1651",
+   "kind": "normal",
+   "name": "control: a author_summary with a recorded check that agrees stays ready in its own role (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1652",
+   "kind": "anomaly",
+   "name": "a author_summary with no recorded check is held as numeric_source_unverified (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1653",
+   "kind": "anomaly",
+   "name": "a author_summary whose recorded check says disagrees is held as numeric_source_unverified (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1654",
+   "kind": "anomaly",
+   "name": "a author_summary with a recorded check that agrees is not promoted to an original report (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1655",
+   "kind": "normal",
+   "name": "control: a figure_reading with a recorded check that agrees stays ready in its own role (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1656",
+   "kind": "anomaly",
+   "name": "a figure_reading with no recorded check is held as numeric_source_unverified (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1657",
+   "kind": "anomaly",
+   "name": "a figure_reading whose recorded check says disagrees is held as numeric_source_unverified (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1658",
+   "kind": "anomaly",
+   "name": "a figure_reading with a recorded check that agrees is not promoted to an original report (independent) (A-149)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1659",
+   "kind": "anomaly",
+   "name": "literature only_result: another study withdrawn_by_source leaves the set (self_confirmed) (A-146S)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1660",
+   "kind": "anomaly",
+   "name": "literature only_result: another study retired as protocol_change still competes (self_confirmed) (A-146S)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1661",
+   "kind": "anomaly",
+   "name": "literature preselected_run: another study withdrawn_by_source leaves the set (self_confirmed) (A-146S)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1662",
+   "kind": "anomaly",
+   "name": "literature preselected_run: another study retired as protocol_change still competes (self_confirmed) (A-146S)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1663",
+   "kind": "anomaly",
+   "name": "literature only_result: another study retired as data_entry_error by P-author still competes (self_confirmed) (A-146S)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1664",
+   "kind": "anomaly",
+   "name": "literature only_result: another study withdrawn_by_source leaves the set (independent) (A-146S)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1665",
+   "kind": "anomaly",
+   "name": "literature only_result: another study retired as protocol_change still competes (independent) (A-146S)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1666",
+   "kind": "anomaly",
+   "name": "literature preselected_run: another study withdrawn_by_source leaves the set (independent) (A-146S)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1667",
+   "kind": "anomaly",
+   "name": "literature preselected_run: another study retired as protocol_change still competes (independent) (A-146S)"
+  },
+  {
+   "first_in": "eighth audit",
+   "id": "P1B1-1668",
+   "kind": "anomaly",
+   "name": "literature only_result: another study retired as data_entry_error by P-author still competes (independent) (A-146S)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -7135,6 +10315,9 @@
   "5a23fb0 / anomaly / blocked": 61,
   "5a23fb0 / anomaly / draft_only": 11,
   "5a23fb0 / normal / ready": 29,
+  "eighth audit / anomaly / blocked": 292,
+  "eighth audit / anomaly / draft_only": 144,
+  "eighth audit / normal / ready": 94,
   "fifth audit / anomaly / blocked": 55,
   "fifth audit / anomaly / draft_only": 42,
   "fifth audit / normal / ready": 51,

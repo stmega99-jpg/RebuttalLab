@@ -2,6 +2,8 @@
 normal controls that must stay as they are, and properties over the transformations that must not change a verdict (both modes, the recorder
 of a retirement, the order of the records). Each stage of the round adds its section."""
 import copy
+import json
+import pathlib
 import unittest
 
 from refeval import evaluate
@@ -70,6 +72,18 @@ class A146Retirement(unittest.TestCase):
                 flipped = copy.deepcopy(data)
                 flipped["elements"] = flipped["elements"][::-1]
                 self.assertEqual(result(data), result(flipped))
+
+
+class A146Literature(unittest.TestCase):
+    def test_only_a_withdrawal_by_the_source_removes_another_literature_study(self):
+        rows = [r for r in r9.run_all() if r["id"] == "A-146S"]
+        self.assertEqual(len(rows), 10)
+        self.assertEqual([r["label"] for r in rows if r["established"] or r["rejected"] or r["submission"] == "builder_error"], [])
+        for mode in r9.MODES:
+            for sel in ("only_result", "preselected_run"):
+                self.assertNotIn("numeric_competing_candidate", result(r9.lit_retired(mode, "withdrawn_by_source", sel))[1], (mode, sel))
+                for reason in ("protocol_change", "relevance_changed", "data_entry_error", "duplicate_registration"):
+                    self.assertIn("numeric_competing_candidate", result(r9.lit_retired(mode, reason, sel))[1], (mode, sel, reason))
 
 
 class A142Counterexamples(unittest.TestCase):
@@ -266,6 +280,59 @@ class A149LiteratureCheck(unittest.TestCase):
     def test_the_unused_constant_is_gone(self):
         from refeval import facts
         self.assertFalse(hasattr(facts, "UNVERIFIED_KINDS"))
+
+
+HERE = pathlib.Path(__file__).resolve().parent
+DROP = ("approvals", "signatures", "impact_judgements", "revocation_history")
+
+
+def science(data):
+    """The scientific input and the register: everything except approvals, signatures, impact judgements and the revocation history."""
+    return {k: v for k, v in data.items() if k not in DROP}
+
+
+class EarlierApprovals(unittest.TestCase):
+    """legacy7: inputs built and approved on the audited commit 032f9f0 (p1b-1.7, ref-numeric-6), passed unchanged to the corrected evaluator."""
+
+    def rows(self):
+        return json.loads((HERE / "legacy7" / "frozen_032f9f0_audit9.json").read_text(encoding="utf-8"))
+
+    def test_the_old_approvals_give_no_ready_under_the_new_rules(self):
+        """80 inputs: 48 counterexamples that 032f9f0 judged ready (A-142 10, A-143 10, A-144 8, A-145 10, A-146 10) and 32 normal inputs it judged ready."""
+        rows = self.rows()
+        self.assertEqual((len(rows), sum(r["counterexample"] for r in rows)), (80, 48))
+        self.assertEqual({r["verdict_then"] for r in rows}, {"ready"})
+        for row in rows:
+            r = evaluate(row["input"])
+            self.assertNotEqual(r["submission"], "ready", row["name"])
+            self.assertIn("approval_impact_pending", r["reason_codes"], row["name"])
+
+    def test_the_old_approvals_carry_the_rules_of_the_old_evaluator(self):
+        from refeval import vocab
+        from refeval.canon import rules_digest
+        now = rules_digest("ref-rules-2", vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION)
+        old = rules_digest("ref-rules-2", "ref-numeric-6", "p1b-1.7")
+        self.assertNotEqual(now, old)
+        self.assertEqual((vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION), ("ref-numeric-7", "p1b-1.8"))
+        for row in self.rows():
+            self.assertEqual({a["rules_version"] for a in row["input"]["approvals"]} & {now}, set(), row["name"])
+
+    def test_three_levels_of_identity_between_the_old_and_the_new_tree(self):
+        """Same generator twice: identical. The scientific input and the register frozen at 032f9f0 against the one built now: identical.
+        The complete input with approvals: never identical (the approvals bind the rules version of their evaluator)."""
+        cases = {lab: fn for _i, lab, fn, _e in r9.CASES}
+        rows = self.rows()
+        self.assertEqual(sum(cases[r["name"]]() == cases[r["name"]]() for r in rows), 80)
+        self.assertEqual(sum(science(cases[r["name"]]()) == science(r["input"]) for r in rows), 80)
+        self.assertEqual(sum(cases[r["name"]]() == r["input"] for r in rows), 0)
+
+    def test_rebuilt_with_new_approvals_the_counterexamples_do_not_stand_and_the_normal_inputs_are_ready(self):
+        rows = {r["label"]: r for r in r9.run_all()}
+        for row in self.rows():
+            now = rows[row["name"]]
+            self.assertFalse(now["established"], row["name"])
+            if not row["counterexample"]:
+                self.assertEqual(now["submission"], "ready", row["name"])
 
 
 if __name__ == "__main__":

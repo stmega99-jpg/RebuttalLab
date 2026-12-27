@@ -490,6 +490,33 @@ for _mode in MODES:
                  blocked_with("numeric_source_mode_mismatch"))(lambda m=_mode, k=_kind: lit149(m, k, role="original_report"))
 
 
+# ---------------------------------------------------------------- A-146, literature: only a withdrawal by the source removes another study (final stage)
+def lit_retired(mode, reason, selection="only_result", by="P-rev"):
+    """The bound literature fact S1 (74.84) and another study S9 (61.00), retired with `reason`. Only a literature source withdrawn by its source
+    leaves the set of competing values; any other reason keeps the other study as a competing candidate."""
+    from . import repro_audit6 as r6
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = r6.lit(mode)
+    r6.other_study(c, "61.00", group=None)
+    r6.say(c, "74.84", 2, selection=selection)
+    resolve(c, "RES-1", "retired", entry_of(c, "S9", "FS9"), reason=reason, by=by, at=400)
+    return c.standard_approvals().finish()
+
+
+def competes(r):
+    return "numeric_competing_candidate" in r["reason_codes"]
+
+
+for _mode in MODES:
+    for _sel in ("only_result", "preselected_run"):
+        case("A-146S", f"literature {_sel}: another study withdrawn_by_source leaves the set ({_mode})", lambda r: not competes(r))(
+            lambda m=_mode, s=_sel: lit_retired(m, "withdrawn_by_source", s))
+        case("A-146S", f"literature {_sel}: another study retired as protocol_change still competes ({_mode})", competes)(
+            lambda m=_mode, s=_sel: lit_retired(m, "protocol_change", s))
+    case("A-146S", f"literature only_result: another study retired as data_entry_error by P-author still competes ({_mode})", competes)(
+        lambda m=_mode: lit_retired(m, "data_entry_error", by="P-author"))
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

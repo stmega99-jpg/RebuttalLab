@@ -403,6 +403,7 @@ MUTANTS = [
     # eighth audit (A-142 .. A-149)
     ('A-146: every retirement removes the record from the relevant set', 'evidence.py', '        if "same" in relations or (f.kind == "S" and reason == "withdrawn_by_source"):', '        if True:'),
     ('A-146: a retirement of a self-experiment record as withdrawn by the source is accepted', 'evidence.py', '(f.kind == "S" and reason == "withdrawn_by_source")', 'reason == "withdrawn_by_source"'),
+    ('A-146: a literature source withdrawn by its source stays in the set', 'evidence.py', 'if "same" in relations or (f.kind == "S" and reason == "withdrawn_by_source"):', 'if "same" in relations:'),
     ('A-146: a record retired too can confirm a duplicate', 'evidence.py', 'peers = [g for g in facts if g is not f and (g.eid, g.id) not in retired and g.family', 'peers = [g for g in facts if g is not f and g.family'),
     ('A-146: an unknown identity confirms a duplicate', 'evidence.py', '        if "same" in relations or (f.kind', '        if "same" in relations or "unknown" in relations or (f.kind'),
     ('A-146: a retired bound fact is bound again when it stays in the set', 'evidence.py', '                                         and (f.eid, f.id) not in retired), None)', '                                         ), None)'),
