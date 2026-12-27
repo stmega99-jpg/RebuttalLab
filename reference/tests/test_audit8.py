@@ -138,5 +138,39 @@ class A145Joint(unittest.TestCase):
         self.assertEqual(result(r9.build145("self_confirmed", 1)), result(r9.build145("self_confirmed", 1, reverse=True)))
 
 
+class A143A144Counterexamples(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a143_and_a144_is_as_expected(self):
+        rows = [r for r in r9.run_all() if r["id"] in ("A-143", "A-144")]
+        self.assertEqual(len(rows), 92)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+
+class A143Aggregates(unittest.TestCase):
+    def test_the_verdict_does_not_depend_on_the_bound_record_the_citations_the_order_or_the_ids(self):
+        for agg, g, gv in r9.IMPOSSIBLE:
+            for mode in r9.MODES:
+                seen = {result(r9.build143(mode, agg, g, gv, **kw)) for kw in (dict(), dict(cite=False), dict(reverse=True), dict(ids=20), dict(hexact=True))}
+                self.assertEqual(seen, {("blocked", ("numeric_selection_conflict",))}, (agg, mode))
+                state, codes = result(r9.build143(mode, agg, g, gv, bound="H"))          # the bound aggregate: the same reason among others
+                self.assertEqual(state, "blocked")
+                self.assertIn("numeric_selection_conflict", codes)
+
+    def test_a_consistent_aggregate_and_missing_or_undetermined_constituents_are_no_contradiction(self):
+        for agg, g, gv in r9.IMPOSSIBLE:
+            self.assertEqual(result(r9.build143("self_confirmed", agg, g, gv, h=("50.0", "50.0"))), ("ready", ()), agg)
+            self.assertNotIn("numeric_selection_conflict", result(r9.build143("independent", agg, g, gv, drop_h=True))[1], agg)
+
+    def test_the_exact_extreme_of_another_group_is_compared(self):
+        for agg, g, gv, h in (("max", ("20.0", "50.0"), "50.0", ("49.9", "50.1")), ("min", ("50.0", "80.0"), "50.0", ("49.9", "50.1"))):
+            state, codes = result(r9.build143("self_confirmed", agg, g, gv, h=h))
+            self.assertEqual(state, "draft_only", agg)
+            self.assertIn("numeric_competing_candidate", codes)
+            self.assertNotIn("numeric_selection_conflict", codes)
+            self.assertNotEqual(result(r9.build143("self_confirmed", agg, g, gv, h=h, bound="H"))[0], "ready", agg)
+        self.assertEqual(result(r9.build143("self_confirmed", "max", ("20.0", "50.0"), "50.0", h=("49.9", "50.0"))), ("ready", ()))
+        self.assertEqual(result(r9.build143("self_confirmed", "min", ("50.0", "80.0"), "50.0", h=("50.0", "50.1"))), ("ready", ()))
+
+
 if __name__ == "__main__":
     unittest.main()

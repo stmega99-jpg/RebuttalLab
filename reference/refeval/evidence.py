@@ -607,17 +607,27 @@ def observation_values(a):
     return out
 
 
-def aggregate_feasible(fe, cls, pool):
-    """A-134, A-135: the Feasible of an observation that is a mean or median of registered runs, narrowed to the values the constituent
-    runs allow (recompute). The constituents must be exactly the k distinct runs of the group (run_count ok) and the recomputation must be
-    possible; otherwise, and for every other observation, `fe` itself (undecided is not empty and is not narrowed)."""
+def aggregate_state(fe, cls, pool):
+    """A-134, A-135, A-143, A-144: what the constituent runs of an aggregate observation (mean, median, max or min of registered runs) say about
+    its reported value. ('narrowed', Feasible): the value it can have, narrowed to what the runs allow; ('impossible', None): the constituent
+    runs are all registered (exactly the k distinct runs of the group, run_count ok), their values are determined and NO value of them gives
+    the reported one (arithmetic, proven); ('none', fe): nothing is decided here (not an aggregate, constituents missing or not exactly
+    determined, an aggregate that is not computed: undecided is neither empty nor narrowed nor a contradiction)."""
     rep = cls[0]
-    if fe.empty or rep.kind != "E" or rep.d["aggregation"] not in ("mean", "median") or rep.group_id is None or rep.k is None:
-        return fe
+    if fe.empty or rep.kind != "E" or rep.d["aggregation"] not in ("mean", "median", "max", "min") or rep.group_id is None or rep.k is None:
+        return "none", fe
     classes = observation_classes(members_of(rep, pool))
     if not classes or run_count(classes, rep.k)[0] != "ok":
-        return fe
+        return "none", fe
     runs = [factlib.feasible(c) for c in classes]
+    if rep.d["aggregation"] in ("max", "min"):
+        # A-144: the exact extreme of runs that are all single numbers; a run that is not one number leaves the extreme undecided (not computed)
+        if any(r.empty or r.point is None for r in runs):
+            return "none", fe
+        stat = (max if rep.d["aggregation"] == "max" else min)(r.point for r in runs)
+        if not fe.interval.contains(stat):
+            return "impossible", None
+        return "narrowed", factlib.Feasible(interval=fe.interval, items=fe.items, records=cls, given_values=[stat])
     lat = mean_lattice(rep.d["aggregation"], runs)
     if lat is not None:
         # A-138, A-139: a mean of k runs over one n is S/(k*n) for every whole S in lo_sum..hi_sum; kept as that lattice, intersected with
@@ -625,15 +635,38 @@ def aggregate_feasible(fe, cls, pool):
         total, lo_sum, hi_sum = lat
         kr = factlib._k_range(fe.interval, total)
         if kr is None or kr[1] < lo_sum or kr[0] > hi_sum:
-            return fe
+            return "impossible", None
         ks = (max(lo_sum, kr[0]), min(hi_sum, kr[1]))
         hull = nm.Interval(Fraction(ks[0], total), True, Fraction(ks[1], total), True)
-        return factlib.Feasible(interval=hull, den=total, ks=ks, items=fe.items, records=cls)
+        return "narrowed", factlib.Feasible(interval=hull, den=total, ks=ks, items=fe.items, records=cls)
     verdict, vals = recompute(rep.d["aggregation"], runs, fe.interval)
     vals = [v for v in (vals or ()) if fe.interval.contains(v)]
     if verdict == "impossible" or not vals:
-        return fe
-    return factlib.Feasible(interval=fe.interval, items=fe.items, records=cls, given_values=vals)
+        return ("impossible", None) if verdict == "impossible" else ("none", fe)
+    return "narrowed", factlib.Feasible(interval=fe.interval, items=fe.items, records=cls, given_values=vals)
+
+
+def aggregate_feasible(fe, cls, pool):
+    """The Feasible of an observation that is a mean, median, maximum or minimum of registered runs, narrowed to the values the constituent
+    runs allow (aggregate_state); `fe` itself when nothing is decided or the runs cannot give the value (that is reported by
+    related_aggregates, never by silence: an empty intersection is not dropped)."""
+    state, out = aggregate_state(fe, cls, pool)
+    return out if state == "narrowed" else fe
+
+
+def related_aggregates(a):
+    """A-143: the aggregate observations of the relevant set A, bound or not, whose registered constituent runs PROVE that the reported value
+    cannot be the statistic: [(class, aggregation)]. Computed once per core key (the caller caches it). Only a proof counts: constituents
+    missing or not exactly determined, and aggregates that are not recomputed, are not contradictions."""
+    out, groups = [], {}
+    for f in a:
+        if f.kind == "E" and f.d["aggregation"] in ("mean", "median", "max", "min"):
+            groups.setdefault((f.family, f.measure), []).append(f)
+    for _key, group in sorted(groups.items(), key=lambda kv: repr(kv[0])):
+        for cls in observation_classes(group):
+            if aggregate_state(factlib.feasible(cls), cls, a)[0] == "impossible":
+                out.append((cls, cls[0].d["aggregation"]))
+    return out
 
 
 def mean_lattice(aggregation, runs):
@@ -904,6 +937,10 @@ def member_consistency(cid, members, cache):
     return out
 
 
+def claim_selection(slots):
+    return slots.get("selection", "none")
+
+
 def check_competition(claim, facts, excluded, record, cache=None, retired=None):
     """A-63, A-65, A-66, A-67, A-77, A-78, A-83..A-85: contradictions inside A, other candidates, the selection that has to be disclosed
     and the conditions that the sentence does not show. A is built from the claim's core key, never from its citations. The findings of
@@ -931,6 +968,17 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None):
     bound = None if b is None else next((f for f in a if (f.eid, f.id) == (b["source"]["element_id"], b["source"]["fact_id"])
                                          and (f.eid, f.id) not in retired), None)
     out += related_consistency(cid, a, b, cache)
+    if cache is not None and ("aggregates",) + key in cache:         # A-143: once per core key, shared by every claim of it
+        impossible = cache[("aggregates",) + key]
+    else:
+        impossible = related_aggregates(a)
+        if cache is not None:
+            cache[("aggregates",) + key] = impossible
+    out += _capped("numeric_selection_conflict", cid, [
+        (f"{cls[0].eid}/{cls[0].id}: no possible values of the constituent runs give this {agg}",
+         dict(facts=sorted([x.eid, x.id, x.version] for x in cls))) for cls, agg in impossible
+        if not (b is not None and any((x.eid, x.id) == (b["source"]["element_id"], b["source"]["fact_id"]) for x in cls)
+                and claim_selection(slots) == "group_statistic")])
     if b is not None and bound is None and (b["source"]["element_id"], b["source"]["fact_id"]) in retired:
         out.append(_r("numeric_source_retired", cid, f"{b['source']['element_id']}/{b['source']['fact_id']} was retired or corrected",
                       fact=[b["source"]["element_id"], b["source"]["fact_id"]]))

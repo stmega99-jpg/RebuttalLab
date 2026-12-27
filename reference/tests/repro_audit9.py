@@ -244,6 +244,87 @@ for _mode in MODES:
     case("A-145", f"none: E1 bound, the condition of E3 is unknown ({_mode})", not_ready)(lambda m=_mode: build145(m, 1, other_is="unknown"))
 
 
+# ---------------------------------------------------------------- A-143, A-144: the aggregate observations of A are recomputed, bound or not
+def build143(mode, agg="mean", g=("20.0", "80.0"), gv="50.0", h=("20.0", "40.0"), hv="50", hexact=False, bound="G", cite=True, reverse=False,
+             ids=0, runs_exact=True, drop_h=False, h_items=(10000, 10000), selection="group_statistic"):
+    """E1 = the aggregate (`agg`, k=2, exact `gv`) of the group G, bound unless bound == "H"; its constituent runs g (exact, n_eval 10000); the aggregate
+    of the group H (a rounded or exact `hv`) and its constituent runs h. drop_h = only one constituent run of H registered; runs_exact False = the
+    constituent runs of H are rounded (not single numbers); `ids` shifts the ids and seeds of every record; reverse = the elements in the reverse
+    order."""
+    c = Case(mode)
+    n = 10000
+    sd = lambda i: i + ids
+    c.reset_fact(aggregation=agg, run=agg_run("G", 2, "RUN-G", sd(1)), run_id="RUN-G", seed=sd(1), value=gv, value_object=EXACT(gv), n_eval=n)
+    ix = 2
+    for grp, vals in (("G", g), ("H", h[:1] if drop_h else h)):
+        for i, v in enumerate(vals):
+            ne = n if grp == "G" else h_items[i]
+            obj = EXACT(v) if (grp == "G" or runs_exact) else ROUND(v)
+            second(c, f"E{ix}", f"F{ix}", cite=cite, run_id=f"RUN-{ix + ids}", seed=sd(ix), run=run(grp, sd(ix), f"RUN-{ix + ids}"), value=v,
+                   value_object=obj, n_eval=ne)
+            ix += 1
+    obj = EXACT(hv) if hexact else ROUND(hv)
+    second(c, f"E{ix}", f"F{ix}", cite=cite, aggregation=agg, run_id="RUN-H", seed=sd(7), run=agg_run("H", 2, "RUN-H", sd(7)), value=hv, value_object=obj,
+           n_eval=n)
+    if bound == "H":
+        c.bind("CL1", f"E{ix}", f"F{ix}")
+        say(c, hv, 1, aggregation=agg, selection=selection, k=2)
+    else:
+        say(c, gv, 1, aggregation=agg, selection=selection, k=2)
+    c.refresh_deps()
+    data = c.standard_approvals().finish()
+    if reverse:
+        data["elements"] = data["elements"][::-1]
+    return data
+
+
+IMPOSSIBLE = (("mean", ("20.0", "80.0"), "50.0"), ("median", ("20.0", "80.0"), "50.0"), ("max", ("20.0", "50.0"), "50.0"), ("min", ("50.0", "80.0"), "50.0"))
+for _mode in MODES:
+    for _agg, _g, _gv in IMPOSSIBLE:
+        for _exact in (False, True):
+            _tag = f"{_agg}: G bound (exact {_gv} %), H runs 20.0 and 40.0, H aggregate 50 % {'exact' if _exact else 'rounded'} ({_mode})"
+            case("A-143", _tag + ": the arithmetic contradiction of H is reported", blocked_with("numeric_selection_conflict"))(
+                lambda m=_mode, a=_agg, g=_g, v=_gv, e=_exact: build143(m, a, g, v, hexact=e))
+        case("A-143", f"{_agg}: H bound (the same contradiction, kept) ({_mode})", blocked_with("numeric_selection_conflict"))(
+            lambda m=_mode, a=_agg, g=_g, v=_gv: build143(m, a, g, v, bound="H"))
+        case("A-143", f"{_agg}: G bound, the records of H are not cited ({_mode})", blocked_with("numeric_selection_conflict"))(
+            lambda m=_mode, a=_agg, g=_g, v=_gv: build143(m, a, g, v, cite=False))
+        case("A-143", f"{_agg}: G bound, the elements in the reverse order ({_mode})", blocked_with("numeric_selection_conflict"))(
+            lambda m=_mode, a=_agg, g=_g, v=_gv: build143(m, a, g, v, reverse=True))
+        case("A-143", f"{_agg}: G bound, other ids and seeds ({_mode})", blocked_with("numeric_selection_conflict"))(
+            lambda m=_mode, a=_agg, g=_g, v=_gv: build143(m, a, g, v, ids=20))
+        # normal and non-contradiction controls
+        case("A-143", f"control: {_agg}, G bound, the aggregate of H follows from its runs 50.0, 50.0 ({_mode})", "ready")(
+            lambda m=_mode, a=_agg, g=_g, v=_gv: build143(m, a, g, v, h=("50.0", "50.0")))
+        case("A-143", f"control: {_agg}, G bound, only one of the two constituent runs of H is registered: not a contradiction ({_mode})",
+             lambda r: "numeric_selection_conflict" not in r["reason_codes"])(
+            lambda m=_mode, a=_agg, g=_g, v=_gv: build143(m, a, g, v, drop_h=True))
+        if _agg != "mean":                    # a mean of rounded runs over one n IS recomputed (a lattice, A-138): 20 % and 40 % never give 50 %
+            case("A-143", f"control: {_agg}, G bound, the runs of H are rounded (not single numbers): not an arithmetic contradiction ({_mode})",
+                 lambda r: "numeric_selection_conflict" not in r["reason_codes"])(
+                lambda m=_mode, a=_agg, g=_g, v=_gv: build143(m, a, g, v, runs_exact=False))
+    case("A-143", f"control: mean, the constituent runs of H have two numbers of items (no recomputation): not a contradiction ({_mode})",
+         lambda r: "numeric_selection_conflict" not in r["reason_codes"])(
+        lambda m=_mode: build143(m, "mean", h_items=(10000, 5000), runs_exact=False))
+    # A-144: the exact extreme of the runs of H cannot be the exact extreme 50.0 of G
+    for _agg, _g, _gv, _h, _ok in (("max", ("20.0", "50.0"), "50.0", ("49.9", "50.1"), False), ("min", ("50.0", "80.0"), "50.0", ("49.9", "50.1"), False),
+                                   ("max", ("20.0", "50.0"), "50.0", ("49.9", "50.0"), True), ("min", ("50.0", "80.0"), "50.0", ("50.0", "50.1"), True)):
+        for _exact in (False, True):
+            if _ok:
+                case("A-144", f"control: {_agg}, H runs {_h[0]} and {_h[1]} (the extreme can be 50.0), H aggregate 50 % ({_mode}, exact={_exact})", "ready")(
+                    lambda m=_mode, a=_agg, g=_g, v=_gv, h=_h, e=_exact: build143(m, a, g, v, h=h, hexact=e))
+            elif not _exact:
+                case("A-144", f"{_agg}: G bound, H runs {_h[0]} and {_h[1]}, H aggregate 50 % rounded: a competing statistic, held ({_mode})",
+                     lambda r: r["submission"] == "draft_only" and "numeric_competing_candidate" in r["reason_codes"]
+                     and "numeric_selection_conflict" not in r["reason_codes"])(
+                    lambda m=_mode, a=_agg, g=_g, v=_gv, h=_h: build143(m, a, g, v, h=h))
+        if not _ok:
+            case("A-144", f"{_agg}: the same, not cited and in the reverse order, other ids ({_mode})", not_ready)(
+                lambda m=_mode, a=_agg, g=_g, v=_gv, h=_h: build143(m, a, g, v, h=h, cite=False, reverse=True, ids=20))
+            case("A-144", f"{_agg}: the same with the aggregate of H bound ({_mode})", not_ready)(
+                lambda m=_mode, a=_agg, g=_g, v=_gv, h=_h: build143(m, a, g, v, h=h, bound="H"))
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:
