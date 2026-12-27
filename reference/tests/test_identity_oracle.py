@@ -183,6 +183,137 @@ class IdentityOracle(unittest.TestCase):
         self.assertIsNotNone(found)
 
 
+# ---------------------------------------------------------------- A-141: several protocols (an independent oracle, written from SPEC.md 13.5 / 13.14)
+PROTOCOLS = ("P1", "P2")
+MULTI_RUN_IDS = ("R1", "R2")
+MULTI_SEEDS = (1, 2, None)
+MULTI_KINDS = [(p, r, sd) for p in PROTOCOLS for r in MULTI_RUN_IDS for sd in MULTI_SEEDS]      # 12 kinds: run ids are reused across protocols
+
+
+def judge_relation_multi(a, b):
+    """The rule of A-141 on plain (protocol_id, run_id, seed) values: same when all equal; distinct when the protocols differ; distinct
+    when the run ids differ and both seeds are known and differ; unknown otherwise."""
+    if a == b:
+        return "same"
+    if a[0] != b[0]:
+        return "distinct"
+    if a[1] != b[1] and a[2] is not None and b[2] is not None and a[2] != b[2]:
+        return "distinct"
+    return "unknown"
+
+
+def judge_multi(records):
+    """(min, max) number of runs over every set partition the rule allows (the same discipline as `judge`)."""
+    sizes = []
+    idx = list(range(len(records)))
+    for p in partitions(idx):
+        part_of = {i: n for n, part in enumerate(p) for i in part}
+        if all(not ((judge_relation_multi(records[i], records[j]) == "same" and part_of[i] != part_of[j])
+                    or (judge_relation_multi(records[i], records[j]) == "distinct" and part_of[i] == part_of[j]))
+               for i, j in itertools.combinations(idx, 2)):
+            sizes.append(len(p))
+    return (min(sizes), max(sizes)) if sizes else None
+
+
+def as_facts_multi(records, group="G"):
+    out = []
+    for n, (prot, rid, seed) in enumerate(records):
+        d = base_fact(f"F{n}", run_id=rid, seed=seed, run=dict(run_id=rid, seed=seed, protocol_id=prot, statistic_role="single_run",
+                                                              group_id=group, k=None))
+        out.append(factlib.Fact(dict(id="E1", kind="E", version=1), d))
+    return out
+
+
+def multi_tally(max_size=5, ks=(1, 2, 3, 4, 5)):
+    counts = dict(inputs=0, conditions=0, lower_differs=[], upper_differs=[], wrong_pass=[], wrong_refusal=[], safe_hold=0, sum_differs=[])
+    for size in range(1, max_size + 1):
+        for records in itertools.combinations_with_replacement(MULTI_KINDS, size):
+            truth = judge_multi(list(records))
+            classes = evidence.observation_classes(as_facts_multi(records))
+            lower = evidence.distinct_lower_bound(classes)
+            counts["inputs"] += 1
+            if lower != truth[0]:
+                counts["lower_differs"].append((records, lower, truth))
+            if len(classes) != truth[1]:
+                counts["upper_differs"].append((records, len(classes), truth))
+            per_protocol = sum(judge([(r, s) for p, r, s in records if p == prot])[0] for prot in {p for p, _, _ in records})
+            if per_protocol != truth[0]:
+                counts["sum_differs"].append((records, per_protocol, truth))
+            for k in ks:
+                counts["conditions"] += 1
+                state, _ = evidence.run_count(classes, k)
+                lo, hi = truth
+                if state == "ok":
+                    if not lo == hi == k:
+                        counts["wrong_pass"].append((records, k, state, truth))
+                elif state == "excess":
+                    if not lo > k:
+                        counts["wrong_refusal"].append((records, k, state, truth))
+                elif state == "contradiction":
+                    counts["wrong_refusal"].append((records, k, state, truth))
+                elif lo == hi == k or lo > k:
+                    counts["safe_hold"] += 1
+    return counts
+
+
+class MultiProtocolOracle(unittest.TestCase):
+    def test_the_multi_protocol_bounds_and_counts_agree_with_every_set_partition(self):
+        result = multi_tally()
+        self.assertEqual(result["inputs"], sum(len(list(itertools.combinations_with_replacement(MULTI_KINDS, n))) for n in range(1, 6)))
+        self.assertEqual(result["conditions"], result["inputs"] * 5)
+        self.assertEqual(result["lower_differs"], [])
+        self.assertEqual(result["upper_differs"], [])
+        self.assertEqual(result["wrong_pass"], [])
+        self.assertEqual(result["wrong_refusal"], [])
+        self.assertEqual(result["safe_hold"], 0)
+
+    def test_the_least_number_of_runs_is_the_sum_over_the_protocols(self):
+        self.assertEqual(multi_tally()["sum_differs"], [])
+
+    def test_a_run_id_reused_under_another_protocol_is_another_observation(self):
+        a, b = as_facts_multi([("P1", "R1", 1), ("P2", "R1", 1)])
+        self.assertEqual(factlib.observation_relation(a, b), "distinct")
+        a, b = as_facts_multi([("P1", "R1", None), ("P2", "R1", None)])
+        self.assertEqual(factlib.observation_relation(a, b), "distinct")
+        self.assertEqual(evidence.run_count(evidence.observation_classes(as_facts_multi([("P1", "R1", 1), ("P2", "R1", 1)])), 1)[0], "excess")
+
+    def test_one_protocol_keeps_its_rule(self):
+        for a, b, expected in ((("P1", "R1", 1), ("P1", "R1", 2), "unknown"), (("P1", "R1", 1), ("P1", "R2", 1), "unknown"),
+                               (("P1", "R1", 1), ("P1", "R2", None), "unknown"), (("P1", "R1", 1), ("P1", "R2", 2), "distinct"),
+                               (("P1", "R1", 1), ("P1", "R1", 1), "same")):
+            fa, fb = as_facts_multi([a, b])
+            self.assertEqual(factlib.observation_relation(fa, fb), expected, (a, b))
+
+    def test_the_same_group_name_under_two_protocols_is_counted_per_protocol(self):
+        records = [("P1", "R1", 1), ("P1", "R2", 2), ("P2", "R1", None)]
+        self.assertEqual(evidence.distinct_lower_bound(evidence.observation_classes(as_facts_multi(records, group="G"))), 3)
+
+    def test_more_than_the_general_clique_limit_of_classes_is_exact_with_several_protocols(self):
+        """30 classes (above GENERAL_CLIQUE_LIMIT = 24): the bound does not use the clique search or the greedy pass, so it is exact."""
+        self.assertGreater(30, evidence.GENERAL_CLIQUE_LIMIT)
+        protocols = [(f"P{i}", f"R{j}", j) for i in range(2) for j in range(1, 16)]               # all distinct inside a protocol, and across
+        self.assertEqual(evidence.distinct_lower_bound(evidence.observation_classes(as_facts_multi(protocols))), 30)
+        # inside one protocol 15 classes share run id R1 (seeds 1..15): one run id gives one run at most; with 2 protocols, L = 2
+        same_run = [(f"P{i}", "R1", j) for i in range(2) for j in range(1, 16)]
+        self.assertEqual(evidence.distinct_lower_bound(evidence.observation_classes(as_facts_multi(same_run))), 2)
+        # 3 protocols, each a full 3 x 3 grid of run ids and seeds (27 classes): a complete bipartite graph has a matching of 3 by hand
+        grid = [(f"P{i}", f"R{r}", sd) for i in range(3) for r in range(1, 4) for sd in range(1, 4)]
+        classes = evidence.observation_classes(as_facts_multi(grid))
+        self.assertEqual(len(classes), 27)
+        self.assertGreater(len(classes), evidence.GENERAL_CLIQUE_LIMIT)
+        self.assertEqual(evidence.distinct_lower_bound(classes), 9)
+        self.assertEqual(evidence.run_count(classes, 9)[0], "ambiguous")
+
+    def test_an_injected_general_relation_keeps_its_documented_scope(self):
+        """Only the actual rule has a guaranteed exact bound; an injected relation is exact up to 24 classes and a valid lower bound above."""
+        class Item:
+            def __init__(self, i):
+                self.eid, self.id, self.version, self.i = "E1", str(i), 1, i
+        items = [Item(i) for i in range(30)]
+        rel = lambda a, b: "distinct" if a.i != b.i else "same"
+        self.assertEqual(evidence.distinct_lower_bound(evidence.observation_classes(items, rel), rel), 30)
+
+
 class InjectedRelations(unittest.TestCase):
     """Relations that the current input form cannot express (SPEC.md 13.13), checked on the relation itself."""
 

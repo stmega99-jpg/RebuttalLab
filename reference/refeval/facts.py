@@ -463,25 +463,34 @@ def can_hold(fe, v):
 
 
 def can_be_equal(fa, fb):
-    """A-121, A-132: can two observations (each a Feasible of ALL its records) have the SAME true value? True, False, or None when the
-    question is not decided (never False for want of an answer). The constraints each observation keeps are the ones that decided its
-    existence: the interval, a lattice of k/den (counts, or accuracy over n items), a ratio with ANY denominator up to ratio_n (no counts),
-    a point or at most two values. Two lattices can meet only on multiples of 1/gcd(n1, n2); a ratio set meets another ratio set where the
-    smallest denominator of the common interval is at most the smaller bound (exact, no search). An empty Feasible (a contradiction,
-    reported elsewhere) is compared by nothing: True (no second reason is invented from it)."""
-    if fa.empty or fb.empty:
+    """A-121, A-132: can two observations have the SAME true value? See can_all_equal (the pair is the set of two)."""
+    return can_all_equal([fa, fb])
+
+
+def can_all_equal(fes):
+    """A-121, A-132, A-140: can ALL the observations (each a Feasible of ALL its records) have ONE common true value? True (proven possible),
+    False (proven impossible) or None (not decided: never False for want of an answer). Pairwise answers are not enough: sets whose every two
+    members meet can have no common value. The constraints each observation keeps are the ones that decided its existence: the interval, a
+    lattice of k/den (counts, or accuracy over n items), a ratio with ANY denominator up to ratio_n (no counts), a point or a set of given
+    values. A common value lies in the intersection of all the intervals; on every lattice it is a multiple of 1/gcd of all the den; as a ratio
+    it has a reduced denominator of at most the smallest ratio_n; a listed set of values must contain it. Arithmetic on the constraints, no
+    enumeration of candidates. An empty Feasible (a contradiction, reported elsewhere) takes no part: no second reason is invented from it."""
+    fes = [f for f in fes if not f.empty]
+    if len(fes) < 2:
         return True
-    common = fa.interval.intersection(fb.interval)
-    if common is None:
-        return False
-    for fe, other in ((fa, fb), (fb, fa)):                  # a set of one or two numbers: look at them
-        if fe.values is not None and not fe.lattice:
-            return any(can_hold(fa, v) and can_hold(fb, v) for v in fe.values if common.contains(v))
-    lattices = [x.den for x in (fa, fb) if x.lattice]
-    bounds = [x.ratio_n for x in (fa, fb) if x.ratio_n is not None]
+    common = fes[0].interval
+    for fe in fes[1:]:
+        common = common.intersection(fe.interval) if common is not None else None
+        if common is None:
+            return False
+    listed = [fe for fe in fes if fe.values is not None and not fe.lattice]
+    if listed:                                               # a set of one or two numbers (or a recomputed set): look at them
+        return any(all(can_hold(fe, v) for fe in fes) for v in listed[0].values if common.contains(v))
+    lattices = [x.den for x in fes if x.lattice]
+    bounds = [x.ratio_n for x in fes if x.ratio_n is not None]
     if not lattices:
         return True if not bounds else (min_den := nm.min_denominator(common)) is not None and min_den <= min(bounds)
-    g = lattices[0] if len(lattices) == 1 else math.gcd(*lattices)
+    g = math.gcd(*lattices)
     ks = nm.success_range(common, g)
     if ks is None:
         return False
@@ -506,13 +515,13 @@ def observation_relation(a, b):
         ra, rb = a.d["run"], b.d["run"]
         if a.obs == b.obs:
             return "same"
-        if ra["run_id"] == rb["run_id"]:
-            return "unknown"                                  # one run id with another seed, protocol, role or group
         if ra["protocol_id"] != rb["protocol_id"]:
-            return "distinct"
+            return "distinct"                                 # A-141: another protocol is another registered observation, whatever run id and seeds
+        if ra["run_id"] == rb["run_id"]:
+            return "unknown"                                  # one protocol and run id with another seed, role or group
         if ra["seed"] is not None and rb["seed"] is not None and ra["seed"] != rb["seed"]:
             return "distinct"
-        return "unknown"                                      # another run id, but no seed or protocol difference
+        return "unknown"                                      # another run id of one protocol, but no known seed difference
     sa, sb = a.d["source"], b.d["source"]
     if a.obs == b.obs:
         return "same"

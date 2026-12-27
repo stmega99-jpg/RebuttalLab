@@ -1234,5 +1234,209 @@
 | N932 | P1B1-932 | the same, the other aggregate observation 48.8 (self_confirmed) (A-134, A-135) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
 | N933 | P1B1-933 | a mean of 48.8 from runs of 50 and 48 over 125 items (122/250 or 123/250), another aggregate observation 49.2 (independent) (A-134, A-135) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
 | N934 | P1B1-934 | the same, the other aggregate observation 48.8 (independent) (A-134, A-135) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N935 | P1B1-935 | RUN-1 seed 1 P1 and RUN-1 seed 1 P2: another protocol is distinct (self_confirmed) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N936 | P1B1-936 | RUN-1 seed 1 P1 and RUN-1 seed 1 P2 (control: the run id differs, it was already blocked) (self_confirmed) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N937 | P1B1-937 | same protocol, run id, seed and value: the same observation (self_confirmed) (A-141) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N938 | P1B1-938 | same protocol and run id, another seed: unknown (self_confirmed) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N939 | P1B1-939 | same protocol, another run id, the same seed: unknown (self_confirmed) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N940 | P1B1-940 | same protocol, another run id, both seeds known and different: distinct (self_confirmed) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N941 | P1B1-941 | another protocol, the same run id, a seed unknown: distinct (self_confirmed) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N942 | P1B1-942 | RUN-1 seed 1 P1 and RUN-1 seed 1 P2: another protocol is distinct (independent) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N943 | P1B1-943 | RUN-1 seed 1 P1 and RUN-1 seed 1 P2 (control: the run id differs, it was already blocked) (independent) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N944 | P1B1-944 | same protocol, run id, seed and value: the same observation (independent) (A-141) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N945 | P1B1-945 | same protocol and run id, another seed: unknown (independent) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N946 | P1B1-946 | same protocol, another run id, the same seed: unknown (independent) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N947 | P1B1-947 | same protocol, another run id, both seeds known and different: distinct (independent) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N948 | P1B1-948 | another protocol, the same run id, a seed unknown: distinct (independent) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N949 | P1B1-949 | grid: RUN-1 seed 1 P1 against RUN-1 seed 1 P1 (self_confirmed) (A-141) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N950 | P1B1-950 | grid: RUN-1 seed 1 P1 against RUN-1 seed 2 P1 (self_confirmed) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N951 | P1B1-951 | grid: RUN-1 seed 1 P1 against RUN-1 seed None P1 (self_confirmed) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N952 | P1B1-952 | grid: RUN-1 seed 1 P1 against RUN-2 seed 1 P1 (self_confirmed) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N953 | P1B1-953 | grid: RUN-1 seed 1 P1 against RUN-2 seed 2 P1 (self_confirmed) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N954 | P1B1-954 | grid: RUN-1 seed 1 P1 against RUN-2 seed None P1 (self_confirmed) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N955 | P1B1-955 | grid: RUN-1 seed 1 P1 against RUN-1 seed 1 P2 (self_confirmed) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N956 | P1B1-956 | grid: RUN-1 seed 1 P1 against RUN-1 seed 2 P2 (self_confirmed) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N957 | P1B1-957 | grid: RUN-1 seed 1 P1 against RUN-1 seed None P2 (self_confirmed) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N958 | P1B1-958 | grid: RUN-1 seed 1 P1 against RUN-2 seed 1 P2 (self_confirmed) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N959 | P1B1-959 | grid: RUN-1 seed 1 P1 against RUN-2 seed 2 P2 (self_confirmed) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N960 | P1B1-960 | grid: RUN-1 seed 1 P1 against RUN-2 seed None P2 (self_confirmed) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N961 | P1B1-961 | grid: RUN-1 seed 1 P1 against RUN-1 seed 1 P1 (independent) (A-141) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N962 | P1B1-962 | grid: RUN-1 seed 1 P1 against RUN-1 seed 2 P1 (independent) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N963 | P1B1-963 | grid: RUN-1 seed 1 P1 against RUN-1 seed None P1 (independent) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N964 | P1B1-964 | grid: RUN-1 seed 1 P1 against RUN-2 seed 1 P1 (independent) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N965 | P1B1-965 | grid: RUN-1 seed 1 P1 against RUN-2 seed 2 P1 (independent) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N966 | P1B1-966 | grid: RUN-1 seed 1 P1 against RUN-2 seed None P1 (independent) (A-141) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N967 | P1B1-967 | grid: RUN-1 seed 1 P1 against RUN-1 seed 1 P2 (independent) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N968 | P1B1-968 | grid: RUN-1 seed 1 P1 against RUN-1 seed 2 P2 (independent) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N969 | P1B1-969 | grid: RUN-1 seed 1 P1 against RUN-1 seed None P2 (independent) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N970 | P1B1-970 | grid: RUN-1 seed 1 P1 against RUN-2 seed 1 P2 (independent) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N971 | P1B1-971 | grid: RUN-1 seed 1 P1 against RUN-2 seed 2 P2 (independent) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N972 | P1B1-972 | grid: RUN-1 seed 1 P1 against RUN-2 seed None P2 (independent) (A-141) | anomaly |  | blocked | blocked | `numeric_selection_conflict` | `numeric_selection_conflict` | はい |
+| N973 | P1B1-973 | mean of rounded 0.1 and 0.3 over 1000 items shown as 0 (self_confirmed) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N974 | P1B1-974 | mean of rounded 99.9 and 99.7 over 1000 items shown as 100 (self_confirmed) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N975 | P1B1-975 | mean of rounded 0.0 and 0.0 over 1000 items shown as 0 (control) (self_confirmed) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N976 | P1B1-976 | mean of rounded 100.0 and 100.0 over 1000 items shown as 100 (control) (self_confirmed) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N977 | P1B1-977 | mean of rounded 0.1 and 0.3 over 10000 items shown as 0 (self_confirmed) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N978 | P1B1-978 | mean of rounded 99.9 and 99.7 over 10000 items shown as 100 (self_confirmed) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N979 | P1B1-979 | mean of rounded 0.0 and 0.0 over 10000 items shown as 0 (control) (self_confirmed) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N980 | P1B1-980 | mean of rounded 100.0 and 100.0 over 10000 items shown as 100 (control) (self_confirmed) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N981 | P1B1-981 | mean of rounded 0.1 and 0.3 over 100000 items shown as 0 (self_confirmed) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N982 | P1B1-982 | mean of rounded 99.9 and 99.7 over 100000 items shown as 100 (self_confirmed) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N983 | P1B1-983 | mean of rounded 0.0 and 0.0 over 100000 items shown as 0 (control) (self_confirmed) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N984 | P1B1-984 | mean of rounded 100.0 and 100.0 over 100000 items shown as 100 (control) (self_confirmed) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N985 | P1B1-985 | mean of rounded 0.1 and 0.3 over 1000 items shown as 0 (independent) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N986 | P1B1-986 | mean of rounded 99.9 and 99.7 over 1000 items shown as 100 (independent) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N987 | P1B1-987 | mean of rounded 0.0 and 0.0 over 1000 items shown as 0 (control) (independent) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N988 | P1B1-988 | mean of rounded 100.0 and 100.0 over 1000 items shown as 100 (control) (independent) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N989 | P1B1-989 | mean of rounded 0.1 and 0.3 over 10000 items shown as 0 (independent) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N990 | P1B1-990 | mean of rounded 99.9 and 99.7 over 10000 items shown as 100 (independent) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N991 | P1B1-991 | mean of rounded 0.0 and 0.0 over 10000 items shown as 0 (control) (independent) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N992 | P1B1-992 | mean of rounded 100.0 and 100.0 over 10000 items shown as 100 (control) (independent) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N993 | P1B1-993 | mean of rounded 0.1 and 0.3 over 100000 items shown as 0 (independent) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N994 | P1B1-994 | mean of rounded 99.9 and 99.7 over 100000 items shown as 100 (independent) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N995 | P1B1-995 | mean of rounded 0.0 and 0.0 over 100000 items shown as 0 (control) (independent) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N996 | P1B1-996 | mean of rounded 100.0 and 100.0 over 100000 items shown as 100 (control) (independent) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N997 | P1B1-997 | mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.04 (self_confirmed) (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N998 | P1B1-998 | the same, H with registered runs (self_confirmed), H = 50.04, n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N999 | P1B1-999 | the same, H first and other run ids and seeds (self_confirmed), H = 50.04, n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1000 | P1B1-1000 | swapped: the claim bound to H = 50.04 (runs registered), G is the other (self_confirmed), n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1001 | P1B1-1001 | mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.004 (self_confirmed) (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1002 | P1B1-1002 | the same, H with registered runs (self_confirmed), H = 50.004, n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1003 | P1B1-1003 | the same, H first and other run ids and seeds (self_confirmed), H = 50.004, n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1004 | P1B1-1004 | swapped: the claim bound to H = 50.004 (runs registered), G is the other (self_confirmed), n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1005 | P1B1-1005 | mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.00 (self_confirmed) (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1006 | P1B1-1006 | the same, H with registered runs (self_confirmed), H = 50.00, n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1007 | P1B1-1007 | the same, H first and other run ids and seeds (self_confirmed), H = 50.00, n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1008 | P1B1-1008 | swapped: the claim bound to H = 50.00 (runs registered), G is the other (self_confirmed), n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1009 | P1B1-1009 | mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 51.00 (self_confirmed) (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1010 | P1B1-1010 | the same, H with registered runs (self_confirmed), H = 51.00, n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1011 | P1B1-1011 | the same, H first and other run ids and seeds (self_confirmed), H = 51.00, n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1012 | P1B1-1012 | swapped: the claim bound to H = 51.00 (runs registered), G is the other (self_confirmed), n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1013 | P1B1-1013 | mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.001 (self_confirmed) (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1014 | P1B1-1014 | the same, H with registered runs (self_confirmed), H = 50.001, n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1015 | P1B1-1015 | the same, H first and other run ids and seeds (self_confirmed), H = 50.001, n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1016 | P1B1-1016 | swapped: the claim bound to H = 50.001 (runs registered), G is the other (self_confirmed), n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1017 | P1B1-1017 | mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.04 (self_confirmed) (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1018 | P1B1-1018 | the same, H with registered runs (self_confirmed), H = 50.04, n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1019 | P1B1-1019 | the same, H first and other run ids and seeds (self_confirmed), H = 50.04, n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1020 | P1B1-1020 | swapped: the claim bound to H = 50.04 (runs registered), G is the other (self_confirmed), n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1021 | P1B1-1021 | mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.00 (self_confirmed) (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1022 | P1B1-1022 | the same, H with registered runs (self_confirmed), H = 50.00, n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1023 | P1B1-1023 | the same, H first and other run ids and seeds (self_confirmed), H = 50.00, n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1024 | P1B1-1024 | swapped: the claim bound to H = 50.00 (runs registered), G is the other (self_confirmed), n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1025 | P1B1-1025 | mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 51.00 (self_confirmed) (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1026 | P1B1-1026 | the same, H with registered runs (self_confirmed), H = 51.00, n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1027 | P1B1-1027 | the same, H first and other run ids and seeds (self_confirmed), H = 51.00, n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1028 | P1B1-1028 | swapped: the claim bound to H = 51.00 (runs registered), G is the other (self_confirmed), n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1029 | P1B1-1029 | mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.04 (independent) (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1030 | P1B1-1030 | the same, H with registered runs (independent), H = 50.04, n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1031 | P1B1-1031 | the same, H first and other run ids and seeds (independent), H = 50.04, n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1032 | P1B1-1032 | swapped: the claim bound to H = 50.04 (runs registered), G is the other (independent), n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1033 | P1B1-1033 | mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.004 (independent) (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1034 | P1B1-1034 | the same, H with registered runs (independent), H = 50.004, n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1035 | P1B1-1035 | the same, H first and other run ids and seeds (independent), H = 50.004, n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1036 | P1B1-1036 | swapped: the claim bound to H = 50.004 (runs registered), G is the other (independent), n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1037 | P1B1-1037 | mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.00 (independent) (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1038 | P1B1-1038 | the same, H with registered runs (independent), H = 50.00, n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1039 | P1B1-1039 | the same, H first and other run ids and seeds (independent), H = 50.00, n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1040 | P1B1-1040 | swapped: the claim bound to H = 50.00 (runs registered), G is the other (independent), n 100000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1041 | P1B1-1041 | mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 51.00 (independent) (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1042 | P1B1-1042 | the same, H with registered runs (independent), H = 51.00, n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1043 | P1B1-1043 | the same, H first and other run ids and seeds (independent), H = 51.00, n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1044 | P1B1-1044 | swapped: the claim bound to H = 51.00 (runs registered), G is the other (independent), n 100000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1045 | P1B1-1045 | mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.001 (independent) (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1046 | P1B1-1046 | the same, H with registered runs (independent), H = 50.001, n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1047 | P1B1-1047 | the same, H first and other run ids and seeds (independent), H = 50.001, n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1048 | P1B1-1048 | swapped: the claim bound to H = 50.001 (runs registered), G is the other (independent), n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1049 | P1B1-1049 | mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.04 (independent) (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1050 | P1B1-1050 | the same, H with registered runs (independent), H = 50.04, n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1051 | P1B1-1051 | the same, H first and other run ids and seeds (independent), H = 50.04, n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1052 | P1B1-1052 | swapped: the claim bound to H = 50.04 (runs registered), G is the other (independent), n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1053 | P1B1-1053 | mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.00 (independent) (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1054 | P1B1-1054 | the same, H with registered runs (independent), H = 50.00, n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1055 | P1B1-1055 | the same, H first and other run ids and seeds (independent), H = 50.00, n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1056 | P1B1-1056 | swapped: the claim bound to H = 50.00 (runs registered), G is the other (independent), n 10000 (A-139) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1057 | P1B1-1057 | mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 51.00 (independent) (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1058 | P1B1-1058 | the same, H with registered runs (independent), H = 51.00, n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1059 | P1B1-1059 | the same, H first and other run ids and seeds (independent), H = 51.00, n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1060 | P1B1-1060 | swapped: the claim bound to H = 51.00 (runs registered), G is the other (independent), n 10000 (A-139) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1061 | P1B1-1061 | E1 50% nearest_even, E2 49.9, E3 50.1, bound to E1 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1062 | P1B1-1062 | E2 50.1, E3 49.9 (swapped), bound to E1 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1063 | P1B1-1063 | control E2 50.0, E3 50.0, bound to E1 (self_confirmed) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1064 | P1B1-1064 | control E2 49.9, E3 49.9, bound to E1 (self_confirmed) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1065 | P1B1-1065 | reversed registration, bound to E1 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1066 | P1B1-1066 | other run ids and seeds, bound to E1 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1067 | P1B1-1067 | the others not cited, bound to E1 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1068 | P1B1-1068 | preselected_run, bound to E1 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1069 | P1B1-1069 | control preselected_run, E2 50.0, E3 50.0, bound to E1 (self_confirmed) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1070 | P1B1-1070 | E1 50% nearest_even, E2 49.9, E3 50.1, bound to E2 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1071 | P1B1-1071 | E2 50.1, E3 49.9 (swapped), bound to E2 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1072 | P1B1-1072 | control E2 50.0, E3 50.0, bound to E2 (self_confirmed) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1073 | P1B1-1073 | control E2 49.9, E3 49.9, bound to E2 (self_confirmed) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1074 | P1B1-1074 | reversed registration, bound to E2 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1075 | P1B1-1075 | other run ids and seeds, bound to E2 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1076 | P1B1-1076 | the others not cited, bound to E2 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1077 | P1B1-1077 | preselected_run, bound to E2 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1078 | P1B1-1078 | control preselected_run, E2 50.0, E3 50.0, bound to E2 (self_confirmed) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1079 | P1B1-1079 | E1 50% nearest_even, E2 49.9, E3 50.1, bound to E3 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1080 | P1B1-1080 | E2 50.1, E3 49.9 (swapped), bound to E3 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1081 | P1B1-1081 | control E2 50.0, E3 50.0, bound to E3 (self_confirmed) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1082 | P1B1-1082 | control E2 49.9, E3 49.9, bound to E3 (self_confirmed) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1083 | P1B1-1083 | reversed registration, bound to E3 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1084 | P1B1-1084 | other run ids and seeds, bound to E3 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1085 | P1B1-1085 | the others not cited, bound to E3 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1086 | P1B1-1086 | preselected_run, bound to E3 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1087 | P1B1-1087 | control preselected_run, E2 50.0, E3 50.0, bound to E3 (self_confirmed) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1088 | P1B1-1088 | best_of_runs k=2, E2 and E3 in other groups 49.9 / 50.1, bound to E1 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1089 | P1B1-1089 | control best_of_runs k=2, E2 and E3 in other groups 50.0 / 50.0, bound to E1 (self_confirmed) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1090 | P1B1-1090 | E1 50% nearest_even, E2 49.9, E3 50.1, bound to E1 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1091 | P1B1-1091 | E2 50.1, E3 49.9 (swapped), bound to E1 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1092 | P1B1-1092 | control E2 50.0, E3 50.0, bound to E1 (independent) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1093 | P1B1-1093 | control E2 49.9, E3 49.9, bound to E1 (independent) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1094 | P1B1-1094 | reversed registration, bound to E1 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1095 | P1B1-1095 | other run ids and seeds, bound to E1 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1096 | P1B1-1096 | the others not cited, bound to E1 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1097 | P1B1-1097 | preselected_run, bound to E1 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1098 | P1B1-1098 | control preselected_run, E2 50.0, E3 50.0, bound to E1 (independent) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1099 | P1B1-1099 | E1 50% nearest_even, E2 49.9, E3 50.1, bound to E2 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1100 | P1B1-1100 | E2 50.1, E3 49.9 (swapped), bound to E2 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1101 | P1B1-1101 | control E2 50.0, E3 50.0, bound to E2 (independent) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1102 | P1B1-1102 | control E2 49.9, E3 49.9, bound to E2 (independent) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1103 | P1B1-1103 | reversed registration, bound to E2 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1104 | P1B1-1104 | other run ids and seeds, bound to E2 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1105 | P1B1-1105 | the others not cited, bound to E2 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1106 | P1B1-1106 | preselected_run, bound to E2 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1107 | P1B1-1107 | control preselected_run, E2 50.0, E3 50.0, bound to E2 (independent) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1108 | P1B1-1108 | E1 50% nearest_even, E2 49.9, E3 50.1, bound to E3 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1109 | P1B1-1109 | E2 50.1, E3 49.9 (swapped), bound to E3 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1110 | P1B1-1110 | control E2 50.0, E3 50.0, bound to E3 (independent) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1111 | P1B1-1111 | control E2 49.9, E3 49.9, bound to E3 (independent) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1112 | P1B1-1112 | reversed registration, bound to E3 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1113 | P1B1-1113 | other run ids and seeds, bound to E3 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1114 | P1B1-1114 | the others not cited, bound to E3 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1115 | P1B1-1115 | preselected_run, bound to E3 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1116 | P1B1-1116 | control preselected_run, E2 50.0, E3 50.0, bound to E3 (independent) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1117 | P1B1-1117 | best_of_runs k=2, E2 and E3 in other groups 49.9 / 50.1, bound to E1 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1118 | P1B1-1118 | control best_of_runs k=2, E2 and E3 in other groups 50.0 / 50.0, bound to E1 (independent) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1119 | P1B1-1119 | literature only_result, a rounded 50 and two other studies 49.9 and 50.1: each meets 50, not each other (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N1120 | P1B1-1120 | literature only_result, a rounded 50 and two other studies 50.0 and 50.0: one common value (control) (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1121 | P1B1-1121 | literature preselected_run, a rounded 50 and two other studies 49.9 and 50.1: each meets 50, not each other (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N1122 | P1B1-1122 | literature preselected_run, a rounded 50 and two other studies 50.0 and 50.0: one common value (control) (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1123 | P1B1-1123 | best_of_runs with no run group on the bound fact, a rounded 50 and two runs 49.9 and 50.1 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N1124 | P1B1-1124 | best_of_runs with no run group on the bound fact, a rounded 50 and two runs 50.0 and 50.0: one common value (control) (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1125 | P1B1-1125 | group statistic mean G = 50 (runs 20.0, 80.0 over 10000) and two other aggregates 49.98 and 50.02 (self_confirmed) (A-140) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1126 | P1B1-1126 | group statistic mean G = 50 (runs 20.0, 80.0 over 10000) and two other aggregates 50.00 and 50.00: one common value (control) (self_confirmed) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1127 | P1B1-1127 | literature only_result, a rounded 50 and two other studies 49.9 and 50.1: each meets 50, not each other (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N1128 | P1B1-1128 | literature only_result, a rounded 50 and two other studies 50.0 and 50.0: one common value (control) (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1129 | P1B1-1129 | literature preselected_run, a rounded 50 and two other studies 49.9 and 50.1: each meets 50, not each other (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N1130 | P1B1-1130 | literature preselected_run, a rounded 50 and two other studies 50.0 and 50.0: one common value (control) (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1131 | P1B1-1131 | best_of_runs with no run group on the bound fact, a rounded 50 and two runs 49.9 and 50.1 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate`, `numeric_selection_undisclosed` | `numeric_competing_candidate`, `numeric_selection_undisclosed` | はい |
+| N1132 | P1B1-1132 | best_of_runs with no run group on the bound fact, a rounded 50 and two runs 50.0 and 50.0: one common value (control) (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N1133 | P1B1-1133 | group statistic mean G = 50 (runs 20.0, 80.0 over 10000) and two other aggregates 49.98 and 50.02 (independent) (A-140) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N1134 | P1B1-1134 | group statistic mean G = 50 (runs 20.0, 80.0 over 10000) and two other aggregates 50.00 and 50.00: one common value (control) (independent) (A-140) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1135 | P1B1-1135 | mean of rounded 0.1, 0.2 and 0.3 over 10000 items shown as 0 (three runs) (self_confirmed) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N1136 | P1B1-1136 | mean of rounded 0.0, 0.0 and 0.0 over 10000 items shown as 0 (three runs, control) (self_confirmed) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N1137 | P1B1-1137 | mean of rounded 0.1, 0.2 and 0.3 over 10000 items shown as 0 (three runs) (independent) (A-138) | anomaly |  | blocked | blocked | `numeric_boundary_misrepresented` | `numeric_boundary_misrepresented` | はい |
+| N1138 | P1B1-1138 | mean of rounded 0.0, 0.0 and 0.0 over 10000 items shown as 0 (three runs, control) (independent) (A-138) | normal |  | ready | ready | （なし） | （なし） | はい |
 
-追加 934 件（twin_b 38、normal 290、anomaly 606）。期待と実測の一致 934 件。
+追加 1138 件（twin_b 38、normal 362、anomaly 738）。期待と実測の一致 1138 件。

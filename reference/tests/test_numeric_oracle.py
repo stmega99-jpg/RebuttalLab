@@ -385,7 +385,54 @@ class RatioWithFreeDenominatorAgainstEnumeration(unittest.TestCase):
         self.assertEqual(tally["boundary_wrong"], 0, tally)
 
 
+# ---- A-138 (ratio part): 44,520 intervals around the multiples of 1/scale -------------------------------------------------------------
+# n = 1,2,3,4,10,25,100,155,160,199 x scale = 10,100,1000 x j = 0..scale x the interval ((2j-1)/(2 scale), (2j+1)/(2 scale)) with its four
+# kinds of ends (open or closed, each) x its part inside 0..1. The judge lists EVERY p/q (1 <= q <= n, 0 <= p <= q) as a sorted list of
+# Fractions and cuts out the ones in the interval with its own comparisons; the evaluator's ratio_possible and ratio_values (at most two
+# values, else None) are compared with it. No rounding or success function of the evaluator is used.
+RATIO_SWEEP_N = (1, 2, 3, 4, 10, 25, 100, 155, 160, 199)
+RATIO_SWEEP_SCALE = (10, 100, 1000)
+
+
+def ratio_sweep_tally():
+    import bisect
+    from refeval import numeric as nm
+    out = dict(conditions=0, possible=0, possible_differs=0, values_differs=0, clipped_differs=0)
+    for n in RATIO_SWEEP_N:
+        every = sorted({F(p, q) for q in range(1, n + 1) for p in range(q + 1)})
+        for scale in RATIO_SWEEP_SCALE:
+            for j in range(scale + 1):
+                lo, hi = F(2 * j - 1, 2 * scale), F(2 * j + 1, 2 * scale)
+                for lo_in in (False, True):
+                    for hi_in in (False, True):
+                        a = bisect.bisect_left(every, lo) if lo_in else bisect.bisect_right(every, lo)
+                        b = bisect.bisect_right(every, hi) if hi_in else bisect.bisect_left(every, hi)
+                        inside = every[a:b]
+                        want = inside if len(inside) <= 2 else None
+                        iv = nm.Interval(lo, lo_in, hi, hi_in)
+                        clipped = iv.intersection(nm.Interval(F(0), True, F(1), True))
+                        out["conditions"] += 1
+                        out["possible"] += bool(inside)
+                        out["possible_differs"] += nm.ratio_possible(iv, n) != bool(inside)
+                        out["values_differs"] += nm.ratio_values(iv, n) != (want if inside else [])
+                        if clipped is not None:
+                            out["clipped_differs"] += nm.ratio_possible(clipped, n) != bool(inside) or \
+                                nm.ratio_values(clipped, n) != (want if inside else [])
+                        else:
+                            out["clipped_differs"] += bool(inside)
+    return out
+
+
+class RatioSweepAgainstEnumeration(unittest.TestCase):
+    def test_44520_conditions(self):
+        tally = ratio_sweep_tally()
+        self.assertEqual(tally["conditions"], 44520)
+        self.assertEqual((tally["possible_differs"], tally["values_differs"], tally["clipped_differs"]), (0, 0, 0), tally)
+        self.assertGreater(tally["possible"], 10000)
+
+
 if __name__ == "__main__":
     print(reference_tally())
     print(five_rule_tally())
     print(ratio_oracle_tally())
+    print(ratio_sweep_tally())

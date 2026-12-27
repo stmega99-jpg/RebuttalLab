@@ -5893,6 +5893,1230 @@
    "id": "P1B1-934",
    "kind": "anomaly",
    "name": "the same, the other aggregate observation 48.8 (independent) (A-134, A-135)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-935",
+   "kind": "anomaly",
+   "name": "RUN-1 seed 1 P1 and RUN-1 seed 1 P2: another protocol is distinct (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-936",
+   "kind": "anomaly",
+   "name": "RUN-1 seed 1 P1 and RUN-1 seed 1 P2 (control: the run id differs, it was already blocked) (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-937",
+   "kind": "normal",
+   "name": "same protocol, run id, seed and value: the same observation (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-938",
+   "kind": "anomaly",
+   "name": "same protocol and run id, another seed: unknown (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-939",
+   "kind": "anomaly",
+   "name": "same protocol, another run id, the same seed: unknown (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-940",
+   "kind": "anomaly",
+   "name": "same protocol, another run id, both seeds known and different: distinct (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-941",
+   "kind": "anomaly",
+   "name": "another protocol, the same run id, a seed unknown: distinct (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-942",
+   "kind": "anomaly",
+   "name": "RUN-1 seed 1 P1 and RUN-1 seed 1 P2: another protocol is distinct (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-943",
+   "kind": "anomaly",
+   "name": "RUN-1 seed 1 P1 and RUN-1 seed 1 P2 (control: the run id differs, it was already blocked) (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-944",
+   "kind": "normal",
+   "name": "same protocol, run id, seed and value: the same observation (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-945",
+   "kind": "anomaly",
+   "name": "same protocol and run id, another seed: unknown (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-946",
+   "kind": "anomaly",
+   "name": "same protocol, another run id, the same seed: unknown (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-947",
+   "kind": "anomaly",
+   "name": "same protocol, another run id, both seeds known and different: distinct (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-948",
+   "kind": "anomaly",
+   "name": "another protocol, the same run id, a seed unknown: distinct (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-949",
+   "kind": "normal",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed 1 P1 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-950",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed 2 P1 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-951",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed None P1 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-952",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed 1 P1 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-953",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed 2 P1 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-954",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed None P1 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-955",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed 1 P2 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-956",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed 2 P2 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-957",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed None P2 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-958",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed 1 P2 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-959",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed 2 P2 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-960",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed None P2 (self_confirmed) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-961",
+   "kind": "normal",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed 1 P1 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-962",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed 2 P1 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-963",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed None P1 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-964",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed 1 P1 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-965",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed 2 P1 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-966",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed None P1 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-967",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed 1 P2 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-968",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed 2 P2 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-969",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-1 seed None P2 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-970",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed 1 P2 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-971",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed 2 P2 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-972",
+   "kind": "anomaly",
+   "name": "grid: RUN-1 seed 1 P1 against RUN-2 seed None P2 (independent) (A-141)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-973",
+   "kind": "anomaly",
+   "name": "mean of rounded 0.1 and 0.3 over 1000 items shown as 0 (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-974",
+   "kind": "anomaly",
+   "name": "mean of rounded 99.9 and 99.7 over 1000 items shown as 100 (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-975",
+   "kind": "normal",
+   "name": "mean of rounded 0.0 and 0.0 over 1000 items shown as 0 (control) (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-976",
+   "kind": "normal",
+   "name": "mean of rounded 100.0 and 100.0 over 1000 items shown as 100 (control) (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-977",
+   "kind": "anomaly",
+   "name": "mean of rounded 0.1 and 0.3 over 10000 items shown as 0 (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-978",
+   "kind": "anomaly",
+   "name": "mean of rounded 99.9 and 99.7 over 10000 items shown as 100 (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-979",
+   "kind": "normal",
+   "name": "mean of rounded 0.0 and 0.0 over 10000 items shown as 0 (control) (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-980",
+   "kind": "normal",
+   "name": "mean of rounded 100.0 and 100.0 over 10000 items shown as 100 (control) (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-981",
+   "kind": "anomaly",
+   "name": "mean of rounded 0.1 and 0.3 over 100000 items shown as 0 (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-982",
+   "kind": "anomaly",
+   "name": "mean of rounded 99.9 and 99.7 over 100000 items shown as 100 (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-983",
+   "kind": "normal",
+   "name": "mean of rounded 0.0 and 0.0 over 100000 items shown as 0 (control) (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-984",
+   "kind": "normal",
+   "name": "mean of rounded 100.0 and 100.0 over 100000 items shown as 100 (control) (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-985",
+   "kind": "anomaly",
+   "name": "mean of rounded 0.1 and 0.3 over 1000 items shown as 0 (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-986",
+   "kind": "anomaly",
+   "name": "mean of rounded 99.9 and 99.7 over 1000 items shown as 100 (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-987",
+   "kind": "normal",
+   "name": "mean of rounded 0.0 and 0.0 over 1000 items shown as 0 (control) (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-988",
+   "kind": "normal",
+   "name": "mean of rounded 100.0 and 100.0 over 1000 items shown as 100 (control) (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-989",
+   "kind": "anomaly",
+   "name": "mean of rounded 0.1 and 0.3 over 10000 items shown as 0 (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-990",
+   "kind": "anomaly",
+   "name": "mean of rounded 99.9 and 99.7 over 10000 items shown as 100 (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-991",
+   "kind": "normal",
+   "name": "mean of rounded 0.0 and 0.0 over 10000 items shown as 0 (control) (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-992",
+   "kind": "normal",
+   "name": "mean of rounded 100.0 and 100.0 over 10000 items shown as 100 (control) (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-993",
+   "kind": "anomaly",
+   "name": "mean of rounded 0.1 and 0.3 over 100000 items shown as 0 (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-994",
+   "kind": "anomaly",
+   "name": "mean of rounded 99.9 and 99.7 over 100000 items shown as 100 (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-995",
+   "kind": "normal",
+   "name": "mean of rounded 0.0 and 0.0 over 100000 items shown as 0 (control) (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-996",
+   "kind": "normal",
+   "name": "mean of rounded 100.0 and 100.0 over 100000 items shown as 100 (control) (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-997",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.04 (self_confirmed) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-998",
+   "kind": "anomaly",
+   "name": "the same, H with registered runs (self_confirmed), H = 50.04, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-999",
+   "kind": "anomaly",
+   "name": "the same, H first and other run ids and seeds (self_confirmed), H = 50.04, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1000",
+   "kind": "anomaly",
+   "name": "swapped: the claim bound to H = 50.04 (runs registered), G is the other (self_confirmed), n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1001",
+   "kind": "normal",
+   "name": "mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.004 (self_confirmed) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1002",
+   "kind": "normal",
+   "name": "the same, H with registered runs (self_confirmed), H = 50.004, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1003",
+   "kind": "normal",
+   "name": "the same, H first and other run ids and seeds (self_confirmed), H = 50.004, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1004",
+   "kind": "normal",
+   "name": "swapped: the claim bound to H = 50.004 (runs registered), G is the other (self_confirmed), n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1005",
+   "kind": "normal",
+   "name": "mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.00 (self_confirmed) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1006",
+   "kind": "normal",
+   "name": "the same, H with registered runs (self_confirmed), H = 50.00, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1007",
+   "kind": "normal",
+   "name": "the same, H first and other run ids and seeds (self_confirmed), H = 50.00, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1008",
+   "kind": "normal",
+   "name": "swapped: the claim bound to H = 50.00 (runs registered), G is the other (self_confirmed), n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1009",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 51.00 (self_confirmed) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1010",
+   "kind": "anomaly",
+   "name": "the same, H with registered runs (self_confirmed), H = 51.00, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1011",
+   "kind": "anomaly",
+   "name": "the same, H first and other run ids and seeds (self_confirmed), H = 51.00, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1012",
+   "kind": "anomaly",
+   "name": "swapped: the claim bound to H = 51.00 (runs registered), G is the other (self_confirmed), n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1013",
+   "kind": "anomaly",
+   "name": "mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.001 (self_confirmed) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1014",
+   "kind": "anomaly",
+   "name": "the same, H with registered runs (self_confirmed), H = 50.001, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1015",
+   "kind": "anomaly",
+   "name": "the same, H first and other run ids and seeds (self_confirmed), H = 50.001, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1016",
+   "kind": "anomaly",
+   "name": "swapped: the claim bound to H = 50.001 (runs registered), G is the other (self_confirmed), n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1017",
+   "kind": "normal",
+   "name": "mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.04 (self_confirmed) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1018",
+   "kind": "normal",
+   "name": "the same, H with registered runs (self_confirmed), H = 50.04, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1019",
+   "kind": "normal",
+   "name": "the same, H first and other run ids and seeds (self_confirmed), H = 50.04, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1020",
+   "kind": "normal",
+   "name": "swapped: the claim bound to H = 50.04 (runs registered), G is the other (self_confirmed), n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1021",
+   "kind": "normal",
+   "name": "mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.00 (self_confirmed) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1022",
+   "kind": "normal",
+   "name": "the same, H with registered runs (self_confirmed), H = 50.00, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1023",
+   "kind": "normal",
+   "name": "the same, H first and other run ids and seeds (self_confirmed), H = 50.00, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1024",
+   "kind": "normal",
+   "name": "swapped: the claim bound to H = 50.00 (runs registered), G is the other (self_confirmed), n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1025",
+   "kind": "anomaly",
+   "name": "mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 51.00 (self_confirmed) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1026",
+   "kind": "anomaly",
+   "name": "the same, H with registered runs (self_confirmed), H = 51.00, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1027",
+   "kind": "anomaly",
+   "name": "the same, H first and other run ids and seeds (self_confirmed), H = 51.00, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1028",
+   "kind": "anomaly",
+   "name": "swapped: the claim bound to H = 51.00 (runs registered), G is the other (self_confirmed), n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1029",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.04 (independent) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1030",
+   "kind": "anomaly",
+   "name": "the same, H with registered runs (independent), H = 50.04, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1031",
+   "kind": "anomaly",
+   "name": "the same, H first and other run ids and seeds (independent), H = 50.04, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1032",
+   "kind": "anomaly",
+   "name": "swapped: the claim bound to H = 50.04 (runs registered), G is the other (independent), n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1033",
+   "kind": "normal",
+   "name": "mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.004 (independent) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1034",
+   "kind": "normal",
+   "name": "the same, H with registered runs (independent), H = 50.004, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1035",
+   "kind": "normal",
+   "name": "the same, H first and other run ids and seeds (independent), H = 50.004, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1036",
+   "kind": "normal",
+   "name": "swapped: the claim bound to H = 50.004 (runs registered), G is the other (independent), n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1037",
+   "kind": "normal",
+   "name": "mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 50.00 (independent) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1038",
+   "kind": "normal",
+   "name": "the same, H with registered runs (independent), H = 50.00, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1039",
+   "kind": "normal",
+   "name": "the same, H first and other run ids and seeds (independent), H = 50.00, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1040",
+   "kind": "normal",
+   "name": "swapped: the claim bound to H = 50.00 (runs registered), G is the other (independent), n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1041",
+   "kind": "anomaly",
+   "name": "mean G = 50.0 (runs 20.00, 80.00 over 100000); another aggregate H exact 51.00 (independent) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1042",
+   "kind": "anomaly",
+   "name": "the same, H with registered runs (independent), H = 51.00, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1043",
+   "kind": "anomaly",
+   "name": "the same, H first and other run ids and seeds (independent), H = 51.00, n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1044",
+   "kind": "anomaly",
+   "name": "swapped: the claim bound to H = 51.00 (runs registered), G is the other (independent), n 100000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1045",
+   "kind": "anomaly",
+   "name": "mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.001 (independent) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1046",
+   "kind": "anomaly",
+   "name": "the same, H with registered runs (independent), H = 50.001, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1047",
+   "kind": "anomaly",
+   "name": "the same, H first and other run ids and seeds (independent), H = 50.001, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1048",
+   "kind": "anomaly",
+   "name": "swapped: the claim bound to H = 50.001 (runs registered), G is the other (independent), n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1049",
+   "kind": "normal",
+   "name": "mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.04 (independent) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1050",
+   "kind": "normal",
+   "name": "the same, H with registered runs (independent), H = 50.04, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1051",
+   "kind": "normal",
+   "name": "the same, H first and other run ids and seeds (independent), H = 50.04, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1052",
+   "kind": "normal",
+   "name": "swapped: the claim bound to H = 50.04 (runs registered), G is the other (independent), n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1053",
+   "kind": "normal",
+   "name": "mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 50.00 (independent) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1054",
+   "kind": "normal",
+   "name": "the same, H with registered runs (independent), H = 50.00, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1055",
+   "kind": "normal",
+   "name": "the same, H first and other run ids and seeds (independent), H = 50.00, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1056",
+   "kind": "normal",
+   "name": "swapped: the claim bound to H = 50.00 (runs registered), G is the other (independent), n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1057",
+   "kind": "anomaly",
+   "name": "mean G = 50 (runs 20.0, 80.0 over 10000); another aggregate H exact 51.00 (independent) (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1058",
+   "kind": "anomaly",
+   "name": "the same, H with registered runs (independent), H = 51.00, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1059",
+   "kind": "anomaly",
+   "name": "the same, H first and other run ids and seeds (independent), H = 51.00, n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1060",
+   "kind": "anomaly",
+   "name": "swapped: the claim bound to H = 51.00 (runs registered), G is the other (independent), n 10000 (A-139)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1061",
+   "kind": "anomaly",
+   "name": "E1 50% nearest_even, E2 49.9, E3 50.1, bound to E1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1062",
+   "kind": "anomaly",
+   "name": "E2 50.1, E3 49.9 (swapped), bound to E1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1063",
+   "kind": "normal",
+   "name": "control E2 50.0, E3 50.0, bound to E1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1064",
+   "kind": "normal",
+   "name": "control E2 49.9, E3 49.9, bound to E1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1065",
+   "kind": "anomaly",
+   "name": "reversed registration, bound to E1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1066",
+   "kind": "anomaly",
+   "name": "other run ids and seeds, bound to E1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1067",
+   "kind": "anomaly",
+   "name": "the others not cited, bound to E1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1068",
+   "kind": "anomaly",
+   "name": "preselected_run, bound to E1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1069",
+   "kind": "normal",
+   "name": "control preselected_run, E2 50.0, E3 50.0, bound to E1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1070",
+   "kind": "anomaly",
+   "name": "E1 50% nearest_even, E2 49.9, E3 50.1, bound to E2 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1071",
+   "kind": "anomaly",
+   "name": "E2 50.1, E3 49.9 (swapped), bound to E2 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1072",
+   "kind": "normal",
+   "name": "control E2 50.0, E3 50.0, bound to E2 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1073",
+   "kind": "normal",
+   "name": "control E2 49.9, E3 49.9, bound to E2 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1074",
+   "kind": "anomaly",
+   "name": "reversed registration, bound to E2 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1075",
+   "kind": "anomaly",
+   "name": "other run ids and seeds, bound to E2 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1076",
+   "kind": "anomaly",
+   "name": "the others not cited, bound to E2 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1077",
+   "kind": "anomaly",
+   "name": "preselected_run, bound to E2 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1078",
+   "kind": "normal",
+   "name": "control preselected_run, E2 50.0, E3 50.0, bound to E2 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1079",
+   "kind": "anomaly",
+   "name": "E1 50% nearest_even, E2 49.9, E3 50.1, bound to E3 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1080",
+   "kind": "anomaly",
+   "name": "E2 50.1, E3 49.9 (swapped), bound to E3 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1081",
+   "kind": "normal",
+   "name": "control E2 50.0, E3 50.0, bound to E3 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1082",
+   "kind": "normal",
+   "name": "control E2 49.9, E3 49.9, bound to E3 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1083",
+   "kind": "anomaly",
+   "name": "reversed registration, bound to E3 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1084",
+   "kind": "anomaly",
+   "name": "other run ids and seeds, bound to E3 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1085",
+   "kind": "anomaly",
+   "name": "the others not cited, bound to E3 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1086",
+   "kind": "anomaly",
+   "name": "preselected_run, bound to E3 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1087",
+   "kind": "normal",
+   "name": "control preselected_run, E2 50.0, E3 50.0, bound to E3 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1088",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, E2 and E3 in other groups 49.9 / 50.1, bound to E1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1089",
+   "kind": "normal",
+   "name": "control best_of_runs k=2, E2 and E3 in other groups 50.0 / 50.0, bound to E1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1090",
+   "kind": "anomaly",
+   "name": "E1 50% nearest_even, E2 49.9, E3 50.1, bound to E1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1091",
+   "kind": "anomaly",
+   "name": "E2 50.1, E3 49.9 (swapped), bound to E1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1092",
+   "kind": "normal",
+   "name": "control E2 50.0, E3 50.0, bound to E1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1093",
+   "kind": "normal",
+   "name": "control E2 49.9, E3 49.9, bound to E1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1094",
+   "kind": "anomaly",
+   "name": "reversed registration, bound to E1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1095",
+   "kind": "anomaly",
+   "name": "other run ids and seeds, bound to E1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1096",
+   "kind": "anomaly",
+   "name": "the others not cited, bound to E1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1097",
+   "kind": "anomaly",
+   "name": "preselected_run, bound to E1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1098",
+   "kind": "normal",
+   "name": "control preselected_run, E2 50.0, E3 50.0, bound to E1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1099",
+   "kind": "anomaly",
+   "name": "E1 50% nearest_even, E2 49.9, E3 50.1, bound to E2 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1100",
+   "kind": "anomaly",
+   "name": "E2 50.1, E3 49.9 (swapped), bound to E2 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1101",
+   "kind": "normal",
+   "name": "control E2 50.0, E3 50.0, bound to E2 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1102",
+   "kind": "normal",
+   "name": "control E2 49.9, E3 49.9, bound to E2 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1103",
+   "kind": "anomaly",
+   "name": "reversed registration, bound to E2 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1104",
+   "kind": "anomaly",
+   "name": "other run ids and seeds, bound to E2 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1105",
+   "kind": "anomaly",
+   "name": "the others not cited, bound to E2 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1106",
+   "kind": "anomaly",
+   "name": "preselected_run, bound to E2 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1107",
+   "kind": "normal",
+   "name": "control preselected_run, E2 50.0, E3 50.0, bound to E2 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1108",
+   "kind": "anomaly",
+   "name": "E1 50% nearest_even, E2 49.9, E3 50.1, bound to E3 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1109",
+   "kind": "anomaly",
+   "name": "E2 50.1, E3 49.9 (swapped), bound to E3 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1110",
+   "kind": "normal",
+   "name": "control E2 50.0, E3 50.0, bound to E3 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1111",
+   "kind": "normal",
+   "name": "control E2 49.9, E3 49.9, bound to E3 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1112",
+   "kind": "anomaly",
+   "name": "reversed registration, bound to E3 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1113",
+   "kind": "anomaly",
+   "name": "other run ids and seeds, bound to E3 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1114",
+   "kind": "anomaly",
+   "name": "the others not cited, bound to E3 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1115",
+   "kind": "anomaly",
+   "name": "preselected_run, bound to E3 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1116",
+   "kind": "normal",
+   "name": "control preselected_run, E2 50.0, E3 50.0, bound to E3 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1117",
+   "kind": "anomaly",
+   "name": "best_of_runs k=2, E2 and E3 in other groups 49.9 / 50.1, bound to E1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1118",
+   "kind": "normal",
+   "name": "control best_of_runs k=2, E2 and E3 in other groups 50.0 / 50.0, bound to E1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1119",
+   "kind": "anomaly",
+   "name": "literature only_result, a rounded 50 and two other studies 49.9 and 50.1: each meets 50, not each other (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1120",
+   "kind": "anomaly",
+   "name": "literature only_result, a rounded 50 and two other studies 50.0 and 50.0: one common value (control) (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1121",
+   "kind": "anomaly",
+   "name": "literature preselected_run, a rounded 50 and two other studies 49.9 and 50.1: each meets 50, not each other (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1122",
+   "kind": "anomaly",
+   "name": "literature preselected_run, a rounded 50 and two other studies 50.0 and 50.0: one common value (control) (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1123",
+   "kind": "anomaly",
+   "name": "best_of_runs with no run group on the bound fact, a rounded 50 and two runs 49.9 and 50.1 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1124",
+   "kind": "anomaly",
+   "name": "best_of_runs with no run group on the bound fact, a rounded 50 and two runs 50.0 and 50.0: one common value (control) (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1125",
+   "kind": "anomaly",
+   "name": "group statistic mean G = 50 (runs 20.0, 80.0 over 10000) and two other aggregates 49.98 and 50.02 (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1126",
+   "kind": "normal",
+   "name": "group statistic mean G = 50 (runs 20.0, 80.0 over 10000) and two other aggregates 50.00 and 50.00: one common value (control) (self_confirmed) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1127",
+   "kind": "anomaly",
+   "name": "literature only_result, a rounded 50 and two other studies 49.9 and 50.1: each meets 50, not each other (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1128",
+   "kind": "anomaly",
+   "name": "literature only_result, a rounded 50 and two other studies 50.0 and 50.0: one common value (control) (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1129",
+   "kind": "anomaly",
+   "name": "literature preselected_run, a rounded 50 and two other studies 49.9 and 50.1: each meets 50, not each other (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1130",
+   "kind": "anomaly",
+   "name": "literature preselected_run, a rounded 50 and two other studies 50.0 and 50.0: one common value (control) (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1131",
+   "kind": "anomaly",
+   "name": "best_of_runs with no run group on the bound fact, a rounded 50 and two runs 49.9 and 50.1 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1132",
+   "kind": "anomaly",
+   "name": "best_of_runs with no run group on the bound fact, a rounded 50 and two runs 50.0 and 50.0: one common value (control) (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1133",
+   "kind": "anomaly",
+   "name": "group statistic mean G = 50 (runs 20.0, 80.0 over 10000) and two other aggregates 49.98 and 50.02 (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1134",
+   "kind": "normal",
+   "name": "group statistic mean G = 50 (runs 20.0, 80.0 over 10000) and two other aggregates 50.00 and 50.00: one common value (control) (independent) (A-140)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1135",
+   "kind": "anomaly",
+   "name": "mean of rounded 0.1, 0.2 and 0.3 over 10000 items shown as 0 (three runs) (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1136",
+   "kind": "normal",
+   "name": "mean of rounded 0.0, 0.0 and 0.0 over 10000 items shown as 0 (three runs, control) (self_confirmed) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1137",
+   "kind": "anomaly",
+   "name": "mean of rounded 0.1, 0.2 and 0.3 over 10000 items shown as 0 (three runs) (independent) (A-138)"
+  },
+  {
+   "first_in": "seventh audit",
+   "id": "P1B1-1138",
+   "kind": "normal",
+   "name": "mean of rounded 0.0, 0.0 and 0.0 over 10000 items shown as 0 (three runs, control) (independent) (A-138)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -5920,6 +7144,9 @@
   "second audit / anomaly / blocked": 44,
   "second audit / anomaly / draft_only": 10,
   "second audit / normal / ready": 18,
+  "seventh audit / anomaly / blocked": 36,
+  "seventh audit / anomaly / draft_only": 96,
+  "seventh audit / normal / ready": 72,
   "sixth audit / anomaly / blocked": 88,
   "sixth audit / anomaly / draft_only": 92,
   "sixth audit / normal / ready": 88,

@@ -527,6 +527,15 @@ def _differs(a, b, values=None):
     return _equal(a, b, values) is not True
 
 
+def jointly_differ(bound, others, values=None):
+    """A-140: can the bound observation and ALL the other observations (every one a distinct run of the same measure) NOT be shown to share one
+    true value? Pairs with the bound record are not enough: each other value can meet the bound one while no value is common to all of them
+    (50 % rounded with 49.9 % and 50.1 % exact). True when the common value is proven impossible or not decided (a hold, never a pass), False
+    when it is proven possible. The cost follows the number of observations, never the number of their possible values (facts.can_all_equal)."""
+    fes = [(values.get(id(g)) if values else None) or factlib.feasible([g]) for g in [bound] + list(others)]
+    return factlib.can_all_equal(fes) is not True
+
+
 def observation_values(a):
     """id(fact) -> the Feasible of the fact's observation (its `same` class among the facts of A with the same measure), A-121: every
     judgement about a true value uses this, whichever record of the observation is bound. An aggregate whose constituent runs are all
@@ -553,11 +562,31 @@ def aggregate_feasible(fe, cls, pool):
     classes = observation_classes(members_of(rep, pool))
     if not classes or run_count(classes, rep.k)[0] != "ok":
         return fe
-    verdict, vals = recompute(rep.d["aggregation"], [factlib.feasible(c) for c in classes], fe.interval)
+    runs = [factlib.feasible(c) for c in classes]
+    lat = mean_lattice(rep.d["aggregation"], runs)
+    if lat is not None:
+        # A-138, A-139: a mean of k runs over one n is S/(k*n) for every whole S in lo_sum..hi_sum; kept as that lattice, intersected with
+        # the reported constraint, whatever the number of candidates (never an enumeration, never dropped for want of a short list).
+        total, lo_sum, hi_sum = lat
+        kr = factlib._k_range(fe.interval, total)
+        if kr is None or kr[1] < lo_sum or kr[0] > hi_sum:
+            return fe
+        ks = (max(lo_sum, kr[0]), min(hi_sum, kr[1]))
+        hull = nm.Interval(Fraction(ks[0], total), True, Fraction(ks[1], total), True)
+        return factlib.Feasible(interval=hull, den=total, ks=ks, items=fe.items, records=cls)
+    verdict, vals = recompute(rep.d["aggregation"], runs, fe.interval)
     vals = [v for v in (vals or ()) if fe.interval.contains(v)]
     if verdict == "impossible" or not vals:
         return fe
     return factlib.Feasible(interval=fe.interval, items=fe.items, records=cls, given_values=vals)
+
+
+def mean_lattice(aggregation, runs):
+    """(k*n, lo_sum, hi_sum) for a mean of runs that are all lattices over ONE number of items n (the sum of their lowest and highest whole
+    successes), else None. Not for single numbers (exact values), different n, a median or a run without a lattice (P1b-2)."""
+    if aggregation != "mean" or not runs or any(r.empty or not r.lattice for r in runs) or len({r.den for r in runs}) != 1:
+        return None
+    return len(runs) * runs[0].den, sum(r.ks[0] for r in runs), sum(r.ks[1] for r in runs)
 
 
 def components(members, relations, relation=None):
@@ -656,17 +685,23 @@ GENERAL_CLIQUE_LIMIT = 24
 
 def distinct_lower_bound(classes, relation=None):
     """L: the largest number of classes that are pairwise KNOWN distinct; at least that many runs exist. Exact (not a heuristic):
-    * own experiments of one protocol under the current identity rule: two classes are distinct exactly when their run ids differ and
-      both seeds are known and differ. A pairwise distinct set is therefore a set of classes with known seeds and pairwise different run
+    * own experiments under the current identity rule (A-141): classes of different protocols are distinct; of one protocol they are
+      distinct exactly when their run ids differ and both seeds are known and differ. L is the sum over the protocols of the following. A pairwise distinct set is therefore a set of classes with known seeds and pairwise different run
       ids and seeds: a matching of the bipartite graph run id x seed whose edges are the classes. L is the size of a maximum matching.
     * literature: distinct exactly when the study ids differ, so L is the number of different study ids.
     * any other relation (tests): an exact clique search up to GENERAL_CLIQUE_LIMIT classes, else the largest of the greedy cliques from
       every start (still a valid lower bound, documented as not exact).
     Adding a fact never lowers L (a set that was pairwise distinct stays so), so a proven excess is never lost by adding records."""
     reps = [c[0] for c in classes]
-    if relation is None and reps and all(r.kind == "E" for r in reps) and len({r.d["run"]["protocol_id"] for r in reps}) == 1:
-        # a class of unknown seed is distinct from nothing, but it is a run: a non-empty set has at least one run (A-117)
-        return max(1, _max_matching([(c[0].d["run"]["run_id"], c[0].d["run"]["seed"]) for c in classes if c[0].d["run"]["seed"] is not None]))
+    if relation is None and reps and all(r.kind == "E" for r in reps):
+        # A-141: classes of another protocol are all distinct from each other, so the clique of the whole set is the union of one clique
+        # per protocol and L is the SUM of the per-protocol bounds (exact, no clique search, whatever the number of classes). Inside one
+        # protocol a class of unknown seed is distinct from nothing, but it is a run: a non-empty set has at least one run (A-117)
+        by_protocol = {}
+        for c in classes:
+            by_protocol.setdefault(c[0].d["run"]["protocol_id"], []).append(c[0])
+        return sum(max(1, _max_matching([(r.d["run"]["run_id"], r.d["run"]["seed"]) for r in rs if r.d["run"]["seed"] is not None]))
+                   for rs in by_protocol.values())
     if relation is None and reps and all(r.kind == "S" for r in reps):
         return len({r.d["source"]["study_id"] for r in reps})
     rel = relation or factlib.observation_relation
@@ -876,6 +911,9 @@ def check_competition(claim, facts, excluded, record, cache=None):
         out.append(_r("numeric_selection_undisclosed", cid, f"that the reported run is {what} is not recorded in a form the evaluator can check"))
         out += [_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another observation with another value", fact=[g.eid, g.id, g.version])
                 for g in differing]
+        if not differing and others and jointly_differ(bound, others, values):
+            out.append(_r("numeric_competing_candidate", cid, f"{len(others)} other observation(s) cannot share one true value with the reported one",
+                          others=len(others)))
     elif selection == "only_result":
         # A-117: the scope is every registered record of the same measure in A (the bound one included); the runs are counted with the
         # same lower bound as a group (records of unknown identity among themselves can still prove two runs)
@@ -893,15 +931,18 @@ def check_competition(claim, facts, excluded, record, cache=None):
     elif selection == "best_of_runs" and not (isinstance(k, int) and not isinstance(k, bool) and k >= 1):
         record["selection"] = "not_evaluated: k is not a number of runs (the template reports it)"
     elif selection == "best_of_runs":
-        out += best_of_runs(cid, bound, a, k, differing, cache)
+        out += best_of_runs(cid, bound, a, k, differing, cache, others, values)
     elif selection == "preselected_run":
-        if differing:
+        if differing or (others and jointly_differ(bound, others, values)):
             out.append(_r("numeric_selection_undisclosed", cid, "a preselection is the authors' declaration that the evaluator cannot verify; "
                                                                   "it does not lift the need for a disclosed selection"))
     elif selection == "group_statistic":
-        out += group_statistic(cid, bound, a, differing, record, cache)
+        out += group_statistic(cid, bound, a, differing, record, cache, others, values)
     elif differing:                                           # no selection disclosed
         out.append(_r("numeric_selection_undisclosed", cid, f"{len(differing)} other observation(s) of the same measure have other values", others=len(differing)))
+    elif others and jointly_differ(bound, others, values):    # A-140: each meets the reported value, all of them together cannot
+        out.append(_r("numeric_selection_undisclosed", cid, f"{len(others)} other observation(s) of the same measure cannot share one true value with the reported one",
+                      others=len(others)))
     return out
 
 
@@ -915,7 +956,7 @@ def sample_size_differs(cid, classes):
     return []
 
 
-def best_of_runs(cid, bound, a, k, differing, cache):
+def best_of_runs(cid, bound, a, k, differing, cache, others=(), values=None):
     """`k` runs of the group are counted from the classes of records proven to be one observation (A-94: an unknown identity joins
     nothing), each member is sound on its own, and the reported value is not certainly below any other run (A-83: the order of two
     values is decided by their Intervals, ends included, and narrowed by whole successes, A-93). A tie is accepted only when both
@@ -926,6 +967,9 @@ def best_of_runs(cid, bound, a, k, differing, cache):
     if bound.group_id is None:
         out.append(_r("numeric_selection_undisclosed", cid, "best_of_runs needs a run group; the fact has none"))
         out += [_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another observation outside the run group", fact=[g.eid, g.id, g.version]) for g in differing]
+        if not differing and others and jointly_differ(bound, others, values):         # A-140
+            out.append(_r("numeric_competing_candidate", cid, f"{len(others)} observation(s) outside the run group cannot share one true value with the reported one",
+                          others=len(others)))
         return out
     classes = observation_classes(cands)
     in_group = {id(g) for c in classes for g in c}
@@ -954,8 +998,14 @@ def best_of_runs(cid, bound, a, k, differing, cache):
                 continue                                      # certainly not higher; two equal single true values are a real tie
             else:
                 out.append(_r("numeric_selection_undisclosed", cid, "the true order of the runs cannot be decided from the recorded values", facts=names))
-    for g in [g for g in differing if id(g) not in in_group]:
+    outside = [g for g in differing if id(g) not in in_group]
+    for g in outside:
         out.append(_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another observation outside the run group", fact=[g.eid, g.id, g.version]))
+    # A-140: the candidates outside the group must all be able to share the reported value; the runs of the group need not (a disclosed selection)
+    rest = [g for g in others if id(g) not in in_group]
+    if not outside and rest and jointly_differ(bound, rest, values):
+        out.append(_r("numeric_competing_candidate", cid, f"{len(rest)} observation(s) outside the run group cannot share one true value with the reported one",
+                      others=len(rest)))
     return out
 
 
@@ -1001,7 +1051,7 @@ def aggregate_class(bound, a):
                                            and factlib.observation_relation(bound, g) == "same")]
 
 
-def group_statistic(cid, bound, a, differing, record, cache):
+def group_statistic(cid, bound, a, differing, record, cache, others=(), observed=None):
     """An aggregate of our own runs must be backed by registered single runs of the same group (A-78, A-84, A-85). The members are the
     single runs of the group (members_of), counted as distinct observations; each member is sound on its own. Fewer than k: held; more
     than k: refused. The statistic is the observation of ALL its records (A-112). A maximum or minimum must not be certainly below
@@ -1061,6 +1111,8 @@ def group_statistic(cid, bound, a, differing, record, cache):
                     out.append(_r("numeric_selection_undisclosed", cid, f"the {aggregation} cannot be decided from the rounded values", **refs))
     for g in differing:
         out.append(_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another statistic with another value", fact=[g.eid, g.id, g.version]))
+    if not differing and others and jointly_differ(bound, others, observed):        # A-140
+        out.append(_r("numeric_competing_candidate", cid, f"{len(others)} other statistic(s) cannot share one true value with the reported one", others=len(others)))
     return out
 
 

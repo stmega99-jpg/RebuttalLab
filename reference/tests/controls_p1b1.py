@@ -2685,3 +2685,141 @@ for _mode in ("self_confirmed", "independent"):
         "anomaly", "draft_only", ("numeric_selection_undisclosed", "numeric_competing_candidate"), lambda m=_mode: mean_with_two_values(m, "49.2"))
     add(f"the same, the other aggregate observation 48.8 ({_mode}) (A-134, A-135)", "anomaly", "draft_only", ("numeric_selection_undisclosed",),
         lambda m=_mode: mean_with_two_values(m, "48.8"))
+
+
+# ======================================================================================================================
+# Seventh audit (A-138 .. A-141): the cases of tests/repro_audit8.py, one control each (184), in both modes; the expectation of each is
+# written here by hand from the requirement of the finding and the label of the case, never taken from a run
+# ======================================================================================================================
+def _r8():
+    from . import repro_audit8
+    return repro_audit8
+
+
+# A-139: the expected state of the two comparisons of the mean of G (shown 50.0 over 100000 items with exact-to-2-places runs 20.00 / 80.00, or
+# shown 50 over 10000 items with runs 20.0 / 80.0): the runs narrow G's mean to 50.00 +- 0.005 (lattice of 1/200000) or 50.00 +- 0.05 (lattice
+# of 1/20000); another aggregate observation H is a competing candidate when its exact value cannot be that mean
+_A139_COMPETING = {(100000, "50.04"): True, (100000, "50.004"): False, (100000, "50.00"): False, (100000, "51.00"): True,
+                   (10000, "50.001"): True, (10000, "50.04"): False, (10000, "50.00"): False, (10000, "51.00"): True}
+
+
+def _seventh_expectation(ident, label):
+    import re
+    if ident == "A-138":
+        return ("ready", ()) if "(control)" in label else ("blocked", ("numeric_boundary_misrepresented",))
+    if ident == "A-139":
+        h = re.search(r"(?:H exact|H =) (\S+?)(?: |,|$)", label).group(1)
+        n = int(re.search(r"(?:over|n) (\d+)", label).group(1))
+        return ("draft_only", ("numeric_competing_candidate",)) if _A139_COMPETING[(n, h)] else ("ready", ())
+    if ident == "A-140":
+        if "control" in label:
+            return "ready", ()
+        if "other groups" in label:
+            return "draft_only", ("numeric_competing_candidate",)
+        return "draft_only", ("numeric_selection_undisclosed",)
+    # A-141: the first record is RUN-1 seed 1 of protocol P1; another protocol is a distinct observation whatever the run id and the seeds
+    if label.startswith("grid:"):
+        run_id, seed, protocol = re.match(r"grid: RUN-1 seed 1 P1 against (\S+) seed (\S+) (\S+) \(", label).groups()
+        if (run_id, seed, protocol) == ("RUN-1", "1", "P1"):
+            return "ready", ()
+        if protocol == "P2" or (run_id == "RUN-2" and seed == "2"):
+            return "blocked", ("numeric_selection_conflict",)
+        return "draft_only", ("numeric_selection_undisclosed",)
+    if "the same observation" in label:
+        return "ready", ()
+    if "another seed: unknown" in label or "the same seed: unknown" in label:
+        return "draft_only", ("numeric_selection_undisclosed",)
+    return "blocked", ("numeric_selection_conflict",)
+
+
+def _from_repro8(ident, label):
+    def build():
+        return next(fn for i, lab, fn, _e in _r8().CASES if i == ident and lab == label)()
+    return build
+
+
+for _ident, _label, _fn, _e in _r8().CASES:
+    _state, _codes = _seventh_expectation(_ident, _label)
+    add(f"{_label} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro8(_ident, _label))
+
+
+# ======================================================================================================================
+# Seventh audit, the mutation round (FEAT-006): the three places where the common value of the whole comparable set (A-140) is asked, and
+# that no run of the mutation table touched through the cases above: a literature fact (only_result, preselected_run), a best_of_runs whose
+# bound fact has no run group, and a group statistic with two other statistics. Each has the abnormal case (the reported value meets each
+# other value, the other values cannot meet each other) and the normal control (all of them can be one value). Expectations by hand.
+# ======================================================================================================================
+def _lit_three(mode, e2, e3, selection):
+    from . import repro_audit6 as r6
+    c = r6.lit(mode, value="50")
+    for i, v in ((9, e2), (8, e3)):
+        fact = s_fact(f"FS{i}", value=v, source=dict(study_id=f"STUDY-{i}", source_version="V1", locator="Table-3", statistic_role="single_run",
+                                                      source_kind="primary_text", group_id=None, k=None, cited_primary=None))
+        fact["value"] = EXACT(v)
+        c.add(f"S{i}", "S", dict(title="Another study", facts=[fact]))
+    r6.say(c, "50", 0, selection=selection)
+    return finished(c)
+
+
+def _no_group_best(mode, e2, e3):
+    from . import repro_audit8 as r8
+    c = Case(mode)
+    c.reset_fact(run=r8.run(None, 1, "RUN-1"), value="50", value_object=ROUND("50"), n_eval=1000)
+    for i, v in enumerate((e2, e3)):
+        r8.second(c, f"E{i + 2}", f"F{i + 2}", run_id=f"RUN-{i + 2}", seed=i + 2, run=r8.run(None, i + 2, f"RUN-{i + 2}"), value=v,
+                  value_object=EXACT(v), n_eval=1000)
+    r8.say(c, "50", 0, selection="best_of_runs", k=2)
+    return finished(c)
+
+
+def _three_means(mode, h, j):
+    """G: the mean of the registered runs 20.0 and 80.0 over 10000 items, shown 50 (a lattice of 1/20000 between 49.95 and 50.05); H and J:
+    other aggregate statistics, exact h and j, each of which G can equal (49.98, 50.02 are multiples of 1/20000) while they cannot be equal."""
+    from . import repro_audit8 as r8
+    c = Case(mode)
+    c.reset_fact(aggregation="mean", run=r8.agg_run("G", 2, "RUN-G", 1), run_id="RUN-G", seed=1, value="50", value_object=ROUND("50"))
+    for i, v in enumerate(("20.0", "80.0")):
+        r8.second(c, f"E{i + 2}", f"F{i + 2}", cite=False, run_id=f"RUN-{i + 1}", seed=i + 1, run=r8.run("G", i + 1, f"RUN-{i + 1}"), value=v,
+                  value_object=ROUND(v), n_eval=10000)
+    for eid, group, seed, v in (("E7", "H", 7, h), ("E8", "I", 8, j)):
+        c.add(eid, "E", dict(facts=[base_fact("F" + eid[1:], aggregation="mean", run=r8.agg_run(group, 2, "RUN-" + group, seed),
+                                              run_id="RUN-" + group, seed=seed, value=v, value_object=EXACT(v))]))
+        c.claim()["cites"].append(eid)
+    r8.say(c, "50", 0, aggregation="mean", selection="group_statistic", k=2)
+    return finished(c)
+
+
+for _mode in ("self_confirmed", "independent"):
+    for _sel in ("only_result", "preselected_run"):
+        add(f"literature {_sel}, a rounded 50 and two other studies 49.9 and 50.1: each meets 50, not each other ({_mode}) (A-140)", "anomaly", "draft_only",
+            ("numeric_selection_undisclosed", "numeric_competing_candidate"), lambda m=_mode, s=_sel: _lit_three(m, "49.9", "50.1", s))
+        add(f"literature {_sel}, a rounded 50 and two other studies 50.0 and 50.0: one common value (control) ({_mode}) (A-140)", "anomaly", "draft_only",
+            ("numeric_selection_undisclosed",), lambda m=_mode, s=_sel: _lit_three(m, "50.0", "50.0", s))
+    add(f"best_of_runs with no run group on the bound fact, a rounded 50 and two runs 49.9 and 50.1 ({_mode}) (A-140)", "anomaly", "draft_only",
+        ("numeric_selection_undisclosed", "numeric_competing_candidate"), lambda m=_mode: _no_group_best(m, "49.9", "50.1"))
+    add(f"best_of_runs with no run group on the bound fact, a rounded 50 and two runs 50.0 and 50.0: one common value (control) ({_mode}) (A-140)",
+        "anomaly", "draft_only", ("numeric_selection_undisclosed",), lambda m=_mode: _no_group_best(m, "50.0", "50.0"))
+    add(f"group statistic mean G = 50 (runs 20.0, 80.0 over 10000) and two other aggregates 49.98 and 50.02 ({_mode}) (A-140)", "anomaly", "draft_only",
+        ("numeric_competing_candidate",), lambda m=_mode: _three_means(m, "49.98", "50.02"))
+    add(f"group statistic mean G = 50 (runs 20.0, 80.0 over 10000) and two other aggregates 50.00 and 50.00: one common value (control) ({_mode}) (A-140)",
+        "normal", "ready", (), lambda m=_mode: _three_means(m, "50.00", "50.00"))
+
+
+def _mean_of_three(mode, parts, shown, n_eval):
+    """A-138 for more than two runs: accuracy, group G, the mean of k=3 runs (nearest_even, no counts) shown with no decimal."""
+    from . import repro_audit8 as r8
+    c = Case(mode)
+    c.reset_fact(aggregation="mean", run=r8.agg_run("G", 3), value=shown, value_object=ROUND(shown))
+    for i, v in enumerate(parts):
+        r8.second(c, f"E{i + 2}", f"F{i + 2}", run_id=f"RUN-{i + 1}", seed=i + 1, run=r8.run("G", i + 1, f"RUN-{i + 1}"), value=v,
+                  value_object=ROUND(v), n_eval=n_eval, cite=False)
+    restate(c, pct(0, decimal=shown), f"The accuracy of ours was {shown}% on the example-set test split (mean over 3 runs).",
+            aggregation="mean", selection="group_statistic", k=3)
+    return finished(c)
+
+
+for _mode in ("self_confirmed", "independent"):
+    add(f"mean of rounded 0.1, 0.2 and 0.3 over 10000 items shown as 0 (three runs) ({_mode}) (A-138)", "anomaly", "blocked",
+        ("numeric_boundary_misrepresented",), lambda m=_mode: _mean_of_three(m, ("0.1", "0.2", "0.3"), "0", 10000))
+    add(f"mean of rounded 0.0, 0.0 and 0.0 over 10000 items shown as 0 (three runs, control) ({_mode}) (A-138)", "normal", "ready", (),
+        lambda m=_mode: _mean_of_three(m, ("0.0", "0.0", "0.0"), "0", 10000))

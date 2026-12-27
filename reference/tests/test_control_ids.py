@@ -29,7 +29,7 @@ class ControlIds(unittest.TestCase):
         self.assertEqual(changed, ["a retired fact id is used again in a later version (A-64)",
                                    "the same two values with an unspecified tie rule: they may be one value (A-80)"])
         by = {e["first_in"] for e in registry["controls"]}
-        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit", "fifth audit", "sixth audit"})
+        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit", "fifth audit", "sixth audit", "seventh audit"})
         kept = sum(1 for e in registry["controls"] if e["first_in"] == "110b371")
         self.assertEqual(kept + len(registry["in_110b371_but_not_current"]), 153, "every control of the first round is kept or accounted for")
 
@@ -102,8 +102,8 @@ class ControlIds(unittest.TestCase):
         self.assertEqual(new[0]["id"], "P1B1-667")
         self.assertEqual(new[-1]["id"], "P1B1-934")
         self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(667, 935)])
-        self.assertEqual(len(registry["controls"]), 934)
-        self.assertEqual(sum(1 for e in new if e["kind"] == "normal"), sum(1 for c in NEW[666:] if c[1] == "normal"))
+        self.assertEqual(len(registry["controls"]), 1138, "934 of the audited commit, the 184 of the seventh audit and the 20 of its mutation round")
+        self.assertEqual(sum(1 for e in new if e["kind"] == "normal"), sum(1 for c in NEW[666:934] if c[1] == "normal"))
         self.assertFalse(any("changed_since_94bc1aa" in e for e in new))
 
     def test_the_expectation_changes_of_the_sixth_audit_are_exactly_the_documented_ones(self):
@@ -117,6 +117,36 @@ class ControlIds(unittest.TestCase):
         self.assertEqual(len(base), 666)
         current = {e["name"] for e in registry["controls"]}
         self.assertEqual([r["name"] for r in base if r["name"] not in current], [])
+
+    def test_the_new_controls_of_the_seventh_audit(self):
+        """204 new controls (P1B1-935 .. P1B1-1138): the 184 cases of tests/repro_audit8.py (A-138 24, A-139 64, A-140 58, A-141 38) and the 20 of
+        the mutation round (A-140: literature, best_of_runs without a group, a group statistic; A-138: a mean of three runs); their expectations are written by hand in
+        controls_p1b1.py, none is taken from a run."""
+        registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
+        new = [e for e in registry["controls"] if e["first_in"] == "seventh audit"]
+        self.assertEqual(len(new), 204)
+        self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(935, 1139)])
+        self.assertEqual([e["name"] for e in new], [n for n, *_ in NEW[934:]])
+        by = {}
+        for e in new:
+            ident = e["name"].rsplit("(", 1)[1].rstrip(")")
+            by[ident] = by.get(ident, 0) + 1
+        self.assertEqual(by, {"A-138": 28, "A-139": 64, "A-140": 74, "A-141": 38})
+        self.assertGreater(sum(1 for e in new if e["kind"] == "normal"), 40, "normal controls stay ready: nothing is held to pass")
+        self.assertFalse(any("changed_since_e2859f0" in e for e in new))
+
+    def test_the_expectation_changes_of_the_seventh_audit_are_exactly_the_documented_ones(self):
+        """Since e2859f0 (934 controls): none. No control of the audited commit changes its kind, state or codes; the 287 P1a controls are
+        unchanged too (tests/test_controls.py, tests/baselines). A change would need its id, old and new expectation and reason here."""
+        registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
+        changed = {e["id"]: e["changed_since_e2859f0"] for e in registry["controls"] if "changed_since_e2859f0" in e}
+        self.assertEqual(changed, {})
+        base = g.load("p1b1_controls_e2859f0.json")
+        self.assertEqual(len(base), 934)
+        current = {e["name"] for e in registry["controls"]}
+        self.assertEqual([r["name"] for r in base if r["name"] not in current], [])
+        by_name = {n: (k, s, sorted(c)) for n, k, b, s, c, t in NEW}
+        self.assertEqual([r["name"] for r in base if by_name[r["name"]] != (r["kind"], r["state"], r["codes"])], [])
 
 
 if __name__ == "__main__":
