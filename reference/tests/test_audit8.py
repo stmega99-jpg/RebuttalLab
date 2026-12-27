@@ -72,5 +72,71 @@ class A146Retirement(unittest.TestCase):
                 self.assertEqual(result(data), result(flipped))
 
 
+class A142Counterexamples(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a142_is_as_expected(self):
+        rows = [r for r in r9.run_all() if r["id"] == "A-142"]
+        self.assertEqual(len(rows), 50)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+
+class A142Relations(unittest.TestCase):
+    """The relation between two other observations (distinct, with values that cannot be one) does not depend on which record is bound."""
+
+    def test_the_verdict_does_not_depend_on_the_bound_record_the_citation_or_the_order(self):
+        for mode in r9.MODES:
+            for sel in ("none", "preselected_run"):
+                for bound in (1, 2, 3):
+                    seen = {result(r9.build142(mode, bound, sel, cite=cite, reverse=rev))[0]
+                            for cite in ("all", "bound") for rev in (False, True)}
+                    self.assertNotIn("ready", seen, (mode, sel, bound))
+                    self.assertEqual(len(seen), 1, (mode, sel, bound, seen))
+
+    def test_unknown_identity_neither_merges_nor_hides_a_conflict(self):
+        state, codes = result(r9.build142("self_confirmed", 1))
+        self.assertEqual(state, "draft_only")
+        self.assertIn("numeric_selection_undisclosed", codes)
+        # the same three records with E2 and E3 on one value: nothing to hold
+        self.assertEqual(result(r9.build142("self_confirmed", 1, ns=(None, 155, 155))), ("ready", ()))
+
+    def test_the_position_of_the_unknown_seed_and_the_number_of_observations_do_not_matter(self):
+        for pos in (1, 2, 3):
+            seeds = tuple(None if i + 1 == pos else i + 1 for i in range(3))
+            self.assertNotEqual(result(r9.build142("self_confirmed", pos, seeds=seeds))[0], "ready", pos)
+        for extra in (((155, 4),), ((155, 4), (20000, 5)), ((155, None),)):
+            self.assertNotEqual(result(r9.build142("self_confirmed", 1, extra=extra))[0], "ready", extra)
+
+    def test_a_disclosed_group_is_not_a_conflict_but_a_conflict_outside_it_is(self):
+        kw = dict(seeds=(1, 2, 3), run_ids=("RUN-1", "RUN-1", "RUN-3"), groups=("G", "H", "H"), extra=((None, 4, "60.00"),), k=2)
+        self.assertEqual(result(r9.build142("self_confirmed", 1, "best_of_runs", ns=(None, 155, 155), **kw))[0], "ready")
+        self.assertNotEqual(result(r9.build142("self_confirmed", 1, "best_of_runs", **kw))[0], "ready")
+
+
+class A145Counterexamples(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a145_is_as_expected(self):
+        rows = [r for r in r9.run_all() if r["id"] == "A-145"]
+        self.assertEqual(len(rows), 52)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+
+class A145Joint(unittest.TestCase):
+    def test_whichever_record_is_bound_the_hidden_condition_is_reported(self):
+        for mode in r9.MODES:
+            for hidden in r9.HIDDEN:
+                for bound in (1, 2, 3):
+                    state, codes = result(r9.build145(mode, bound, hidden=hidden))
+                    self.assertEqual(state, "draft_only", (mode, hidden, bound))
+                    self.assertIn("numeric_condition_unreviewed", codes)
+
+    def test_a_common_value_or_a_named_condition_keeps_the_claim_ready(self):
+        for hidden in r9.HIDDEN:
+            self.assertEqual(result(r9.build145("self_confirmed", 1, e3="49.9", hidden=hidden)), ("ready", ()))
+            self.assertEqual(result(r9.build145("independent", 1, hidden=hidden, qualified=True)), ("ready", ()))
+
+    def test_the_order_of_the_elements_does_not_change_the_verdict(self):
+        self.assertEqual(result(r9.build145("self_confirmed", 1)), result(r9.build145("self_confirmed", 1, reverse=True)))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -119,6 +119,131 @@ for _mode in MODES:
         lambda m=_mode: retire_case(m, "only_result", "withdrawn_by_source", "P-rev", f2="distinct", retire="F1"))
 
 
+# ---------------------------------------------------------------- A-142: a conflict between two other observations is not hidden by a bound one of unknown identity
+def build142(mode, bound=1, selection="none", n1=310000, seeds=(None, 2, 3), ns=(None, 155, 10000), cite="all", reverse=False, extra=(),
+             protocols=("PROT-1", "PROT-1", "PROT-1"), run_ids=("RUN-1", "RUN-2", "RUN-3"), groups=("G", "G", "G"), k=None):
+    """E1, E2, E3 (printed 74.84 %, rounded nearest_even, no counts), ns = their n_eval (E1: n1), `seeds` their seeds (None = unknown),
+    all in group G of protocol PROT-1 unless said. `extra` = more (n_eval, seed) records E4... of the same printed value. `bound` = the
+    observation (1-based) the claim binds; cite: all, bound (only the bound element)."""
+    c = Case(mode)
+    rows = [(n1 if i == 0 else ns[i], seeds[i], run_ids[i], protocols[i], groups[i]) for i in range(3)]
+    rows += [(x[0], x[1], f"RUN-{i + 4}", "PROT-1", "G") for i, x in enumerate(extra)]
+    for i, (n, sd, rid, prot, grp) in enumerate(rows):
+        over = dict(run_id=rid, seed=sd, run=run(grp, sd, rid, prot), n_eval=n)
+        if i >= 3 and len(extra[i - 3]) > 2:
+            over.update(value=extra[i - 3][2], value_object=ROUND(extra[i - 3][2]))
+        if i == 0:
+            c.reset_fact(**over)
+        else:
+            second(c, f"E{i + 1}", f"F{i + 1}", cite=False, **over)
+    cl = c.claim()
+    cl["cites"] = ["E1", "S1"] if cite == "all" else [f"E{bound}", "S1"]
+    if cite == "all":
+        cl["cites"] += [f"E{i + 2}" for i in range(len(rows) - 1)]
+    c.bind("CL1", f"E{bound}", f"F{bound}")
+    extra_slots = {} if selection == "none" else dict(selection=selection)
+    if selection == "best_of_runs":
+        extra_slots["k"] = k or 1
+    say(c, "74.84", 2, **extra_slots)
+    c.refresh_deps()
+    data = c.standard_approvals().finish()
+    if reverse:
+        data["elements"] = data["elements"][::-1]
+    return data
+
+
+for _mode in MODES:
+    for _sel in ("none", "preselected_run"):
+        for _n1 in (310000, None):
+            case("A-142", f"{_sel}: E1 (seed unknown, n_eval {_n1}) bound, E2 and E3 distinct with other true values ({_mode})", not_ready)(
+                lambda m=_mode, s=_sel, n=_n1: build142(m, 1, s, n1=n))
+        for _b in (2, 3):
+            case("A-142", f"{_sel}: E{_b} bound, the same three records ({_mode})", not_ready)(lambda m=_mode, s=_sel, b=_b: build142(m, b, s))
+    case("A-142", f"none: E1 bound, the claim cites only E1 ({_mode})", not_ready)(lambda m=_mode: build142(m, 1, cite="bound"))
+    case("A-142", f"none: E1 bound, the elements in the reverse order ({_mode})", not_ready)(lambda m=_mode: build142(m, 1, reverse=True))
+    case("A-142", f"none: E1 bound, the claim says nothing about runs and E3 reuses the run id of E2 ({_mode})", not_ready)(
+        lambda m=_mode: build142(m, 1, run_ids=("RUN-1", "RUN-2", "RUN-2")))
+    case("A-142", f"none: E1 bound, E3 of another protocol ({_mode})", not_ready)(
+        lambda m=_mode: build142(m, 1, protocols=("PROT-1", "PROT-1", "PROT-2")))
+    case("A-142", f"none: E1 bound, E2 of another protocol (E1 is distinct from E2) ({_mode})", not_ready)(
+        lambda m=_mode: build142(m, 1, protocols=("PROT-1", "PROT-2", "PROT-1")))
+    # the unknown seed in every position: the bound record is the one of unknown identity
+    for _pos in (1, 2, 3):
+        _seeds = tuple(None if i + 1 == _pos else i + 1 for i in range(3))
+        case("A-142", f"none: the bound record E{_pos} has the unknown seed ({_mode})", not_ready)(
+            lambda m=_mode, p=_pos, sd=_seeds: build142(m, p, seeds=sd))
+    # 4 and 5 observations, the unknown seed on the bound one and another one unknown too
+    case("A-142", f"none: four observations, E1 unknown, E2 and E3 conflict, E4 agrees with E2 ({_mode})", not_ready)(
+        lambda m=_mode: build142(m, 1, extra=((155, 4),)))
+    case("A-142", f"none: five observations, E1 unknown, three distinct values ({_mode})", not_ready)(
+        lambda m=_mode: build142(m, 1, extra=((155, 4), (20000, 5))))
+    case("A-142", f"none: four observations, E1 and E4 unknown, E2 and E3 conflict ({_mode})", not_ready)(
+        lambda m=_mode: build142(m, 1, extra=((155, None),)))
+    # best_of_runs: the conflict is outside the disclosed group
+    # (E1 and E2 share a run id of one protocol: unknown to each other; E4 is the second run of the group G, lower than E1)
+    case("A-142", f"best_of_runs k=2: E2 and E3 conflict outside the group G of the bound E1 and E4 ({_mode})", not_ready)(
+        lambda m=_mode: build142(m, 1, "best_of_runs", seeds=(1, 2, 3), run_ids=("RUN-1", "RUN-1", "RUN-3"), groups=("G", "H", "H"),
+                                 extra=((None, 4, "60.00"),), k=2))
+    # normal controls
+    case("A-142", f"control: E2 and E3 print alike with n_eval 155 (one value), E1 bound ({_mode})", "ready")(
+        lambda m=_mode: build142(m, 1, ns=(None, 155, 155)))
+    case("A-142", f"control: E2 and E3 with n_eval 155, E1 n_eval None, preselected_run ({_mode})", "ready")(
+        lambda m=_mode: build142(m, 1, "preselected_run", n1=None, ns=(None, 155, 155)))
+    case("A-142", f"control: E2 and E3 with n_eval 155, E4 n_eval 155 and E5 unknown ({_mode})", "ready")(
+        lambda m=_mode: build142(m, 1, ns=(None, 155, 155), extra=((155, 4), (155, None))))
+    case("A-142", f"control: best_of_runs k=2, E2 and E3 outside the group G with one value ({_mode})", "ready")(
+        lambda m=_mode: build142(m, 1, "best_of_runs", seeds=(1, 2, 3), run_ids=("RUN-1", "RUN-1", "RUN-3"), groups=("G", "H", "H"),
+                                 ns=(None, 155, 155), extra=((None, 4, "60.00"),), k=2))
+    case("A-142", f"control: best_of_runs k=3 over the group G, the runs of the group differ and are disclosed ({_mode})", "ready")(
+        lambda m=_mode: build142(m, 1, "best_of_runs", n1=None, seeds=(1, 2, 3), groups=("G", "H", "H"), ns=(None, 155, 155),
+                                 extra=((None, 4, "60.00"), (None, 5, "50.00")), k=3))
+
+
+# ---------------------------------------------------------------- A-145: a conflict across a hidden condition is not hidden by a coarse bound value
+HIDDEN = ("dataset_version", "setting", "population_id", "time_id")
+
+
+def build145(mode, bound=1, selection="none", e3="50.1", hidden="dataset_version", qualified=False, reverse=False, other_is="other", e2="49.9"):
+    """E1 rounded 50 % (nearest_even), E2 exact `e2`, E3 exact `e3`, accuracy, n_eval 1000, one core key, run ids and seeds 1..3. E3 alone has
+    the condition `hidden` set to `other_is`; the sentence does not say it (qualified: the sentence names the condition of E1 and E2)."""
+    c = Case(mode)
+    common = dict(n_eval=1000)
+    if qualified:
+        common[hidden] = "COND-A"
+    c.reset_fact(run=run(None, 1, "RUN-1"), run_id="RUN-1", seed=1, value_object=ROUND("50"), **common)
+    second(c, "E2", "F2", cite=False, run_id="RUN-2", seed=2, run=run(None, 2, "RUN-2"), value_object=EXACT(e2), value=e2, **common)
+    third = dict(common, **{hidden: other_is})
+    second(c, "E3", "F3", cite=False, run_id="RUN-3", seed=3, run=run(None, 3, "RUN-3"), value_object=EXACT(e3), value=e3, **third)
+    c.claim()["cites"] = ["E1", "S1", "E2", "E3"]
+    c.bind("CL1", f"E{bound}", f"F{bound}")
+    shown = {1: ("50", 0), 2: (e2, 1), 3: (e3, 1)}[bound]
+    slots = {} if selection == "none" else dict(selection=selection)
+    if qualified:
+        slots["qualifiers"] = {hidden: "COND-A"}
+    say(c, shown[0], shown[1], **slots)
+    c.refresh_deps()
+    data = c.standard_approvals().finish()
+    if reverse:
+        data["elements"] = data["elements"][::-1]
+    return data
+
+
+for _mode in MODES:
+    for _hid in HIDDEN:
+        for _sel in ("none", "preselected_run"):
+            case("A-145", f"{_sel}: E1 (rounded 50 %) bound, E3 differs in {_hid} ({_mode})", not_ready)(
+                lambda m=_mode, s=_sel, h=_hid: build145(m, 1, s, hidden=h))
+        case("A-145", f"none: E2 bound, E3 differs in {_hid} ({_mode})", not_ready)(lambda m=_mode, h=_hid: build145(m, 2, hidden=h))
+        case("A-145", f"none: E3 bound, E1 and E2 differ from it in {_hid} ({_mode})", not_ready)(lambda m=_mode, h=_hid: build145(m, 3, hidden=h))
+        # normal controls
+        case("A-145", f"control: E3 49.9 % (one common value), E3 differs in {_hid}, E1 bound ({_mode})", "ready")(
+            lambda m=_mode, h=_hid: build145(m, 1, e3="49.9", hidden=h))
+        case("A-145", f"control: the sentence names the condition of E1 and E2 ({_hid}), E3 differs ({_mode})", "ready")(
+            lambda m=_mode, h=_hid: build145(m, 1, hidden=h, qualified=True))
+    case("A-145", f"none: E1 bound, the elements in the reverse order ({_mode})", not_ready)(lambda m=_mode: build145(m, 1, reverse=True))
+    case("A-145", f"none: E1 bound, the condition of E3 is unknown ({_mode})", not_ready)(lambda m=_mode: build145(m, 1, other_is="unknown"))
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

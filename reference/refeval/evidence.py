@@ -559,6 +559,38 @@ def jointly_differ(bound, others, values=None):
     return factlib.can_all_equal(fes) is not True
 
 
+def joint_with(bound, others, g, values=None):
+    """A-145: the observations that a selection requires to agree (the bound one and the others that must share its value), taken ALL together,
+    can have one common true value (proven), but not together with the record `g` of another condition. A coarse bound value (50 % rounded)
+    meets both 49.9 % and 50.1 % exact, so no pair with the bound record shows it; the set does. True only for that proven difference."""
+    fe = lambda x: (values.get(id(x)) if values else None) or factlib.feasible([x])
+    fes = [fe(x) for x in [bound] + list(others)]
+    return factlib.can_all_equal(fes) is True and factlib.can_all_equal(fes + [fe(g)]) is not True
+
+
+def conflict_edges(a, values=None):
+    """A-142: id(x) -> {id(y)} for the pairs of facts of one measure that are KNOWN distinct observations whose true values cannot be shown to be
+    one value. A relation among records that are not the bound one: it does not depend on which record a claim binds. Computed once per set A."""
+    groups, edges = {}, {}
+    for f in a:
+        groups.setdefault((f.family, f.measure), []).append(f)
+    for group in groups.values():
+        for i, x in enumerate(group):
+            for y in group[i + 1:]:
+                if factlib.observation_relation(x, y) == "distinct" and _differs(x, y, values):
+                    edges.setdefault(id(x), set()).add(id(y))
+                    edges.setdefault(id(y), set()).add(id(x))
+    return edges
+
+
+def entangled(bound, unknown_others, edges, skip=()):
+    """A-142: records of unknown identity to the bound one (so they never join it and never count as another observation) that stand in a
+    KNOWN conflict with another record of the measure: two distinct observations that cannot share a value cannot both be the reported one.
+    The unknown identity neither merges them nor hides their conflict. `skip` are the records a selection discloses (the runs of a group)."""
+    skipped = set(skip)
+    return [g for g in unknown_others if id(g) not in skipped and any(y != id(bound) and y not in skipped for y in edges.get(id(g), ()))]
+
+
 def observation_values(a):
     """id(fact) -> the Feasible of the fact's observation (its `same` class among the facts of A with the same measure), A-121: every
     judgement about a true value uses this, whichever record of the observation is bound. An aggregate whose constituent runs are all
@@ -913,22 +945,43 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None):
         values = observation_values(a)
         if cache is not None:
             cache[("values",) + key] = values
+    others = [g for g in a if g is not bound and g.family == bound.family and g.measure == bound.measure
+              and factlib.observation_relation(bound, g) == "distinct"]
+    selection = slots.get("selection", "none")
+    k = slots.get("k")
+    required = others                                  # the observations the selection requires to share the reported value
+    if selection == "best_of_runs" and isinstance(k, int) and not isinstance(k, bool) and k >= 1 and bound.group_id is not None:
+        grouped = {id(g) for c in observation_classes(members_of(bound, a)) for g in c}
+        required = [g for g in others if id(g) not in grouped]      # the runs of the group are a disclosed selection
     for g in a:
         if g is bound or g.family != bound.family:
             continue
-        hidden = [k for k in factlib.CONDITION_KEYS if g.cond(k) != bound.cond(k) and k not in qualifiers]
-        if g.what == bound.what and hidden and _differs(bound, g, values):
+        hidden = [c for c in factlib.CONDITION_KEYS if g.cond(c) != bound.cond(c) and c not in qualifiers]
+        # A-145: not the bound record alone: the whole set that must agree, together, against the record of another condition
+        if g.what == bound.what and hidden and (_differs(bound, g, values) or joint_with(bound, required, g, values)):
             out.append(_r("numeric_condition_unreviewed", cid, f"{g.eid}/{g.id} differs in {','.join(hidden)}, which the sentence does not show",
                           fact=[g.eid, g.id, g.version], conditions=hidden))
     # ---- selection (A-66, A-77, A-78, A-83)
-    others = [g for g in a if g is not bound and g.family == bound.family and g.measure == bound.measure
-              and factlib.observation_relation(bound, g) == "distinct"]
     differing = [g for g in others if _differs(bound, g, values)]
-    selection = slots.get("selection", "none")
-    k = slots.get("k")
     record["selection"] = "evaluated"
     unknown_others = [g for g in a if g is not bound and g.family == bound.family and g.measure == bound.measure
                       and factlib.observation_relation(bound, g) == "unknown"]
+    edges = []
+
+    def entangled_of(skip=()):
+        """A-142: the unknown-identity records in a known conflict with another record; the pairs are computed once per set A, lazily."""
+        if not unknown_others:
+            return []
+        if not edges:
+            if cache is not None and ("edges",) + key in cache:
+                edges.append(cache[("edges",) + key])
+            else:
+                edges.append(conflict_edges(a, values))
+                if cache is not None:
+                    cache[("edges",) + key] = edges[0]
+        return entangled(bound, unknown_others, edges[0], skip)
+    ent = entangled_of() if selection != "best_of_runs" else []
+    ent_text = lambda n: f"{n} record(s) of unknown identity stand next to two distinct observations that cannot share one true value"
     if bound.kind == "S" and selection in ("only_result", "preselected_run"):
         # A-120: that the source says it has one run only, or that the run was selected before the evaluation, is not in any record the
         # evaluator has: held. Other sources neither prove nor refute the number of runs of this one (their values stay candidates).
@@ -939,6 +992,8 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None):
         if not differing and others and jointly_differ(bound, others, values):
             out.append(_r("numeric_competing_candidate", cid, f"{len(others)} other observation(s) cannot share one true value with the reported one",
                           others=len(others)))
+        elif not differing and ent:
+            out.append(_r("numeric_competing_candidate", cid, ent_text(len(ent)), unknown=len(ent)))
     elif selection == "only_result":
         # A-117: the scope is every registered record of the same measure in A (the bound one included); the runs are counted with the
         # same lower bound as a group (records of unknown identity among themselves can still prove two runs)
@@ -956,18 +1011,20 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None):
     elif selection == "best_of_runs" and not (isinstance(k, int) and not isinstance(k, bool) and k >= 1):
         record["selection"] = "not_evaluated: k is not a number of runs (the template reports it)"
     elif selection == "best_of_runs":
-        out += best_of_runs(cid, bound, a, k, differing, cache, others, values)
+        out += best_of_runs(cid, bound, a, k, differing, cache, others, values, entangled_of)
     elif selection == "preselected_run":
-        if differing or (others and jointly_differ(bound, others, values)):
+        if differing or ent or (others and jointly_differ(bound, others, values)):
             out.append(_r("numeric_selection_undisclosed", cid, "a preselection is the authors' declaration that the evaluator cannot verify; "
                                                                   "it does not lift the need for a disclosed selection"))
     elif selection == "group_statistic":
-        out += group_statistic(cid, bound, a, differing, record, cache, others, values)
+        out += group_statistic(cid, bound, a, differing, record, cache, others, values, ent)
     elif differing:                                           # no selection disclosed
         out.append(_r("numeric_selection_undisclosed", cid, f"{len(differing)} other observation(s) of the same measure have other values", others=len(differing)))
     elif others and jointly_differ(bound, others, values):    # A-140: each meets the reported value, all of them together cannot
         out.append(_r("numeric_selection_undisclosed", cid, f"{len(others)} other observation(s) of the same measure cannot share one true value with the reported one",
                       others=len(others)))
+    elif ent:                                                 # A-142: the conflict of two other observations is not hidden by an unknown one
+        out.append(_r("numeric_selection_undisclosed", cid, ent_text(len(ent)), unknown=len(ent)))
     return out
 
 
@@ -981,7 +1038,7 @@ def sample_size_differs(cid, classes):
     return []
 
 
-def best_of_runs(cid, bound, a, k, differing, cache, others=(), values=None):
+def best_of_runs(cid, bound, a, k, differing, cache, others=(), values=None, entangled_of=None):
     """`k` runs of the group are counted from the classes of records proven to be one observation (A-94: an unknown identity joins
     nothing), each member is sound on its own, and the reported value is not certainly below any other run (A-83: the order of two
     values is decided by their Intervals, ends included, and narrowed by whole successes, A-93). A tie is accepted only when both
@@ -1031,6 +1088,11 @@ def best_of_runs(cid, bound, a, k, differing, cache, others=(), values=None):
     if not outside and rest and jointly_differ(bound, rest, values):
         out.append(_r("numeric_competing_candidate", cid, f"{len(rest)} observation(s) outside the run group cannot share one true value with the reported one",
                       others=len(rest)))
+    elif not outside and entangled_of is not None:            # A-142: outside the group, unknown identity does not hide a conflict among the others
+        ent = entangled_of(in_group)
+        if ent:
+            out.append(_r("numeric_competing_candidate", cid, f"{len(ent)} record(s) of unknown identity outside the run group stand next to two distinct "
+                                                              "observations that cannot share one true value", unknown=len(ent)))
     return out
 
 
@@ -1076,7 +1138,7 @@ def aggregate_class(bound, a):
                                            and factlib.observation_relation(bound, g) == "same")]
 
 
-def group_statistic(cid, bound, a, differing, record, cache, others=(), observed=None):
+def group_statistic(cid, bound, a, differing, record, cache, others=(), observed=None, ent=()):
     """An aggregate of our own runs must be backed by registered single runs of the same group (A-78, A-84, A-85). The members are the
     single runs of the group (members_of), counted as distinct observations; each member is sound on its own. Fewer than k: held; more
     than k: refused. The statistic is the observation of ALL its records (A-112). A maximum or minimum must not be certainly below
@@ -1138,6 +1200,8 @@ def group_statistic(cid, bound, a, differing, record, cache, others=(), observed
         out.append(_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another statistic with another value", fact=[g.eid, g.id, g.version]))
     if not differing and others and jointly_differ(bound, others, observed):        # A-140
         out.append(_r("numeric_competing_candidate", cid, f"{len(others)} other statistic(s) cannot share one true value with the reported one", others=len(others)))
+    elif not differing and ent:                                                        # A-142
+        out.append(_r("numeric_competing_candidate", cid, f"{len(ent)} statistic(s) of unknown identity stand next to two distinct ones that cannot share one true value", unknown=len(ent)))
     return out
 
 
