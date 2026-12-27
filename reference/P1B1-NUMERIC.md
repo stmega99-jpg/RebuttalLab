@@ -788,8 +788,9 @@ fixtures と評価器は `canonicalization`、ダイジェスト、署名核、`
 
 - `python3 -B -m tests.run_suites --exclude test_mutants`: legacy 16/16、v2 449/449（失敗・エラー・スキップ・expectedFailure・unexpectedSuccess 0。約 12 分 17 秒）。これは非変異の試験で、032f9f0 の 410 に対して 39 メソッド増えた（`test_audit8.py` 37 メソッド、`test_control_ids.py` 2）。
 - 変異の試験（`test_mutants`）のうち、一覧の一意性（`MutantTable` 3 メソッド）と、変異なしの複製の完全通過、分類器の三つの試験（計 7 メソッド）を実行し、合格。全変異の一括、凍結入力の変異の試験、診断差のみの試験は Windows の公式実行に委ねる。
-- 第 2 の裁定の後（A-146）: `test_audit8.py` に 2 メソッド（理由・記録者・モードによらず値の食い違う同一観測は残る、丸めた値は重複、件数の食い違いは矛盾）を足し、39 メソッドになった。一括の再実行はしていない（449 → 451 の見込み）。影響する試験（`test_p1b1_controls`、`test_control_ids`、`test_audit2`〜`test_audit8`、`test_audit_regressions`、`test_audit_round2`、`test_audit_round3`、`test_evidence`、`test_spec_consistency`、`test_schema_versions`、各判定器、`test_scope`、`test_independent_checks`、`test_invariants`、`test_independence`、`test_states`、`test_render`、`test_determinism`、`test_frozen`、`test_numeric`、`test_gate`）は合格。
-- メソッドの数（449 + 変異の試験 9 = 458）と変異の件数（351 + 28 + 7）は別の数である。
+- 第 2 の裁定の後（A-146）: `test_audit8.py` に 2 メソッド（理由・記録者・モードによらず値の食い違う同一観測は残る、丸めた値は重複、件数の食い違いは矛盾）を足し、39 メソッドになった。6640280（第 2 の裁定の後の最終状態）で一括を再実行し、`python3 -B -m tests.run_suites --exclude test_mutants` は legacy 16/16、v2 451/451（失敗・エラー・スキップ・expectedFailure・unexpectedSuccess 0。12 分 36 秒）で合格した。影響した試験（`test_p1b1_controls`、`test_control_ids`、`test_audit2`〜`test_audit8`、`test_audit_regressions`、`test_audit_round2`、`test_audit_round3`、`test_evidence`、`test_spec_consistency`、`test_schema_versions`、各判定器、`test_scope`、`test_independent_checks`、`test_invariants`、`test_independence`、`test_states`、`test_render`、`test_determinism`、`test_frozen`、`test_numeric`、`test_gate`）も含む。
+- 6640280 での凍結入力の変異の再実行: `tests.test_mutants.MutantTable` と `Mutants.test_mutants_judged_on_frozen_inputs_are_caught`（凍結 28 件、全件検出）、`Mutants.test_the_unmutated_copy_passes_completely_and_ran_every_test`の 5 メソッドが合格。`repro_audit1`〜`9` は established 0（合計 54、39、50、84、84、144、252、184、566）、`cmp_controls` は 287 件、differences [] だった。
+- メソッドの数（451 + 変異の試験 9 = 460）と変異の件数（351 + 28 + 7）は別の数である。
 
 ### 15.6 性能
 
