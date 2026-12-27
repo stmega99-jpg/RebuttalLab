@@ -20,7 +20,6 @@ VARIANTS = ("standard", "balanced", "binary", "micro", "macro", "weighted", "per
 AGGREGATIONS = ("single", "mean", "median", "max", "min")
 ROLES = ("single_run", "aggregate")
 SOURCE_KINDS = ("primary_text", "secondary_citation", "author_summary", "figure_reading")
-UNVERIFIED_KINDS = ("secondary_citation", "author_summary", "figure_reading")
 RESERVED_CONTENT_KEYS = frozenset({"metric", "dataset", "split", "value", "entity", "scale", "unit", "setting", "population_id",
                                    "time_id"})
 MAX_FACTS_PER_ELEMENT = 50

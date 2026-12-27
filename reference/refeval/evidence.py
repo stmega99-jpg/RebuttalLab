@@ -708,10 +708,12 @@ def component_interval(cls):
     """What the true value of one counted run can be: every record of the class is PROVEN to be one observation, so all their
     constraints hold at once (factlib.feasible, A-101): the exact hull of the possible values, with the whole successes of the number of
     items the class agrees on. Records of unknown identity are never in one class, so no hull of unknown records justifies a value.
-    Returns (Interval, point or None). An empty class (a contradiction, reported by core_findings) falls back to its first record."""
+    Returns (Interval, point or None). An empty class (a contradiction, reported by core_findings) of one record falls back to that record; of several records it has no
+    value that can stand for the run: (None, None). A-148: no record of it (the first, the lowest id) is taken as a proxy, which would make the result depend on the order of
+    the facts; the caller does not rank that run and says so."""
     fe = factlib.feasible(cls)
     if fe.empty:
-        return cls[0].interval(), None
+        return (cls[0].interval(), None) if len(cls) == 1 else (None, None)       # one record that is inconsistent alone: it is its own proxy
     return fe.interval, fe.point
 
 
@@ -975,7 +977,7 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None):
         if cache is not None:
             cache[("aggregates",) + key] = impossible
     out += _capped("numeric_selection_conflict", cid, [
-        (f"{cls[0].eid}/{cls[0].id}: no possible values of the constituent runs give this {agg}",
+        (f"{min((x.eid, x.id) for x in cls)[0]}/{min((x.eid, x.id) for x in cls)[1]}: no possible values of the constituent runs give this {agg}",
          dict(facts=sorted([x.eid, x.id, x.version] for x in cls))) for cls, agg in impossible
         if not (b is not None and any((x.eid, x.id) == (b["source"]["element_id"], b["source"]["fact_id"]) for x in cls)
                 and claim_selection(slots) == "group_statistic")])
@@ -1030,7 +1032,17 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None):
         return entangled(bound, unknown_others, edges[0], skip)
     ent = entangled_of() if selection != "best_of_runs" else []
     ent_text = lambda n: f"{n} record(s) of unknown identity stand next to two distinct observations that cannot share one true value"
-    if bound.kind == "S" and selection in ("only_result", "preselected_run"):
+    # A-147: a selection method that does not fit the role of the bound fact cannot be run on it (best_of_runs counts single runs, a group
+    # statistic is an aggregate of k runs). The mismatch itself is the context check's (the sentence and the fact disagree on the aggregation);
+    # this check is not evaluated, with its reason, and every other finding of the claim is kept.
+    misfit = None
+    if selection == "best_of_runs" and bound.d["aggregation"] != "single":
+        misfit = f"best_of_runs counts single runs, the bound fact is a {bound.d['aggregation']} (an aggregate)"
+    elif selection == "group_statistic" and (bound.d["aggregation"] == "single" or not isinstance(bound.k, int) or isinstance(bound.k, bool)):
+        misfit = "a group statistic needs a bound aggregate of k runs, the bound fact is a single run"
+    if misfit is not None:
+        record["selection"] = "not_evaluated: " + misfit
+    elif bound.kind == "S" and selection in ("only_result", "preselected_run"):
         # A-120: that the source says it has one run only, or that the run was selected before the evaluation, is not in any record the
         # evaluator has: held. Other sources neither prove nor refute the number of runs of this one (their values stay candidates).
         what = "the only run of its source" if selection == "only_result" else "selected before the evaluation by its source"
@@ -1117,17 +1129,24 @@ def best_of_runs(cid, bound, a, k, differing, cache, others=(), values=None, ent
     if state in ("ok", "ambiguous"):
         mine = next(c for c in classes if any(g is bound for g in c))
         biv, bpoint = component_interval(mine)
+        unranked = []
         for c in classes:
             if c is mine:
                 continue
             iv, point = component_interval(c)
-            names = [[g.eid, g.id, g.version] for g in c]
+            names = sorted([g.eid, g.id, g.version] for g in c)
+            if biv is None or iv is None:                     # A-148: a run whose records contradict each other has no value to rank
+                unranked += names
+                continue
             if biv.certainly_less(iv):
                 out.append(_r("numeric_selection_conflict", cid, "a registered run of the group has a higher value than the one reported", facts=names))
             elif iv.certainly_at_most(biv):
                 continue                                      # certainly not higher; two equal single true values are a real tie
             else:
                 out.append(_r("numeric_selection_undisclosed", cid, "the true order of the runs cannot be decided from the recorded values", facts=names))
+        if unranked:
+            out.append(_r("numeric_selection_undisclosed", cid, "the order of the runs is not evaluated: the records of a run contradict each other",
+                          facts=sorted(unranked + ([] if biv is not None else [[g.eid, g.id, g.version] for g in mine]))))
     outside = [g for g in differing if id(g) not in in_group]
     for g in outside:
         out.append(_r("numeric_competing_candidate", cid, f"{g.eid}/{g.id} is another observation outside the run group", fact=[g.eid, g.id, g.version]))
@@ -1218,11 +1237,17 @@ def group_statistic(cid, bound, a, differing, record, cache, others=(), observed
     agg = factlib.feasible(own)
     if state in ("ok", "ambiguous"):
         ivs = [component_interval(c) for c in classes]
+        # an aggregate whose own records contradict each other: the bound record states the value (not an order of the facts)
         biv = bound.interval() if agg.empty else agg.interval
-        bkey = biv.lo if biv.is_point() else None
         aggregation = bound.d["aggregation"]
-        refs = dict(facts=[[g.eid, g.id, g.version] for g in cands])
-        if aggregation in ("mean", "median"):
+        refs = dict(facts=sorted([g.eid, g.id, g.version] for g in cands))
+        bkey = biv.lo if biv.is_point() else None
+        if any(iv is None for iv, _ in ivs):
+            # A-148: a constituent run whose own records contradict each other has no value to compare: none of its records (the first one)
+            # stands for it, which would make the findings depend on the order of the facts
+            out.append(_r("numeric_selection_undisclosed", cid, f"the {aggregation} is not compared with its constituent runs: the records of a run "
+                                                                 "contradict each other", **refs))
+        elif aggregation in ("mean", "median"):
             if all(biv.certainly_less(iv) for iv, _ in ivs) or all(iv.certainly_less(biv) for iv, _ in ivs):
                 out.append(_r("numeric_selection_conflict", cid, f"the {aggregation} lies outside the range of its constituent runs", **refs))
             else:

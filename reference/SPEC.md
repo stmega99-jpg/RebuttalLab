@@ -279,7 +279,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `unsupported_free_text` | hold | template | いいえ | 科学的な主張の自由記述、または分類のない手続き的な自由記述。承認だけでは機械確認済みの数値結果にならない |
 | `document_unclaimed_text` | hold | document | いいえ | 本文範囲の外に空白以外の本文がある（下書きの保存は妨げない） |
 | `numeric_source_record_mismatch` | block | numeric | いいえ | 文献の確認記録が、事実の内容（ダイジェスト）、出所（研究・版・位置）、確認者、または記録自身の版と食い違う |
-| `numeric_source_unverified` | hold | numeric | いいえ | 文献の事実に、原典との確認記録がない（`primary_text` の申告だけ、`secondary_citation`、`author_summary`、`figure_reading`）、または記録が不一致・撤回、独立案件で確認者が著者、確認記録が引用から到達できない |
+| `numeric_source_unverified` | hold | numeric | いいえ | 文献の事実（`source_kind` を問わない）に、原典との正当な確認記録がない（`check_state` が `checked` でない、記録の欠落・形の不備）、または記録が不一致（`disagrees`）・撤回、独立案件で確認者が著者、確認記録が引用から到達できない、孫引きの検査（A-96、A-121）。確認記録が `agrees` なら `secondary_citation`・`author_summary`・`figure_reading` もその役割（`source_role`）のまま ready になる。確認記録があることと原典の報告として扱えることは別で、後者は `primary_text` の事実だけ（`numeric_source_mode_mismatch`、A-74） |
 | `p1b1_checks_incomplete` | block | input | いいえ | 必須の v2 検査がすべて実装される前の評価器。未完成の v2 入力を ready にしないための門（実装完了後は出ない） |
 | `input_schema_superseded` | block | input | いいえ | `refeval-input/2`（P1b-1 の以前の版の入力）。識別だけで評価しない。意味が変わったため旧承認・旧署名を持ち越さない。`legacy.migrate_v2_to_v3` で移行する（§13.13） |
 | `legacy_input_not_submittable` | block | input | いいえ | `refeval-input/1` の入力。閲覧と移行だけで提出できない |
@@ -573,6 +573,18 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 **A-144 別群の最大・最小の厳密値（第 8 回、工程 3）**
 
 - 構成実行がすべて登録済みで一つの数に確定する `max`・`min` は、集約観測の真の値をその厳密な極値に狭める（`aggregate_feasible`。平均・中央値の A-135 と同じ）。報告値（丸めた 50 %）が算術的に成立するならブロックせず、束縛した観測の厳密値と一つになれなければ `numeric_competing_candidate` で保留にする。一つになれる場合（max が 49.9・50.0、min が 50.0・50.1）は ready を保つ。未確定の最大・最小の一般解までは広げない。
+
+**A-147 役割と選択方法が合わない組合せ（第 8 回、工程 4）**
+
+- 束縛した事実の役割と選択方法が合わないとき（`best_of_runs` で束縛した事実が集約、`group_statistic` で束縛した事実が単回実行または k のない記録）、選択の検査は実行できない。文と事実の集約の不一致は `numeric_context_mismatch`（block）で既に報告される。選択の検査は `not_evaluated: <理由>` と記録し（`required_check_unknown` が検査名を示す）、同じ主張の他の検査（出所、版、値、競合、条件）の結果と理由は保つ。`evaluator_error` にしない。広い例外処理で合格にすることはなく、未知の内部障害は従来どおり `evaluator_error`（block）。
+
+**A-148 矛盾した観測の記録順（第 8 回、工程 4）**
+
+- 内部で矛盾した観測（同一観測の記録の値が両立しない類）は、順位に使える値を持たない（`evidence.component_interval` は (None, None)）。先頭の記録を代理にしない。`best_of_runs` は、矛盾した実行を含む順位を `numeric_selection_undisclosed`（順位は評価しない。矛盾は `numeric_fact_contradiction` で別に報告される）とし、`group_statistic` は構成実行に矛盾があれば統計と構成実行の比較を同じ理由で評価しない（一つの記録だけで内部矛盾する実行はその記録の値を使う。集約自身の矛盾は束縛した記録の値で比べる従来どおり）。理由の集合・詳細・構造化診断は、要素内の事実の順序、要素への分割、ID だけの変更、同一観測の別の記録への束縛で変わらない（ID を ID 順に固定して症状を隠すのではない）。参照先の一覧は整列して出す。
+
+**A-149 文献の確認状態（第 8 回、工程 4）**
+
+- §9 の `numeric_source_unverified` の記述を実際の規則に合わせた。確認記録の有無（`source_check`）は `source_kind` を問わず全ての文献の事実に要求する。`agrees` の記録があれば `secondary_citation`・`author_summary`・`figure_reading` は自分の役割（`secondary_report`・`author_summary`・`figure_reading`）で ready になり、原典の報告（`original_report`）には昇格しない（`numeric_source_mode_mismatch`）。使われていない定数 `facts.UNVERIFIED_KINDS` は削除した（判定には使われていなかった）。
 
 ### 13.15 ready の意味、検査の状態、入力境界、試験の分類（A-107〜A-110）
 

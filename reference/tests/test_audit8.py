@@ -172,5 +172,101 @@ class A143Aggregates(unittest.TestCase):
         self.assertEqual(result(r9.build143("self_confirmed", "min", ("50.0", "80.0"), "50.0", h=("50.0", "50.1"))), ("ready", ()))
 
 
+class A147MismatchedRoleAndMethod(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a147_is_as_expected(self):
+        rows = [r for r in r9.run_all() if r["id"] == "A-147"]
+        self.assertEqual(len(rows), 110)
+        self.assertEqual([r["label"] for r in rows if r["established"] or r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_a_bound_fact_of_another_role_gives_a_concrete_reason_and_keeps_the_independent_checks(self):
+        for mode in r9.MODES:
+            for kw in (dict(bound_role="mean", selection="best_of_runs", k=3, runs=3), dict(bound_role="single", selection="group_statistic", slot_agg="mean", k=2, runs=2),
+                       dict(bound_role="single", group=None, selection="group_statistic", slot_agg="mean", k=2, runs=2)):
+                r = evaluate(r9.build147(mode, **kw))
+                self.assertNotIn("evaluator_error", r["reason_codes"], kw)
+                self.assertIn("numeric_context_mismatch", r["reason_codes"], kw)
+                status = r["claims"]["CL1"]["check_status"]
+                self.assertEqual((status["source"], status["value"], status["context"]), ("pass", "pass", "fail"), kw)
+                self.assertNotEqual(status["selection"], "pass", kw)
+
+    def test_every_sentence_of_the_template_against_every_role_is_never_an_evaluator_error(self):
+        for mode in r9.MODES:
+            for role in ("single", "mean", "median", "max", "min"):
+                for group in ("G", None):
+                    if role != "single" and group is None:
+                        continue
+                    for sel, agg, k in (("none", "single", None), ("only_result", "single", None), ("preselected_run", "single", None),
+                                        ("best_of_runs", "single", 2)) + tuple(("group_statistic", a, 2) for a in ("mean", "median", "max", "min")):
+                        codes = evaluate(r9.build147(mode, role, group, sel, agg, k, 2))["reason_codes"]
+                        self.assertNotIn("evaluator_error", codes, (mode, role, group, sel, agg))
+
+    def test_normal_single_and_aggregate_reports_stay_ready(self):
+        for mode in r9.MODES:
+            for sel, k, n in (("none", None, 1), ("only_result", None, 1), ("preselected_run", None, 1), ("best_of_runs", 3, 3)):
+                self.assertEqual(result(r9.build147(mode, "single", "G", sel, "single", k, n)), ("ready", ()), (mode, sel))
+
+    def test_an_unknown_internal_fault_still_stops_as_evaluator_error(self):
+        from refeval import evidence
+        original = evidence.check_competition
+        try:
+            def broken(*a, **kw):
+                raise RuntimeError("internal")
+            evidence.check_competition = broken
+            r = evaluate(r9.build147("self_confirmed", "single", "G", "none", "single", None, 1))
+        finally:
+            evidence.check_competition = original
+        self.assertEqual((r["submission"], r["reason_codes"]), ("blocked", ["evaluator_error"]))
+
+
+class A148FactOrder(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a148_is_as_expected(self):
+        rows = [r for r in r9.run_all() if r["id"] == "A-148"]
+        self.assertEqual(len(rows), 102)
+        self.assertEqual([r["label"] for r in rows if r["established"] or r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_all_orders_of_the_facts_give_the_same_reasons_and_refs(self):
+        from itertools import permutations
+        for mode in r9.MODES:
+            for kw in (dict(bound="F1"), dict(bound="A1"), dict(bound="A2"), dict(bound="AG", agg=True), dict(bound="F1", a2="74.8", f1="80.0"),
+                       dict(bound="F1", a2="74.8")):
+                views = {repr(r9.view148(evaluate(r9.build148(mode, o, **kw)))) for o in permutations(("A1", "A2", "F1"))}
+                self.assertEqual(len(views), 1, (mode, kw))
+
+    def test_splitting_the_records_and_renaming_ids_change_no_code_detail_or_check_state(self):
+        for mode in r9.MODES:
+            for kw in (dict(bound="F1"), dict(bound="A2"), dict(bound="AG", agg=True)):
+                ref = r9.view148(evaluate(r9.build148(mode, **kw)), False)
+                self.assertEqual(r9.view148(evaluate(r9.build148(mode, rename=True, **kw)), False), ref, (mode, kw))
+                for o in (("F1", "A2", "A1"), ("A2", "F1", "A1")):
+                    self.assertEqual(r9.view148(evaluate(r9.build148(mode, o, split=True, **kw)), False), ref, (mode, kw, o))
+
+    def test_a_contradictory_run_has_no_rank_but_keeps_the_contradiction(self):
+        for mode in r9.MODES:
+            r = evaluate(r9.build148(mode))
+            self.assertEqual(r["submission"], "blocked")
+            self.assertEqual(set(r["reason_codes"]), {"numeric_fact_contradiction", "numeric_selection_undisclosed"})
+
+    def test_a_real_conflict_without_a_contradiction_is_kept(self):
+        r = evaluate(r9.build148("self_confirmed", a2="74.8"))
+        self.assertEqual(r["reason_codes"], ["numeric_selection_conflict"])
+
+
+class A149LiteratureCheck(unittest.TestCase):
+    def test_every_case_of_a149_is_as_expected(self):
+        rows = [r for r in r9.run_all() if r["id"] == "A-149"]
+        self.assertEqual(len(rows), 30)
+        self.assertEqual([r["label"] for r in rows if r["established"] or r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_a_checked_role_report_is_ready_and_is_not_promoted(self):
+        for mode in r9.MODES:
+            for kind in ("secondary_citation", "author_summary", "figure_reading"):
+                self.assertEqual(result(r9.lit149(mode, kind)), ("ready", ()), (mode, kind))
+                self.assertIn("numeric_source_mode_mismatch", result(r9.lit149(mode, kind, role="original_report"))[1], (mode, kind))
+
+    def test_the_unused_constant_is_gone(self):
+        from refeval import facts
+        self.assertFalse(hasattr(facts, "UNVERIFIED_KINDS"))
+
+
 if __name__ == "__main__":
     unittest.main()

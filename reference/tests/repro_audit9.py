@@ -9,6 +9,7 @@ from refeval import evaluate
 from refeval.render import render
 
 from .fixtures import Case, base_fact
+from refeval.canon import element_digest
 
 CASES = []
 EXACT = lambda v: dict(original_string=v, scale="percent", exactness="exact_decimal")
@@ -323,6 +324,170 @@ for _mode in MODES:
                 lambda m=_mode, a=_agg, g=_g, v=_gv, h=_h: build143(m, a, g, v, h=h, cite=False, reverse=True, ids=20))
             case("A-144", f"{_agg}: the same with the aggregate of H bound ({_mode})", not_ready)(
                 lambda m=_mode, a=_agg, g=_g, v=_gv, h=_h: build143(m, a, g, v, h=h, bound="H"))
+
+
+# ---------------------------------------------------------------- A-147: a valid combination of schema-correct inputs is never an evaluator_error
+def build147(mode, bound_role="single", group="G", selection="none", slot_agg="single", k=None, runs=3, cite_all=True):
+    """E1/F1 = the bound fact: a single run RUN-1 (bound_role single) or the aggregate (mean, median, max, min) RUN-G of k=`runs` runs, group
+    `group` (None = no group); `runs` more single runs of the group G (RUN-2..) as E2... The sentence says `selection`, aggregation `slot_agg`,
+    `k`, and the printed value of the bound fact."""
+    c = Case(mode)
+    if bound_role == "single":
+        c.reset_fact(run=run(group, 1, "RUN-1"), run_id="RUN-1", seed=1, value="74.8", value_object=EXACT("74.8"), n_eval=1000)
+    else:
+        c.reset_fact(aggregation=bound_role, run=agg_run(group, runs, "RUN-G", 1), run_id="RUN-G", seed=1, value="75.0", value_object=EXACT("75.0"),
+                     n_eval=1000)
+    for i in range(runs - (1 if bound_role == "single" else 0)):
+        v = f"{60 + 5 * i}.0"
+        second(c, f"E{i + 2}", f"F{i + 2}", cite=cite_all, run_id=f"RUN-{i + 2}", seed=i + 2, run=run("G", i + 2, f"RUN-{i + 2}"), value=v,
+               value_object=EXACT(v), n_eval=1000)
+    extra = {} if selection == "none" else dict(selection=selection)
+    if k is not None:
+        extra["k"] = k
+    if slot_agg != "single":
+        extra["aggregation"] = slot_agg
+    say(c, "74.8" if bound_role == "single" else "75.0", 1, **extra)
+    return c.standard_approvals().finish()
+
+
+def concrete(r):
+    """A concrete reason, not the evaluator fault, and the checks that do not depend on the failed one are kept."""
+    st = r["claims"].get("CL1", {}).get("check_status", {})
+    return ("evaluator_error" not in r["reason_codes"] and "numeric_context_mismatch" in r["reason_codes"] and r["submission"] == "blocked"
+            and st.get("value") == "pass" and st.get("source") == "pass")
+
+
+A147 = (
+    ("A", dict(bound_role="mean", selection="best_of_runs", slot_agg="single", k=3, runs=3), "a mean record k=3 bound, best_of_runs k=3, aggregation single"),
+    ("B", dict(bound_role="single", selection="group_statistic", slot_agg="mean", k=2, runs=2), "a single run bound, group_statistic mean k=2"),
+    ("C", dict(bound_role="single", group=None, selection="group_statistic", slot_agg="mean", k=2, runs=2), "the same, the bound fact has no group"),
+)
+for _mode in MODES:
+    for _tag, _kw, _what in A147:
+        case("A-147", f"{_tag}: {_what} ({_mode}): a concrete reason (numeric_context_mismatch), no evaluator_error, independent checks kept", concrete)(
+            lambda m=_mode, kw=_kw: build147(m, **kw))
+    # every sentence the template allows (single: none, only_result, preselected_run, best_of_runs k; an aggregate: group_statistic k) against
+    # every role of the bound fact and its group
+    for _role in ("single", "mean", "median", "max", "min"):
+        for _sel, _agg, _k in (("none", "single", None), ("only_result", "single", None), ("preselected_run", "single", None),
+                               ("best_of_runs", "single", 2)) + tuple(("group_statistic", a, 2) for a in ("mean", "median", "max", "min")):
+            for _group in ("G", None):
+                if _role != "single" and _group is None:
+                    continue
+                _name = f"bound role {_role}, selection {_sel}, sentence aggregation {_agg}, group {_group} ({_mode})"
+                _fits = _agg == _role and (_sel != "best_of_runs" or _group is not None)
+                if _fits and _group is not None:        # a normal combination is not an error and is not turned into a mismatch
+                    case("A-147", "normal combination: " + _name + ": no evaluator_error, no context mismatch",
+                         lambda r: "evaluator_error" not in r["reason_codes"] and "numeric_context_mismatch" not in r["reason_codes"])(
+                        lambda m=_mode, ro=_role, se=_sel, ag=_agg, gr=_group, kk=_k: build147(m, ro, gr, se, ag, kk, 2))
+                elif _agg != _role:
+                    case("A-147", "role and method do not fit: " + _name + ": numeric_context_mismatch, not evaluator_error", concrete)(
+                        lambda m=_mode, ro=_role, se=_sel, ag=_agg, gr=_group, kk=_k: build147(m, ro, gr, se, ag, kk, 2))
+                else:
+                    case("A-147", "combination: " + _name + ": never evaluator_error", lambda r: "evaluator_error" not in r["reason_codes"])(
+                        lambda m=_mode, ro=_role, se=_sel, ag=_agg, gr=_group, kk=_k: build147(m, ro, gr, se, ag, kk, 2))
+    # a normal single run with each selection method stays ready (the other runs of the group are lower, or there are none)
+    for _sel, _k, _n in (("none", None, 1), ("only_result", None, 1), ("preselected_run", None, 1), ("best_of_runs", 3, 3)):
+        case("A-147", f"control: a normal single run, selection {_sel} ({_mode})", "ready")(
+            lambda m=_mode, se=_sel, kk=_k, n=_n: build147(m, "single", "G", se, "single", kk, n))
+
+
+# ---------------------------------------------------------------- A-148: the findings do not depend on the order of the records of a contradictory observation
+def build148(mode, order=("A1", "A2", "F1"), split=False, rename=False, bound="F1", a2="60.0", f1="70.0", agg=False):
+    """group G, best_of_runs k=2 (agg: group_statistic mean k=2: the aggregate AG, 70.0, is bound and RUN-1 and RUN-2 are its constituent runs).
+    A1 and A2 = RUN-1 seed 1 rounded 74.8 and `a2` (one observation, two values: a contradiction), F1 = RUN-2 seed 2 rounded `f1`, all n_eval
+    1000, nearest_even. `order` = the order of the facts (in the element E1; split: one element per fact in that order); rename = other fact
+    ids; bound = the fact the claim binds (a name of order)."""
+    c = Case(mode)
+    ids = dict(A1="F1", A2="F2", F1="F3", AG="F4") if not rename else dict(A1="F9", A2="F5", F1="F1", AG="F8")
+    spec = dict(A1=("RUN-1", 1, "74.8"), A2=("RUN-1", 1, a2), F1=("RUN-2", 2, f1))
+    facts = {n: base_fact(ids[n], run_id=r, seed=sd, run=run("G", sd, r), value=v, value_object=ROUND(v), n_eval=1000) for n, (r, sd, v) in spec.items()}
+    order = tuple(order)
+    if agg:
+        facts["AG"] = base_fact(ids["AG"], aggregation="mean", run_id="RUN-G", seed=7, run=agg_run("G", 2, "RUN-G", 7), value="70.0",
+                                value_object=ROUND("70.0"), n_eval=1000)
+        order += ("AG",)
+    e = c.el("E1")                                              # E1 from the start with these facts (version 1, a fresh register), like reset_fact
+    e["content"] = dict(facts=[facts[n] for n in order] if not split else [facts[order[0]]])
+    e["content_digest"] = element_digest("E", e["content"])
+    e["version"] = 1
+    c.reg_log = {}
+    c.log_register()
+    if split:
+        for i, n in enumerate(order[1:]):
+            c.add(f"E{i + 2}", "E", dict(facts=[facts[n]]))
+            c.claim()["cites"].append(f"E{i + 2}")
+    c.refresh_deps()
+    c.inp["joint_conditions"][0]["params"]["resolvers"] = dict(E1=ids[order[0]])      # the joint condition of the fixture reads a fact of E1
+    c.bind("CL1", "E1" if not split else f"E{order.index(bound) + 1}", ids[bound])
+    shown = dict(A1="74.8", A2=a2, F1=f1, AG="70.0")[bound]
+    say(c, shown, 1, **(dict(selection="group_statistic", aggregation="mean", k=2) if agg else dict(selection="best_of_runs", k=2)))
+    return c.standard_approvals().finish()
+
+
+def view148(r, refs=True):
+    """What must not depend on the order: the state, every reason with its detail (and structured refs), the status of every check. Without
+    refs (a split into elements or other ids) the ids inside a detail are not compared (they name the records, not what is found)."""
+    plain = (lambda t: t) if refs else (lambda t: __import__("re").sub(r"E\d+/F\d+", "<fact>", t))
+    return (r["submission"], sorted((x["code"], x["subject"] or "", plain(x["detail"]), json.dumps(x.get("refs"), sort_keys=True) if refs else "")
+                                    for x in r["reasons"]), sorted(r["claims"].get("CL1", {}).get("check_status", {}).items()))
+
+
+def same_as(m, ref_kw, refs=True, **kw):
+    """The predicate: the result equals that of the reference construction (the order A1, A2, F1 in one element)."""
+    return lambda r: view148(r, refs) == view148(evaluate(build148(m, **ref_kw)), refs)
+
+
+def contradictory(r):
+    return "numeric_fact_contradiction" in r["reason_codes"] and r["submission"] == "blocked"
+
+
+from itertools import permutations as _perm
+for _mode in MODES:
+    for _agg in (False, True):
+        for _b in ("F1", "A1", "A2") if not _agg else ("AG",):
+            _ref = dict(bound=_b, agg=_agg)
+            _what = f"{'group_statistic mean' if _agg else 'best_of_runs'} k=2, {_b} bound"
+            for _o in _perm(("A1", "A2", "F1")):
+                case("A-148", f"{_what}: the facts in the order {','.join(_o)} give the reasons and diagnostics of the order A1,A2,F1 ({_mode})",
+                     same_as(_mode, _ref, **{}))(lambda m=_mode, o=_o, kw=_ref: build148(m, o, **kw))
+            case("A-148", f"{_what}: the contradiction is kept and no order of the runs is invented from a record of the contradictory one ({_mode})",
+                 lambda r: contradictory(r) and "numeric_selection_conflict" not in r["reason_codes"]
+                 and "numeric_selection_undisclosed" in r["reason_codes"])(lambda m=_mode, kw=_ref: build148(m, **kw))
+            for _o in (("A1", "A2", "F1"), ("F1", "A2", "A1"), ("A2", "F1", "A1")):
+                case("A-148", f"{_what}: one element per fact, order {','.join(_o)}: the same codes, details and check states ({_mode})",
+                     same_as(_mode, _ref, refs=False))(lambda m=_mode, o=_o, kw=_ref: build148(m, o, split=True, **kw))
+            case("A-148", f"{_what}: other fact ids: the same codes, details and check states ({_mode})", same_as(_mode, _ref, refs=False))(
+                lambda m=_mode, kw=_ref: build148(m, rename=True, **kw))
+    # normal controls: the observation is recorded twice with one value, or the runs have no contradiction; the verdict is ready in every order
+    for _o in _perm(("A1", "A2", "F1")):
+        case("A-148", f"control: A1 and A2 one value 74.8 (a duplicate record), F1 bound 80.0 (higher), order {','.join(_o)}: ready ({_mode})", "ready")(
+            lambda m=_mode, o=_o: build148(m, o, a2="74.8", f1="80.0"))
+    case("A-148", f"control: A1 and A2 agree, F1 bound 70.0 (certainly lower): the real conflict is kept in the same way ({_mode})",
+         lambda r: "numeric_selection_conflict" in r["reason_codes"] and "numeric_fact_contradiction" not in r["reason_codes"])(
+        lambda m=_mode: build148(m, a2="74.8"))
+
+
+# ---------------------------------------------------------------- A-149: a recorded check is not a promotion to an original report (SPEC 9 wording)
+def lit149(mode, kind, role=None, **kw):
+    case = Case(mode).literature(kind=kind, role=role, **kw)
+    return case.standard_approvals().finish()
+
+
+# a kind -> its own role; no state is changed by A-149 (a spec wording and an unused constant), the cases pin what the wording now says
+for _mode in MODES:
+    for _kind in ("primary_text", "secondary_citation", "author_summary", "figure_reading"):
+        case("A-149", f"control: a {_kind} with a recorded check that agrees stays ready in its own role ({_mode})", "ready")(
+            lambda m=_mode, k=_kind: lit149(m, k))
+        case("A-149", f"a {_kind} with no recorded check is held as numeric_source_unverified ({_mode})",
+             lambda r: r["submission"] == "draft_only" and "numeric_source_unverified" in r["reason_codes"])(
+            lambda m=_mode, k=_kind: lit149(m, k, checked=False))
+        case("A-149", f"a {_kind} whose recorded check says disagrees is held as numeric_source_unverified ({_mode})",
+             lambda r: "numeric_source_unverified" in r["reason_codes"] and r["submission"] != "ready")(
+            lambda m=_mode, k=_kind: lit149(m, k, outcome="disagrees"))
+        if _kind != "primary_text":
+            case("A-149", f"a {_kind} with a recorded check that agrees is not promoted to an original report ({_mode})",
+                 blocked_with("numeric_source_mode_mismatch"))(lambda m=_mode, k=_kind: lit149(m, k, role="original_report"))
 
 
 def run_all():

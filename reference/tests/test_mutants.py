@@ -328,7 +328,7 @@ MUTANTS = [
     # A-130 (fifth audit): back from the diagnostic-only list: a cited primary of another split is not in A, so nothing else checks it
     ('A-96: a cited primary is not checked on its own', 'evidence.py', '                out += [dict(r, subject=cid, detail="cited primary: " + r["detail"]) for r in fact_consistency(g, cid)]', '                pass'),
     ('A-120: a literature group crosses sources', 'evidence.py', '    return (sx["study_id"], sx["source_version"]) == (sy["study_id"], sy["source_version"])', '    return True'),
-    ('A-120: a literature only result or preselection is accepted', 'evidence.py', '    if bound.kind == "S" and selection in ("only_result", "preselected_run"):', '    if False:'),
+    ('A-120: a literature only result or preselection is accepted', 'evidence.py', '    elif bound.kind == "S" and selection in ("only_result", "preselected_run"):', '    elif False:'),
     ('A-121: a true value is compared by the bound record only', 'evidence.py', '    values = observation_values(a)\n', '    values = {}\n'),
     ('A-121: two lattices meet wherever their hulls meet', 'facts.py', '    if ks is None:\n        return False\n    if not bounds or g <= min(bounds):', '    if False:\n        return False\n    if not bounds or g <= min(bounds):'),
     ('A-122: the joint boundary of a citation and its primary is ignored', 'evidence.py', '            elif joint is not None and joint.boundary and problem is None:', '            elif False:'),
@@ -420,6 +420,14 @@ MUTANTS = [
     ('A-143: an aggregate with missing constituents is a contradiction', 'evidence.py', '    if not classes or run_count(classes, rep.k)[0] != "ok":\n        return "none", fe', '    if not classes:\n        return "none", fe'),
     ('A-144: the exact maximum or minimum of the runs is not recomputed', 'evidence.py', '    if rep.d["aggregation"] in ("max", "min"):\n        # A-144', '    if False:\n        # A-144'),
     ('A-144: the exact extreme is not narrowed to a point', 'evidence.py', 'records=cls, given_values=[stat])', 'records=cls)'),
+    ('A-147: best_of_runs runs on a bound aggregate', 'evidence.py', '    if selection == "best_of_runs" and bound.d["aggregation"] != "single":\n', '    if False:\n'),
+    ('A-147: a group statistic runs on a bound single run', 'evidence.py', '    elif selection == "group_statistic" and (bound.d["aggregation"] == "single" or', '    elif False and (bound.d["aggregation"] == "single" or'),
+    ('A-147: a method that does not fit is reported as not evaluated but still run', 'evidence.py', '    if misfit is not None:\n        record["selection"] = "not_evaluated: " + misfit\n    elif bound.kind', '    if misfit is not None:\n        record["selection"] = "not_evaluated: " + misfit\n    if bound.kind'),
+    ('A-148: the first record of a contradictory observation stands for its rank', 'evidence.py', 'if len(cls) == 1 else (None, None)', 'if True else (None, None)'),
+    ('A-148: a run without a rank is not reported', 'evidence.py', '        if unranked:\n', '        if False:\n'),
+    ('A-148: the records of an unranked run are listed in the order of the facts', 'evidence.py', '            names = sorted([g.eid, g.id, g.version] for g in c)\n', '            names = [[g.eid, g.id, g.version] for g in c]\n'),
+    ('A-148: the constituent runs are compared although one has no rank', 'evidence.py', '        if any(iv is None for iv, _ in ivs):\n', '        if False:\n'),
+    ('A-148: the references of a statistic are listed in the order of the facts', 'evidence.py', 'refs = dict(facts=sorted([g.eid, g.id, g.version] for g in cands))', 'refs = dict(facts=[[g.eid, g.id, g.version] for g in cands])'),
 ]
 
 
