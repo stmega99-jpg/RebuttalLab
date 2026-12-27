@@ -728,3 +728,8 @@ fixtures と評価器は `canonicalization`、ダイジェスト、署名核、`
 - 実際の規則の下の実行数の下限だけが厳密。注入した一般の関係（試験用）は 24 類まで厳密、それ以上は妥当な下限。
 - 平均の格子化は、同じ n の格子の平均だけ。n が違う平均、median、格子を持たない実行の平均は従来の再計算のまま。
 - 範囲外（P1b-2 以降）: precision・recall・F1 の連立、モデル間の分母の同一性、`zero_division`、文献の集約値の構成実行の再計算、複数数値スロットの実テンプレート。
+
+### 14.9 審査指摘の確認（第 7 回の意味的レビュー後）
+
+- **平均の格子化は報告値の格子・値の集合・`ratio_n` を落とさない（判定を変えない）**: `evidence.aggregate_feasible` の格子の枝は、報告された集約観測 `fe` の `interval` と `items` だけを引き継ぎ、新しい `Feasible` を作る。`fe` が `interval` 以外の制約を持つのは、`facts.feasible` が `den`・`ks`（格子）を与える `accuracy`（standard）の単回実行と、`ratio_n` を与える precision・recall の単回実行だけで、どちらも `aggregation == "single"` に限る（`_single_proportion`、`_count_ratio`）。この枝に入るのは `aggregation == "mean"` の観測なので、`fe` の `den`、`ks`、`ratio_n` は常に `None` で、`values` は報告値が一点のときの一点だけ（その一点は `fe.interval` に入っていて、`facts._k_range(fe.interval, k·n)` による S の範囲に既に反映される）。落ちる制約は存在せず、`n_eval` や件数を集約の記録に付けても集約には格子を与えない。したがって交わりを足しても結果は同じで、判定は変わらない。反例を探して確かめた: 平均 G（`n_eval` を 10、100 にした丸め値 50、構成実行は 10000 件で 20.0 と 80.0）と、G の範囲内で格子の外にしかならない別の集約 H（49.99）は、`n_eval` の有無によらず同じ判定（ready）。この性質は `tests/test_audit7.py` の `AggregateRecordKeepsNoLatticeOfItsOwn` で固定した（集約の記録が格子・`ratio_n` を持つようになったら、この枝は交わりを取る必要があり、試験が失敗して知らせる）。
+- **自分の実験の `only_result` は共通の値の検査を使わない**: 群と同じ実行数の下限 L だけで決める。`distinct` と証明された別の観測が一つでもあれば L が 2 以上で、値が同じでも `numeric_selection_conflict`（block）になる。同一性が不明な記録だけなら `numeric_selection_undisclosed`（hold）。「唯一の結果」は別の実行が存在しないことの宣言なので、別の実行があること自体が矛盾で、値が一つの真の値を共有できるかどうかは結論を変えない。共通の値の検査（保留の理由を足す）を加えると block を hold に弱めるだけになるので使わない。文献の `only_result` は原典が述べたことを確認できず常に hold で、その上に共通の値の検査が別の競合理由を足す（SPEC §13.19 A-140）。この区別は `tests/test_audit7.py` の `OnlyResultBranches` で固定した。

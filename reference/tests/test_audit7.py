@@ -7,6 +7,7 @@ import itertools
 import json
 import pathlib
 import unittest
+from fractions import Fraction
 
 from refeval import evaluate, vocab
 
@@ -285,6 +286,59 @@ class MutationRound(unittest.TestCase):
         agg = fact("A", "G", "mean", AGG("G", 2, "RUN-G"), ROUNDED("90", "nearest_even"))
         base = facts.feasible([agg])
         self.assertIs(evidence.aggregate_feasible(base, [agg], runs + [agg]), base, "a reported mean the runs cannot give is not narrowed")
+
+
+class AggregateRecordKeepsNoLatticeOfItsOwn(unittest.TestCase):
+    """Review follow-up 1: the lattice branch of `aggregate_feasible` takes only the interval and the items of the reported aggregate. That
+    drops nothing, because `facts.feasible` gives a lattice (`den`, `ks`) or a `ratio_n` only to single runs, never to a mean or a median."""
+
+    def test_a_reported_mean_or_median_has_no_lattice_no_ratio_and_no_listed_values_beyond_its_interval(self):
+        from refeval import facts
+        from .fixtures import base_fact
+        from .test_mean_oracle import AGG, EXACT, ROUNDED
+        for aggregation in ("mean", "median"):
+            for metric, variant, counts in (("accuracy", "standard", None), ("accuracy", "standard", dict(numerator=50, denominator=100)),
+                                            ("precision", "binary", None), ("precision", "binary", dict(numerator=5, denominator=10))):
+                for vo in (ROUNDED("50", "nearest_even"), EXACT("50.0")):
+                    f = facts.Fact(dict(id="E-A", kind="E", version=1),
+                                   base_fact("A", aggregation=aggregation, metric=metric, metric_variant=variant, observed_counts=counts, n_eval=100,
+                                             run=AGG("G", 2, "RUN-G"), run_id="RUN-G", seed=1, value_object=vo))
+                    fe = facts.feasible([f])
+                    label = (aggregation, metric, counts, vo["exactness"])
+                    self.assertFalse(fe.empty, label)
+                    self.assertIsNone(fe.den, label)
+                    self.assertIsNone(fe.ks, label)
+                    self.assertIsNone(fe.ratio_n, label)
+                    self.assertFalse(fe.lattice, label)
+
+    def test_what_the_reported_aggregate_does_carry_is_intersected(self):
+        """The interval (and so a point value) is in the range of S, whatever else the record says."""
+        from refeval import evidence, facts
+        from .test_mean_oracle import AGG, EXACT, ROUNDED, RUN, fact
+        runs = [fact("R1", "G", "single", RUN("G", 1), ROUNDED("20.0", "nearest_even"), n_eval=10000),
+                fact("R2", "G", "single", RUN("G", 2), ROUNDED("80.0", "nearest_even"), n_eval=10000)]
+        for n_eval in (None, 10, 100):
+            agg = fact("A", "G", "mean", AGG("G", 2, "RUN-G"), EXACT("50.0"), n_eval=n_eval)
+            got = evidence.aggregate_feasible(facts.feasible([agg]), [agg], runs + [agg])
+            self.assertEqual((got.den, got.ks, got.point), (20000, (10000, 10000), Fraction(1, 2)), n_eval)
+            self.assertEqual(got.values, (Fraction(1, 2),), n_eval)
+
+
+class OnlyResultBranches(unittest.TestCase):
+    """Review follow-ups 3 and 4: the self-experiment `only_result` decides by the run lower bound, the literature one adds the common-value test."""
+
+    def test_self_experiment_a_second_distinct_run_blocks_even_when_the_values_can_be_one(self):
+        for mode in r8.MODES:
+            # the same exact value in both runs: a common true value exists, the second run is still a second run
+            self.assertEqual(result(r8.two_records(mode, ("RUN-1", 1, "P1"), ("RUN-2", 2, "P1"))), ("blocked", ("numeric_selection_conflict",)), mode)
+            self.assertEqual(result(r8.two_records(mode, ("RUN-1", 1, "P1"), ("RUN-1", 1, "P2"))), ("blocked", ("numeric_selection_conflict",)), mode)
+
+    def test_literature_is_always_held_and_the_common_value_test_adds_one_competing_reason(self):
+        from .controls_p1b1 import _lit_three
+        for mode, selection in itertools.product(r8.MODES, ("only_result", "preselected_run")):
+            self.assertEqual(result(_lit_three(mode, "49.9", "50.1", selection)),
+                             ("draft_only", ("numeric_competing_candidate", "numeric_selection_undisclosed")), (mode, selection))
+            self.assertEqual(result(_lit_three(mode, "50.0", "50.0", selection)), ("draft_only", ("numeric_selection_undisclosed",)), (mode, selection))
 
 
 if __name__ == "__main__":
