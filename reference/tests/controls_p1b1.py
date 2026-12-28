@@ -2950,6 +2950,10 @@ def _ninth_expectation(ident, label):
         if "at 600" in label:
             codes.append("approval_predates_record")
         return "blocked", tuple(sorted(codes))
+    if ident == "A-154":
+        # three hidden conditions: E2 and E3 cannot share a value, so the unshown condition is reported whichever record is bound; a common value, a
+        # sentence that names the bound condition and the in-group exclusion of a disclosed best_of_runs are ready
+        return ("ready", ()) if label.startswith("control") else ("draft_only", ("numeric_condition_unreviewed",))
     raise AssertionError(ident)
 
 
@@ -2960,7 +2964,7 @@ def _from_repro10(index):
 
 
 for _index, (_ident, _label, _fn, _e) in enumerate(_r10().CASES):
-    if _ident not in ("A-151", "A-152", "A-153"):
+    if _ident not in ("A-151", "A-152", "A-153", "A-154"):
         continue
     _state, _codes = _ninth_expectation(_ident, _label)
     add(f"{_label} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro10(_index))

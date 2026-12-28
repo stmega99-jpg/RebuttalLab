@@ -422,7 +422,7 @@ MUTANTS = [
     ('A-142: no conflict is recorded between two other observations', 'evidence.py', 'if factlib.observation_relation(x, y) == "distinct" and _differs(x, y, values):', 'if False:'),
     ('A-142: the none selection ignores the entangled records', 'evidence.py', '    elif ent:                                                 # A-142', '    elif False:                                               # A-142'),
     ('A-142: a preselected run ignores the entangled records', 'evidence.py', 'if differing or ent or (others and jointly_differ(bound, others, values)):', 'if differing or (others and jointly_differ(bound, others, values)):'),
-    ('A-145: the hidden condition is compared with the bound record only', 'evidence.py', '(_differs(bound, g, values) or joint_with(bound, required, g, values))', '_differs(bound, g, values)'),
+    ('A-145: the hidden condition is compared with the bound record only', 'evidence.py', '(_differs(bound, g, values) or joint_with(bound, required, g, values)', '(_differs(bound, g, values) or False'),
     ('A-145: the set that must agree is never asked with the other condition', 'evidence.py', '    return factlib.can_all_equal(fes) is True and factlib.can_all_equal(fes + [fe(g)]) is not True', '    return False'),
     ('A-145: the set that must agree is the bound record only', 'evidence.py', '    fes = [fe(x) for x in [bound] + list(others)]\n    return factlib.can_all_equal(fes) is True', '    fes = [fe(x) for x in [bound]]\n    return factlib.can_all_equal(fes) is True'),
     ('A-143: an impossible aggregate is not reported when it is not bound', 'evidence.py', '            if aggregate_state(factlib.feasible(cls), cls, a)[0] == "impossible":', '            if False:'),
@@ -445,6 +445,10 @@ MUTANTS = [
     ('A-153: a retired primary is never looked at', 'evidence.py', 'elif (target.eid, target.id) in ctx.retired:', 'elif False:'),
     ('A-153: the usable records of a cited primary include the retired ones kept in A', 'evidence.py', 'pool = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.retired]', 'pool = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.excluded]'),
     ('A-153: the evaluator hands the kept set as the retired set of the literature check', 'evaluate.py', 'excluded=excluded, retired=retired, now=now,', 'excluded=excluded, retired=excluded, now=now,'),
+    ('A-154: a conflict between two records of other conditions is never asked', 'evidence.py', 'factlib.observation_relation(g, h) == "distinct" and _equal(g, h, values) is False', 'factlib.observation_relation(g, h) == "distinct" and False'),
+    ('A-154: the records of other conditions that could conflict are never collected', 'evidence.py', 'for h in shown_apart)):', 'for h in [])):'),
+    ('A-154: a conflict with a record that is not different from the bound one in an unshown condition counts', 'evidence.py', 'and g.what == bound.what and hidden_of[id(g)]]', 'and g.what == bound.what]'),
+    ('A-142: the group runs are not left out of the entangled records of the best_of_runs check', 'evidence.py', '        ent = entangled_of(in_group)', '        ent = entangled_of()'),
 ]
 
 

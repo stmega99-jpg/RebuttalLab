@@ -11873,6 +11873,594 @@
    "id": "P1B1-1868",
    "kind": "anomaly",
    "name": "the primary text retired as data_entry_error by P-rev at 600 keeps its mismatch beside approval_predates_record (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1869",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in dataset_version, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1870",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 bound, three conditions differ in dataset_version, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1871",
+   "kind": "anomaly",
+   "name": "none: E2 bound, three conditions differ in dataset_version, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1872",
+   "kind": "anomaly",
+   "name": "preselected_run: E2 bound, three conditions differ in dataset_version, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1873",
+   "kind": "anomaly",
+   "name": "none: E3 bound, three conditions differ in dataset_version, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1874",
+   "kind": "anomaly",
+   "name": "preselected_run: E3 bound, three conditions differ in dataset_version, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1875",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in dataset_version, the elements in the reverse order (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1876",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in dataset_version, other run ids and seeds (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1877",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (a common value), three conditions differ in dataset_version, E1 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1878",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 (dataset_version), three conditions differ, E1 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1879",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E2 (dataset_version), three conditions differ, E2 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1880",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E3 (dataset_version), three conditions differ, E3 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1881",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in setting, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1882",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 bound, three conditions differ in setting, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1883",
+   "kind": "anomaly",
+   "name": "none: E2 bound, three conditions differ in setting, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1884",
+   "kind": "anomaly",
+   "name": "preselected_run: E2 bound, three conditions differ in setting, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1885",
+   "kind": "anomaly",
+   "name": "none: E3 bound, three conditions differ in setting, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1886",
+   "kind": "anomaly",
+   "name": "preselected_run: E3 bound, three conditions differ in setting, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1887",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in setting, the elements in the reverse order (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1888",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in setting, other run ids and seeds (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1889",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (a common value), three conditions differ in setting, E1 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1890",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 (setting), three conditions differ, E1 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1891",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E2 (setting), three conditions differ, E2 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1892",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E3 (setting), three conditions differ, E3 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1893",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in population_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1894",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 bound, three conditions differ in population_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1895",
+   "kind": "anomaly",
+   "name": "none: E2 bound, three conditions differ in population_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1896",
+   "kind": "anomaly",
+   "name": "preselected_run: E2 bound, three conditions differ in population_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1897",
+   "kind": "anomaly",
+   "name": "none: E3 bound, three conditions differ in population_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1898",
+   "kind": "anomaly",
+   "name": "preselected_run: E3 bound, three conditions differ in population_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1899",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in population_id, the elements in the reverse order (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1900",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in population_id, other run ids and seeds (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1901",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (a common value), three conditions differ in population_id, E1 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1902",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 (population_id), three conditions differ, E1 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1903",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E2 (population_id), three conditions differ, E2 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1904",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E3 (population_id), three conditions differ, E3 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1905",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in time_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1906",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 bound, three conditions differ in time_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1907",
+   "kind": "anomaly",
+   "name": "none: E2 bound, three conditions differ in time_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1908",
+   "kind": "anomaly",
+   "name": "preselected_run: E2 bound, three conditions differ in time_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1909",
+   "kind": "anomaly",
+   "name": "none: E3 bound, three conditions differ in time_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1910",
+   "kind": "anomaly",
+   "name": "preselected_run: E3 bound, three conditions differ in time_id, E2 and E3 conflict (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1911",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in time_id, the elements in the reverse order (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1912",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in time_id, other run ids and seeds (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1913",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (a common value), three conditions differ in time_id, E1 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1914",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 (time_id), three conditions differ, E1 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1915",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E2 (time_id), three conditions differ, E2 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1916",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E3 (time_id), three conditions differ, E3 bound (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1917",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in dataset_version, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1918",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 bound, three conditions differ in dataset_version, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1919",
+   "kind": "anomaly",
+   "name": "none: E2 bound, three conditions differ in dataset_version, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1920",
+   "kind": "anomaly",
+   "name": "preselected_run: E2 bound, three conditions differ in dataset_version, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1921",
+   "kind": "anomaly",
+   "name": "none: E3 bound, three conditions differ in dataset_version, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1922",
+   "kind": "anomaly",
+   "name": "preselected_run: E3 bound, three conditions differ in dataset_version, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1923",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in dataset_version, the elements in the reverse order (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1924",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in dataset_version, other run ids and seeds (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1925",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (a common value), three conditions differ in dataset_version, E1 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1926",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 (dataset_version), three conditions differ, E1 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1927",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E2 (dataset_version), three conditions differ, E2 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1928",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E3 (dataset_version), three conditions differ, E3 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1929",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in setting, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1930",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 bound, three conditions differ in setting, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1931",
+   "kind": "anomaly",
+   "name": "none: E2 bound, three conditions differ in setting, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1932",
+   "kind": "anomaly",
+   "name": "preselected_run: E2 bound, three conditions differ in setting, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1933",
+   "kind": "anomaly",
+   "name": "none: E3 bound, three conditions differ in setting, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1934",
+   "kind": "anomaly",
+   "name": "preselected_run: E3 bound, three conditions differ in setting, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1935",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in setting, the elements in the reverse order (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1936",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in setting, other run ids and seeds (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1937",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (a common value), three conditions differ in setting, E1 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1938",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 (setting), three conditions differ, E1 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1939",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E2 (setting), three conditions differ, E2 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1940",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E3 (setting), three conditions differ, E3 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1941",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in population_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1942",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 bound, three conditions differ in population_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1943",
+   "kind": "anomaly",
+   "name": "none: E2 bound, three conditions differ in population_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1944",
+   "kind": "anomaly",
+   "name": "preselected_run: E2 bound, three conditions differ in population_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1945",
+   "kind": "anomaly",
+   "name": "none: E3 bound, three conditions differ in population_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1946",
+   "kind": "anomaly",
+   "name": "preselected_run: E3 bound, three conditions differ in population_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1947",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in population_id, the elements in the reverse order (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1948",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in population_id, other run ids and seeds (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1949",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (a common value), three conditions differ in population_id, E1 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1950",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 (population_id), three conditions differ, E1 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1951",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E2 (population_id), three conditions differ, E2 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1952",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E3 (population_id), three conditions differ, E3 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1953",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in time_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1954",
+   "kind": "anomaly",
+   "name": "preselected_run: E1 bound, three conditions differ in time_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1955",
+   "kind": "anomaly",
+   "name": "none: E2 bound, three conditions differ in time_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1956",
+   "kind": "anomaly",
+   "name": "preselected_run: E2 bound, three conditions differ in time_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1957",
+   "kind": "anomaly",
+   "name": "none: E3 bound, three conditions differ in time_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1958",
+   "kind": "anomaly",
+   "name": "preselected_run: E3 bound, three conditions differ in time_id, E2 and E3 conflict (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1959",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in time_id, the elements in the reverse order (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1960",
+   "kind": "anomaly",
+   "name": "none: E1 bound, three conditions differ in time_id, other run ids and seeds (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1961",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (a common value), three conditions differ in time_id, E1 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1962",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1 (time_id), three conditions differ, E1 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1963",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E2 (time_id), three conditions differ, E2 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1964",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E3 (time_id), three conditions differ, E3 bound (independent) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1965",
+   "kind": "normal",
+   "name": "control: best_of_runs k=2, G RUN-1 bound, G RUN-2 lower, H RUN-3 outside with the bound value and the seed of RUN-1 (self_confirmed) (A-154)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1966",
+   "kind": "normal",
+   "name": "control: best_of_runs k=2, G RUN-1 bound, G RUN-2 lower, H RUN-3 outside with the bound value and the seed of RUN-1 (independent) (A-154)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -11901,8 +12489,8 @@
   "fourth audit / anomaly / draft_only": 19,
   "fourth audit / normal / ready": 27,
   "ninth audit / anomaly / blocked": 114,
-  "ninth audit / anomaly / draft_only": 46,
-  "ninth audit / normal / ready": 40,
+  "ninth audit / anomaly / draft_only": 110,
+  "ninth audit / normal / ready": 74,
   "second audit / anomaly / blocked": 44,
   "second audit / anomaly / draft_only": 10,
   "second audit / normal / ready": 18,

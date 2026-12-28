@@ -248,6 +248,85 @@ for _mode in MODES:
                 lambda m=_mode, r=_reason, b=_by: build153(m, r, b, at=600))
 
 
+# ---------------------------------------------------------------- A-154: three hidden conditions, a conflict between two of them is not exempted by the coarse bound value
+def build154(mode, bound=1, hidden="dataset_version", selection="none", e2="49.9", e3="50.1", qualified=False, reverse=False, ids=(1, 2, 3)):
+    """Accuracy, n_eval 1000, one core key, protocol PROT-1, run ids and seeds 1..3. E1 rounded 50 % (nearest_even) with the condition `hidden`
+    = COND-A, E2 exact `e2` with COND-B, E3 exact `e3` with COND-C. The sentence does not name the condition (qualified: it names the condition of the
+    bound record). The claim binds `bound` and prints its value. `ids` permutes the run ids and seeds."""
+    c = Case(mode)
+    cond = {1: "COND-A", 2: "COND-B", 3: "COND-C"}
+    c.reset_fact(run=run(None, ids[0], f"RUN-{ids[0]}"), run_id=f"RUN-{ids[0]}", seed=ids[0], value_object=ROUND("50"), n_eval=1000, **{hidden: cond[1]})
+    second(c, "E2", "F2", cite=False, run_id=f"RUN-{ids[1]}", seed=ids[1], run=run(None, ids[1], f"RUN-{ids[1]}"), value_object=EXACT(e2), value=e2,
+           n_eval=1000, **{hidden: cond[2]})
+    second(c, "E3", "F3", cite=False, run_id=f"RUN-{ids[2]}", seed=ids[2], run=run(None, ids[2], f"RUN-{ids[2]}"), value_object=EXACT(e3), value=e3,
+           n_eval=1000, **{hidden: cond[3]})
+    c.claim()["cites"] = ["E1", "S1", "E2", "E3"]
+    c.bind("CL1", f"E{bound}", f"F{bound}")
+    shown = {1: ("50", 0), 2: (e2, 1), 3: (e3, 1)}[bound]
+    slots = {} if selection == "none" else dict(selection=selection)
+    if qualified:
+        slots["qualifiers"] = {hidden: cond[bound]}
+    say(c, shown[0], shown[1], **slots)
+    c.refresh_deps()
+    data = c.standard_approvals().finish()
+    if reverse:
+        data["elements"] = data["elements"][::-1]
+    return data
+
+
+_cu = lambda r: r["submission"] != "ready" and "numeric_condition_unreviewed" in r["reason_codes"]
+for _mode in MODES:
+    for _hid in r9.HIDDEN:
+        for _bound in (1, 2, 3):
+            for _sel in ("none", "preselected_run"):
+                case("A-154", f"{_sel}: E{_bound} bound, three conditions differ in {_hid}, E2 and E3 conflict ({_mode})", _cu)(
+                    lambda m=_mode, b=_bound, h=_hid, s=_sel: build154(m, b, h, s))
+        case("A-154", f"none: E1 bound, three conditions differ in {_hid}, the elements in the reverse order ({_mode})", _cu)(
+            lambda m=_mode, h=_hid: build154(m, 1, h, reverse=True))
+        case("A-154", f"none: E1 bound, three conditions differ in {_hid}, other run ids and seeds ({_mode})", _cu)(
+            lambda m=_mode, h=_hid: build154(m, 1, h, ids=(3, 1, 2)))
+        case("A-154", f"control: E2 and E3 both 49.9 % (a common value), three conditions differ in {_hid}, E1 bound ({_mode})", "ready")(
+            lambda m=_mode, h=_hid: build154(m, 1, h, e3="49.9"))
+        for _bound in (1, 2, 3):
+            case("A-154", f"control: the sentence names the condition of E{_bound} ({_hid}), three conditions differ, E{_bound} bound ({_mode})", "ready")(
+                lambda m=_mode, b=_bound, h=_hid: build154(m, b, h, qualified=True))
+
+
+def build154s(mode):
+    """Scope of A-154 (not a registered case): E3 (50.1 %) is a run of the bound group G in the condition of the bound record E1 (rounded 50 %);
+    E2 (49.9 %, group H) has another dataset_version and conflicts with E3 only. The conflict is with a record of the bound condition, not
+    between two records of other conditions: no numeric_condition_unreviewed (the selection stays held by its own check)."""
+    c = Case(mode)
+    c.reset_fact(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, value_object=ROUND("50"), n_eval=1000, dataset_version="COND-A")
+    second(c, "E2", "F2", cite=False, run_id="RUN-2", seed=2, run=run("H", 2, "RUN-2"), value="49.9", value_object=EXACT("49.9"), n_eval=1000,
+           dataset_version="COND-B")
+    second(c, "E3", "F3", cite=False, run_id="RUN-3", seed=3, run=run("G", 3, "RUN-3"), value="50.1", value_object=EXACT("50.1"), n_eval=1000,
+           dataset_version="COND-A")
+    c.claim()["cites"] = ["E1", "S1", "E2", "E3"]
+    say(c, "50", 0, selection="best_of_runs", k=2)
+    c.refresh_deps()
+    return c.standard_approvals().finish()
+
+
+def build154m(mode, h_seed=1, h_run="RUN-3", selection="best_of_runs"):
+    """The normal control of the in-group exclusion of best_of_runs (A-142): same protocol PROT-1, exact_decimal, n_eval 10000. G RUN-1 seed 1 74.84 %
+    (bound), G RUN-2 seed 2 60.00 %, H `h_run` seed `h_seed` 74.84 % (outside the group, with the seed of the bound record: its identity to the bound
+    one is unknown); best_of_runs k=2. The group G runs are the disclosed selection: the lower one need not conflict with an outside candidate."""
+    c = Case(mode)
+    c.reset_fact(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, value_object=EXACT("74.84"), n_eval=10000)
+    second(c, "E2", "F2", cite=False, run_id="RUN-2", seed=2, run=run("G", 2, "RUN-2"), value="60.00", value_object=EXACT("60.00"), n_eval=10000)
+    second(c, "E3", "F3", cite=False, run_id=h_run, seed=h_seed, run=run("H", h_seed, h_run), value="74.84", value_object=EXACT("74.84"), n_eval=10000)
+    c.claim()["cites"] = ["E1", "S1", "E2", "E3"]
+    say(c, "74.84", 2, selection=selection, k=2)
+    c.refresh_deps()
+    return c.standard_approvals().finish()
+
+
+for _mode in MODES:
+    case("A-154", f"control: best_of_runs k=2, G RUN-1 bound, G RUN-2 lower, H RUN-3 outside with the bound value and the seed of RUN-1 ({_mode})", "ready")(
+        lambda m=_mode: build154m(m))
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

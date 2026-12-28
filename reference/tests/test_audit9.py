@@ -179,5 +179,41 @@ class A151A152LostNumericConstraint(unittest.TestCase):
             self.assertNotIn("numeric_source_record_mismatch", codes, m)
 
 
+class A154HiddenConditions(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a154_is_as_expected(self):
+        rows = [r for r in r10.run_all() if r["id"] == "A-154"]
+        self.assertEqual(len(rows), 98)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_whichever_record_is_bound_the_unshown_condition_is_reported(self):
+        for m in r10.MODES:
+            for hidden in r10.r9.HIDDEN:
+                for bound in (1, 2, 3):
+                    for sel in ("none", "preselected_run"):
+                        self.assertEqual(result(r10.build154(m, bound, hidden, sel)), ("draft_only", ("numeric_condition_unreviewed",)), (m, hidden, bound, sel))
+
+    def test_the_order_and_the_ids_do_not_change_the_verdict(self):
+        for hidden in r10.r9.HIDDEN:
+            seen = {result(r10.build154("self_confirmed", 1, hidden, reverse=rev, ids=ids)) for rev in (False, True) for ids in ((1, 2, 3), (3, 1, 2), (2, 3, 1))}
+            self.assertEqual(seen, {("draft_only", ("numeric_condition_unreviewed",))}, hidden)
+
+    def test_a_common_value_or_a_named_condition_stays_ready(self):
+        for m in r10.MODES:
+            for hidden in r10.r9.HIDDEN:
+                self.assertEqual(result(r10.build154(m, 1, hidden, e3="49.9")), ("ready", ()))
+                for bound in (1, 2, 3):
+                    self.assertEqual(result(r10.build154(m, bound, hidden, qualified=True)), ("ready", ()))
+
+    def test_a_conflict_with_a_record_of_the_bound_condition_is_not_a_conflict_between_other_conditions(self):
+        for m in r10.MODES:
+            self.assertEqual(result(r10.build154s(m)), ("draft_only", ("numeric_selection_undisclosed",)), m)
+
+    def test_the_in_group_exclusion_of_best_of_runs_needs_no_conflict_with_the_disclosed_lower_run(self):
+        for m in r10.MODES:
+            self.assertEqual(result(r10.build154m(m)), ("ready", ()))
+            self.assertEqual(result(r10.build154m(m, h_seed=3)), ("ready", ()))
+
+
 if __name__ == "__main__":
     unittest.main()

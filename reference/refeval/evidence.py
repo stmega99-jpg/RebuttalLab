@@ -1044,12 +1044,21 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
     if selection == "best_of_runs" and isinstance(k, int) and not isinstance(k, bool) and k >= 1 and bound.group_id is not None:
         grouped = {id(g) for c in observation_classes(members_of(bound, a)) for g in c}
         required = [g for g in others if id(g) not in grouped]      # the runs of the group are a disclosed selection
+    hidden_of = {}                                     # id(record) -> the unshown conditions in which it differs from the bound record
+    for g in a:
+        if g is not bound and g.family == bound.family and g.what == bound.what:
+            hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if g.cond(c) != bound.cond(c) and c not in qualifiers]
+    shown_apart = [g for g in a if g is not bound and g.family == bound.family and g.what == bound.what and hidden_of[id(g)]]
     for g in a:
         if g is bound or g.family != bound.family:
             continue
         hidden = [c for c in factlib.CONDITION_KEYS if g.cond(c) != bound.cond(c) and c not in qualifiers]
         # A-145: not the bound record alone: the whole set that must agree, together, against the record of another condition
-        if g.what == bound.what and hidden and (_differs(bound, g, values) or joint_with(bound, required, g, values)):
+        # A-154: nor the coarse bound value alone: two records of other conditions (the same measure, both unshown-different from the bound one)
+        # that are known distinct observations with values that cannot be one value conflict whatever the bound record allows
+        if g.what == bound.what and hidden and (_differs(bound, g, values) or joint_with(bound, required, g, values)
+                                                or any(h is not g and factlib.observation_relation(g, h) == "distinct" and _equal(g, h, values) is False
+                                                       for h in shown_apart)):
             out.append(_r("numeric_condition_unreviewed", cid, f"{g.eid}/{g.id} differs in {','.join(hidden)}, which the sentence does not show",
                           fact=[g.eid, g.id, g.version], conditions=hidden))
     # ---- selection (A-66, A-77, A-78, A-83)
