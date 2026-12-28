@@ -284,7 +284,7 @@ def _evaluate(frozen):
     found, excluded, retired, unverified = evidence.check_registry(all_facts, register_rows, register_conflicts, resolutions, elements, now)
     register_check = "evaluated"
     reasons += found
-    numctx = SimpleNamespace(elements=elements, fact_by_ref=fact_by_ref, register_rows=register_rows, excluded=excluded, now=now, authors_cf=authors_cf, independent=frozen["mode"] == "independent",
+    numctx = SimpleNamespace(elements=elements, fact_by_ref=fact_by_ref, register_rows=register_rows, excluded=excluded, retired=retired, now=now, authors_cf=authors_cf, independent=frozen["mode"] == "independent",
                              closure=lambda ref: ap.closure(ref, SimpleNamespace(elements=elements)))
     check_records = {}
     for cid, claim in sorted(claims.items()):

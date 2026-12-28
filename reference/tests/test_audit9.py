@@ -112,6 +112,72 @@ class A151A152LostNumericConstraint(unittest.TestCase):
             resolve(c, "RES-1", "corrected", entry_of(c, "E3", "F3"), entry_of(c, "E4", "F4"), reason="data_entry_error", by="P-rev", at=400)
             self.assertEqual(result(c.standard_approvals().finish())[0], "ready", m)
 
+    # ---- A-153: a retired primary text kept in A for the competition is not a usable primary of a secondary citation
+    def test_the_a153_repro_cases_all_say_what_the_requirement_says(self):
+        rows = [r for r in r10.run_all() if r["id"] == "A-153"]
+        self.assertEqual(len(rows), 42)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_a_retired_or_corrected_primary_keeps_numeric_source_record_mismatch(self):
+        for m in r10.MODES:
+            for reason in r10.REASONS:
+                for by in ("P-author", "P-rev"):
+                    state, codes = result(r10.build153(m, reason, by))
+                    self.assertEqual(state, "blocked", (m, reason, by))
+                    self.assertIn("numeric_source_record_mismatch", codes, (m, reason, by))
+                    state, codes = result(r10.build153(m, reason, by, at=600))
+                    self.assertEqual(state, "blocked", (m, reason, by))
+                    self.assertEqual({"numeric_source_record_mismatch", "approval_predates_record"} - set(codes), set(), (m, reason, by))
+
+    def test_the_other_independent_reason_of_a_duplicate_retirement_is_kept(self):
+        for m in r10.MODES:
+            self.assertEqual(result(r10.build153(m, "duplicate_registration")), ("blocked", ("evidence_resolution_invalid", "numeric_source_record_mismatch")))
+            self.assertEqual(result(r10.build153(m, "withdrawn_by_source")), ("blocked", ("numeric_source_record_mismatch",)))
+
+    def test_the_citation_of_a_live_primary_text_stays_ready(self):
+        for m in r10.MODES:
+            self.assertEqual(result(r10.build153(m, retire=False)), ("ready", ()))
+
+    def test_a_corrected_primary_is_not_a_usable_primary_either(self):
+        """kind corrected: the old fact is replaced by a corrected one; naming the old one stays a mismatch."""
+        from .repro_audit9 import _ctl
+        from .controls_p1b1 import s_fact
+        resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+        for m in r10.MODES:
+            c = r10.Case(m)
+            src = dict(study_id="STUDY-0", source_version="V1", locator="Table-1", statistic_role="single_run", source_kind="primary_text",
+                       group_id=None, k=None, cited_primary=None)
+            c.add("S2", "S", dict(title="The original", facts=[s_fact("FP1", source_kind="primary_text", source=src),
+                                                               s_fact("FP2", source_kind="primary_text", source=src, value="74.85")]))
+            c.literature(kind="secondary_citation", cited_primary=c.primary_ref("S2", "FP1"))
+            c.claim()["cites"].append("S2")
+            resolve(c, "RES-1", "corrected", entry_of(c, "S2", "FP1"), entry_of(c, "S2", "FP2"), reason="data_entry_error", by="P-rev", at=400)
+            state, codes = result(c.standard_approvals().finish())
+            self.assertNotEqual(state, "ready", m)
+            self.assertIn("numeric_source_record_mismatch", codes, m)
+
+    def test_a_retired_record_kept_for_the_competition_is_not_a_second_record_of_a_live_primary(self):
+        """A-153: another record of the primary's own source retired as protocol_change stays in A (its value contradicts the live primary, so the
+        registry blocks with numeric_fact_contradiction) but it is not a usable record of the primary: the citation of the live primary has no
+        numeric_source_record_mismatch because of it."""
+        from .repro_audit9 import _ctl
+        from .controls_p1b1 import s_fact
+        resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+        for m in r10.MODES:
+            c = r10.Case(m)
+            src = dict(study_id="STUDY-0", source_version="V1", locator="Table-1", statistic_role="single_run", source_kind="primary_text",
+                       group_id=None, k=None, cited_primary=None)
+            c.add("S2", "S", dict(title="The original", facts=[s_fact("FP1", source_kind="primary_text", source=src),
+                                                               s_fact("FP9", source_kind="primary_text", source=src, value="74.80")]))
+            c.literature(kind="secondary_citation", cited_primary=c.primary_ref("S2", "FP1"))
+            c.claim()["cites"].append("S2")
+            resolve(c, "RES-1", "retired", entry_of(c, "S2", "FP9"), reason="protocol_change", by="P-rev", at=400)
+            state, codes = result(c.standard_approvals().finish())
+            self.assertEqual(state, "blocked", m)
+            self.assertIn("numeric_fact_contradiction", codes, m)
+            self.assertNotIn("numeric_source_record_mismatch", codes, m)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1346,7 +1346,9 @@ def check_literature(claim, f, ctx):
             problem = "cited_primary is not a registered primary text fact"
         elif (target.version, target.digest) != (cp["version"], cp["fact_digest"]):
             problem = "cited_primary names another version or content than the current one"
-        elif (target.eid, target.id) in ctx.excluded:
+        elif (target.eid, target.id) in ctx.retired:
+            # A-153: `excluded` is the set that left A (kept apart for the competition); a retired record that stays in A because it is not a
+            # confirmed duplicate is still retired: it is never a usable primary. `retired` is every retired or corrected record.
             problem = "cited_primary was retired or corrected"
         elif target.eid not in reach:
             problem = "cited_primary is not reachable from the claim's citations"
@@ -1364,7 +1366,7 @@ def check_literature(claim, f, ctx):
             # agree on the explicit numbers of the one estimate: the items evaluated and, for an aggregate, the number of runs
             # A-113: the primary is EVERY record proven to be its observation (and the citation every record of the citation's): a
             # contradiction cannot be lifted by naming another record of the same source
-            pool = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.excluded]
+            pool = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.retired]           # A-153: usable records only
             primaries = [g for g in pool if g is target or (g.family == target.family and g.what == target.what and g.measure == target.measure
                                                               and factlib.observation_relation(target, g) == "same")]
             citations = [g for g in pool if g is f or (g.family == f.family and g.what == f.what and g.measure == f.measure

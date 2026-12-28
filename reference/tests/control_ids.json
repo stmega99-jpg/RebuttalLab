@@ -11621,6 +11621,258 @@
    "id": "P1B1-1826",
    "kind": "normal",
    "name": "control: a disclosed best_of_runs does not require its group runs to share a value, E3 the best run, E2 retired (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1827",
+   "kind": "normal",
+   "name": "control: the secondary citation of a live primary text stays ready (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1828",
+   "kind": "anomaly",
+   "name": "the primary text retired as duplicate_registration by P-author at 400 is still a retired primary (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1829",
+   "kind": "anomaly",
+   "name": "the primary text retired as duplicate_registration by P-author at 600 keeps its mismatch beside approval_predates_record (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1830",
+   "kind": "anomaly",
+   "name": "the primary text retired as withdrawn_by_source by P-author at 400 is still a retired primary (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1831",
+   "kind": "anomaly",
+   "name": "the primary text retired as withdrawn_by_source by P-author at 600 keeps its mismatch beside approval_predates_record (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1832",
+   "kind": "anomaly",
+   "name": "the primary text retired as protocol_change by P-author at 400 is still a retired primary (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1833",
+   "kind": "anomaly",
+   "name": "the primary text retired as protocol_change by P-author at 600 keeps its mismatch beside approval_predates_record (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1834",
+   "kind": "anomaly",
+   "name": "the primary text retired as relevance_changed by P-author at 400 is still a retired primary (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1835",
+   "kind": "anomaly",
+   "name": "the primary text retired as relevance_changed by P-author at 600 keeps its mismatch beside approval_predates_record (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1836",
+   "kind": "anomaly",
+   "name": "the primary text retired as data_entry_error by P-author at 400 is still a retired primary (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1837",
+   "kind": "anomaly",
+   "name": "the primary text retired as data_entry_error by P-author at 600 keeps its mismatch beside approval_predates_record (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1838",
+   "kind": "anomaly",
+   "name": "the primary text retired as duplicate_registration by P-rev at 400 is still a retired primary (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1839",
+   "kind": "anomaly",
+   "name": "the primary text retired as duplicate_registration by P-rev at 600 keeps its mismatch beside approval_predates_record (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1840",
+   "kind": "anomaly",
+   "name": "the primary text retired as withdrawn_by_source by P-rev at 400 is still a retired primary (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1841",
+   "kind": "anomaly",
+   "name": "the primary text retired as withdrawn_by_source by P-rev at 600 keeps its mismatch beside approval_predates_record (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1842",
+   "kind": "anomaly",
+   "name": "the primary text retired as protocol_change by P-rev at 400 is still a retired primary (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1843",
+   "kind": "anomaly",
+   "name": "the primary text retired as protocol_change by P-rev at 600 keeps its mismatch beside approval_predates_record (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1844",
+   "kind": "anomaly",
+   "name": "the primary text retired as relevance_changed by P-rev at 400 is still a retired primary (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1845",
+   "kind": "anomaly",
+   "name": "the primary text retired as relevance_changed by P-rev at 600 keeps its mismatch beside approval_predates_record (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1846",
+   "kind": "anomaly",
+   "name": "the primary text retired as data_entry_error by P-rev at 400 is still a retired primary (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1847",
+   "kind": "anomaly",
+   "name": "the primary text retired as data_entry_error by P-rev at 600 keeps its mismatch beside approval_predates_record (self_confirmed) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1848",
+   "kind": "normal",
+   "name": "control: the secondary citation of a live primary text stays ready (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1849",
+   "kind": "anomaly",
+   "name": "the primary text retired as duplicate_registration by P-author at 400 is still a retired primary (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1850",
+   "kind": "anomaly",
+   "name": "the primary text retired as duplicate_registration by P-author at 600 keeps its mismatch beside approval_predates_record (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1851",
+   "kind": "anomaly",
+   "name": "the primary text retired as withdrawn_by_source by P-author at 400 is still a retired primary (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1852",
+   "kind": "anomaly",
+   "name": "the primary text retired as withdrawn_by_source by P-author at 600 keeps its mismatch beside approval_predates_record (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1853",
+   "kind": "anomaly",
+   "name": "the primary text retired as protocol_change by P-author at 400 is still a retired primary (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1854",
+   "kind": "anomaly",
+   "name": "the primary text retired as protocol_change by P-author at 600 keeps its mismatch beside approval_predates_record (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1855",
+   "kind": "anomaly",
+   "name": "the primary text retired as relevance_changed by P-author at 400 is still a retired primary (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1856",
+   "kind": "anomaly",
+   "name": "the primary text retired as relevance_changed by P-author at 600 keeps its mismatch beside approval_predates_record (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1857",
+   "kind": "anomaly",
+   "name": "the primary text retired as data_entry_error by P-author at 400 is still a retired primary (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1858",
+   "kind": "anomaly",
+   "name": "the primary text retired as data_entry_error by P-author at 600 keeps its mismatch beside approval_predates_record (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1859",
+   "kind": "anomaly",
+   "name": "the primary text retired as duplicate_registration by P-rev at 400 is still a retired primary (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1860",
+   "kind": "anomaly",
+   "name": "the primary text retired as duplicate_registration by P-rev at 600 keeps its mismatch beside approval_predates_record (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1861",
+   "kind": "anomaly",
+   "name": "the primary text retired as withdrawn_by_source by P-rev at 400 is still a retired primary (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1862",
+   "kind": "anomaly",
+   "name": "the primary text retired as withdrawn_by_source by P-rev at 600 keeps its mismatch beside approval_predates_record (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1863",
+   "kind": "anomaly",
+   "name": "the primary text retired as protocol_change by P-rev at 400 is still a retired primary (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1864",
+   "kind": "anomaly",
+   "name": "the primary text retired as protocol_change by P-rev at 600 keeps its mismatch beside approval_predates_record (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1865",
+   "kind": "anomaly",
+   "name": "the primary text retired as relevance_changed by P-rev at 400 is still a retired primary (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1866",
+   "kind": "anomaly",
+   "name": "the primary text retired as relevance_changed by P-rev at 600 keeps its mismatch beside approval_predates_record (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1867",
+   "kind": "anomaly",
+   "name": "the primary text retired as data_entry_error by P-rev at 400 is still a retired primary (independent) (A-153)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1868",
+   "kind": "anomaly",
+   "name": "the primary text retired as data_entry_error by P-rev at 600 keeps its mismatch beside approval_predates_record (independent) (A-153)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -11648,9 +11900,9 @@
   "fourth audit / anomaly / blocked": 37,
   "fourth audit / anomaly / draft_only": 19,
   "fourth audit / normal / ready": 27,
-  "ninth audit / anomaly / blocked": 74,
+  "ninth audit / anomaly / blocked": 114,
   "ninth audit / anomaly / draft_only": 46,
-  "ninth audit / normal / ready": 38,
+  "ninth audit / normal / ready": 40,
   "second audit / anomaly / blocked": 44,
   "second audit / anomaly / draft_only": 10,
   "second audit / normal / ready": 18,

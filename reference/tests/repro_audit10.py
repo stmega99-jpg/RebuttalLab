@@ -218,6 +218,36 @@ for _mode in MODES:
         lambda m=_mode: build152(m, "E3", selection="best_of_runs"))
 
 
+# ---------------------------------------------------------------- A-153: a retired primary text kept for the competition is not a usable primary
+def build153(mode, reason="protocol_change", by="P-rev", at=400, retire=True, kind="retire", cite_primary=True):
+    """The A-74 normal control (a secondary citation S1/FS1 that names its primary fact S2/FP1, registered as a primary text, both 74.84 %, the
+    check of S1 agrees, S2 cited by the claim), then S2/FP1 retired as `reason` by `by` at `at`. kind: retire (kind retired) or correct
+    (the fact is corrected by a second version FP1b of S2 and the old one stays named)."""
+    from .controls_p1b1 import s_fact
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    c.add("S2", "S", dict(title="The original", facts=[s_fact("FP1", source_kind="primary_text", source=dict(
+        study_id="STUDY-0", source_version="V1", locator="Table-1", statistic_role="single_run", source_kind="primary_text",
+        group_id=None, k=None, cited_primary=None))]))
+    c.literature(kind="secondary_citation", cited_primary=c.primary_ref("S2", "FP1"))
+    c.claim()["cites"].append("S2")
+    if retire:
+        resolve(c, "RES-1", "retired", entry_of(c, "S2", "FP1"), reason=reason, by=by, at=at)
+    return c.standard_approvals().finish()
+
+
+_mism = lambda r: r["submission"] != "ready" and "numeric_source_record_mismatch" in r["reason_codes"]
+for _mode in MODES:
+    case("A-153", f"control: the secondary citation of a live primary text stays ready ({_mode})", "ready")(lambda m=_mode: build153(m, retire=False))
+    for _by in ("P-author", "P-rev"):
+        for _reason in REASONS:
+            case("A-153", f"the primary text retired as {_reason} by {_by} at 400 is still a retired primary ({_mode})", _mism)(
+                lambda m=_mode, r=_reason, b=_by: build153(m, r, b))
+            case("A-153", f"the primary text retired as {_reason} by {_by} at 600 keeps its mismatch beside approval_predates_record ({_mode})",
+                 lambda r: _mism(r) and "approval_predates_record" in r["reason_codes"])(
+                lambda m=_mode, r=_reason, b=_by: build153(m, r, b, at=600))
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

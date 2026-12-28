@@ -2921,7 +2921,7 @@ for _index, (_ident, _label, _fn, _e) in enumerate(_r9().CASES):
 
 
 # ---- ninth audit (A-151, A-152): the cases of tests/repro_audit10.py, expectations written by hand from the requirement of each finding
-# (A-150 and A-153, A-154 are not added here: stage 1 kept its cases in repro_audit10.py and test_audit9.py only)
+# (A-150 is not added here: stage 1 kept its cases in repro_audit10.py and test_audit9.py only; A-153 is added below, A-154 by its stage)
 def _r10():
     from . import repro_audit10
     return repro_audit10
@@ -2938,6 +2938,18 @@ def _ninth_expectation(ident, label):
         return ("ready", ()) if label.startswith("control") else ("blocked", ("numeric_fact_contradiction",))
     if ident == "A-152":
         return ("ready", ()) if label.startswith("control") else ("draft_only", ("numeric_selection_undisclosed",))
+    if ident == "A-153":
+        # a retired primary text is never a usable primary: numeric_source_record_mismatch, whoever recorded it and for whatever reason (a
+        # duplicate_registration of a record that is no duplicate of a live one is also evidence_resolution_invalid; a retirement after the
+        # approvals is also approval_predates_record); the secondary citation of a live primary text is ready
+        if label.startswith("control"):
+            return "ready", ()
+        codes = ["numeric_source_record_mismatch"]
+        if "duplicate_registration" in label:
+            codes.append("evidence_resolution_invalid")
+        if "at 600" in label:
+            codes.append("approval_predates_record")
+        return "blocked", tuple(sorted(codes))
     raise AssertionError(ident)
 
 
@@ -2948,7 +2960,7 @@ def _from_repro10(index):
 
 
 for _index, (_ident, _label, _fn, _e) in enumerate(_r10().CASES):
-    if _ident not in ("A-151", "A-152"):
+    if _ident not in ("A-151", "A-152", "A-153"):
         continue
     _state, _codes = _ninth_expectation(_ident, _label)
     add(f"{_label} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro10(_index))

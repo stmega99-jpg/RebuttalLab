@@ -441,6 +441,10 @@ MUTANTS = [
     ('A-148: the references of a statistic are listed in the order of the facts', 'evidence.py', 'refs = dict(facts=sorted([g.eid, g.id, g.version] for g in cands))', 'refs = dict(facts=[[g.eid, g.id, g.version] for g in cands])'),
     ('A-151: a whole same observation without a value does not keep the retired record', 'evidence.py', 'if whole.empty or (not with_live.empty and', 'if (not with_live.empty and not whole.empty and'),
     ('A-152: a retirement that narrows the live records is accepted', 'evidence.py', '_shape(whole) != _shape(with_live)', 'False'),
+    ('A-153: a retired primary kept in A for the competition is a usable primary', 'evidence.py', 'elif (target.eid, target.id) in ctx.retired:', 'elif (target.eid, target.id) in ctx.excluded:'),
+    ('A-153: a retired primary is never looked at', 'evidence.py', 'elif (target.eid, target.id) in ctx.retired:', 'elif False:'),
+    ('A-153: the usable records of a cited primary include the retired ones kept in A', 'evidence.py', 'pool = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.retired]', 'pool = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.excluded]'),
+    ('A-153: the evaluator hands the kept set as the retired set of the literature check', 'evaluate.py', 'excluded=excluded, retired=retired, now=now,', 'excluded=excluded, retired=excluded, now=now,'),
 ]
 
 
