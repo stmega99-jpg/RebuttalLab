@@ -407,8 +407,8 @@ MUTANTS = [
     ('A-146: a record retired too can confirm a duplicate', 'evidence.py', 'peers = [g for g in facts if g is not f and (g.eid, g.id) not in retired and g.family', 'peers = [g for g in facts if g is not f and g.family'),
     ('A-146: an unknown identity confirms a duplicate', 'evidence.py', '        if compatible or (f.kind', '        if compatible or "unknown" in relations or (f.kind'),
     ('A-146: a retired bound fact is bound again when it stays in the set', 'evidence.py', '                                         and (f.eid, f.id) not in retired), None)', '                                         ), None)'),
-    ('A-146: a same-observation record with an incompatible value is removed as a duplicate', 'evidence.py', 'factlib.classify(f, g)[0] in ("SAME", "COMPATIBLE")', 'True'),
-    ('A-146: a same-observation record with a conflicting value counts as compatible', 'evidence.py', 'factlib.classify(f, g)[0] in ("SAME", "COMPATIBLE")', 'factlib.classify(f, g)[0] != "DISTINCT"'),
+    ('A-146: a same-observation record with an incompatible value is removed as a duplicate', 'evidence.py', 'whole = factlib.feasible(live), factlib.feasible(live + [f])', 'whole = factlib.feasible(live), factlib.feasible(live)'),
+    ('A-146: a same-observation record with a conflicting value counts as compatible', 'evidence.py', '_shape(whole) != _shape(with_live)', '_shape(whole) != _shape(with_live) and whole.den is None'),
     ('A-146: a duplicate registration of a distinct run is not reported', 'evidence.py', 'if reason == "duplicate_registration" and relations and all(r == "distinct" for r in relations):', 'if False:'),
     ('A-150: a retired record that is no longer a current fact is not looked at', 'evidence.py', '        if x["kind"] != "retired" or (n[0], n[1]) in present:', '        if True:'),
     ('A-150: the retirement of an absent record is held for every core key', 'evidence.py', '        if u["core"] == core_dict(core):', '        if True:'),
@@ -439,6 +439,8 @@ MUTANTS = [
     ('A-148: the records of an unranked run are listed in the order of the facts', 'evidence.py', '            names = sorted([g.eid, g.id, g.version] for g in c)\n', '            names = [[g.eid, g.id, g.version] for g in c]\n'),
     ('A-148: the constituent runs are compared although one has no rank', 'evidence.py', '        if any(iv is None for iv, _ in ivs):\n', '        if False:\n'),
     ('A-148: the references of a statistic are listed in the order of the facts', 'evidence.py', 'refs = dict(facts=sorted([g.eid, g.id, g.version] for g in cands))', 'refs = dict(facts=[[g.eid, g.id, g.version] for g in cands])'),
+    ('A-151: a whole same observation without a value does not keep the retired record', 'evidence.py', 'if whole.empty or (not with_live.empty and', 'if (not with_live.empty and not whole.empty and'),
+    ('A-152: a retirement that narrows the live records is accepted', 'evidence.py', '_shape(whole) != _shape(with_live)', 'False'),
 ]
 
 

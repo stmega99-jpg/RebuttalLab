@@ -52,5 +52,66 @@ class A150RemovedRetirement(unittest.TestCase):
             self.assertIn("evidence_change_unrecorded", result(r10.build150(m, "only_result", "data_entry_error", "P-rev", retire=False))[1])
 
 
+class A151A152LostNumericConstraint(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a151_and_a152_is_as_expected(self):
+        rows = [r for r in r10.run_all() if r["id"] in ("A-151", "A-152")]
+        self.assertEqual(len(rows), 158)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_the_retired_record_of_one_observation_cannot_hide_a_contradiction_whoever_is_retired(self):
+        for m in r10.MODES:
+            for retired in (("E2",), ("E3",), ("E2", "E3")):
+                for variant in ("exact", "counts"):
+                    for reason in r10.REASONS:
+                        for by in ("P-author", "P-rev"):
+                            self.assertEqual(result(r10.build151(m, retired, reason, by, variant=variant)),
+                                             ("blocked", ("numeric_fact_contradiction",)), (m, retired, variant, reason, by))
+
+    def test_compatible_values_of_one_observation_stay_ready_in_any_order_and_with_any_ids(self):
+        for m in r10.MODES:
+            for retired in (("E2",), ("E3",), ("E2", "E3")):
+                for variant in ("exact", "counts"):
+                    for rids, order, first in ((("RES-1", "RES-2"), ("E2", "E3"), "E2"), (("RES-Z", "RES-A"), ("E3", "E2"), "E3"),
+                                               (("RES-2", "RES-1"), ("E3", "E2"), "E2")):
+                        self.assertEqual(result(r10.build151(m, retired, e3="49.9", variant=variant, rids=rids, order=order, retire_first=first)),
+                                         ("ready", ()), (m, retired, variant, rids, order))
+
+    def test_a_retirement_at_600_of_a_compatible_duplicate_is_only_approval_predates_record(self):
+        for m in r10.MODES:
+            self.assertEqual(result(r10.build151(m, ("E2",), e3="49.9", at=600)), ("draft_only", ("approval_predates_record",)))
+
+    def test_a_duplicate_that_narrows_the_value_keeps_the_competition_with_another_run(self):
+        """A-152: E2 (49.9 %) is compatible with E1 (50 % rounded) but narrows it, so E3 (50.1 %) of another run competes with both, as before the retirement."""
+        for m in r10.MODES:
+            for bound in ("E1", "E3"):
+                held = ("draft_only", ("numeric_selection_undisclosed",))
+                self.assertEqual(result(r10.build152(m, bound, retire=False)), held)
+                for reason in r10.REASONS:
+                    self.assertEqual(result(r10.build152(m, bound, reason)), held, (m, bound, reason))
+                    self.assertEqual(result(r10.build152(m, bound, reason, "P-author")), held, (m, bound, reason))
+
+    def test_the_normal_controls_of_a152_stay_ready(self):
+        for m in r10.MODES:
+            for bound in ("E1", "E3"):
+                for retire in (True, False):
+                    self.assertEqual(result(r10.build152(m, bound, e3="49.9", retire=retire)), ("ready", ()), (m, bound, retire))
+            self.assertEqual(result(r10.build152(m, "E3", selection="best_of_runs")), ("ready", ()), "a disclosed best_of_runs needs no common value")
+
+    def test_the_formal_correction_path_is_not_this_one(self):
+        """A mistaken value is corrected by a recorded correction to the fact that replaces it (kind corrected), not by a retirement of a duplicate:
+        the A-151 construction with E3 corrected to a record of 49.9 % is not a contradiction of the retired record."""
+        from .repro_audit9 import _ctl
+        resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+        for m in r10.MODES:
+            c = r10.Case(m)
+            c.reset_fact(run=r10.run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, n_eval=1000, value="50", value_object=r10.ROUND("50"))
+            for eid, fid, v in (("E3", "F3", "50.1"), ("E4", "F4", "49.9")):
+                r10.second(c, eid, fid, run_id="RUN-1", seed=1, run=r10.run("G", 1, "RUN-1"), n_eval=1000, value=v, value_object=r10.EXACT(v))
+            r10.say(c, "50", 0)
+            resolve(c, "RES-1", "corrected", entry_of(c, "E3", "F3"), entry_of(c, "E4", "F4"), reason="data_entry_error", by="P-rev", at=400)
+            self.assertEqual(result(c.standard_approvals().finish())[0], "ready", m)
+
+
 if __name__ == "__main__":
     unittest.main()

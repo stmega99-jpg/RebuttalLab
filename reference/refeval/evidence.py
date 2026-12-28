@@ -518,6 +518,9 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
     # source", no live record) is a declaration the evaluator cannot verify: the record stays in A and competes as before, so the selection
     # count, the ranking and the competition are never changed by it. A duplicate registration of a record that is proven distinct from
     # every live record of its measure is reported (evidence_resolution_invalid). The recorder, and an independent approval, never decide this.
+    def _shape(fe):
+        iv = fe.interval
+        return (iv.lo, iv.lo_in, iv.hi, iv.hi_in, fe.den, fe.ks, fe.ratio_n, fe.values)
     for f in sorted(facts, key=lambda g: (g.eid, g.id)):
         if (f.eid, f.id) not in retired or valid[fact_node(f)]["kind"] != "retired":
             continue
@@ -529,6 +532,16 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
         # whose values, counts and conditions can be one record); a same-observation record with an incompatible value is a contradiction
         # the retirement would hide, so it stays in A and is reported (numeric_fact_contradiction), whatever the reason.
         compatible = any(r == "same" and factlib.classify(f, g)[0] in ("SAME", "COMPATIBLE") for r, g in zip(relations, peers))
+        if compatible:
+            # A-151, A-152: one live record that fits is not enough. The live records of the observation together with the retired record
+            # must still have a value (else the retirement hides a contradiction: numeric_fact_contradiction), and the retired record must not
+            # narrow what the live records allow (a proven value constraint is not lost by the removal of a duplicate: a record that narrows
+            # stays in A, so the competition with another run is judged as before). The count and run duplicate leaves; the constraint stays.
+            # A mistaken value is not removed here: that is a recorded correction (kind corrected), another path.
+            live = [g for r, g in zip(relations, peers) if r == "same"]
+            with_live, whole = factlib.feasible(live), factlib.feasible(live + [f])
+            if whole.empty or (not with_live.empty and _shape(whole) != _shape(with_live)):
+                compatible = False
         if compatible or (f.kind == "S" and reason == "withdrawn_by_source"):
             continue
         excluded.discard((f.eid, f.id))

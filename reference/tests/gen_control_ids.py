@@ -35,6 +35,7 @@ def build(current):
     by94 = {r["name"]: r for r in load("p1b1_controls_94bc1aa.json")}
     bye28 = {r["name"]: r for r in load("p1b1_controls_e2859f0.json")}
     by032 = {r["name"]: r for r in load("p1b1_controls_032f9f0.json")}
+    by005 = {r["name"]: r for r in load("p1b1_controls_0050a6f.json")}
     existing = {}
     if REGISTRY.exists():
         existing = {e["name"]: e["id"] for e in json.loads(REGISTRY.read_text(encoding="utf-8"))["controls"]}
@@ -56,7 +57,7 @@ def build(current):
     for name, kind, state, codes in current:
         entry = dict(id=ids[name], name=name, kind=kind)
         earlier = next((k for k, v in RENAMES.items() if v == name), name)
-        entry["first_in"] = "110b371" if name in by110 else "5a23fb0" if name in by5a2 else "second audit" if earlier in byc8 else "third audit" if earlier in by57 else "fourth audit" if earlier in byca else "fifth audit" if earlier in by94 else "sixth audit" if earlier in bye28 else "seventh audit" if earlier in by032 else "eighth audit"
+        entry["first_in"] = "110b371" if name in by110 else "5a23fb0" if name in by5a2 else "second audit" if earlier in byc8 else "third audit" if earlier in by57 else "fourth audit" if earlier in byca else "fifth audit" if earlier in by94 else "sixth audit" if earlier in bye28 else "seventh audit" if earlier in by032 else "eighth audit" if (earlier in by005 or name in by005) else "ninth audit"
         if earlier != name:
             entry["earlier_name"] = earlier
         if earlier in byc8 and (byc8[earlier]["kind"], byc8[earlier]["state"], byc8[earlier]["codes"]) != (kind, state, sorted(codes)):
@@ -71,6 +72,8 @@ def build(current):
             entry["changed_since_e2859f0"] = dict(kind=bye28[earlier]["kind"], state=bye28[earlier]["state"], codes=bye28[earlier]["codes"])
         if earlier in by032 and (by032[earlier]["kind"], by032[earlier]["state"], by032[earlier]["codes"]) != (kind, state, sorted(codes)):
             entry["changed_since_032f9f0"] = dict(kind=by032[earlier]["kind"], state=by032[earlier]["state"], codes=by032[earlier]["codes"])
+        if earlier in by005 and (by005[earlier]["kind"], by005[earlier]["state"], by005[earlier]["codes"]) != (kind, state, sorted(codes)):
+            entry["changed_since_0050a6f"] = dict(kind=by005[earlier]["kind"], state=by005[earlier]["state"], codes=by005[earlier]["codes"])
         if name in by5a2 and (by5a2[name]["state"], by5a2[name]["codes"]) != (state, sorted(codes)):
             entry["expectation_changed_since_5a23fb0"] = dict(state=by5a2[name]["state"], codes=by5a2[name]["codes"])
         if name in by110 and (by110[name]["state"], by110[name]["codes"]) != (state, sorted(codes)):

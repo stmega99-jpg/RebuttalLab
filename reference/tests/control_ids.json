@@ -10673,6 +10673,954 @@
    "id": "P1B1-1668",
    "kind": "anomaly",
    "name": "literature only_result: another study retired as data_entry_error by P-author still competes (independent) (A-146S)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1669",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as duplicate_registration by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1670",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as withdrawn_by_source by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1671",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as protocol_change by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1672",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as relevance_changed by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1673",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as data_entry_error by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1674",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E2 retired as duplicate_registration by P-author (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1675",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as duplicate_registration by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1676",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as withdrawn_by_source by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1677",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as protocol_change by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1678",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as relevance_changed by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1679",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as data_entry_error by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1680",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E2 retired as duplicate_registration by P-rev (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1681",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as duplicate_registration by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1682",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as withdrawn_by_source by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1683",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as protocol_change by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1684",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as relevance_changed by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1685",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as data_entry_error by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1686",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E3 retired as duplicate_registration by P-author (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1687",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as duplicate_registration by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1688",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as withdrawn_by_source by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1689",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as protocol_change by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1690",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as relevance_changed by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1691",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as data_entry_error by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1692",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E3 retired as duplicate_registration by P-rev (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1693",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as duplicate_registration by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1694",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as withdrawn_by_source by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1695",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as protocol_change by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1696",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as relevance_changed by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1697",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as data_entry_error by P-author is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1698",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E2+E3 retired as duplicate_registration by P-author (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1699",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as duplicate_registration by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1700",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as withdrawn_by_source by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1701",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as protocol_change by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1702",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as relevance_changed by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1703",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as data_entry_error by P-rev is a contradiction (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1704",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E2+E3 retired as duplicate_registration by P-rev (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1705",
+   "kind": "anomaly",
+   "name": "the contradiction without any retirement stays blocked (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1706",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E2 retired, ids RES-1, order E2E3 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1707",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E2 retired, ids RES-Z, order E3E2 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1708",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E2 retired, ids RES-1, order E2E3 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1709",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E2 retired, ids RES-Z, order E3E2 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1710",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E3 retired, ids RES-1, order E2E3 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1711",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E3 retired, ids RES-Z, order E3E2 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1712",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E3 retired, ids RES-1, order E2E3 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1713",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E3 retired, ids RES-Z, order E3E2 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1714",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E2+E3 retired, ids RES-1, order E2E3 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1715",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E2+E3 retired, ids RES-Z, order E3E2 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1716",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E2+E3 retired, ids RES-1, order E2E3 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1717",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E2+E3 retired, ids RES-Z, order E3E2 stays ready (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1718",
+   "kind": "anomaly",
+   "name": "control: a retirement at 600, after the approvals, of a compatible duplicate reports approval_predates_record (self_confirmed) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1719",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as duplicate_registration by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1720",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as withdrawn_by_source by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1721",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as protocol_change by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1722",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as relevance_changed by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1723",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as data_entry_error by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1724",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E2 retired as duplicate_registration by P-author (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1725",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as duplicate_registration by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1726",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as withdrawn_by_source by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1727",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as protocol_change by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1728",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as relevance_changed by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1729",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2 retired as data_entry_error by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1730",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E2 retired as duplicate_registration by P-rev (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1731",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as duplicate_registration by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1732",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as withdrawn_by_source by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1733",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as protocol_change by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1734",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as relevance_changed by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1735",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as data_entry_error by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1736",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E3 retired as duplicate_registration by P-author (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1737",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as duplicate_registration by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1738",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as withdrawn_by_source by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1739",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as protocol_change by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1740",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as relevance_changed by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1741",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E3 retired as data_entry_error by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1742",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E3 retired as duplicate_registration by P-rev (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1743",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as duplicate_registration by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1744",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as withdrawn_by_source by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1745",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as protocol_change by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1746",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as relevance_changed by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1747",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as data_entry_error by P-author is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1748",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E2+E3 retired as duplicate_registration by P-author (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1749",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as duplicate_registration by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1750",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as withdrawn_by_source by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1751",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as protocol_change by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1752",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as relevance_changed by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1753",
+   "kind": "anomaly",
+   "name": "E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: E2+E3 retired as data_entry_error by P-rev is a contradiction (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1754",
+   "kind": "anomaly",
+   "name": "the same with counts 499/1000 and 501/1000 under one printed 50 %: E2+E3 retired as duplicate_registration by P-rev (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1755",
+   "kind": "anomaly",
+   "name": "the contradiction without any retirement stays blocked (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1756",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E2 retired, ids RES-1, order E2E3 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1757",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E2 retired, ids RES-Z, order E3E2 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1758",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E2 retired, ids RES-1, order E2E3 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1759",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E2 retired, ids RES-Z, order E3E2 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1760",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E3 retired, ids RES-1, order E2E3 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1761",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E3 retired, ids RES-Z, order E3E2 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1762",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E3 retired, ids RES-1, order E2E3 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1763",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E3 retired, ids RES-Z, order E3E2 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1764",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E2+E3 retired, ids RES-1, order E2E3 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1765",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (exact), E2+E3 retired, ids RES-Z, order E3E2 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1766",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E2+E3 retired, ids RES-1, order E2E3 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1767",
+   "kind": "normal",
+   "name": "control: E2 and E3 both 49.9 % (counts), E2+E3 retired, ids RES-Z, order E3E2 stays ready (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1768",
+   "kind": "anomaly",
+   "name": "control: a retirement at 600, after the approvals, of a compatible duplicate reports approval_predates_record (independent) (A-151)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1769",
+   "kind": "anomaly",
+   "name": "without a retirement the E1 claim is held by the undisclosed selection (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1770",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as duplicate_registration by P-author does not free the E1 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1771",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as withdrawn_by_source by P-author does not free the E1 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1772",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as protocol_change by P-author does not free the E1 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1773",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as relevance_changed by P-author does not free the E1 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1774",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as data_entry_error by P-author does not free the E1 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1775",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as duplicate_registration by P-rev does not free the E1 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1776",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as withdrawn_by_source by P-rev does not free the E1 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1777",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as protocol_change by P-rev does not free the E1 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1778",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as relevance_changed by P-rev does not free the E1 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1779",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as data_entry_error by P-rev does not free the E1 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1780",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, E2 retired, E1 bound, id RES-1 stays ready (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1781",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, E2 retired, E1 bound, id RES-Z stays ready (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1782",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, no retirement, E1 bound stays ready (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1783",
+   "kind": "anomaly",
+   "name": "without a retirement the E3 claim is held by the undisclosed selection (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1784",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as duplicate_registration by P-author does not free the E3 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1785",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as withdrawn_by_source by P-author does not free the E3 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1786",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as protocol_change by P-author does not free the E3 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1787",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as relevance_changed by P-author does not free the E3 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1788",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as data_entry_error by P-author does not free the E3 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1789",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as duplicate_registration by P-rev does not free the E3 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1790",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as withdrawn_by_source by P-rev does not free the E3 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1791",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as protocol_change by P-rev does not free the E3 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1792",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as relevance_changed by P-rev does not free the E3 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1793",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as data_entry_error by P-rev does not free the E3 claim from E3 (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1794",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, E2 retired, E3 bound, id RES-1 stays ready (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1795",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, E2 retired, E3 bound, id RES-Z stays ready (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1796",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, no retirement, E3 bound stays ready (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1797",
+   "kind": "normal",
+   "name": "control: a disclosed best_of_runs does not require its group runs to share a value, E3 the best run, E2 retired (self_confirmed) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1798",
+   "kind": "anomaly",
+   "name": "without a retirement the E1 claim is held by the undisclosed selection (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1799",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as duplicate_registration by P-author does not free the E1 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1800",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as withdrawn_by_source by P-author does not free the E1 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1801",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as protocol_change by P-author does not free the E1 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1802",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as relevance_changed by P-author does not free the E1 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1803",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as data_entry_error by P-author does not free the E1 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1804",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as duplicate_registration by P-rev does not free the E1 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1805",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as withdrawn_by_source by P-rev does not free the E1 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1806",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as protocol_change by P-rev does not free the E1 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1807",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as relevance_changed by P-rev does not free the E1 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1808",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as data_entry_error by P-rev does not free the E1 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1809",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, E2 retired, E1 bound, id RES-1 stays ready (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1810",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, E2 retired, E1 bound, id RES-Z stays ready (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1811",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, no retirement, E1 bound stays ready (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1812",
+   "kind": "anomaly",
+   "name": "without a retirement the E3 claim is held by the undisclosed selection (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1813",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as duplicate_registration by P-author does not free the E3 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1814",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as withdrawn_by_source by P-author does not free the E3 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1815",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as protocol_change by P-author does not free the E3 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1816",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as relevance_changed by P-author does not free the E3 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1817",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as data_entry_error by P-author does not free the E3 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1818",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as duplicate_registration by P-rev does not free the E3 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1819",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as withdrawn_by_source by P-rev does not free the E3 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1820",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as protocol_change by P-rev does not free the E3 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1821",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as relevance_changed by P-rev does not free the E3 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1822",
+   "kind": "anomaly",
+   "name": "E2 (same observation, 49.9 %) retired as data_entry_error by P-rev does not free the E3 claim from E3 (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1823",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, E2 retired, E3 bound, id RES-1 stays ready (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1824",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, E2 retired, E3 bound, id RES-Z stays ready (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1825",
+   "kind": "normal",
+   "name": "control: E3 = 49.9 %, no retirement, E3 bound stays ready (independent) (A-152)"
+  },
+  {
+   "first_in": "ninth audit",
+   "id": "P1B1-1826",
+   "kind": "normal",
+   "name": "control: a disclosed best_of_runs does not require its group runs to share a value, E3 the best run, E2 retired (independent) (A-152)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -10700,6 +11648,9 @@
   "fourth audit / anomaly / blocked": 37,
   "fourth audit / anomaly / draft_only": 19,
   "fourth audit / normal / ready": 27,
+  "ninth audit / anomaly / blocked": 74,
+  "ninth audit / anomaly / draft_only": 46,
+  "ninth audit / normal / ready": 38,
   "second audit / anomaly / blocked": 44,
   "second audit / anomaly / draft_only": 10,
   "second audit / normal / ready": 18,

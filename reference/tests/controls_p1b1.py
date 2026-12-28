@@ -2918,3 +2918,37 @@ for _index, (_ident, _label, _fn, _e) in enumerate(_r9().CASES):
     # the audit repeats one label for the two recorders of a retirement (P-author, P-rev): the second is named for it
     _shown = _label if _seen9[_label] == 1 else _label.replace("retired as duplicate_registration", "retired as duplicate_registration by the second recorder", 1)
     add(f"{_shown} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro9(_index))
+
+
+# ---- ninth audit (A-151, A-152): the cases of tests/repro_audit10.py, expectations written by hand from the requirement of each finding
+# (A-150 and A-153, A-154 are not added here: stage 1 kept its cases in repro_audit10.py and test_audit9.py only)
+def _r10():
+    from . import repro_audit10
+    return repro_audit10
+
+
+def _ninth_expectation(ident, label):
+    """(state, codes). A-151: one observation recorded three times with values that cannot be one value: the contradiction is blocked whichever
+    record is retired and whatever the reason; the normal controls (compatible values) stay ready; a retirement after the approvals is only
+    approval_predates_record. A-152: E3 is another run that E1 and the narrowing E2 together cannot equal: held (numeric_selection_undisclosed)
+    with or without the retirement; E3 = 49.9 % and a disclosed best_of_runs are ready."""
+    if ident == "A-151":
+        if "approval_predates_record" in label:
+            return "draft_only", ("approval_predates_record",)
+        return ("ready", ()) if label.startswith("control") else ("blocked", ("numeric_fact_contradiction",))
+    if ident == "A-152":
+        return ("ready", ()) if label.startswith("control") else ("draft_only", ("numeric_selection_undisclosed",))
+    raise AssertionError(ident)
+
+
+def _from_repro10(index):
+    def build():
+        return _r10().CASES[index][2]()
+    return build
+
+
+for _index, (_ident, _label, _fn, _e) in enumerate(_r10().CASES):
+    if _ident not in ("A-151", "A-152"):
+        continue
+    _state, _codes = _ninth_expectation(_ident, _label)
+    add(f"{_label} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro10(_index))

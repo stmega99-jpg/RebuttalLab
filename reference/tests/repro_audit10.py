@@ -9,7 +9,7 @@ from refeval import evaluate
 
 from . import repro_audit9 as r9
 from .fixtures import Case, base_fact
-from .repro_audit9 import EXACT, MODES, REASONS, agg_run, blocked_with, not_ready, run, say, second, _ctl
+from .repro_audit9 import EXACT, ROUND, MODES, REASONS, agg_run, blocked_with, not_ready, run, say, second, _ctl
 
 CASES = []
 
@@ -136,6 +136,86 @@ for _mode in MODES:
         case("A-150", f"one observation recorded twice with another value, the second retired as duplicate_registration and removed, is held ({_by}, {_mode})",
              lambda r: r["submission"] == "draft_only" and "numeric_selection_undisclosed" in r["reason_codes"])(
             lambda m=_mode, b=_by: build150(m, "only_result", "duplicate_registration", b, f2="conflicting"))
+
+
+# ---------------------------------------------------------------- A-151, A-152: a duplicate removed from the evidence must not drop a numeric constraint
+def build151(mode, retired=("E2",), reason="duplicate_registration", by="P-rev", variant="exact", e2="49.9", e3="50.1", rids=("RES-1", "RES-2"),
+             order=("E2", "E3"), retire_first="E2", at=400):
+    """Accuracy, n_eval 1000, group G, protocol PROT-1, E1/F1, E2/F2, E3/F3 all the SAME observation (RUN-1 seed 1). E1 rounded 50 % (nearest_even,
+    bound, no selection disclosed). exact: E2 and E3 exact decimals e2 and e3; counts: all printed 50 % rounded, the counts of E2 and E3 are
+    int(e2*10)/1000 and int(e3*10)/1000. `retired` = the records retired as `reason` by `by` at `at` (the approvals are at 500); `order` = the
+    order of the elements; `retire_first` = the record whose resolution is listed first."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    c.reset_fact(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, n_eval=1000, value="50", value_object=ROUND("50"))
+    for eid in order:
+        fid, v = "F" + eid[1:], dict(E2=e2, E3=e3)[eid]
+        if variant == "exact":
+            over = dict(value=v, value_object=EXACT(v))
+        else:
+            over = dict(value="50", value_object=ROUND("50"), observed_counts=dict(numerator=int(round(float(v) * 10)), denominator=1000))
+        second(c, eid, fid, run_id="RUN-1", seed=1, run=run("G", 1, "RUN-1"), n_eval=1000, **over)
+    say(c, "50", 0)
+    ordered = sorted(retired, key=lambda e: (e != retire_first, e))
+    for rid, eid in zip(rids, ordered):
+        resolve(c, rid, "retired", entry_of(c, eid, "F" + eid[1:]), reason=reason, by=by, at=at)
+    return c.standard_approvals().finish()
+
+
+for _mode in MODES:
+    for _ret in (("E2",), ("E3",), ("E2", "E3")):
+        for _by in ("P-author", "P-rev"):
+            for _reason in REASONS:
+                case("A-151", f"E1 50 % rounded, E2 49.9 %, E3 50.1 % of one observation: {'+'.join(_ret)} retired as {_reason} by {_by} is a contradiction ({_mode})",
+                     blocked_with("numeric_fact_contradiction"))(lambda m=_mode, t=_ret, r=_reason, b=_by: build151(m, t, r, b))
+            case("A-151", f"the same with counts 499/1000 and 501/1000 under one printed 50 %: {'+'.join(_ret)} retired as duplicate_registration by {_by} ({_mode})",
+                 blocked_with("numeric_fact_contradiction"))(lambda m=_mode, t=_ret, b=_by: build151(m, t, "duplicate_registration", b, variant="counts"))
+    case("A-151", f"the contradiction without any retirement stays blocked ({_mode})", blocked_with("numeric_fact_contradiction"))(
+        lambda m=_mode: build151(m, ()))
+    for _ret in (("E2",), ("E3",), ("E2", "E3")):
+        for _variant, _e3 in (("exact", "49.9"), ("counts", "49.9")):
+            for _rids, _order, _first in ((("RES-1", "RES-2"), ("E2", "E3"), "E2"), (("RES-Z", "RES-A"), ("E3", "E2"), "E3")):
+                case("A-151", f"control: E2 and E3 both 49.9 % ({_variant}), {'+'.join(_ret)} retired, ids {_rids[0]}, order {''.join(_order)} stays ready ({_mode})", "ready")(
+                    lambda m=_mode, t=_ret, v=_variant, e=_e3, ri=_rids, o=_order, f=_first: build151(m, t, e3=e, variant=v, rids=ri, order=o, retire_first=f))
+    case("A-151", f"control: a retirement at 600, after the approvals, of a compatible duplicate reports approval_predates_record ({_mode})",
+         lambda r: "approval_predates_record" in r["reason_codes"] and r["submission"] != "ready")(
+        lambda m=_mode: build151(m, ("E2",), e3="49.9", at=600))
+
+
+def build152(mode, bound="E1", reason="duplicate_registration", by="P-rev", retire=True, e3="50.1", selection=None, rid="RES-1", e2_run="RUN-1"):
+    """Accuracy, n_eval 1000, protocol PROT-1, group G. E1 RUN-1 seed 1 rounded 50 % (nearest_even); E2 the same observation with the exact value
+    49.9 % (compatible with E1 but narrowing what E1 allows); E3 RUN-3 seed 3 exact `e3`. E2 is retired as `reason` by `by` at 400. The claim binds
+    `bound` (E1 or E3) and prints that record's value; `selection`: None or best_of_runs (k=2, E3 in the group)."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    c.reset_fact(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, n_eval=1000, value="50", value_object=ROUND("50"))
+    second(c, "E2", "F2", run_id=e2_run, seed=1, run=run("G", 1, e2_run), value="49.9", value_object=EXACT("49.9"), n_eval=1000)
+    second(c, "E3", "F3", run_id="RUN-3", seed=3, run=run("G", 3, "RUN-3"), value=e3, value_object=EXACT(e3), n_eval=1000)
+    extra = dict(selection="best_of_runs", k=2) if selection == "best_of_runs" else {}
+    say(c, "50" if bound == "E1" else e3, 0 if bound == "E1" else 1, **extra)
+    if bound != "E1":
+        c.bind("CL1", bound, "F" + bound[1:])
+    if retire:
+        resolve(c, rid, "retired", entry_of(c, "E2", "F2"), reason=reason, by=by, at=400)
+    return c.standard_approvals().finish()
+
+
+_held = lambda r: r["submission"] != "ready" and "numeric_selection_undisclosed" in r["reason_codes"]
+for _mode in MODES:
+    for _bound in ("E1", "E3"):
+        case("A-152", f"without a retirement the {_bound} claim is held by the undisclosed selection ({_mode})", _held)(
+            lambda m=_mode, b=_bound: build152(m, b, retire=False))
+        for _by in ("P-author", "P-rev"):
+            for _reason in REASONS:
+                case("A-152", f"E2 (same observation, 49.9 %) retired as {_reason} by {_by} does not free the {_bound} claim from E3 ({_mode})", _held)(
+                    lambda m=_mode, b=_bound, r=_reason, y=_by: build152(m, b, r, y))
+        for _rid in ("RES-1", "RES-Z"):
+            case("A-152", f"control: E3 = 49.9 %, E2 retired, {_bound} bound, id {_rid} stays ready ({_mode})", "ready")(
+                lambda m=_mode, b=_bound, i=_rid: build152(m, b, e3="49.9", rid=i))
+        case("A-152", f"control: E3 = 49.9 %, no retirement, {_bound} bound stays ready ({_mode})", "ready")(
+            lambda m=_mode, b=_bound: build152(m, b, e3="49.9", retire=False))
+    case("A-152", f"control: a disclosed best_of_runs does not require its group runs to share a value, E3 the best run, E2 retired ({_mode})", "ready")(
+        lambda m=_mode: build152(m, "E3", selection="best_of_runs"))
 
 
 def run_all():
