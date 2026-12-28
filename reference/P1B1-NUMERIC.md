@@ -1,6 +1,6 @@
-# P1b-1: 数値と根拠の結び付き（`ref-numeric-7`）
+# P1b-1: 数値と根拠の結び付き（`ref-numeric-8`）
 
-- 評価器 `p1b-1.8`、入力 `refeval-input/3`、結果 `refeval-result/3`、規則 `ref-rules-2`、数値規則 `ref-numeric-7`（第 8 回監査で更新、第 7 回は §14、第 5 回は §12。`refeval-input/2` は旧形式で、識別だけで評価しない: §10）。基準コミット `ba88e28`（P1a）。
+- 評価器 `p1b-1.9`、入力 `refeval-input/3`、結果 `refeval-result/3`、規則 `ref-rules-2`、数値規則 `ref-numeric-8`（第 9 回監査で更新、第 8 回は §15、第 7 回は §14、第 5 回は §12。`refeval-input/2` は旧形式で、識別だけで評価しない: §10）。基準コミット `ba88e28`（P1a）。
 - 実装: `refeval/numeric.py`（厳密な数）、`facts.py`（事実の形・識別・分類）、`evidence.py`（束縛の検査、登録簿、訂正、競合、選択、文献の確認記録）、`document.py`（本文範囲）、`legacy.py`（旧形式の閲覧・移行）、`p1a/`（`ba88e28` の凍結複製）。
 - 範囲外（実装していない）: 正式 7 属性の全面実装、R1〜R14、製品接続、実署名、Hypothesis、有限モデル、Lean、外部通信、複数数値スロットの実テンプレート（P1b-2）、原典との照合そのもの。**仕様の正本は `SPEC.md` §13**、この文書はその索引と、監査の指摘（A-49〜A-70）・裁定（D-1〜D-16）への対応表。
 
@@ -808,3 +808,68 @@ fixtures と評価器は `canonicalization`、ダイジェスト、署名核、`
 
 - §14.7 の「v2 406/406」は訂正する。032f9f0 の Windows 公式実測（Python 3.13.7）は legacy 16/16、v2 419/419（非変異 410 + 変異の試験 9 メソッド）。所要 9,431 秒。
 - 第 8 回の Linux 実行は §15.5。Windows の公式実行（全 351 通常変異、凍結変異、診断差のみを含む）は未実施で、技術統括の担当。
+
+## 16. 第 9 回独立監査（A-150〜A-154）への対応
+
+基準コミット `0050a6f`。仕様の正本は `SPEC.md` §13.21（§13.6、§13.14、§13.20 の廃止・除外の記述を現行の規則に合わせた）。反例は `tests/repro_audit10.py`（0050a6f の fixtures API だけで作る。514 条件、両モード、正常対照を含む）。入力不正・スキーマ拒否・構築失敗は成立にも修正にも数えず、旧版・新版とも 0 件。版は評価器 `p1b-1.9`、数値規則 `ref-numeric-8`。理由コードの追加・削除はない。工程ごとのコミットは 0461da1（A-150）、f8e7795（A-151、A-152）、f7a5de1（A-153）、6746645（A-154）と、この節の最終工程。
+
+### 16.1 反例の前後
+
+| 項目 | 変更 | 0050a6f（成立/条件） | うち誤 ready | 修正後 |
+|---|---|---|---|---|
+| A-150 | 現行の事実から消えた廃止の記録も、登録簿のダイジェストで真の重複と確認できなければ `numeric_selection_undisclosed`（hold） | 184/216 | 184 | 0/216 |
+| A-151 | 同一観測の重複の除外は、生きた記録と除外候補を合わせた制約全体で検査（不成立は `numeric_fact_contradiction`） | 72/100 | 72 | 0/100 |
+| A-152 | 重複の除外で、生きた記録が許す値を狭める制約を失わない | 42/58 | 40 | 0/58 |
+| A-153 | 競合のために A に残した廃止の原典は、孫引きの使える原典ではない（`numeric_source_record_mismatch`） | 32/42 | 12 | 0/42 |
+| A-154 | 示されない条件で束縛先と異なる二記録の確定した競合を、粗い束縛値が免除しない（`numeric_condition_unreviewed`） | 32/98 | 32 | 0/98 |
+| 合計 | | 362/514 | 340 | 0/514 |
+
+- 集計の区分: 誤 ready 340（上の列）。過剰拒否 2（A-152 の正常対照「開示した best_of_runs の群内の実行に同じ値を要求しない、E2 廃止」の 2 モード。0050a6f は draft_only `numeric_selection_undisclosed`、修正後 ready）。停止理由の欠落 20（A-153: `at=600` で `approval_predates_record` だけの draft_only 12、`duplicate_registration` で blocked だが原典参照の理由が欠落 8。どちらも修正後は `numeric_source_record_mismatch` を含む）。正常対照は修正後すべて期待どおり。
+- 拒否（入力不正）0、構築失敗 0（旧・新とも）。`repro_audit9` は修正後も成立 0/566。
+- 監査の報告の数（A-150 再現 1 の 208 条件中 80、再現 2 の 110 条件中 20、A-151 64 中 24、A-152 32 中 8、A-153 12 + 12 + 8、A-154 192 中 16）は Windows 側の構成の数で、`repro_audit10` は同じ構成を両モード・正常対照込みで組み直したため条件数が違う。各構成（理由 5 種類、記録者 2 種類、5 選択方法、要素の除去と後の版での除去、退役の順序と組合せ、条件 4 種類と束縛先）はすべて含む。
+
+### 16.2 再現の同一性（三段階）と旧入力の再生
+
+| 区分 | 一致 |
+|---|---|
+| 同じ生成手順（`repro_audit10` を 0050a6f と修正後で実行。同じ ID・名前・順序） | 514/514 |
+| 同じ科学的入力と登録簿（承認、署名、影響判定、失効履歴を除く） | 514/514 |
+| 承認まで含めた完全な同一入力 | 0/514（承認が束縛する規則版の擬似項目が違う） |
+| 0050a6f で ready の入力（438 件）をそのまま修正後の評価器に渡す | ready 0/438。誤 ready だった 340 件は ready 0（draft_only 256、blocked 84）、正常対照 98 件も旧承認では draft_only。すべて `approval_impact_pending` |
+
+拒否・構築失敗は旧・新とも 0 件で、再生の数とは別に数える。`tests/legacy8/frozen_0050a6f_audit10.json` に、0050a6f で作って承認した ready の 438 入力（誤 ready の反例 340: A-150 184、A-151 72、A-152 40、A-153 12、A-154 32、および正常対照 98）を凍結した。`tests/test_audit9.py` の `EarlierApprovals`（4 メソッド）が、すべて ready にならず `approval_impact_pending` を含むこと、旧承認の規則版が新しい規則版と違うこと、三段階の同一性（生成 438/438、科学的入力と登録簿 438/438、完全 0/438）、同じ入力を新しい承認で作り直すと反例は成立せず正常対照は ready になることを確認する。legacy7 の試験（`tests/test_audit8.py`）も新しい版で合格する。
+
+### 16.3 対照への影響
+
+- P1a の 287 対照: 期待値・構築・英文の変更 0（`cmp_controls.py` が `differences: []`）。
+- 0050a6f の P1b-1 1,668 対照（基準 `tests/baselines/p1b1_controls_0050a6f.json`）: 期待値・構築・名前の変更 0。`tests/test_control_ids.py` が `changed_since_0050a6f` の不在を固定する。**第 9 回の指示は既存 11 対照の期待値変更を承認していたが、実際には 1 件も変える必要がなかった（変更 0 件）**。承認された 11 件は第 8 回で変えた A-146 の 11 件（P1B1-065 など）で、その期待は今回の規則でも同じ（値の両立しない同一観測は A に残り `numeric_fact_contradiction`）。
+- 追加: 298 件（P1B1-1669〜P1B1-1966）。A-151 100、A-152 58、A-153 42、A-154 98。A-150 は対照を追加せず、`repro_audit10` と `test_audit9` の試験に置いた。期待値は `controls_p1b1.py` に各項目の要求から手で書き、実行結果から写していない。P1b-1 は 1,966 件、P1a の 287 件と合わせて 2,253 件。
+
+### 16.4 変異の集計
+
+- 通常の変異: 368 件（0050a6f の 351 + 追加 17）。追加は A-150 8、A-151 1、A-152 1、A-153 3、A-154 3、A-142 の群内除外 1（`entangled_of(in_group)` → `entangled_of()`。Windows で既存の P1B1-1282、1307 が検出すると実測済みのもの）。A-153 で最初に足した「a retired primary is never looked at」は、A-87 の置換し直し（下）と同じ置換（`elif (target.eid, target.id) in ctx.retired:` → `elif False:`）になったので、A-87 の名前に統合して外した（`MutantTable` が同じ置換の重複を禁じる）。
+- 凍結入力の変異: 28 件（変更なし、置換の文字列の変更もない）。診断差のみ: 7 件で変更なし。このため凍結入力の変異の試験は今回は実行していない。
+- 置換の文字列を変えた既存の変異: 5 件、すべて通常（凍結 0）。判定の狙いは同じ。
+  - 工程 2: 「A-146: a same-observation record with an incompatible value is removed as a duplicate」と「A-146: a same-observation record with a conflicting value counts as compatible」。どちらも `factlib.classify(f, g)[0] in ("SAME", "COMPATIBLE")` を変える変異だったが、全体の制約の検査（A-151）を足した後はこの条件を変えても全体の検査が同じ記録を残すので同値になった。全体の検査の側（`feasible(live + [f])`、`_shape(whole) != _shape(with_live)`）に置き換えた。
+  - 工程 4: 「A-145: the hidden condition is compared with the bound record only」。行の末尾が A-154 の条件で変わったので、`joint_with(bound, required, g, values)` を `False` にする置換（`(_differs(bound, g, values) or False`）に合わせた。
+  - 最終工程: 「A-67: an undisplayed condition goes unreviewed」（A-154 で同じ行が変わり、旧い文字列が木になかった）と「A-87: the cited primary may be retired」（A-153 で `ctx.excluded` が `ctx.retired` になり、旧い文字列が木になかった）。工程 3、4 では見落としていた（`MutantTable` を実行していなかった）。最終工程の一括実行の中の単独実行で見つけて直した。
+- 削除・無効化した既存の変異: 0（統合したのは今回足した A-153 の 1 件だけ）。
+- 検出の確認（Linux、`par_mutants.py`）: 工程 1〜4 の新規と置換し直し（各工程で実行した記録による。全件検出）、最終工程で A-67・A-87（2 件、全件検出、基準 449 試験）。全 368 件の一括、凍結 28 件、診断差のみ 7 件の公式実行は Windows 側（技術統括）。
+
+### 16.5 試験の数（Linux、Python 3.11）
+
+- `python3 -B -m tests.run_suites --exclude test_mutants`: 最終状態で legacy 16/16、v2 481/481（失敗・エラー・スキップ・expectedFailure・unexpectedSuccess 0。14 分 14 秒）。0050a6f の 451 に対して 30 メソッド増えた（`test_audit9.py` 29、`test_control_ids.py` 1）。
+- `repro_audit10` は成立 0/514、`repro_audit9` は 0/566、`cmp_controls` は 287 件で differences []。`tests.test_mutants.MutantTable`（3 メソッド）合格。
+- 実行していないもの: 全変異の `test_mutants`（Windows の公式実行）、凍結入力の変異の試験（凍結の変異に変更がないため）、全体の公式一括。
+
+### 16.6 保証範囲と既知の限界
+
+- **A-150**: 現行の事実にない廃止の記録は、登録簿のダイジェスト（識別、値、核キー）が生きた記録と一致する真の重複と、文献 S の `withdrawn_by_source` だけを除外する。それ以外は `numeric_selection_undisclosed`（hold）で、別の実行とも重複とも断定しない。値はダイジェストから復元しない。要素ごと完全に消えた `withdrawn_by_source` は、文献 S であることを確認できないので保守的に保留する。
+- **A-151、A-152**: 重複の除外は、生きた同一観測の記録すべてと除外候補の制約全体で判定する。件数・実行数の重複排除と観測の値の制約は分ける。誤記の訂正は正式な訂正経路（`corrected`）で、重複の廃止とは別。
+- **A-153**: 根拠・引用先に使える原典の集合（`ctx.retired` を除く）と、競合の検査のために残す集合（`excluded` を除く）を分けた。同じ使い分けを他の箇所で確認し、`check_claim_numbers` の境界の判定は意図して `excluded` を使う（競合で A に残した記録は制約として働く）。
+- **A-154**: 同じ測定対象、同じ核キー、示されない条件で束縛先と異なる記録どうしの `distinct` な競合だけ。異なる指標や無関係な条件には広げない。
+- 範囲外（P1b-2 以降、製品接続、GUI）: 変更なし。
+
+### 16.7 第 8 回の報告の集計の訂正
+
+第 8 回の報告文にあった「誤 ready 208 件」と「置換し直した既存の変異 12 件」は誤りで、正しくは誤 ready 202 件（文献 A-146 の 6 件は ready ではなく、draft_only のまま競合の理由が欠落したもの）、置換し直した既存の変異 9 件（通常 8、凍結 1）。§15.1 と §15.4 はもともと 202 と 9（通常 8、凍結 1）で、この訂正と一致する。`reference/` 内の文書（`SPEC.md`、`P1B1-NUMERIC.md`、`README.md`、`AUDIT-*.md`、`ATTRIBUTE-MIGRATION.md`、`CONTROLS.md`）に、この文脈で 208 または 12 と書いた箇所はなかった（`CONTROLS.md` の 208 は対照の番号で無関係）。誤った数は報告文だけにあった。

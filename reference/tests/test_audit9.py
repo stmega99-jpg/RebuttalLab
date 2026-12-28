@@ -1,6 +1,8 @@
 """Tests of the ninth independent audit (A-150 .. A-154) that are not single controls: every counterexample of tests.repro_audit10 and the
 normal controls that must stay as they are, and properties over the transformations that must not change a verdict. Each stage of the round
 adds its section."""
+import json
+import pathlib
 import unittest
 
 from refeval import evaluate
@@ -213,6 +215,58 @@ class A154HiddenConditions(unittest.TestCase):
         for m in r10.MODES:
             self.assertEqual(result(r10.build154m(m)), ("ready", ()))
             self.assertEqual(result(r10.build154m(m, h_seed=3)), ("ready", ()))
+
+
+HERE = pathlib.Path(__file__).resolve().parent
+DROP = ("approvals", "signatures", "impact_judgements", "revocation_history")
+
+
+def science(data):
+    """The scientific input and the register: everything except approvals, signatures, impact judgements and the revocation history."""
+    return {k: v for k, v in data.items() if k not in DROP}
+
+
+class EarlierApprovals(unittest.TestCase):
+    """legacy8: the inputs of tests.repro_audit10 that the audited commit 0050a6f (p1b-1.8, ref-numeric-7) judged ready, built and approved there and
+    passed unchanged to the corrected evaluator: 340 counterexamples (false ready) and 98 normal controls."""
+
+    def rows(self):
+        return json.loads((HERE / "legacy8" / "frozen_0050a6f_audit10.json").read_text(encoding="utf-8"))
+
+    def test_the_old_approvals_give_no_ready_under_the_new_rules(self):
+        rows = self.rows()
+        self.assertEqual((len(rows), sum(r["counterexample"] for r in rows)), (438, 340))
+        self.assertEqual({r["verdict_then"] for r in rows}, {"ready"})
+        for row in rows:
+            r = evaluate(row["input"])
+            self.assertNotEqual(r["submission"], "ready", row["name"])
+            self.assertIn("approval_impact_pending", r["reason_codes"], row["name"])
+
+    def test_the_old_approvals_carry_the_rules_of_the_old_evaluator(self):
+        from refeval import vocab
+        from refeval.canon import rules_digest
+        now = rules_digest("ref-rules-2", vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION)
+        old = rules_digest("ref-rules-2", "ref-numeric-7", "p1b-1.8")
+        self.assertNotEqual(now, old)
+        self.assertEqual((vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION), ("ref-numeric-8", "p1b-1.9"))
+        for row in self.rows():
+            self.assertEqual({a["rules_version"] for a in row["input"]["approvals"]} & {now}, set(), row["name"])
+
+    def test_three_levels_of_identity_between_the_old_and_the_new_tree(self):
+        """Same generator twice: identical. The scientific input and the register frozen at 0050a6f against the one built now: identical.
+        The complete input with approvals: never identical (the approvals bind the rules version of their evaluator)."""
+        cases = {lab: fn for _i, lab, fn, _e in r10.CASES}
+        rows = self.rows()
+        self.assertEqual(sum(cases[r["name"]]() == cases[r["name"]]() for r in rows), 438)
+        self.assertEqual(sum(science(cases[r["name"]]()) == science(r["input"]) for r in rows), 438)
+        self.assertEqual(sum(cases[r["name"]]() == r["input"] for r in rows), 0)
+
+    def test_rebuilt_with_new_approvals_the_counterexamples_do_not_stand_and_the_normal_inputs_are_ready(self):
+        now = {r["label"]: r for r in r10.run_all()}
+        for row in self.rows():
+            self.assertFalse(now[row["name"]]["established"], row["name"])
+            if not row["counterexample"]:
+                self.assertEqual(now[row["name"]]["submission"], "ready", row["name"])
 
 
 if __name__ == "__main__":
