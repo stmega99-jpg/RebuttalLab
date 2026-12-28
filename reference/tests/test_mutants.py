@@ -21,7 +21,7 @@ MODULES = ["tests.test_controls", "tests.test_states", "tests.test_render", "tes
            "tests.test_independent_checks", "tests.test_legacy_migration", "tests.test_p1b1_counterexample", "tests.test_p1b1_invariants",
            "tests.legacy.test_legacy", "tests.test_audit2", "tests.test_audit3",
            "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope", "tests.test_audit4", "tests.test_audit5", "tests.test_audit6",
-           "tests.test_audit7", "tests.test_mean_oracle", "tests.test_common_oracle", "tests.test_audit8"]
+           "tests.test_audit7", "tests.test_mean_oracle", "tests.test_common_oracle", "tests.test_audit8", "tests.test_audit9"]
 CODE = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x'] + %r)" % (MODULES,)
 
 MUTANTS = [
@@ -410,6 +410,14 @@ MUTANTS = [
     ('A-146: a same-observation record with an incompatible value is removed as a duplicate', 'evidence.py', 'factlib.classify(f, g)[0] in ("SAME", "COMPATIBLE")', 'True'),
     ('A-146: a same-observation record with a conflicting value counts as compatible', 'evidence.py', 'factlib.classify(f, g)[0] in ("SAME", "COMPATIBLE")', 'factlib.classify(f, g)[0] != "DISTINCT"'),
     ('A-146: a duplicate registration of a distinct run is not reported', 'evidence.py', 'if reason == "duplicate_registration" and relations and all(r == "distinct" for r in relations):', 'if False:'),
+    ('A-150: a retired record that is no longer a current fact is not looked at', 'evidence.py', '        if x["kind"] != "retired" or (n[0], n[1]) in present:', '        if True:'),
+    ('A-150: the retirement of an absent record is held for every core key', 'evidence.py', '        if u["core"] == core_dict(core):', '        if True:'),
+    ('A-150: the retirement of an absent record is held for no claim', 'evidence.py', '        if u["core"] == core_dict(core):', '        if False:'),
+    ('A-150: an absent record is never a true duplicate by its digests', 'evidence.py', '        if (n[4], n[2], n[3]) in live_digests:', '        if False:'),
+    ('A-150: an absent record of the same observation with another value is a duplicate', 'evidence.py', '        if (n[4], n[2], n[3]) in live_digests:', '        if (n[4], n[2]) in {k[:2] for k in live_digests}:'),
+    ('A-150: any absent record withdrawn by the source is accepted as a withdrawn study', 'evidence.py', 'elements.get(n[0], {}).get("kind") == "S":', 'True:'),
+    ('A-150: an absent literature record withdrawn by its source is held', 'evidence.py', '        if x.get("reason") == "withdrawn_by_source" and elements.get', '        if False and elements.get'),
+    ('A-150: the retirement of a record that is still a current fact is held as an absent one', 'evidence.py', '(n[0], n[1]) in present:', '(n[0], n[1]) in set():'),
     ('A-142: an unknown identity hides the conflict of two other observations', 'evidence.py', '    skipped = set(skip)\n    return [g for g', '    skipped = set(skip)\n    return [] and [g for g'),
     ('A-142: no conflict is recorded between two other observations', 'evidence.py', 'if factlib.observation_relation(x, y) == "distinct" and _differs(x, y, values):', 'if False:'),
     ('A-142: the none selection ignores the entangled records', 'evidence.py', '    elif ent:                                                 # A-142', '    elif False:                                               # A-142'),

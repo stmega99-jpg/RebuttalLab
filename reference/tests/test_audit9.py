@@ -1,0 +1,56 @@
+"""Tests of the ninth independent audit (A-150 .. A-154) that are not single controls: every counterexample of tests.repro_audit10 and the
+normal controls that must stay as they are, and properties over the transformations that must not change a verdict. Each stage of the round
+adds its section."""
+import unittest
+
+from refeval import evaluate
+
+from . import repro_audit10 as r10
+
+
+def result(data):
+    r = evaluate(data)
+    return r["submission"], tuple(sorted(r["reason_codes"]))
+
+
+class A150RemovedRetirement(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a150_is_as_expected(self):
+        rows = [r for r in r10.run_all() if r["id"] == "A-150"]
+        self.assertEqual(len(rows), 216)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_the_recorder_the_mode_and_the_way_of_removal_do_not_change_the_verdict(self):
+        for sel in ("only_result", "none", "best_of_runs"):
+            for reason in r10.REASONS:
+                for how in ("element", "later_version"):
+                    seen = {result(r10.build150(m, sel, reason, by, how=how)) for m in r10.MODES for by in ("P-author", "P-rev")}
+                    self.assertEqual(seen, {("draft_only", ("numeric_selection_undisclosed",))}, (sel, reason, how, seen))
+
+    def test_the_hold_names_the_record_and_the_retirement(self):
+        r = evaluate(r10.build150("self_confirmed", "none", "protocol_change", "P-rev"))
+        found = [x for x in r["reasons"] if x["code"] == "numeric_selection_undisclosed"]
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["refs"]["fact"], ["E2", "F2"])
+        self.assertEqual(found[0]["refs"]["resolution"], "RES-1")
+
+    def test_a_true_duplicate_by_digest_leaves_in_both_modes_and_for_both_recorders(self):
+        for m in r10.MODES:
+            for by in ("P-author", "P-rev"):
+                for how in ("element", "later_version"):
+                    self.assertEqual(result(r10.build150(m, "only_result", "duplicate_registration", by, f2="same", how=how)), ("ready", ()))
+
+    def test_a_retirement_of_another_core_key_or_a_withdrawn_study_is_not_held(self):
+        for m in r10.MODES:
+            for kind in ("other_core", "other_core_and_dup", "literature"):
+                self.assertEqual(result(r10.build150x(m, kind)), ("ready", ()), (m, kind))
+
+    def test_the_retirement_at_600_keeps_approval_predates_record_and_the_unrecorded_removal_is_a_change(self):
+        for m in r10.MODES:
+            self.assertEqual(result(r10.build150(m, "only_result", "duplicate_registration", "P-rev", f2="same", at=600)),
+                             ("draft_only", ("approval_predates_record",)))
+            self.assertIn("evidence_change_unrecorded", result(r10.build150(m, "only_result", "data_entry_error", "P-rev", retire=False))[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

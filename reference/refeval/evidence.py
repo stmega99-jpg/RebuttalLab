@@ -536,7 +536,24 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
             out.append(_r("evidence_resolution_invalid", valid[fact_node(f)]["resolution_id"],
                           f"{f.eid}/{f.id} is retired as a duplicate registration but is another observation than every live record of its measure",
                           resolution=valid[fact_node(f)]["resolution_id"], fact=[f.eid, f.id, f.version]))
-    return out, excluded, retired
+    # ---- A-150: a retirement of a record that is no longer in the current facts (removed from its element, or the element is gone) is not
+    # looked at by the loop above, and the record leaves A with it. The register keeps only digests: the value and the observation cannot be
+    # read back from them. The record is accepted as gone only when the digests prove a true duplicate of a live record (same identity digest,
+    # same value digest, same core key) or it is a literature element withdrawn by its source. Otherwise what it did to the number of runs, the
+    # selection and the competition cannot be resolved: it is reported for every claim of its core key (`unverified`), held, never taken as
+    # distinct and never as a duplicate.
+    unverified = []
+    present = {(f.eid, f.id) for f in facts}
+    live_digests = {(json.dumps(core_dict(f.core), sort_keys=True), f.identity_digest(), f.value_digest()) for f in facts if (f.eid, f.id) not in retired}
+    for n, x in sorted(valid.items()):
+        if x["kind"] != "retired" or (n[0], n[1]) in present:
+            continue
+        if (n[4], n[2], n[3]) in live_digests:
+            continue
+        if x.get("reason") == "withdrawn_by_source" and elements.get(n[0], {}).get("kind") == "S":
+            continue
+        unverified.append(dict(eid=n[0], fid=n[1], core=json.loads(n[4]), reason=x.get("reason"), resolution=x["resolution_id"]))
+    return out, excluded, retired, unverified
 
 
 def _equal(a, b, values=None):
@@ -948,7 +965,7 @@ def claim_selection(slots):
     return slots.get("selection", "none")
 
 
-def check_competition(claim, facts, excluded, record, cache=None, retired=None):
+def check_competition(claim, facts, excluded, record, cache=None, retired=None, unverified=()):
     """A-63, A-65, A-66, A-67, A-77, A-78, A-83..A-85: contradictions inside A, other candidates, the selection that has to be disclosed
     and the conditions that the sentence does not show. A is built from the claim's core key, never from its citations. The findings of
     a core key are computed once and shared by every claim of that key (cache)."""
@@ -975,6 +992,12 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None):
     bound = None if b is None else next((f for f in a if (f.eid, f.id) == (b["source"]["element_id"], b["source"]["fact_id"])
                                          and (f.eid, f.id) not in retired), None)
     out += related_consistency(cid, a, b, cache)
+    for u in unverified:                                            # A-150: a retired record that is no longer a current fact
+        if u["core"] == core_dict(core):
+            out.append(_r("numeric_selection_undisclosed", cid,
+                          f"{u['eid']}/{u['fid']} was retired ({u['reason']}) and is no longer a current fact: the register keeps its digests only, so whether it was "
+                          "a duplicate or another run, and what it did to the selection, the ranking and the competition, cannot be checked",
+                          fact=[u["eid"], u["fid"]], resolution=u["resolution"], retired_absent=True))
     if cache is not None and ("aggregates",) + key in cache:         # A-143: once per core key, shared by every claim of it
         impossible = cache[("aggregates",) + key]
     else:
