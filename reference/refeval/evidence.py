@@ -504,8 +504,11 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
                 out.append(_r("evidence_change_unrecorded", key[0],
                               f"{key[1]} version {r['version']} was registered and its identity or numeric content changed (or it is gone) "
                               "without a recorded resolution", fact=[key[0], key[1], r["version"]]))
-        retired = [r for r in entries if node(r) in valid and valid[node(r)]["kind"] == "retired"]
-        if retired and now_fact is not None and fact_node(now_fact) not in valid and now_fact.version > min(r["version"] for r in retired):
+        # A-155: every retired node of the history is judged on its own: the fact being used again with another content (or after a return
+        # X, Y, X) is a reuse of a retired ID whether or not the CURRENT node has a record of its own (a second retirement does not excuse it)
+        retired = [r for r in entries if node(r) in valid and valid[node(r)]["kind"] == "retired" and now_fact is not None
+                   and node(r) != fact_node(now_fact)]
+        if retired and now_fact.version > min(r["version"] for r in retired):
             out.append(_r("evidence_resolution_invalid", key[0], f"the retired fact {key[1]} is used again in a later version", fact=[key[0], key[1]]))
     retired = {(f.eid, f.id) for f in facts if fact_node(f) in valid and valid[fact_node(f)]["kind"] in ("retired", "corrected")}
     excluded = set(retired)
@@ -556,10 +559,15 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
     # selection and the competition cannot be resolved: it is reported for every claim of its core key (`unverified`), held, never taken as
     # distinct and never as a duplicate.
     unverified = []
-    present = {(f.eid, f.id) for f in facts}
     live_digests = {(json.dumps(core_dict(f.core), sort_keys=True), f.identity_digest(), f.value_digest()) for f in facts if (f.eid, f.id) not in retired}
+    present = {(f.eid, f.id) for f in facts}
+    current_nodes = {fact_node(f) for f in facts}
+    shielded = {(f.eid, f.id) for f in facts if fact_node(f) in valid and valid[fact_node(f)]["kind"] == "retired"}
     for n, x in sorted(valid.items()):
-        if x["kind"] != "retired" or (n[0], n[1]) in present:
+        # A-155: a retired node that is not the node of a current fact is a past record, even when the same ID is a current fact with another
+        # content that is retired too (a reused ID, whose present record's own retirement must not excuse the earlier one): it is looked at like
+        # a removed record. (A reused ID whose present record is live stays as before: reported as a reuse, `evidence_resolution_invalid`.)
+        if x["kind"] != "retired" or n in current_nodes or ((n[0], n[1]) in present and (n[0], n[1]) not in shielded):
             continue
         if (n[4], n[2], n[3]) in live_digests:
             continue
