@@ -1,6 +1,6 @@
-# P1b-1: 数値と根拠の結び付き（`ref-numeric-8`）
+# P1b-1: 数値と根拠の結び付き（`ref-numeric-9`）
 
-- 評価器 `p1b-1.9`、入力 `refeval-input/3`、結果 `refeval-result/3`、規則 `ref-rules-2`、数値規則 `ref-numeric-8`（第 9 回監査で更新、第 8 回は §15、第 7 回は §14、第 5 回は §12。`refeval-input/2` は旧形式で、識別だけで評価しない: §10）。基準コミット `ba88e28`（P1a）。
+- 評価器 `p1b-1.10`、入力 `refeval-input/3`、結果 `refeval-result/3`、規則 `ref-rules-2`、数値規則 `ref-numeric-9`（第 10 回監査で更新、第 9 回は §16、第 8 回は §15、第 7 回は §14、第 5 回は §12。`refeval-input/2` は旧形式で、識別だけで評価しない: §10）。基準コミット `ba88e28`（P1a）。
 - 実装: `refeval/numeric.py`（厳密な数）、`facts.py`（事実の形・識別・分類）、`evidence.py`（束縛の検査、登録簿、訂正、競合、選択、文献の確認記録）、`document.py`（本文範囲）、`legacy.py`（旧形式の閲覧・移行）、`p1a/`（`ba88e28` の凍結複製）。
 - 範囲外（実装していない）: 正式 7 属性の全面実装、R1〜R14、製品接続、実署名、Hypothesis、有限モデル、Lean、外部通信、複数数値スロットの実テンプレート（P1b-2）、原典との照合そのもの。**仕様の正本は `SPEC.md` §13**、この文書はその索引と、監査の指摘（A-49〜A-70）・裁定（D-1〜D-16）への対応表。
 
@@ -873,3 +873,67 @@ fixtures と評価器は `canonicalization`、ダイジェスト、署名核、`
 ### 16.7 第 8 回の報告の集計の訂正
 
 第 8 回の報告文にあった「誤 ready 208 件」と「置換し直した既存の変異 12 件」は誤りで、正しくは誤 ready 202 件（文献 A-146 の 6 件は ready ではなく、draft_only のまま競合の理由が欠落したもの）、置換し直した既存の変異 9 件（通常 8、凍結 1）。§15.1 と §15.4 はもともと 202 と 9（通常 8、凍結 1）で、この訂正と一致する。`reference/` 内の文書（`SPEC.md`、`P1B1-NUMERIC.md`、`README.md`、`AUDIT-*.md`、`ATTRIBUTE-MIGRATION.md`、`CONTROLS.md`）に、この文脈で 208 または 12 と書いた箇所はなかった（`CONTROLS.md` の 208 は対照の番号で無関係）。誤った数は報告文だけにあった。
+
+## 17. 第 10 回独立監査（A-155〜A-159）への対応
+
+基準コミット `b401a1f`。仕様の正本は `SPEC.md` §13.22（§13.6、§13.14、§13.21 の廃止・条件の記述を現行の規則に合わせた）。反例は `tests/repro_audit11.py`（b401a1f の fixtures API だけで作る。630 条件、両モード、正常対照を含む）。入力不正・スキーマ拒否・構築失敗は成立にも修正にも数えず、旧版・新版とも 0 件。版は評価器 `p1b-1.10`、数値規則 `ref-numeric-9`。理由コードの追加・削除はない。数値規則の変更は三つ: (1) 同じ観測の廃止の候補を生きた記録と併せた制約全体で検査し、廃止の記録だけが持つ `n_eval` が他の観測の既知の別の `n_eval` を隠すときは保留する（A-157）。(2) `nearest_unspecified` の廃止の候補が丸めの端に値を置くとき、境界の検査を省かない（A-158）。(3) 文が示す条件で明らかに違う記録は、示されない別の条件の競合の対象にしない（A-159）。A-155 と A-156 は登録簿と廃止の記録の検査で、数値の規則ではない。工程ごとのコミットは ae4a713（A-155）、d4bb2c1（A-156）、1891b87（A-157）、cc60451（A-158）、15f29a6（A-159 と裁定）、883ef92（変異試験の基盤）と、この節の最終工程。
+
+### 17.1 反例の前後
+
+| 項目 | 変更 | b401a1f（成立/条件） | 区分 | 修正後 |
+|---|---|---|---|---|
+| A-155 | 廃止された事実 ID の再使用の検査を、現行と異なる廃止済みの節点すべてに行う | 80/172 | 誤 ready 80 | 0/172 |
+| A-156 | 消えた廃止の記録を、要素の現在の種類で文献と認めない（保留） | 20/64 | 誤 ready 20 | 0/64 |
+| A-157 | 同じ観測の廃止の候補を、生きた記録と併せた制約全体で検査し、`n_eval` の相違を隠さない | 14/66 | 誤 ready 14 | 0/66 |
+| A-158 | `nearest_unspecified` の重複の廃止で、丸めの境界の検査を消さない | 30/72 | 誤 ready 24、停止理由の欠落 6（`numeric_precision_overstated` だけの blocked） | 0/72 |
+| A-159 | 文が示す条件で明らかに違う記録を、示されない別の条件の競合の対象にしない | 48/208 | 過剰な保留 48 | 0/208 |
+| 裁定 1（A-150 の解除の経路）、2（件数の補完）、5（正式な訂正の信頼境界） | コードの変更なし。期待を固定 | 0/48 | | 0/48 |
+| 合計 | | 192/630 | 誤 ready 138、過剰な保留 48、停止理由の欠落 6 | 0/630 |
+
+- 正常対照は旧・新とも期待どおり（A-155 の注記だけの変更、A-156 の事実が要素に残る文献、A-157 の同じ `n_eval`、A-158 の `nearest_even` の両端と内側 50.0、A-159 の `setting` が示されない s1 75、s2 74.6、s3 75.4 の保留と s2、s3 74.6 の ready など）。
+- 裁定 1 は両モード・記録者 2 種類で、除いて廃止した入力は `numeric_selection_undisclosed`（draft_only）、元の内容・別 ID・新要素への復元は ready、元の内容を失い別の内容を同じ ID に置くと `evidence_resolution_invalid` と `numeric_fact_contradiction`（blocked）。裁定 2 は 74.8% の件数なしと 748/1000 の重複が ready。裁定 5 は 90% の別の実行を 74.84% へ正式に訂正すると、`none` は ready、`only_result` は `numeric_selection_conflict` で blocked、`split` を test から dev に訂正すると ready（著者の記録でも同じ）。
+- 監査の報告の数は A-155 40/160、A-156 20/122、A-157 22/152、A-158 12/72、A-159 48/120（誤 ready または過剰な保留の数/条件数）。`repro_audit11` は同じ構成を両モード・記録者・選択方法・正常対照込みで組み直したため条件数と数が違う（A-155 80、A-156 20、A-157 14、A-158 24 + 停止理由の欠落 6、A-159 48）。各項目の構成は監査の記述のものをすべて含む。
+- `repro_audit10` は修正後も成立 0/514、`repro_audit9` は 0/566。
+
+### 17.2 再現の同一性（三段階）と旧入力の再生
+
+| 区分 | `repro_audit11`（630） | 既存の対照（P1a 287 + P1b-1 1,966 = 2,253） |
+|---|---|---|
+| 同じ生成手順（同じ ID・名前・順序。同じ木で 2 回構築して同一） | 630/630 | 2,253/2,253 |
+| 同じ科学的入力と登録簿（承認、署名、影響判定、失効履歴を除く） | 630/630 | 2,253/2,253 |
+| 承認まで含めた完全な同一入力 | 0/630（承認が束縛する規則版の擬似項目が違う） | 14/2,253（承認なしの 12 と、旧形式の 2） |
+| 判定（状態と理由コード）の変更 | 192（上の誤 ready、過剰な保留、停止理由の欠落） | 0 |
+
+b401a1f で ready の 238 入力（誤 ready 138、正常 100）をそのまま修正後の評価器に渡すと ready 0/238（draft_only 150、blocked 88、すべて `approval_impact_pending`。誤 ready だった 138 は draft_only 50、blocked 88、正常対照 100 はすべて draft_only）。拒否・構築失敗は旧・新とも 0 件で、再生の数とは別に数える。`tests/legacy9/frozen_b401a1f_audit11.json` に凍結した。`tests/test_audit10.py` の `EarlierApprovals`（4 メソッド）が、すべて ready にならず `approval_impact_pending` を含むこと、旧承認の規則版（`ref-numeric-8`、`p1b-1.9`）が新しい規則版と違うこと、三段階の同一性（生成 238/238、科学的入力と登録簿 238/238、完全 0/238）、同じ入力を新しい承認で作り直すと反例は成立せず正常対照は ready になることを確認する。
+
+**legacy8 の A-156**: `tests/legacy8/frozen_0050a6f_audit10.json` の正常対照「文献 S の `withdrawn_by_source` で廃止し、その事実を要素から除いた（A-150）」（`verdict_then` は ready）は、0050a6f の承認のままでは新しい版で `approval_impact_pending` により ready にならない（`tests/test_audit9.py` の `EarlierApprovals`、変更なし）。新しい承認で作り直すと、A-156 により ready ではなく draft_only `numeric_selection_undisclosed`（保留）になる。この期待は `tests/repro_audit10.py` と `tests/test_audit9.py` の 2 試験（文献の種類を持つ A-150 の試験と、新しい承認で作り直す試験）に記録した。凍結した入力の中身は変えない。
+
+### 17.3 対照への影響
+
+- P1a の 287 対照: 期待値・構築・英文の変更 0（`cmp_controls.py` が `differences: []`）。
+- b401a1f の P1b-1 1,966 対照（基準 `tests/baselines/p1b1_controls_b401a1f.json`）: 期待値・構築・名前の変更 0。`tests/test_control_ids.py` が `changed_since_b401a1f` の不在と、基準の名前・種別・状態・理由コードの一致を固定する。2,253 件すべてを b401a1f と修正後の両方で構築し、状態と理由コードの変更は 0 件、科学的入力と登録簿は 2,253/2,253 で一致。**変更した既存の期待は、対照ではなく反例の再現と試験の 1 件だけ**: `tests/repro_audit10.py` の「文献 S の `withdrawn_by_source`、その事実を要素から除く」（`self_confirmed`、`independent`）が ready から draft_only `numeric_selection_undisclosed` へ（構築は同じ。理由は A-156、`tests/test_audit9.py` の 2 試験も同様）。
+- 追加: 76 件（P1B1-1967〜P1B1-2042）。A-155 10、A-156 10、A-157 12、A-158 12、A-159 12、裁定 1 が 8（`(R-1)`）、裁定 2 が 4（`(R-2)`）、裁定 5 が 8（`(R-5)`）。正常（ready）30、anomaly の draft_only 26、blocked 20。期待値は `controls_p1b1.py` の `_tenth_expectation` に各項目の要求から手で書き、実行結果から写していない。ただし文献の事実が要素に残る A-156 の正常対照は ready ではなく draft_only: 旧版と新版で同じ（A-146S の `lit_retired`、既存の挙動）で、仕様は変えていない。P1b-1 は 2,042 件、P1a の 287 件と合わせて 2,329 件。
+- `CONTROLS.md` を再生成した（`python3 -B -m tests.gen_controls_md > CONTROLS.md`、既存 287 行は不変、N1967〜N2042 を追加）。
+
+### 17.4 変異の集計
+
+- 通常の変異: 386 件（b401a1f の 368 + 18。追加 20、除去 2）。追加 20: A-155 の 4、A-156 の 3、A-157 の 2、A-158 の 2、A-159 の 6（文が示す条件が違いを作らない、違いのある記録を報告する、`shown_apart` に入れる、`unknown` を違いとする、`dataset_version` だけを違いとする、`time_id` を違いとしない）、A-154 の 2（設定を集めない、時点を集めない）、診断差のみから通常へ移した A-102「two n_eval of one observation are accepted」（診断差のみ 7 → 6）。除いた 2 件、どちらも A-150: 「an absent literature record withdrawn by its source is held」（A-156 で挙動が変わったので A-156 の最初の変異に置き換えた）と「any absent record withdrawn by the source is accepted as a withdrawn study」（A-156 で置換の対象の行（現在の要素の種類 `elements.get(n[0], {}).get("kind") == "S"`）が木からなくなり、同じ挙動の変異が A-156 の 3 件になった）。置換の文字列を変えた既存の変異 3 件（通常、判定の狙いは同じ。最終工程の `MutantTable` で見つけた。工程 1〜5 では実行していなかった）: 「A-64: a retired fact id may be used again」と「A-97: a retired fact stays retired only in its own version」（A-155 で再使用の検査の行が変わった。前者は `if retired and now_fact.version > min(...)` を `if False`、後者は廃止の節点の一覧の行の先頭を `[] and` に）、「A-154: a conflict with a record that is not different from the bound one in an unshown condition counts」（A-159 で行の末尾に `and not clear(g)` が付いた）。3 件とも `par_mutants.py` で検出（基準 477 試験）。
+- 凍結入力の変異: 28 件（変更なし）。診断差のみ: 6 件。全変異の `test_mutants` と凍結入力の変異の試験は実行していない（Windows 側の公式実行）。
+- 検出の確認（Linux、`par_mutants.py`）: 各工程で追加・置換し直した変異は、その工程で実行した記録による（全件検出）。この最終工程では変異を追加していない（裁定 1、2、5 は期待の固定でコードの変更がないため変異の対象がない）。
+- 変異の試験の基盤（`tests/mutantlog.py`）: `REFEVAL_MUTANT_TIMEOUT`（既定 900 秒）、`REFEVAL_MUTANT_LOG`。時間切れは検出に数えない。単体試験 `tests/test_mutant_infra.py`（19 メソッド）。
+
+### 17.5 試験の数（Linux、Python 3.11）
+
+- `python3 -B -m tests.run_suites --exclude test_mutants`: 最終状態で legacy 16/16、v2 529/529（失敗・エラー・スキップ・expectedFailure・unexpectedSuccess 0。17 分 8 秒）。b401a1f の 481 に対して 48 メソッド増えた（`test_audit10.py` 28、`test_mutant_infra.py` 19、`test_control_ids.py` 1）。`tests.test_mutants.MutantTable`（3 メソッド）は別に実行して合格。
+- `repro_audit11` は成立 0/630、`repro_audit10` は 0/514、`cmp_controls` は 287 件で differences []。
+
+### 17.6 保証範囲と既知の限界
+
+- **A-155**: 廃止した事実 ID を別内容で再使用すれば、その版をさらに廃止しても `evidence_resolution_invalid` は消えない。同じ内容の注記だけの変更は ready。
+- **A-156**: 現行から消えた廃止の記録は、登録簿に平文の種類がないので、文献の撤回でも保留する。消えた文献記録の撤回を ready にするには登録簿の行に種類を足す設計変更が要る（`SPEC.md` §13.22 の最小の設計変更案。登録簿の所有者の判断で、今回は実装しない）。
+- **A-157**: 候補の併せた検査と `n_eval` の保留。`n_eval` の補完そのものは保留にしない。
+- **A-158**: 丸めの端に値を置く廃止の候補だけ。一般の境界の検査は強めない。正式な訂正は別の経路。
+- **A-159**: 文が示す条件で既知の別の値を持つ記録だけを外す。`unknown`、`not_applicable` は違いとしない。
+- **正式な訂正**: 訂正の記録の内容の真偽は入力から確認できず、評価器は記録を信頼する（信頼境界。再設計しない）。
+- `classify` の条件の再確認: 差は見つからなかったが同値の証明ではない（33,302 組の差分、複製での関連試験の合格）。
+- 範囲外（P1b-2 以降、製品接続、GUI）: 変更なし。

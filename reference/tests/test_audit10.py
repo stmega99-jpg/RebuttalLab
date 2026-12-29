@@ -1,6 +1,8 @@
 """Tests of the tenth independent audit (A-155 .. A-159) that are not single controls: every counterexample of tests.repro_audit11 and the
 normal controls that must stay as they are, and properties over the transformations that must not change a verdict. Each stage of the round
 adds its section."""
+import json
+import pathlib
 import unittest
 
 from refeval import evaluate
@@ -196,6 +198,60 @@ class Ruling5TrustBoundaryOfAFormalCorrection(unittest.TestCase):
                 self.assertEqual(result(r11.build_correction(m, "none", by)), ("ready", ()), (m, by))
                 self.assertEqual(result(r11.build_correction(m, "only_result", by)), ("blocked", ("numeric_selection_conflict",)), (m, by))
                 self.assertEqual(result(r11.build_correction(m, "only_result", by, split_to="dev")), ("ready", ()), (m, by))
+
+
+HERE = pathlib.Path(__file__).resolve().parent
+DROP = ("approvals", "signatures", "impact_judgements", "revocation_history")
+
+
+def science(data):
+    """The scientific input and the register: everything except approvals, signatures, impact judgements and the revocation history."""
+    return {k: v for k, v in data.items() if k not in DROP}
+
+
+class EarlierApprovals(unittest.TestCase):
+    """legacy9: the inputs of tests.repro_audit11 that the audited commit b401a1f (p1b-1.9, ref-numeric-8) judged ready, built and approved there and
+    passed unchanged to the corrected evaluator: 138 counterexamples (false ready: A-155 80, A-156 20, A-157 14, A-158 24) and 100 normal controls.
+    The 48 A-159 over-holds and the 6 A-158 missing-reason cases are not ready on b401a1f and so are not in the file."""
+
+    def rows(self):
+        return json.loads((HERE / "legacy9" / "frozen_b401a1f_audit11.json").read_text(encoding="utf-8"))
+
+    def test_the_old_approvals_give_no_ready_under_the_new_rules(self):
+        rows = self.rows()
+        self.assertEqual((len(rows), sum(r["counterexample"] for r in rows)), (238, 138))
+        self.assertEqual({r["verdict_then"] for r in rows}, {"ready"})
+        for row in rows:
+            r = evaluate(row["input"])
+            self.assertNotEqual(r["submission"], "ready", row["name"])
+            self.assertIn("approval_impact_pending", r["reason_codes"], row["name"])
+
+    def test_the_old_approvals_carry_the_rules_of_the_old_evaluator(self):
+        from refeval import vocab
+        from refeval.canon import rules_digest
+        now = rules_digest("ref-rules-2", vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION)
+        old = rules_digest("ref-rules-2", "ref-numeric-8", "p1b-1.9")
+        self.assertNotEqual(now, old)
+        self.assertEqual((vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION), ("ref-numeric-9", "p1b-1.10"))
+        for row in self.rows():
+            self.assertEqual({a["rules_version"] for a in row["input"]["approvals"]} & {now}, set(), row["name"])
+
+    def test_three_levels_of_identity_between_the_old_and_the_new_tree(self):
+        """Same generator twice: identical. The scientific input and the register frozen at b401a1f against the one built now: identical.
+        The complete input with approvals: never identical (the approvals bind the rules version of their evaluator)."""
+        rows = self.rows()
+        cases = r11.CASES
+        self.assertEqual(sum(cases[r["index"]][2]() == cases[r["index"]][2]() for r in rows), 238)
+        self.assertEqual(sum(science(cases[r["index"]][2]()) == science(r["input"]) for r in rows), 238)
+        self.assertEqual(sum(cases[r["index"]][2]() == r["input"] for r in rows), 0)
+        self.assertEqual({cases[r["index"]][1] for r in rows}, {r["name"] for r in rows})
+
+    def test_rebuilt_with_new_approvals_the_counterexamples_do_not_stand_and_the_normal_inputs_are_ready(self):
+        now = r11.run_all()
+        for row in self.rows():
+            self.assertFalse(now[row["index"]]["established"], row["name"])
+            if not row["counterexample"]:
+                self.assertEqual(now[row["index"]]["submission"], "ready", row["name"])
 
 
 if __name__ == "__main__":

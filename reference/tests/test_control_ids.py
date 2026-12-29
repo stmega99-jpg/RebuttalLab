@@ -38,7 +38,7 @@ class ControlIds(unittest.TestCase):
                                    "a retired fact id is used again in a later version (A-64)",
                                    "the same two values with an unspecified tie rule: they may be one value (A-80)"])
         by = {e["first_in"] for e in registry["controls"]}
-        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit", "fifth audit", "sixth audit", "seventh audit", "eighth audit", "ninth audit"})
+        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit", "fifth audit", "sixth audit", "seventh audit", "eighth audit", "ninth audit", "tenth audit"})
         kept = sum(1 for e in registry["controls"] if e["first_in"] == "110b371")
         self.assertEqual(kept + len(registry["in_110b371_but_not_current"]), 153, "every control of the first round is kept or accounted for")
 
@@ -111,7 +111,7 @@ class ControlIds(unittest.TestCase):
         self.assertEqual(new[0]["id"], "P1B1-667")
         self.assertEqual(new[-1]["id"], "P1B1-934")
         self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(667, 935)])
-        self.assertEqual(len(registry["controls"]), 1966, "1138 of the audited commit, the 530 of the eighth audit and the 298 of the ninth audit")
+        self.assertEqual(len(registry["controls"]), 2042, "1138 of the audited commit, the 530 of the eighth audit, the 298 of the ninth audit and the 76 of the tenth audit")
         self.assertEqual(sum(1 for e in new if e["kind"] == "normal"), sum(1 for c in NEW[666:934] if c[1] == "normal"))
         self.assertFalse(any("changed_since_94bc1aa" in e for e in new))
 
@@ -186,7 +186,7 @@ class ControlIds(unittest.TestCase):
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         new = [e for e in registry["controls"] if e["first_in"] == "ninth audit"]
         self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(1669, 1967)])
-        self.assertEqual([e["name"] for e in new], [n for n, *_ in NEW[1668:]])
+        self.assertEqual([e["name"] for e in new], [n for n, *_ in NEW[1668:1966]])
         by = {}
         for e in new:
             ident = e["name"].rsplit("(", 1)[1].rstrip(")")
@@ -195,6 +195,25 @@ class ControlIds(unittest.TestCase):
         self.assertFalse(any("changed_since_0050a6f" in e for e in registry["controls"]), "no existing control changed in the ninth audit")
         base = g.load("p1b1_controls_0050a6f.json")
         self.assertEqual([r["name"] for r in base], [n for n, *_ in NEW[:1668]])
+
+    def test_the_new_controls_of_the_tenth_audit(self):
+        """76 new controls (P1B1-1967 .. 2042), a selection of the cases of tests/repro_audit11.py in both modes with hand-written expectations
+        (A-155 10, A-156 10, A-157 12, A-158 12, A-159 12, ruling 1 8, ruling 2 4, ruling 5 8). No control of the 1966 before changes its expectation,
+        its construction or its name (baseline p1b1_controls_b401a1f.json): the A-156 change of the tenth audit is a case of tests/repro_audit10.py
+        and tests/test_audit9.py, which are not controls."""
+        registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
+        new = [e for e in registry["controls"] if e["first_in"] == "tenth audit"]
+        self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(1967, 2043)])
+        self.assertEqual([e["name"] for e in new], [n for n, *_ in NEW[1966:]])
+        by = {}
+        for e in new:
+            ident = e["name"].rsplit("(", 1)[1].rstrip(")")
+            by[ident] = by.get(ident, 0) + 1
+        self.assertEqual(by, {"A-155": 10, "A-156": 10, "A-157": 12, "A-158": 12, "A-159": 12, "R-1": 8, "R-2": 4, "R-5": 8})
+        self.assertFalse(any("changed_since_b401a1f" in e for e in registry["controls"]), "no existing control changed in the tenth audit")
+        base = g.load("p1b1_controls_b401a1f.json")
+        self.assertEqual([r["name"] for r in base], [n for n, *_ in NEW[:1966]])
+        self.assertEqual([(r["kind"], r["state"], r["codes"]) for r in base], [(k, s, sorted(c)) for _n, k, _b, s, c, _t in NEW[:1966]])
 
     def test_the_expectation_changes_of_the_eighth_audit_are_exactly_the_documented_ones(self):
         """Since 032f9f0 (1138 controls): exactly the 11 controls below, all because of the second ruling on A-146 (a retired record leaves the
