@@ -111,7 +111,7 @@ class ControlIds(unittest.TestCase):
         self.assertEqual(new[0]["id"], "P1B1-667")
         self.assertEqual(new[-1]["id"], "P1B1-934")
         self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(667, 935)])
-        self.assertEqual(len(registry["controls"]), 2092, "1138 of the audited commit, the 530 of the eighth audit, the 298 of the ninth audit, the 76 of the tenth audit and the 50 of the eleventh audit so far")
+        self.assertEqual(len(registry["controls"]), 2120, "1138 of the audited commit, the 530 of the eighth audit, the 298 of the ninth audit, the 76 of the tenth audit and the 78 of the eleventh audit so far")
         self.assertEqual(sum(1 for e in new if e["kind"] == "normal"), sum(1 for c in NEW[666:934] if c[1] == "normal"))
         self.assertFalse(any("changed_since_94bc1aa" in e for e in new))
 
@@ -216,17 +216,17 @@ class ControlIds(unittest.TestCase):
         self.assertEqual([(r["kind"], r["state"], r["codes"]) for r in base], [(k, s, sorted(c)) for _n, k, _b, s, c, _t in NEW[:1966]])
 
     def test_the_new_controls_of_the_eleventh_audit(self):
-        """50 new controls so far (P1B1-2043 .. 2092), a selection of the cases of tests/repro_audit12.py in both modes with hand-written expectations
-        (A-161 28, A-162 22). No control of the 2042 before changes its expectation, its construction or its name (baseline p1b1_controls_35a56f7.json)."""
+        """78 new controls so far (P1B1-2043 .. 2120), a selection of the cases of tests/repro_audit12.py in both modes with hand-written expectations
+        (A-161 28, A-162 22, A-160 28). No control of the 2042 before changes its expectation, its construction or its name (baseline p1b1_controls_35a56f7.json)."""
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         new = [e for e in registry["controls"] if e["first_in"] == "eleventh audit"]
-        self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(2043, 2093)])
+        self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(2043, 2121)])
         self.assertEqual([e["name"] for e in new], [n for n, *_ in NEW[2042:]])
         by = {}
         for e in new:
             ident = e["name"].rsplit("(", 1)[1].rstrip(")")
             by[ident] = by.get(ident, 0) + 1
-        self.assertEqual(by, {"A-161": 28, "A-162": 22})
+        self.assertEqual(by, {"A-161": 28, "A-162": 22, "A-160": 28})
         self.assertFalse(any("changed_since_35a56f7" in e for e in registry["controls"]), "no existing control changed in the stages so far of the eleventh audit")
         base = g.load("p1b1_controls_35a56f7.json")
         self.assertEqual([r["name"] for r in base], [n for n, *_ in NEW[:2042]])

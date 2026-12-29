@@ -506,9 +506,15 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
                               "without a recorded resolution", fact=[key[0], key[1], r["version"]]))
         # A-155: every retired node of the history is judged on its own: the fact being used again with another content (or after a return
         # X, Y, X) is a reuse of a retired ID whether or not the CURRENT node has a record of its own (a second retirement does not excuse it)
-        retired = [r for r in entries if node(r) in valid and valid[node(r)]["kind"] == "retired" and now_fact is not None
-                   and node(r) != fact_node(now_fact)]
-        if retired and now_fact.version > min(r["version"] for r in retired):
+        # A-160: judged from the ORDER of the history nodes, whether or not the fact is a current fact (a fact deleted in a later version, or
+        # its element, leaves the retirement records and the register behind: the earlier reuse stays). A node followed by a later node of
+        # another content (the registered nodes, then the current fact when it is not the last registered node) is a reuse after retirement;
+        # consecutive versions of one content and a note-only edit are one node and are not.
+        seq = list(chain.get(key, []))
+        if now_fact is not None and fact_node(now_fact) not in seq:
+            seq.append(fact_node(now_fact))
+        reused = [i for i, n in enumerate(seq[:-1]) if n in valid and valid[n]["kind"] == "retired"]
+        if reused:
             out.append(_r("evidence_resolution_invalid", key[0], f"the retired fact {key[1]} is used again in a later version", fact=[key[0], key[1]]))
     retired = {(f.eid, f.id) for f in facts if fact_node(f) in valid and valid[fact_node(f)]["kind"] in ("retired", "corrected")}
     excluded = set(retired)

@@ -3162,3 +3162,28 @@ for _needle in _ELEVENTH2:
         _ready = _label.startswith("control")
         add(f"{_label} (A-162)", "normal" if _ready else "anomaly", "ready" if _ready else "draft_only", () if _ready else ("numeric_rounding_boundary",),
             _from_repro12(_index))
+
+
+# ---- eleventh audit, stage 3 (A-160): a selection of the cases of tests/repro_audit12.py (both modes), expectations written by hand: a retired fact ID that
+# is used again with another content is evidence_resolution_invalid (a block) from the order of the history nodes, whether or not the fact is still a
+# current fact (removed from its element, or its element removed); a note-only change and consecutive identical versions are one node (ready).
+_ELEVENTH3 = [
+    ("best_of_runs: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as duplicate_registration by P-author (12), v3 removes the fact", "blocked", ("evidence_resolution_invalid",)),
+    ("best_of_runs: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as data_entry_error by P-rev (21), v3 removes the element", "blocked", ("evidence_resolution_invalid",)),
+    ("group_statistic: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as duplicate_registration by P-rev (12), v3 removes the element", "blocked", ("evidence_resolution_invalid",)),
+    ("none: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as data_entry_error by P-author (21), v3 removes the fact", "blocked", ("evidence_resolution_invalid",)),
+    ("preselected_run: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as duplicate_registration by P-author (12), v3 removes the element", "blocked", ("evidence_resolution_invalid",)),
+    ("preselected_run: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as data_entry_error by P-rev (21), v3 removes the fact", "blocked", ("evidence_resolution_invalid",)),
+    ("best_of_runs: the original content restored in v3 and retired again, then removed (", "blocked", ("evidence_resolution_invalid",)),
+    ("none: the original content restored in v3 and retired again, then removed (", "blocked", ("evidence_resolution_invalid",)),
+    ("control: best_of_runs: one true duplicate retired, a note-only v2, v3 removes the fact", "ready", ()),
+    ("control: group_statistic: one true duplicate retired, a note-only v2, v3 removes the element", "ready", ()),
+    ("control: none: one true duplicate retired, consecutive identical v2, v3 removes the fact", "ready", ()),
+    ("control: preselected_run: one true duplicate retired, consecutive identical v2, v3 removes the element", "ready", ()),
+]
+for _needle, _state, _codes in _ELEVENTH3:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r12().CASES) if _i == "A-160" and _needle in _l]
+    assert len(_hits) in (2, 4), (_needle, _hits)
+    for _index in _hits:
+        _label = _r12().CASES[_index][1]
+        add(f"{_label} (A-160)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro12(_index))

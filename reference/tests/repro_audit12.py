@@ -143,6 +143,86 @@ for _mode in MODES:
              lambda r: "numeric_rounding_boundary" not in r["reason_codes"])(
             lambda m=_mode, a=_agg: build162(m, a, "50.5", corrected=True))
 
+# ---------------------------------------------------------------- A-160: a retired fact ID reused after its retirement, the fact then removed
+def build160(mode, selection, delete="fact", reason2="duplicate_registration", by="P-author", order="12", v2="f3", v3="delete", retire2=True):
+    """E1/F1 RUN-1 seed 1 74.84 % (bound, group G, n_eval 10000). E3/F3 RUN-3 seed 3: 60.00 % (best_of_runs, k=2), 74.84 % (none, preselected_run: F1 and F3
+    both 74.84). group_statistic: F1 is the aggregate (mean 67.42 of F3 60.00 and F4 74.84, k=2). E2/F2 version 1 = a true duplicate of F1, retired as
+    duplicate_registration (RES-1). Version 2 (v2): f3 = a true duplicate of F3, retired as `reason2` (RES-2, unless retire2 is false); note = the content
+    of version 1 with a changed note (control); same = the content of version 1 again as a consecutive identical version (control). Version 3 (v3):
+    delete = F2 is removed (delete fact: E2 has facts [], element: E2 leaves the input); restore = the content of version 1 again (the original
+    content restored, retired again as RES-3) and then removed in version 4. order 12 / 21: the order of the resolution records."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    from .repro_audit10 import drop_element
+    c = Case(mode)
+    f1 = dict(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, value="74.84", value_object=EXACT("74.84"), n_eval=10000)
+    f3 = dict(run=run("G", 3, "RUN-3"), run_id="RUN-3", seed=3, value="60.00" if selection == "best_of_runs" else "74.84",
+              value_object=EXACT("60.00" if selection == "best_of_runs" else "74.84"), n_eval=10000)
+    extra = {}
+    if selection == "group_statistic":
+        f1 = dict(aggregation="mean", run=agg_run("G", 2, "RUN-G", 1), run_id="RUN-G", seed=1, value="67.42", value_object=EXACT("67.42"), n_eval=10000)
+        f3 = dict(f3, value="60.00", value_object=EXACT("60.00"))
+        f4 = dict(run=run("G", 4, "RUN-4"), run_id="RUN-4", seed=4, value="74.84", value_object=EXACT("74.84"), n_eval=10000)
+    c.reset_fact(**f1)
+    second(c, "E3", "F3", **f3)
+    if selection == "group_statistic":
+        second(c, "E4", "F4", cite=False, **f4)
+        extra = dict(aggregation="mean", selection="group_statistic", k=2)
+    elif selection == "best_of_runs":
+        extra = dict(selection="best_of_runs", k=2)
+    elif selection == "preselected_run":
+        extra = dict(selection="preselected_run")
+    say(c, "67.42" if selection == "group_statistic" else "74.84", 2, **extra)
+    second(c, "E2", "F2", **f1)
+    resolves = []
+    resolves.append(("RES-1", "duplicate_registration", entry_of(c, "E2", "F2")))
+    if v2 == "f3":
+        c.set_content("E2", dict(facts=[base_fact("F2", **f3)]))
+    elif v2 == "note":
+        c.set_content("E2", dict(facts=[base_fact("F2", **f1)], note="the same record, a note only"))
+    else:
+        c.set_content("E2", dict(facts=[base_fact("F2", **f1)]))
+        c.set_content("E2", dict(facts=[base_fact("F2", **f1)], note="a second identical version"))
+    c.refresh_deps()
+    if retire2:
+        resolves.append(("RES-2", reason2, entry_of(c, "E2", "F2")))
+    if v3 == "restore":
+        c.set_content("E2", dict(facts=[base_fact("F2", **f1)], note="restored"))
+        c.refresh_deps()
+        resolves.append(("RES-3", "duplicate_registration", entry_of(c, "E2", "F2")))
+    if delete == "element":
+        drop_element(c, "E2")
+    else:
+        c.set_content("E2", dict(facts=[]))
+        c.refresh_deps()
+    for rid, why, row in (resolves if order == "12" else resolves[::-1]):
+        resolve(c, rid, "retired", row, reason=why, by=by, at=400 + 10 * int(rid[-1]))
+    return c.standard_approvals().finish()
+
+
+def _reuse160(r):
+    return r["submission"] != "ready" and "evidence_resolution_invalid" in r["reason_codes"]
+
+
+SEL160 = ("best_of_runs", "group_statistic", "none", "preselected_run")
+for _mode in MODES:
+    for _sel in SEL160:
+        for _del in ("fact", "element"):
+            for _by in ("P-author", "P-rev"):
+                for _why in ("duplicate_registration", "data_entry_error"):
+                    for _order in ("12", "21"):
+                        case("A-160", f"{_sel}: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as {_why} by {_by} ({_order}), v3 removes the {_del} ({_mode})", _reuse160)(
+                            lambda m=_mode, s=_sel, d=_del, w=_why, b=_by, o=_order: build160(m, s, d, w, b, o))
+            case("A-160", f"{_sel}: the original content restored in v3 and retired again, then removed ({_mode}, {_del})", _reuse160)(
+                lambda m=_mode, s=_sel, d=_del: build160(m, s, d, v3="restore"))
+            case("A-160", f"{_sel}: v2 another content, not retired, v3 removes the {_del}: the change is unrecorded ({_mode})",
+                 lambda r: r["submission"] != "ready")(
+                lambda m=_mode, s=_sel, d=_del: build160(m, s, d, retire2=False))
+            case("A-160", f"control: {_sel}: one true duplicate retired, a note-only v2, v3 removes the {_del} stays ready ({_mode})", "ready")(
+                lambda m=_mode, s=_sel, d=_del: build160(m, s, d, v2="note", retire2=False))
+            case("A-160", f"control: {_sel}: one true duplicate retired, consecutive identical v2, v3 removes the {_del} stays ready ({_mode})", "ready")(
+                lambda m=_mode, s=_sel, d=_del: build160(m, s, d, v2="same", retire2=False))
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

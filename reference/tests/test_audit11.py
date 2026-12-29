@@ -75,3 +75,34 @@ class A162TheRecomputedBoundaryIsKept(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class A160RetiredIdReuseFromTheHistory(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a160_is_as_expected(self):
+        rows = [r for r in r12.run_all() if r["id"] == "A-160"]
+        self.assertEqual(len(rows), 192)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_the_reuse_is_reported_whether_the_fact_or_its_element_is_removed_and_whatever_the_order_reason_and_recorder(self):
+        for m in r12.MODES:
+            for sel in r12.SEL160:
+                verdicts = set()
+                for delete in ("fact", "element"):
+                    for by in ("P-author", "P-rev"):
+                        for why in ("duplicate_registration", "data_entry_error"):
+                            for order in ("12", "21"):
+                                verdicts.add(result(r12.build160(m, sel, delete, why, by, order)))
+                self.assertEqual(verdicts, {("blocked", ("evidence_resolution_invalid",))}, (m, sel))
+
+    def test_the_restored_original_content_is_a_new_node_and_a_note_or_an_identical_version_is_not(self):
+        for m in r12.MODES:
+            for sel in r12.SEL160:
+                for delete in ("fact", "element"):
+                    self.assertEqual(result(r12.build160(m, sel, delete, v3="restore")), ("blocked", ("evidence_resolution_invalid",)), (m, sel, delete))
+                    self.assertEqual(result(r12.build160(m, sel, delete, v2="note", retire2=False)), ("ready", ()), (m, sel, delete))
+                    self.assertEqual(result(r12.build160(m, sel, delete, v2="same", retire2=False)), ("ready", ()), (m, sel, delete))
+
+    def test_the_reuse_does_not_depend_on_the_hold_of_a_vanished_retired_record(self):
+        # a second retired content that is kept as a current fact is judged by the same history check
+        self.assertIn("evidence_resolution_invalid", r12.evaluate(r12.build160("self_confirmed", "none", "fact"))["reason_codes"])

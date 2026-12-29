@@ -13217,6 +13217,174 @@
    "id": "P1B1-2092",
    "kind": "normal",
    "name": "control: mean of two runs both exact 50.5, a formal correction of the duplicate to a nearest_even record is judged as before (independent) (A-162)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2093",
+   "kind": "anomaly",
+   "name": "best_of_runs: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as duplicate_registration by P-author (12), v3 removes the fact (self_confirmed) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2094",
+   "kind": "anomaly",
+   "name": "best_of_runs: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as duplicate_registration by P-author (12), v3 removes the fact (independent) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2095",
+   "kind": "anomaly",
+   "name": "best_of_runs: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as data_entry_error by P-rev (21), v3 removes the element (self_confirmed) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2096",
+   "kind": "anomaly",
+   "name": "best_of_runs: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as data_entry_error by P-rev (21), v3 removes the element (independent) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2097",
+   "kind": "anomaly",
+   "name": "group_statistic: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as duplicate_registration by P-rev (12), v3 removes the element (self_confirmed) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2098",
+   "kind": "anomaly",
+   "name": "group_statistic: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as duplicate_registration by P-rev (12), v3 removes the element (independent) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2099",
+   "kind": "anomaly",
+   "name": "none: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as data_entry_error by P-author (21), v3 removes the fact (self_confirmed) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2100",
+   "kind": "anomaly",
+   "name": "none: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as data_entry_error by P-author (21), v3 removes the fact (independent) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2101",
+   "kind": "anomaly",
+   "name": "preselected_run: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as duplicate_registration by P-author (12), v3 removes the element (self_confirmed) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2102",
+   "kind": "anomaly",
+   "name": "preselected_run: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as duplicate_registration by P-author (12), v3 removes the element (independent) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2103",
+   "kind": "anomaly",
+   "name": "preselected_run: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as data_entry_error by P-rev (21), v3 removes the fact (self_confirmed) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2104",
+   "kind": "anomaly",
+   "name": "preselected_run: F2 v1 duplicate of F1 retired, v2 duplicate of F3 retired as data_entry_error by P-rev (21), v3 removes the fact (independent) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2105",
+   "kind": "anomaly",
+   "name": "best_of_runs: the original content restored in v3 and retired again, then removed (self_confirmed, fact) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2106",
+   "kind": "anomaly",
+   "name": "best_of_runs: the original content restored in v3 and retired again, then removed (self_confirmed, element) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2107",
+   "kind": "anomaly",
+   "name": "best_of_runs: the original content restored in v3 and retired again, then removed (independent, fact) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2108",
+   "kind": "anomaly",
+   "name": "best_of_runs: the original content restored in v3 and retired again, then removed (independent, element) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2109",
+   "kind": "anomaly",
+   "name": "none: the original content restored in v3 and retired again, then removed (self_confirmed, fact) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2110",
+   "kind": "anomaly",
+   "name": "none: the original content restored in v3 and retired again, then removed (self_confirmed, element) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2111",
+   "kind": "anomaly",
+   "name": "none: the original content restored in v3 and retired again, then removed (independent, fact) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2112",
+   "kind": "anomaly",
+   "name": "none: the original content restored in v3 and retired again, then removed (independent, element) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2113",
+   "kind": "normal",
+   "name": "control: best_of_runs: one true duplicate retired, a note-only v2, v3 removes the fact stays ready (self_confirmed) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2114",
+   "kind": "normal",
+   "name": "control: best_of_runs: one true duplicate retired, a note-only v2, v3 removes the fact stays ready (independent) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2115",
+   "kind": "normal",
+   "name": "control: group_statistic: one true duplicate retired, a note-only v2, v3 removes the element stays ready (self_confirmed) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2116",
+   "kind": "normal",
+   "name": "control: group_statistic: one true duplicate retired, a note-only v2, v3 removes the element stays ready (independent) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2117",
+   "kind": "normal",
+   "name": "control: none: one true duplicate retired, consecutive identical v2, v3 removes the fact stays ready (self_confirmed) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2118",
+   "kind": "normal",
+   "name": "control: none: one true duplicate retired, consecutive identical v2, v3 removes the fact stays ready (independent) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2119",
+   "kind": "normal",
+   "name": "control: preselected_run: one true duplicate retired, consecutive identical v2, v3 removes the element stays ready (self_confirmed) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2120",
+   "kind": "normal",
+   "name": "control: preselected_run: one true duplicate retired, consecutive identical v2, v3 removes the element stays ready (independent) (A-160)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -13238,8 +13406,9 @@
   "eighth audit / anomaly / blocked": 294,
   "eighth audit / anomaly / draft_only": 144,
   "eighth audit / normal / ready": 92,
+  "eleventh audit / anomaly / blocked": 20,
   "eleventh audit / anomaly / draft_only": 34,
-  "eleventh audit / normal / ready": 16,
+  "eleventh audit / normal / ready": 24,
   "fifth audit / anomaly / blocked": 55,
   "fifth audit / anomaly / draft_only": 42,
   "fifth audit / normal / ready": 51,
