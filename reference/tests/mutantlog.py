@@ -9,9 +9,10 @@ Environment variables (both read when the mutant test runs; nothing here starts 
 
 A record is reused only when its target (git SHA, digest of every file under refeval/, digest of every file under tests/ except
 __pycache__ and *.pyc, so test data such as *.json baselines counts), mutant-table digest and
-baseline test count all equal the current run. Anything else is ignored and never overwritten: new records are appended with
+baseline test count all equal the current run and are all known (a git SHA that cannot be obtained never matches; a record with a
+missing field, a wrong type or an unknown outcome is invalid and skipped without stopping the resume). Anything else is ignored and never overwritten: new records are appended with
 their own identity. Only the outcome 'detected' is ever reused; timeout, passed and every error outcome are run again.
-A 'timeout' is never a detection.
+A 'timeout' is never a detection, and a newer timeout or failure of a mutant outranks an older detection.
 """
 import hashlib
 import json
@@ -115,12 +116,35 @@ def append_record(path, record):
             os.fsync(f.fileno())
 
 
+OUTCOMES = frozenset(("detected", "timeout", "passed", "did_not_run_the_tests", "import_or_syntax_error",
+                      "errors_or_unrecognised_summary", "not_an_assertion_failure", "no_new_failure"))
+_IDENTITY_KEYS = ("git_sha", "tree_digest", "tests_digest", "table_digest", "baseline_count")
+
+
+def _usable_identity(ident):
+    """An identity can authorise reuse only when every part is known: a SHA that could not be obtained (None) matches nothing."""
+    try:
+        return (all(isinstance(ident.get(k), str) and ident[k] for k in _IDENTITY_KEYS[:4])
+                and isinstance(ident.get("baseline_count"), int) and not isinstance(ident["baseline_count"], bool))
+    except (AttributeError, KeyError, TypeError):
+        return False
+
+
+def valid_record(rec):
+    """True when the record has a known outcome, a mutant name and a complete, well-typed identity. Others are skipped, never raised on."""
+    return (isinstance(rec, dict) and isinstance(rec.get("mutant"), str) and isinstance(rec.get("outcome"), str)
+            and rec["outcome"] in OUTCOMES and _usable_identity(rec))
+
+
 def completed(records, ident):
-    """Names whose LATEST record with exactly this identity is 'detected'. Records of any other identity are ignored."""
-    keys = ("git_sha", "tree_digest", "tests_digest", "table_digest", "baseline_count")
+    """Names whose LATEST valid record with exactly this identity is 'detected'. Invalid records and records of any other identity
+    are ignored (an incomplete record never stops the resume). Nothing is reused when the current identity is not fully known,
+    for example when the git SHA could not be obtained. A later timeout, failure or any other non-detected record outranks an earlier detection."""
+    if not _usable_identity(ident):
+        return set()
     latest = {}
     for rec in records:
-        if all(rec.get(k) == ident[k] for k in keys) and ident["baseline_count"] is not None:
+        if valid_record(rec) and all(rec[k] == ident[k] for k in _IDENTITY_KEYS):
             latest[rec["mutant"]] = rec["outcome"]
     return {name for name, state in latest.items() if state == "detected"}
 

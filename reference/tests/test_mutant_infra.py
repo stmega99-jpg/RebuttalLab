@@ -152,6 +152,67 @@ class Log(unittest.TestCase):
         self.assertEqual(results[0][1], "timeout")
         self.assertEqual(mutantlog.read_records(self.path)[0]["outcome"], "timeout")
 
+    # ---- A-164: unobtainable SHA, incomplete records, newer failures
+    def raw(self, *records):
+        with open(self.path, "a", encoding="utf-8") as f:
+            for rec in records:
+                f.write(json.dumps(rec) + "\n")
+
+    def rec(self, ident=IDENT, name="a", state="detected", **change):
+        rec = mutantlog.make_record(ident, name, state, 1.0)
+        for key, value in change.items():
+            if value is KeyError:
+                del rec[key]
+            else:
+                rec[key] = value
+        return rec
+
+    def done(self, ident=IDENT):
+        return mutantlog.completed(mutantlog.read_records(self.path), ident)
+
+    def test_a_sha_that_cannot_be_obtained_never_allows_reuse(self):
+        none_ident = dict(IDENT, git_sha=None)
+        self.raw(self.rec(none_ident), self.rec(IDENT, git_sha=KeyError), self.rec(IDENT, "b", git_sha=""))
+        self.assertEqual(self.done(none_ident), set())          # current None, log None
+        self.assertEqual(self.done(dict(IDENT, git_sha="")), set())
+        self.assertEqual(self.done(IDENT), set())               # the records without a usable SHA do not match a real one either
+
+    def test_a_current_sha_none_with_a_log_record_lacking_the_sha_is_not_reused(self):
+        self.raw(self.rec(IDENT, git_sha=KeyError))
+        self.assertEqual(self.done(dict(IDENT, git_sha=None)), set())
+
+    def test_every_missing_field_or_wrong_type_or_unknown_outcome_is_invalid_and_does_not_stop_the_resume(self):
+        bad = [dict(outcome=KeyError), dict(outcome=None), dict(outcome=5), dict(outcome="bogus"), dict(outcome=["detected"]),
+               dict(tree_digest=KeyError), dict(tests_digest=None), dict(table_digest=3), dict(baseline_count=KeyError),
+               dict(baseline_count="100"), dict(baseline_count=True), dict(baseline_count=100.0 + 0.5), dict(git_sha=7), dict(mutant=3)]
+        for change in bad:
+            with self.subTest(change=change):
+                self.raw(self.rec(name="x", **change), self.rec(name="ok"))
+                self.assertEqual(self.done(), {"ok"})
+                Path(self.path).write_text("", encoding="utf-8")
+
+    def test_an_incomplete_record_in_a_resume_run_does_not_raise_and_the_mutant_is_run(self):
+        self.raw(self.rec(name="a", outcome=KeyError), self.rec(name="b"))
+        ran = []
+        mutants = [(n, "f.py", "x", "y") for n in "ab"]
+        results = mutantlog.run_all(mutants, lambda m: ran.append(m[0]) or (m[0], "detected", ""), IDENT, self.path, out=io.StringIO())
+        self.assertEqual(ran, ["a"])
+        self.assertEqual([r[:2] for r in results], [("a", "detected"), ("b", "detected")])
+
+    def test_a_newer_failure_or_timeout_outranks_an_earlier_detection_and_a_newer_detection_outranks_a_failure(self):
+        for state in ("timeout", "passed", "no_new_failure", "did_not_run_the_tests", "import_or_syntax_error"):
+            with self.subTest(state=state):
+                Path(self.path).write_text("", encoding="utf-8")
+                self.raw(self.rec(state="detected"), self.rec(state=state))
+                self.assertEqual(self.done(), set())
+        Path(self.path).write_text("", encoding="utf-8")
+        self.raw(self.rec(state="timeout"), self.rec(state="detected"))
+        self.assertEqual(self.done(), {"a"})
+
+    def test_a_complete_matching_detected_record_is_still_reused(self):
+        self.raw(self.rec())
+        self.assertEqual(self.done(), {"a"})
+
 
 class Digests(unittest.TestCase):
     def test_table_digest_follows_names_and_definitions(self):
