@@ -459,6 +459,14 @@ MUTANTS = [
     ('A-157: the n_eval a retired record carries is lost against the n_eval of another observation', 'evidence.py', '            if compatible and not with_live.empty and with_live.items is None and whole.items is not None:', '            if False:'),
     ('A-158: a retired record that puts the value on an end of a nearest_unspecified interval is retired without the boundary check', 'evidence.py', '            if compatible and not with_live.empty and not with_live.boundary and (whole.boundary or joint.boundary):', '            if False:'),
     ('A-158: the boundary of the retirement candidates taken together is not looked at', 'evidence.py', 'and (whole.boundary or joint.boundary):', 'and whole.boundary:'),
+    ('A-159: a condition the sentence states never makes a record clearly different', 'evidence.py', 'clear = lambda g: any(', 'clear = lambda g: False and any('),
+    ('A-159: a record clearly other than the stated condition is reported for another unshown condition', 'evidence.py', 'if g is bound or g.family != bound.family or clear(g):', 'if g is bound or g.family != bound.family:'),
+    ('A-159: a record clearly other than the stated condition still conflicts with the other records of other conditions', 'evidence.py', 'hidden_of[id(g)] and not clear(g)]', 'hidden_of[id(g)]]'),
+    ('A-159: an unknown or inapplicable condition is a clear difference', 'evidence.py', 'g.cond(c)[0] == "value" and g.cond(c) != bound.cond(c) for c in stated', 'g.cond(c) != bound.cond(c) for c in stated'),
+    ('A-159: only a stated dataset_version makes a record clearly different', 'evidence.py', 'stated = [c for c in qualifiers if c in factlib.CONDITION_KEYS and', 'stated = [c for c in qualifiers if c == "dataset_version" and'),
+    ('A-159: a stated time_id does not make a record clearly different', 'evidence.py', 'stated = [c for c in qualifiers if c in factlib.CONDITION_KEYS and', 'stated = [c for c in qualifiers if c in factlib.CONDITION_KEYS and c != "time_id" and'),
+    ('A-154: the records of other conditions are collected without the setting', 'evidence.py', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if g.cond(c)', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if c != "setting" and g.cond(c)'),
+    ('A-154: the records of other conditions are collected without the time_id', 'evidence.py', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if g.cond(c)', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if c != "time_id" and g.cond(c)'),
 ]
 
 

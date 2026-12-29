@@ -1076,13 +1076,18 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
     if selection == "best_of_runs" and isinstance(k, int) and not isinstance(k, bool) and k >= 1 and bound.group_id is not None:
         grouped = {id(g) for c in observation_classes(members_of(bound, a)) for g in c}
         required = [g for g in others if id(g) not in grouped]      # the runs of the group are a disclosed selection
+    # A-159: a record whose condition is CLEARLY another one than the condition the sentence states (both known values, not equal) is not a
+    # record of the claim's own condition: it does not compete with it because of OTHER unshown conditions. An unknown condition is no clear
+    # difference. Only this unreviewed-condition check is lifted; every other finding of the record stays.
+    stated = [c for c in qualifiers if c in factlib.CONDITION_KEYS and bound.cond(c)[0] == "value" and bound.cond(c)[1] == qualifiers[c]]
+    clear = lambda g: any(g.cond(c)[0] == "value" and g.cond(c) != bound.cond(c) for c in stated)
     hidden_of = {}                                     # id(record) -> the unshown conditions in which it differs from the bound record
     for g in a:
         if g is not bound and g.family == bound.family and g.what == bound.what:
             hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if g.cond(c) != bound.cond(c) and c not in qualifiers]
-    shown_apart = [g for g in a if g is not bound and g.family == bound.family and g.what == bound.what and hidden_of[id(g)]]
+    shown_apart = [g for g in a if g is not bound and g.family == bound.family and g.what == bound.what and hidden_of[id(g)] and not clear(g)]
     for g in a:
-        if g is bound or g.family != bound.family:
+        if g is bound or g.family != bound.family or clear(g):
             continue
         hidden = [c for c in factlib.CONDITION_KEYS if g.cond(c) != bound.cond(c) and c not in qualifiers]
         # A-145: not the bound record alone: the whole set that must agree, together, against the record of another condition

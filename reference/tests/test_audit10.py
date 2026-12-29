@@ -125,5 +125,62 @@ class A158RoundingBoundary(unittest.TestCase):
                 self.assertEqual(result(r11.build158(m, sel, e1_value="50.0", retire=None)), ("ready", ()), (m, sel))
 
 
+class A159StatedAndUnshownConditions(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a159_is_as_expected(self):
+        rows = [r for r in r11.run_all() if r["id"] == "A-159"]
+        self.assertEqual(len(rows), 208)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_a_record_clearly_other_than_the_stated_condition_does_not_compete_through_another_unshown_condition(self):
+        self.assertEqual(len(r11.PAIRS159), 12)
+        for m in r11.MODES:
+            for p, q in r11.PAIRS159:
+                self.assertEqual(result(r11.build159(m, p, q)), ("ready", ()), (m, p, q))
+                self.assertEqual(result(r11.build159(m, p, q, e2=("49.9", "A", "Y"))), ("ready", ()), (m, p, q))
+
+    def test_records_of_the_stated_condition_unknown_conditions_and_unstated_conditions_keep_their_checks(self):
+        cu = ("draft_only", ("numeric_condition_unreviewed",))
+        for m in r11.MODES:
+            for p, q in r11.PAIRS159:
+                self.assertEqual(result(r11.build159(m, p, q, qualified=False)), cu, (m, p, q))
+                self.assertEqual(result(r11.build159(m, p, q, e2=("49.9", "A", "Y"), e3=("50.1", "A", "Z"))), cu, (m, p, q))
+                self.assertEqual(result(r11.build159(m, p, q, e1=("50.0", "exact"), e2=("49.9", "A", "Y"))), cu, (m, p, q))
+                self.assertEqual(result(r11.build159(m, p, q, e2=("49.9", "unknown", "Y"), e3=("50.1", "unknown", "Z"))), cu, (m, p, q))
+                sub, codes = result(r11.build159(m, p, q, e3=("50.1", "B", "Y"), same_run=True))
+                self.assertEqual((sub, "numeric_fact_contradiction" in codes), ("blocked", True), (m, p, q))
+
+    def test_the_condition_not_shown_at_all_stays_as_the_specification_has_it(self):
+        for m in r11.MODES:
+            for p in r11.ITEMS159:
+                q = "population_id" if p != "population_id" else "time_id"
+                self.assertEqual(result(r11.build159(m, p, q, e1=("75", "round"), e2=("74.6", "B", "X"), e3=("75.4", "C", "X"), qualified=False))[0], "draft_only")
+                self.assertEqual(result(r11.build159(m, p, q, e1=("75", "round"), e2=("74.6", "B", "X"), e3=("74.6", "C", "X"), qualified=False)), ("ready", ()))
+
+
+class Ruling1ReleasePathsAndRuling2Counts(unittest.TestCase):
+    def test_every_release_path_and_count_control_is_as_expected(self):
+        rows = [r for r in r11.run_all() if r["id"] in ("R-1", "R-2")]
+        self.assertEqual(len(rows), 36)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_the_removed_rounded_duplicate_is_held_until_the_content_is_restored_and_approved_again(self):
+        for m in r11.MODES:
+            for by in ("P-author", "P-rev"):
+                self.assertEqual(result(r11.build_release(m, "kept", by)), ("ready", ()))
+                self.assertEqual(result(r11.build_release(m, "removed", by)), ("draft_only", ("numeric_selection_undisclosed",)), (m, by))
+                for how in ("restored_same_id", "restored_new_id", "restored_new_element"):
+                    self.assertEqual(result(r11.build_release(m, how, by)), ("ready", ()), (m, by, how))
+                sub, codes = result(r11.build_release(m, "lost_other", by))
+                self.assertEqual((sub, "evidence_resolution_invalid" in codes), ("blocked", True), (m, by))
+
+    def test_a_true_duplicate_that_supplies_the_count_is_ready_with_and_without_its_retirement(self):
+        for m in r11.MODES:
+            for n1 in (None, 1000):
+                for retire in (True, False):
+                    self.assertEqual(result(r11.build_counts(m, n1, retire=retire)), ("ready", ()), (m, n1, retire))
+
+
 if __name__ == "__main__":
     unittest.main()
