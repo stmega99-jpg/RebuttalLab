@@ -550,11 +550,18 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
             mates = [g for g in facts if g is not f and (g.eid, g.id) in retired and valid[fact_node(g)]["kind"] == "retired"
                      and g.family == f.family and list(g.core) == list(f.core) and g.measure == f.measure
                      and factlib.observation_relation(f, g) == "same"]
+            joint = factlib.feasible(live + [f] + mates) if mates else whole
             if compatible and mates:
                 # Every constraint of a record only narrows the same hull, so a joint narrowing without a single narrowing candidate cannot
                 # happen: what is left to find jointly is a contradiction (empty).
-                if factlib.feasible(live + [f] + mates).empty:
+                if joint.empty:
                     compatible = False
+            # A-158: a retired record of unknown rounding (nearest_unspecified) can be what puts every possible value on an end of its rounding
+            # interval (the live records alone have no such end): the retirement as a duplicate would then erase the rounding boundary check
+            # (numeric_rounding_boundary). Only that case is held: a rule that is known (both ends valid), an interior value, or a boundary the
+            # live records already have, is not changed.
+            if compatible and not with_live.empty and not with_live.boundary and (whole.boundary or joint.boundary):
+                compatible = False
             # A-157: the evaluated items are kept for the comparison with the other runs of the measure (sample_size_differs): a retired record
             # whose n_eval the live records of the observation do not carry must not hide a difference to another observation's n_eval.
             if compatible and not with_live.empty and with_live.items is None and whole.items is not None:

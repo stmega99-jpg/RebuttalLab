@@ -221,6 +221,60 @@ for _mode in MODES:
         case("A-157", f"control: {_metric}: best_of_runs k=2, E2 retired, the other run has the same n_eval 1000 ({_mode})", "ready")(
             lambda m=_mode, me=_metric: build157(m, me, "per_class", n_evals=(None, 1000, 1000), retire=("E2",), other_run=True))
 
+# ---------------------------------------------------------------- A-158: a duplicate retirement must not erase a rounding boundary check
+def build158(mode, selection, e1_value="50.5", e2_rule="nearest_unspecified", e2_value="50", retire="duplicate_registration", by="P-author", corrected_to=None,
+             joint=None):
+    """Accuracy, ONE observation (RUN-1 seed 1, group G, protocol PROT-1), n_eval 1000. E1/F1 exact_decimal `e1_value` is bound, E2/F2 is rounded
+    `e2_value` under `e2_rule`. retire: the reason of the retirement of F2 (RES-1, at 400), None for no retirement, "corrected" for a formal
+    correction of F2 to a record E3/F3 (corrected_to: its value, exact_decimal, the same observation). joint (a value): E1 is rounded `e1_value`
+    nearest_even, and E3/F3 is another duplicate, exact `joint`, retired too (RES-2): only the three records together are on an end. selection: none, only_result, preselected_run."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    one = dict(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, n_eval=1000)
+    c.reset_fact(value=e1_value, value_object=ROUND(e1_value) if joint else EXACT(e1_value), **one)
+    second(c, "E2", "F2", value=e2_value, value_object=ROUND(e2_value, e2_rule), **one)
+    extra = {} if selection == "none" else dict(selection=selection)
+    say(c, e1_value, 1, **extra)
+    if joint:
+        second(c, "E3", "F3", cite=False, value=joint, value_object=EXACT(joint), **one)
+    if retire == "corrected":
+        second(c, "E3", "F3", cite=False, value=corrected_to, value_object=EXACT(corrected_to), **one)
+        resolve(c, "RES-1", "corrected", entry_of(c, "E2", "F2"), corrected_row=entry_of(c, "E3", "F3"), reason="data_entry_error", by=by, at=400)
+    elif retire:
+        resolve(c, "RES-1", "retired", entry_of(c, "E2", "F2"), reason=retire, by=by, at=400)
+        if joint:
+            resolve(c, "RES-2", "retired", entry_of(c, "E3", "F3"), reason=retire, by=by, at=410)
+    return c.standard_approvals().finish()
+
+
+def held_with(*codes):
+    return lambda r: r["submission"] != "ready" and set(codes) <= set(r["reason_codes"])
+
+
+SEL158 = ("none", "only_result", "preselected_run")
+for _mode in MODES:
+    for _sel in SEL158:
+        for _v in ("50.5", "49.5"):
+            for _reason in ("duplicate_registration", "data_entry_error"):
+                case("A-158", f"accuracy {_v} exact, a rounded 50 nearest_unspecified duplicate retired as {_reason} keeps the rounding boundary check ({_sel}, {_mode})",
+                     held_with("numeric_rounding_boundary"))(
+                    lambda m=_mode, s=_sel, v=_v, r=_reason: build158(m, s, e1_value=v, retire=r))
+            case("A-158", f"accuracy {_v} exact with the rounded 50 nearest_unspecified duplicate, no retirement ({_sel}, {_mode})",
+                 held_with("numeric_rounding_boundary"))(
+                lambda m=_mode, s=_sel, v=_v: build158(m, s, e1_value=v, retire=None))
+            case("A-158", f"control: nearest_even 50 with both ends valid, retired as a duplicate of {_v} ({_sel}, {_mode})", "ready")(
+                lambda m=_mode, s=_sel, v=_v: build158(m, s, e1_value=v, e2_rule="nearest_even"))
+        case("A-158", f"a rounded 50 nearest_even live record with a nearest_unspecified duplicate and an exact 50.5 duplicate: only the two retirements together put the value on an end ({_sel}, {_mode})",
+             held_with("numeric_rounding_boundary"))(
+            lambda m=_mode, s=_sel: build158(m, s, e1_value="50", joint="50.5"))
+        case("A-158", f"control: a formal correction (not a duplicate retirement) of the rounded 50 record to an exact 50.5 record of the same observation is judged as before ({_sel}, {_mode})",
+             lambda r: "numeric_rounding_boundary" not in r["reason_codes"])(
+            lambda m=_mode, s=_sel: build158(m, s, e1_value="50.5", retire="corrected", corrected_to="50.5"))
+        case("A-158", f"control: the interior 50.0 exact with the rounded 50 nearest_unspecified duplicate retired ({_sel}, {_mode})", "ready")(
+            lambda m=_mode, s=_sel: build158(m, s, e1_value="50.0"))
+        case("A-158", f"control: the interior 50.0 exact with the rounded 50 nearest_unspecified, no retirement ({_sel}, {_mode})", "ready")(
+            lambda m=_mode, s=_sel: build158(m, s, e1_value="50.0", retire=None))
+
 
 def run_all():
     out = []

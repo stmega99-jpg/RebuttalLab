@@ -100,5 +100,30 @@ class A157EvaluatedItems(unittest.TestCase):
                 self.assertIn("numeric_sample_size_differs", codes)
 
 
+class A158RoundingBoundary(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a158_is_as_expected(self):
+        rows = [r for r in r11.run_all() if r["id"] == "A-158"]
+        self.assertEqual(len(rows), 72)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_retiring_a_nearest_unspecified_duplicate_does_not_erase_the_boundary_check(self):
+        for m in r11.MODES:
+            for sel in r11.SEL158:
+                for v in ("50.5", "49.5"):
+                    for retire in (None, "duplicate_registration"):
+                        sub, codes = result(r11.build158(m, sel, e1_value=v, retire=retire))
+                        self.assertNotEqual(sub, "ready", (m, sel, v, retire))
+                        self.assertIn("numeric_rounding_boundary", codes, (m, sel, v, retire))
+
+    def test_a_known_rule_with_both_ends_valid_and_an_interior_value_stay_ready(self):
+        for m in r11.MODES:
+            for sel in r11.SEL158:
+                for v in ("50.5", "49.5"):
+                    self.assertEqual(result(r11.build158(m, sel, e1_value=v, e2_rule="nearest_even")), ("ready", ()), (m, sel, v))
+                self.assertEqual(result(r11.build158(m, sel, e1_value="50.0")), ("ready", ()), (m, sel))
+                self.assertEqual(result(r11.build158(m, sel, e1_value="50.0", retire=None)), ("ready", ()), (m, sel))
+
+
 if __name__ == "__main__":
     unittest.main()
