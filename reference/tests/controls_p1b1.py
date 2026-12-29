@@ -3217,3 +3217,12 @@ for _needle, _state, _codes in _A163:
         _seen163.add(_index)
         _label = _r12().CASES[_index][1]
         add(f"{_label} (A-163)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro12(_index))
+
+
+# A-160 (review note): the current version of a retired-and-reused fact ID is NOT in the trusted register. F2 version 1 (a duplicate of F1) is retired,
+# version 2 (another content) is the current fact without a register row: the register has no row (evidence_register_entry_missing) and the current
+# version is a later node after the retired one (evidence_resolution_invalid). Both are blocks; written by hand from the ruling.
+add("F2 v1 duplicate of F1 retired, the current v2 (another content) has no row in the trusted register: the reuse is reported with the missing row (A-160)",
+    "anomaly", "blocked", ("evidence_register_entry_missing", "evidence_resolution_invalid"),
+    lambda: _r12().build160_unregistered("self_confirmed"))
+

@@ -13553,6 +13553,12 @@
    "id": "P1B1-2148",
    "kind": "anomaly",
    "name": "two stated conditions population_id and setting: E2 population_id=A setting=A time_id=X is the ordinary check (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2149",
+   "kind": "anomaly",
+   "name": "F2 v1 duplicate of F1 retired, the current v2 (another content) has no row in the trusted register: the reuse is reported with the missing row (A-160)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -13574,7 +13580,7 @@
   "eighth audit / anomaly / blocked": 294,
   "eighth audit / anomaly / draft_only": 144,
   "eighth audit / normal / ready": 92,
-  "eleventh audit / anomaly / blocked": 20,
+  "eleventh audit / anomaly / blocked": 21,
   "eleventh audit / anomaly / draft_only": 52,
   "eleventh audit / normal / ready": 34,
   "fifth audit / anomaly / blocked": 55,

@@ -106,6 +106,11 @@ class A160RetiredIdReuseFromTheHistory(unittest.TestCase):
                     self.assertEqual(result(r12.build160(m, sel, delete, v2="note", retire2=False)), ("ready", ()), (m, sel, delete))
                     self.assertEqual(result(r12.build160(m, sel, delete, v2="same", retire2=False)), ("ready", ()), (m, sel, delete))
 
+    def test_an_unregistered_current_version_of_a_reused_retired_id_is_a_later_node(self):
+        # the last registered node (version 1) is retired, the current version 2 has no register row: the reuse and the missing row are both reported
+        for m in r12.MODES:
+            self.assertEqual(result(r12.build160_unregistered(m)), ("blocked", ("evidence_register_entry_missing", "evidence_resolution_invalid")), m)
+
     def test_the_reuse_does_not_depend_on_the_hold_of_a_vanished_retired_record(self):
         # a second retired content that is kept as a current fact is judged by the same history check
         self.assertIn("evidence_resolution_invalid", r12.evaluate(r12.build160("self_confirmed", "none", "fact"))["reason_codes"])

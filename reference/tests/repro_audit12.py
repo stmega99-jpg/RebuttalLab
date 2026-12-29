@@ -199,6 +199,26 @@ def build160(mode, selection, delete="fact", reason2="duplicate_registration", b
     return c.standard_approvals().finish()
 
 
+def build160_unregistered(mode, selection="none"):
+    """A-160 (unregistered current version): F2 version 1 = a true duplicate of F1, retired as duplicate_registration (RES-1). Version 2 = a true
+    duplicate of F3 (another content) is the CURRENT fact, but the trusted register has no row for version 2. The last registered node (version 1)
+    is retired and the current version is another content, so the current version is a later node: the retired ID is used again."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    f1 = dict(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, value="74.84", value_object=EXACT("74.84"), n_eval=10000)
+    f3 = dict(run=run("G", 3, "RUN-3"), run_id="RUN-3", seed=3, value="74.84", value_object=EXACT("74.84"), n_eval=10000)
+    c.reset_fact(**f1)
+    second(c, "E3", "F3", **f3)
+    say(c, "74.84", 2, selection="preselected_run")
+    second(c, "E2", "F2", **f1)
+    row = entry_of(c, "E2", "F2")
+    c.set_content("E2", dict(facts=[base_fact("F2", **f3)]))
+    c.refresh_deps()
+    resolve(c, "RES-1", "retired", row, reason="duplicate_registration", by="P-author", at=410)
+    c.register_override = [r for r in c.register() if not (r["element_id"] == "E2" and r["version"] == 2)]
+    return c.standard_approvals().finish()
+
+
 def _reuse160(r):
     return r["submission"] != "ready" and "evidence_resolution_invalid" in r["reason_codes"]
 
