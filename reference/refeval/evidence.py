@@ -1062,7 +1062,9 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
         if u["core"] == core_dict(core):
             out.append(_r("numeric_selection_undisclosed", cid,
                           f"{u['eid']}/{u['fid']} was retired ({u['reason']}) and is no longer a current fact: the register keeps its digests only, so whether it was "
-                          "a duplicate or another run, and what it did to the selection, the ranking and the competition, cannot be checked",
+                          "a duplicate or another run, and what it did to the selection, the ranking and the competition, cannot be checked. To resolve this, keep the original "
+                          "literature record in its element (or restore it under the same ID in a later version) and have the evaluation approved again; "
+                          "its content is never inferred when the original record is absent",
                           fact=[u["eid"], u["fid"]], resolution=u["resolution"], retired_absent=True))
     if cache is not None and ("aggregates",) + key in cache:         # A-143: once per core key, shared by every claim of it
         impossible = cache[("aggregates",) + key]

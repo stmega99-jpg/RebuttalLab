@@ -1,10 +1,13 @@
 """Tests of the eleventh independent audit (A-160 .. A-164) that are not single controls: every counterexample of tests.repro_audit12 and the
 normal controls that must stay as they are, and properties over the transformations that must not change a verdict. Each stage of the round
 adds its section."""
+import json
+import pathlib
 import unittest
 
 from refeval import evaluate
 
+from . import repro_audit11 as r11
 from . import repro_audit12 as r12
 
 
@@ -154,3 +157,78 @@ class A163StatedConditionUnknownElsewhere(unittest.TestCase):
                 self.assertEqual(result(r12.build163_pair(m, p, q)), ("draft_only", ("numeric_condition_unreviewed",)), (m, p, q))
                 self.assertEqual(result(r12.build163_pair(m, p, q, "known", "known")), ("ready", ()), (m, p, q))
                 self.assertEqual(result(r12.build163_pair(m, p, q, v2="50.0", v3="50.0")), ("ready", ()), (m, p, q))
+
+
+class A156RulingTheHoldTextSaysHowToRestore(unittest.TestCase):
+    """Eleventh audit, ruling on A-156: the register kind field is not added (future work, SPEC 13.23). The detail of the hold for a vanished retired
+    record says how to resolve it: keep or restore the original literature record under the same ID and approve again; nothing is inferred."""
+
+    def test_the_detail_names_the_way_to_restore_and_that_nothing_is_inferred(self):
+        for m in r11.MODES:
+            r = evaluate(r11.build156(m, "only_result", "P-rev"))
+            details = [x["detail"] for x in r["reasons"] if x["code"] == "numeric_selection_undisclosed" and x["refs"].get("retired_absent")]
+            self.assertEqual(len(details), 1, m)
+            for phrase in ("keep the original literature record", "under the same ID in a later version", "approved again", "never inferred"):
+                self.assertIn(phrase, details[0], (m, phrase))
+
+    def test_the_verdict_and_the_reason_do_not_change_with_the_text(self):
+        self.assertEqual(result(r11.build156("independent", "none", "P-author")), ("draft_only", ("numeric_selection_undisclosed",)))
+
+
+HERE = pathlib.Path(__file__).resolve().parent
+DROP = ("approvals", "signatures", "impact_judgements", "revocation_history")
+
+
+def science(data):
+    """The scientific input and the register: everything except approvals, signatures, impact judgements and the revocation history."""
+    return {k: v for k, v in data.items() if k not in DROP}
+
+
+class EarlierApprovals(unittest.TestCase):
+    """legacy10: the inputs of tests.repro_audit12 that the audited commit 35a56f7 (p1b-1.10, ref-numeric-9) judged ready, built and approved there and
+    passed unchanged to the corrected evaluator: 724 counterexamples (false ready: A-161 408, A-162 64, A-160 144, A-163 108) and 302 normal controls
+    (A-161 32, A-162 28, A-160 32, A-163 210). The over-holds, the missing-reason cases and the cases already held on 35a56f7 are not in the file."""
+
+    def rows(self):
+        return json.loads((HERE / "legacy10" / "frozen_35a56f7_audit12.json").read_text(encoding="utf-8"))
+
+    def test_the_old_approvals_give_no_ready_under_the_new_rules(self):
+        rows = self.rows()
+        self.assertEqual((len(rows), sum(r["counterexample"] for r in rows)), (1026, 724))
+        self.assertEqual({r["verdict_then"] for r in rows}, {"ready"})
+        by = {}
+        for r in rows:
+            by[(r["id"], r["counterexample"])] = by.get((r["id"], r["counterexample"]), 0) + 1
+        self.assertEqual(by, {("A-161", True): 408, ("A-162", True): 64, ("A-160", True): 144, ("A-163", True): 108,
+                              ("A-161", False): 32, ("A-162", False): 28, ("A-160", False): 32, ("A-163", False): 210})
+        for row in rows:
+            r = evaluate(row["input"])
+            self.assertNotEqual(r["submission"], "ready", row["name"])
+            self.assertIn("approval_impact_pending", r["reason_codes"], row["name"])
+
+    def test_the_old_approvals_carry_the_rules_of_the_old_evaluator(self):
+        from refeval import vocab
+        from refeval.canon import rules_digest
+        now = rules_digest("ref-rules-2", vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION)
+        old = rules_digest("ref-rules-2", "ref-numeric-9", "p1b-1.10")
+        self.assertNotEqual(now, old)
+        self.assertEqual((vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION), ("ref-numeric-10", "p1b-1.11"))
+        for row in self.rows():
+            self.assertEqual({a["rules_version"] for a in row["input"]["approvals"]} & {now}, set(), row["name"])
+
+    def test_three_levels_of_identity_between_the_old_and_the_new_tree(self):
+        """Same generator twice: identical. The scientific input and the register frozen at 35a56f7 against the one built now: identical.
+        The complete input with approvals: never identical (the approvals bind the rules version of their evaluator)."""
+        rows = self.rows()
+        cases = r12.CASES
+        self.assertEqual(sum(cases[r["index"]][2]() == cases[r["index"]][2]() for r in rows), 1026)
+        self.assertEqual(sum(science(cases[r["index"]][2]()) == science(r["input"]) for r in rows), 1026)
+        self.assertEqual(sum(cases[r["index"]][2]() == r["input"] for r in rows), 0)
+        self.assertEqual({cases[r["index"]][1] for r in rows}, {r["name"] for r in rows})
+
+    def test_rebuilt_with_new_approvals_the_counterexamples_do_not_stand_and_the_normal_inputs_are_ready(self):
+        now = r12.run_all()
+        for row in self.rows():
+            self.assertFalse(now[row["index"]]["established"], row["name"])
+            if not row["counterexample"]:
+                self.assertEqual(now[row["index"]]["submission"], "ready", row["name"])
