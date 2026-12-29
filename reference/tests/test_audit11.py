@@ -1,0 +1,53 @@
+"""Tests of the eleventh independent audit (A-160 .. A-164) that are not single controls: every counterexample of tests.repro_audit12 and the
+normal controls that must stay as they are, and properties over the transformations that must not change a verdict. Each stage of the round
+adds its section."""
+import unittest
+
+from refeval import evaluate
+
+from . import repro_audit12 as r12
+
+
+def result(data):
+    r = evaluate(data)
+    return r["submission"], tuple(sorted(r["reason_codes"]))
+
+
+class A161RetirementsKeepTheEvaluatedItems(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a161_is_as_expected(self):
+        rows = [r for r in r12.run_all() if r["id"] == "A-161"]
+        self.assertEqual(len(rows), 566)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_the_retirements_of_several_observations_are_held_whatever_their_order_the_recorder_and_the_reason(self):
+        for m in r12.MODES:
+            for metric in ("precision", "recall", "f1"):
+                for sel in r12.SEL161:
+                    verdicts = set()
+                    for by in ("P-author", "P-rev"):
+                        for order in ("12", "21"):
+                            for reason in ("protocol_change", "data_entry_error", "relevance_changed"):
+                                verdicts.add(result(r12.build161(m, metric, sel, "A", reason3=reason, by=by, order=order)))
+                    self.assertEqual(verdicts, {("draft_only", ("numeric_sample_size_differs",))}, (m, metric, sel))
+
+    def test_the_candidates_of_two_observations_each_holding_a_count_are_held_together_and_alone(self):
+        for m in r12.MODES:
+            for metric in ("precision", "recall", "f1"):
+                for sel in ("best_of_runs", "group_statistic:max"):
+                    for retire in (("E2", "E4"), ("E4", "E2"), ("E2",), ("E4",), ()):
+                        self.assertEqual(result(r12.build161(m, metric, sel, "B", retire=retire)), ("draft_only", ("numeric_sample_size_differs",)),
+                                         (m, metric, sel, retire))
+
+    def test_the_same_count_is_ready_and_the_accuracy_stop_is_kept(self):
+        for m in r12.MODES:
+            for metric in ("precision", "recall", "f1", "accuracy"):
+                for sel in ("best_of_runs", "group_statistic:max"):
+                    self.assertEqual(result(r12.build161(m, metric, sel, "B", retire=("E2", "E4"), n2=1000, n4=1000)), ("ready", ()), (m, metric, sel))
+                    self.assertEqual(result(r12.build161(m, metric, sel, "A", n3=1000)), ("ready", ()), (m, metric, sel))
+            for sel in ("best_of_runs", "group_statistic:mean"):
+                self.assertEqual(result(r12.build161(m, "accuracy", sel, "A")), ("draft_only", ("numeric_sample_size_differs",)), (m, sel))
+
+
+if __name__ == "__main__":
+    unittest.main()

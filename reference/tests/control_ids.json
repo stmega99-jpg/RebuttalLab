@@ -12917,6 +12917,174 @@
    "id": "P1B1-2042",
    "kind": "anomaly",
    "name": "formal correction of another run's 90 % to 74.84 %, selection only_result, split test (P-author, independent) (R-5)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2043",
+   "kind": "anomaly",
+   "name": "precision: best_of_runs, config A, E2 (1000) and E3 (RUN-3, 2000, protocol_change) retired by P-author, order 12 (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2044",
+   "kind": "anomaly",
+   "name": "precision: best_of_runs, config A, E2 (1000) and E3 (RUN-3, 2000, protocol_change) retired by P-author, order 12 (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2045",
+   "kind": "anomaly",
+   "name": "recall: group_statistic:mean, config A, E2 (1000) and E3 (RUN-3, 2000, data_entry_error) retired by P-rev, order 21 (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2046",
+   "kind": "anomaly",
+   "name": "recall: group_statistic:mean, config A, E2 (1000) and E3 (RUN-3, 2000, data_entry_error) retired by P-rev, order 21 (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2047",
+   "kind": "anomaly",
+   "name": "f1: group_statistic:median, config A, E2 (1000) and E3 (RUN-3, 2000, relevance_changed) retired by P-author, order 21 (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2048",
+   "kind": "anomaly",
+   "name": "f1: group_statistic:median, config A, E2 (1000) and E3 (RUN-3, 2000, relevance_changed) retired by P-author, order 21 (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2049",
+   "kind": "anomaly",
+   "name": "precision: group_statistic:min, config A, E2 (1000) and E3 (RUN-3, 2000, protocol_change) retired by P-rev, order 12 (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2050",
+   "kind": "anomaly",
+   "name": "precision: group_statistic:min, config A, E2 (1000) and E3 (RUN-3, 2000, protocol_change) retired by P-rev, order 12 (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2051",
+   "kind": "anomaly",
+   "name": "f1: group_statistic:max, config A, E2 (1000) and E3 (RUN-3, 2000, protocol_change) retired by P-author, order 12 (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2052",
+   "kind": "anomaly",
+   "name": "f1: group_statistic:max, config A, E2 (1000) and E3 (RUN-3, 2000, protocol_change) retired by P-author, order 12 (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2053",
+   "kind": "anomaly",
+   "name": "recall: best_of_runs, config B, E2 and E4 retired by P-rev, order 21 (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2054",
+   "kind": "anomaly",
+   "name": "recall: best_of_runs, config B, E2 and E4 retired by P-rev, order 21 (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2055",
+   "kind": "anomaly",
+   "name": "f1: group_statistic:max, config B, E2 and E4 retired by P-author, order 12 (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2056",
+   "kind": "anomaly",
+   "name": "f1: group_statistic:max, config B, E2 and E4 retired by P-author, order 12 (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2057",
+   "kind": "anomaly",
+   "name": "precision: best_of_runs, config A, retired ['E2'] stays held (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2058",
+   "kind": "anomaly",
+   "name": "precision: best_of_runs, config A, retired ['E2'] stays held (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2059",
+   "kind": "anomaly",
+   "name": "recall: best_of_runs, config A, retired ['E3'] stays held (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2060",
+   "kind": "anomaly",
+   "name": "recall: best_of_runs, config A, retired ['E3'] stays held (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2061",
+   "kind": "anomaly",
+   "name": "f1: best_of_runs, config A, retired [] stays held (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2062",
+   "kind": "anomaly",
+   "name": "f1: best_of_runs, config A, retired [] stays held (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2063",
+   "kind": "anomaly",
+   "name": "accuracy: best_of_runs, config A, E2 and E3 retired stays held (the accuracy stop) (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2064",
+   "kind": "anomaly",
+   "name": "accuracy: best_of_runs, config A, E2 and E3 retired stays held (the accuracy stop) (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2065",
+   "kind": "normal",
+   "name": "control: precision: best_of_runs, config B, E2 and E4 both n_eval 1000, retired is ready (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2066",
+   "kind": "normal",
+   "name": "control: precision: best_of_runs, config B, E2 and E4 both n_eval 1000, retired is ready (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2067",
+   "kind": "normal",
+   "name": "control: f1: group_statistic:max, config A, n_eval 1000 on E2 and E3, retired is ready (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2068",
+   "kind": "normal",
+   "name": "control: f1: group_statistic:max, config A, n_eval 1000 on E2 and E3, retired is ready (independent) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2069",
+   "kind": "normal",
+   "name": "control: accuracy: best_of_runs, config A, n_eval 1000 on E2 and E3, retired is ready (self_confirmed) (A-161)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2070",
+   "kind": "normal",
+   "name": "control: accuracy: best_of_runs, config A, n_eval 1000 on E2 and E3, retired is ready (independent) (A-161)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -12938,6 +13106,8 @@
   "eighth audit / anomaly / blocked": 294,
   "eighth audit / anomaly / draft_only": 144,
   "eighth audit / normal / ready": 92,
+  "eleventh audit / anomaly / draft_only": 22,
+  "eleventh audit / normal / ready": 6,
   "fifth audit / anomaly / blocked": 55,
   "fifth audit / anomaly / draft_only": 42,
   "fifth audit / normal / ready": 51,

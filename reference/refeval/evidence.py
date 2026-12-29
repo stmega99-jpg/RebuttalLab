@@ -564,9 +564,15 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
                 compatible = False
             # A-157: the evaluated items are kept for the comparison with the other runs of the measure (sample_size_differs): a retired record
             # whose n_eval the live records of the observation do not carry must not hide a difference to another observation's n_eval.
-            if compatible and not with_live.empty and with_live.items is None and whole.items is not None:
-                others = [g for r, g in zip(relations, peers) if r != "same"]
-                if any(g.d["n_eval"] is not None and g.d["n_eval"] != whole.items for g in others):
+            # A-161: the other observations are ALL the records of the measure that are not this observation, retired or not (a retired record
+            # of another observation may stay in A, or leave only as a duplicate of a record that does not carry its count), each judged with
+            # its own count (a record of an observation that is proven the same keeps its own too). So the retirements of several
+            # observations cannot together drop the counts that each of them alone would have kept in the comparison. The result never
+            # depends on the order of the retirements, of the registration, or on the IDs.
+            if compatible and not with_live.empty and with_live.items is None and joint.items is not None:
+                pool = [g for g in facts if g is not f and g.family == f.family and list(g.core) == list(f.core) and g.measure == f.measure]
+                others = [g for g in pool if factlib.observation_relation(f, g) != "same"]
+                if any(g.d["n_eval"] is not None and g.d["n_eval"] != joint.items for g in others):
                     compatible = False
         if compatible or (f.kind == "S" and reason == "withdrawn_by_source"):
             continue

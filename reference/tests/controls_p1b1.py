@@ -3090,3 +3090,49 @@ for _ident, _needles in _TENTH:
         _seen11.update((_index, f"{_label} ({_ident})"))
         _state, _codes = _tenth_expectation(_ident, _label)
         add(f"{_label} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro11(_index))
+
+
+# ---- eleventh audit, stage 1 (A-161): a selection of the cases of tests/repro_audit12.py (both modes), expectations written by hand: the retirements of
+# several observations must not drop the evaluated items that the comparison between the observations needs (numeric_sample_size_differs, a hold);
+# a comparison that is consistent (the same n_eval) is ready. The full grid stays in repro_audit12.py and test_audit11.py.
+def _r12():
+    from . import repro_audit12
+    return repro_audit12
+
+
+_ELEVENTH = [
+    ("A-161", ("precision: best_of_runs, config A, E2 (1000) and E3 (RUN-3, 2000, protocol_change) retired by P-author, order 12",)),
+    ("A-161", ("recall: group_statistic:mean, config A, E2 (1000) and E3 (RUN-3, 2000, data_entry_error) retired by P-rev, order 21",)),
+    ("A-161", ("f1: group_statistic:median, config A, E2 (1000) and E3 (RUN-3, 2000, relevance_changed) retired by P-author, order 21",)),
+    ("A-161", ("precision: group_statistic:min, config A, E2 (1000) and E3 (RUN-3, 2000, protocol_change) retired by P-rev, order 12",)),
+    ("A-161", ("f1: group_statistic:max, config A, E2 (1000) and E3 (RUN-3, 2000, protocol_change) retired by P-author, order 12",)),
+    ("A-161", ("recall: best_of_runs, config B, E2 and E4 retired by P-rev, order 21",)),
+    ("A-161", ("f1: group_statistic:max, config B, E2 and E4 retired by P-author, order 12",)),
+    ("A-161", ("precision: best_of_runs, config A, retired ['E2'] stays held",)),
+    ("A-161", ("recall: best_of_runs, config A, retired ['E3'] stays held",)),
+    ("A-161", ("f1: best_of_runs, config A, retired [] stays held",)),
+    ("A-161", ("accuracy: best_of_runs, config A, E2 and E3 retired stays held (the accuracy stop)",)),
+    ("A-161", ("control: precision: best_of_runs, config B, E2 and E4 both n_eval 1000, retired is ready",)),
+    ("A-161", ("control: f1: group_statistic:max, config A, n_eval 1000 on E2 and E3, retired is ready",)),
+    ("A-161", ("control: accuracy: best_of_runs, config A, n_eval 1000 on E2 and E3, retired is ready",)),
+]
+
+
+def _from_repro12(index):
+    def build():
+        return _r12().CASES[index][2]()
+    return build
+
+
+_seen12 = set()
+for _ident, _needles in _ELEVENTH:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r12().CASES) if _i == _ident and all(n in _l for n in _needles)]
+    assert _hits, (_ident, _needles)
+    for _index in _hits:
+        if _index in _seen12:
+            continue
+        _seen12.add(_index)
+        _label = _r12().CASES[_index][1]
+        _ready = _label.startswith("control")
+        add(f"{_label} ({_ident})", "normal" if _ready else "anomaly", "ready" if _ready else "draft_only", () if _ready else ("numeric_sample_size_differs",),
+            _from_repro12(_index))
