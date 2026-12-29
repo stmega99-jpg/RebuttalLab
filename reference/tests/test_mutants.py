@@ -6,6 +6,13 @@ no import error, syntax error, other error, or time-out. Anything else is report
 the test, so a broken scratch copy can never be mistaken for a detection.
 
 The mutations are listed by hand; they are not exhaustive and do not replace review.
+
+Long runs (see tests/mutantlog.py):
+  REFEVAL_MUTANT_TIMEOUT=<seconds>  time-out of one child run of a mutant; default 900; invalid or non-positive values raise ValueError.
+  REFEVAL_MUTANT_LOG=<path>         optional JSON-lines progress/resume log (off by default). Detected mutants of a record with the same
+                                    git SHA, source digests, mutant-table digest and baseline test count are not run again; records of
+                                    any other identity are ignored and kept. A timeout is never a detection and is always re-run.
+Every mutant prints one flushed progress line "[i/total] name: outcome (seconds)" to stderr.
 """
 import re
 import shutil
@@ -13,6 +20,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from . import mutantlog
 from .childenv import child_env, run_python
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -525,12 +533,12 @@ FROZEN_MUTANTS = [
 def run_frozen(target, path):
     # only the comparison of the pre-generated inputs runs in a mutated tree (A-100.3); the build and coverage test is a normal test
     code = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x', 'tests.test_frozen.FrozenInputs.test_a_frozen_set_of_inputs_gets_the_verdicts_it_was_frozen_with'])"
-    return run_python(["-c", code], cwd=target, env=child_env(REFEVAL_STANDALONE_CHILD="1", REFEVAL_FROZEN=path), timeout=300)
+    return run_python(["-c", code], cwd=target, env=child_env(REFEVAL_STANDALONE_CHILD="1", REFEVAL_FROZEN=path), timeout=mutantlog.mutant_timeout())
 
 
 def run(target):
     """(done, timed_out) of the test modules run in the scratch copy."""
-    return run_python(["-c", CODE], cwd=target, env=child_env(REFEVAL_STANDALONE_CHILD="1"), timeout=300)
+    return run_python(["-c", CODE], cwd=target, env=child_env(REFEVAL_STANDALONE_CHILD="1"), timeout=mutantlog.mutant_timeout())
 
 
 def failing_tests(text):
@@ -661,7 +669,7 @@ class Mutants(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "frozen.json")
             done, timed_out = run_python(["-c", "import sys; sys.path.insert(0, '.'); from tests import frozen; print(frozen.build(sys.argv[1]))", path],
-                                         cwd=str(ROOT), env=child_env(REFEVAL_STANDALONE_CHILD="1"), timeout=300)
+                                         cwd=str(ROOT), env=child_env(REFEVAL_STANDALONE_CHILD="1"), timeout=mutantlog.mutant_timeout())
             self.assertFalse(timed_out)
             self.assertEqual(done.returncode, 0, done.stderr[-1500:])
             with tempfile.TemporaryDirectory() as clean:
@@ -694,7 +702,6 @@ class Mutants(unittest.TestCase):
         self.assertEqual(self.baseline_state, "passed", "the unmutated copy is not clean; no mutation result is official: %s"
                          % sorted(self.baseline_failures))
         self.assertEqual(self.baseline_failures, set())
-        import concurrent.futures
         import os
 
         def attempt(mutant):
@@ -709,8 +716,9 @@ class Mutants(unittest.TestCase):
                 done, timed_out = run(target)
                 return name, outcome(done, timed_out, self.baseline_count, self.baseline_failures), (done.stderr[-1500:] if done else "timeout")
         # the scratch copies are independent: they run side by side (the results do not depend on the order)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(8, os.cpu_count() or 1))) as pool:
-            attempts = list(pool.map(attempt, MUTANTS))
+        ident = mutantlog.identity(ROOT, MUTANTS, self.baseline_count)
+        attempts = mutantlog.run_all(MUTANTS, attempt, ident, os.environ.get(mutantlog.LOG_ENV) or None,
+                                     workers=max(1, min(8, os.cpu_count() or 1)))
         results = {}
         for name, state, detail in attempts:
             with self.subTest(mutant=name):

@@ -1,0 +1,184 @@
+"""Unit tests of the mutant-run infrastructure: classifier, time-out setting, progress/resume log. No real mutant is started."""
+import io
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from . import mutantlog
+from .test_mutants import MUTANTS, outcome
+
+
+class Done:
+    def __init__(self, returncode, stderr):
+        self.returncode, self.stderr = returncode, stderr
+
+
+GOOD = "FAIL: test_a (m.C.test_a)\nAssertionError: boom\nRan 120 tests in 1s\n\nFAILED (failures=3)\n"
+
+
+class Classifier(unittest.TestCase):
+    def test_a_timeout_is_never_a_detection(self):
+        self.assertEqual(outcome(None, True, 100), "timeout")
+        self.assertEqual(outcome(Done(1, GOOD), True, 100), "timeout")
+
+    def test_detection_needs_baseline_count_a_new_assertion_failure_and_a_clean_summary(self):
+        self.assertEqual(outcome(Done(1, GOOD), False, 100), "detected")
+        self.assertEqual(outcome(Done(1, GOOD), False, 121), "did_not_run_the_tests")      # fewer tests than the baseline
+        self.assertEqual(outcome(Done(1, GOOD), False, 100, {"test_a (m.C.test_a)"}), "no_new_failure")
+        self.assertEqual(outcome(Done(1, GOOD.replace("AssertionError", "Boom")), False, 100), "not_an_assertion_failure")
+        self.assertEqual(outcome(Done(0, "Ran 120 tests in 1s\nOK\n"), False, 100), "passed")
+
+
+class TimeoutSetting(unittest.TestCase):
+    def test_default_is_at_least_900_seconds(self):
+        self.assertGreaterEqual(mutantlog.DEFAULT_TIMEOUT, 900)
+        self.assertEqual(mutantlog.mutant_timeout({}), mutantlog.DEFAULT_TIMEOUT)
+        self.assertEqual(mutantlog.mutant_timeout({mutantlog.TIMEOUT_ENV: ""}), mutantlog.DEFAULT_TIMEOUT)
+
+    def test_a_valid_value_is_used(self):
+        self.assertEqual(mutantlog.mutant_timeout({mutantlog.TIMEOUT_ENV: "1800"}), 1800.0)
+        self.assertEqual(mutantlog.mutant_timeout({mutantlog.TIMEOUT_ENV: " 2.5 "}), 2.5)
+
+    def test_invalid_or_non_positive_values_are_an_error(self):
+        for bad in ("abc", "0", "-5", "nan", "inf", "-inf", "1e999"):
+            with self.subTest(value=bad), self.assertRaises(ValueError):
+                mutantlog.mutant_timeout({mutantlog.TIMEOUT_ENV: bad})
+
+    def test_the_child_runners_use_the_setting(self):
+        from . import test_mutants as tm
+        seen = []
+        original = tm.run_python
+        tm.run_python = lambda args, cwd, env, timeout, isolated=True: seen.append(timeout) or (None, True)
+        old = os.environ.get(mutantlog.TIMEOUT_ENV)
+        os.environ[mutantlog.TIMEOUT_ENV] = "1234"
+        try:
+            tm.run("x")
+            tm.run_frozen("x", "y")
+        finally:
+            tm.run_python = original
+            if old is None:
+                del os.environ[mutantlog.TIMEOUT_ENV]
+            else:
+                os.environ[mutantlog.TIMEOUT_ENV] = old
+        self.assertEqual(seen, [1234.0, 1234.0])
+
+
+IDENT = {"git_sha": "a" * 40, "tree_digest": "t1", "tests_digest": "s1", "table_digest": "m1", "baseline_count": 100}
+
+
+class Log(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = str(Path(self.tmp.name) / "log.jsonl")
+
+    def write(self, ident, name, outcome_):
+        mutantlog.append_record(self.path, mutantlog.make_record(ident, name, outcome_, 1.5))
+
+    def test_a_record_round_trips_with_its_fields(self):
+        self.write(IDENT, "m", "detected")
+        (rec,) = mutantlog.read_records(self.path)
+        for key in ("git_sha", "tree_digest", "tests_digest", "table_digest", "baseline_count", "mutant", "outcome", "elapsed", "timestamp"):
+            self.assertIn(key, rec)
+        self.assertEqual((rec["mutant"], rec["outcome"], rec["elapsed"]), ("m", "detected", 1.5))
+
+    def test_only_detected_records_of_the_same_identity_are_reused(self):
+        for name, state in (("a", "detected"), ("b", "timeout"), ("c", "passed"), ("d", "no_new_failure")):
+            self.write(IDENT, name, state)
+        self.assertEqual(mutantlog.completed(mutantlog.read_records(self.path), IDENT), {"a"})
+
+    def test_a_later_non_detected_record_withdraws_an_earlier_detection(self):
+        self.write(IDENT, "a", "detected")
+        self.write(IDENT, "a", "timeout")
+        self.assertEqual(mutantlog.completed(mutantlog.read_records(self.path), IDENT), set())
+
+    def test_any_difference_of_identity_means_no_reuse(self):
+        self.write(IDENT, "a", "detected")
+        records = mutantlog.read_records(self.path)
+        for key, other in (("git_sha", "b" * 40), ("git_sha", None), ("tree_digest", "t2"), ("tests_digest", "s2"),
+                           ("table_digest", "m2"), ("baseline_count", 101), ("baseline_count", None)):
+            with self.subTest(key=key, other=other):
+                self.assertEqual(mutantlog.completed(records, dict(IDENT, **{key: other})), set())
+
+    def test_a_missing_baseline_count_never_matches(self):
+        ident = dict(IDENT, baseline_count=None)
+        self.write(ident, "a", "detected")
+        self.assertEqual(mutantlog.completed(mutantlog.read_records(self.path), ident), set())
+
+    def test_damaged_lines_and_other_schemas_are_ignored(self):
+        with open(self.path, "w", encoding="utf-8") as f:
+            f.write("not json\n\n[1]\n" + json.dumps({"schema": "other", "mutant": "x"}) + "\n")
+        self.assertEqual(mutantlog.read_records(self.path), [])
+        self.assertEqual(mutantlog.read_records(self.path + ".missing"), [])
+
+    def test_a_file_of_another_version_is_kept_and_new_records_are_appended(self):
+        self.write(dict(IDENT, tree_digest="old"), "a", "detected")
+        before = Path(self.path).read_text(encoding="utf-8")
+        mutants = [("a", "f.py", "x", "y")]
+        out = io.StringIO()
+        ran = []
+        results = mutantlog.run_all(mutants, lambda m: ran.append(m[0]) or (m[0], "detected", ""), IDENT, self.path, out=out)
+        self.assertEqual(ran, ["a"])                     # the old-version record did not count
+        self.assertEqual(results, [("a", "detected", "")])
+        after = Path(self.path).read_text(encoding="utf-8")
+        self.assertTrue(after.startswith(before))
+        recs = mutantlog.read_records(self.path)
+        self.assertEqual([r["tree_digest"] for r in recs], ["old", "t1"])
+
+    def test_resume_skips_detected_and_reruns_everything_else(self):
+        mutants = [(n, "f.py", "x", "y") for n in "abc"]
+        self.write(IDENT, "a", "detected")
+        self.write(IDENT, "b", "timeout")
+        ran = []
+        out = io.StringIO()
+        results = mutantlog.run_all(mutants, lambda m: ran.append(m[0]) or (m[0], "detected", ""), IDENT, self.path, out=out)
+        self.assertEqual(ran, ["b", "c"])
+        self.assertEqual([r[:2] for r in results], [("a", "detected"), ("b", "detected"), ("c", "detected")])
+        lines = out.getvalue().splitlines()
+        self.assertEqual(len(lines), 3)
+        self.assertTrue(all("/3]" in line for line in lines))
+        self.assertTrue(any("[reused]" in line for line in lines))
+
+    def test_without_a_log_path_nothing_is_written_or_reused(self):
+        ran = []
+        mutantlog.run_all([("a", "f", "x", "y")], lambda m: ran.append(1) or (m[0], "timeout", ""), IDENT, None, out=io.StringIO())
+        self.assertEqual(ran, [1])
+        self.assertFalse(os.path.exists(self.path))
+
+    def test_a_timeout_result_is_logged_as_timeout_and_returned_unchanged(self):
+        results = mutantlog.run_all([("a", "f", "x", "y")], lambda m: (m[0], "timeout", "timeout"), IDENT, self.path, out=io.StringIO())
+        self.assertEqual(results[0][1], "timeout")
+        self.assertEqual(mutantlog.read_records(self.path)[0]["outcome"], "timeout")
+
+
+class Digests(unittest.TestCase):
+    def test_table_digest_follows_names_and_definitions(self):
+        base = [("n", "f.py", "a", "b")]
+        self.assertEqual(mutantlog.table_digest(base), mutantlog.table_digest(list(base)))
+        for changed in ([("n2", "f.py", "a", "b")], [("n", "f.py", "a", "c")], [("n", "g.py", "a", "b")], base + base):
+            self.assertNotEqual(mutantlog.table_digest(base), mutantlog.table_digest(changed))
+
+    def test_tree_digest_follows_py_contents_and_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sub = Path(tmp) / "refeval"
+            sub.mkdir()
+            (sub / "a.py").write_text("x = 1\n", encoding="utf-8")
+            d1 = mutantlog.tree_digest(tmp, "refeval")
+            (sub / "a.py").write_text("x = 2\n", encoding="utf-8")
+            d2 = mutantlog.tree_digest(tmp, "refeval")
+            (sub / "b.py").write_text("", encoding="utf-8")
+            d3 = mutantlog.tree_digest(tmp, "refeval")
+            (sub / "note.txt").write_text("ignored", encoding="utf-8")
+            self.assertEqual(len({d1, d2, d3}), 3)
+            self.assertEqual(mutantlog.tree_digest(tmp, "refeval"), d3)
+
+    def test_identity_of_the_real_tree_has_every_field_without_running_mutants(self):
+        ident = mutantlog.identity(Path(__file__).resolve().parent.parent, MUTANTS, 7)
+        self.assertEqual(set(ident), set(IDENT))
+        self.assertEqual(ident["baseline_count"], 7)
+
+
+if __name__ == "__main__":
+    unittest.main()
