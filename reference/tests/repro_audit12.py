@@ -96,6 +96,53 @@ for _mode in MODES:
         case("A-161", f"accuracy: {_sel}, config A, E2 and E3 retired stays held (the accuracy stop) ({_mode})", _reason161)(
             lambda m=_mode, s=_sel: build161(m, "accuracy", s, "A"))
 
+# ---------------------------------------------------------------- A-162: a duplicate retirement must not drop a rounding boundary found by the recomputation
+def build162(mode, agg="mean", v="50.5", e2_rule="nearest_unspecified", retire="duplicate_registration", by="P-author", e1_rule="nearest_even", corrected=False):
+    """Accuracy, group G, k=2, n_eval 1000. The aggregate observation (RUN-G, seed 1, `agg` of the two runs): E1/F1 rounded 50 under `e1_rule` is
+    bound, E2/F2 rounded 50 under `e2_rule` is its duplicate. The two registered runs (E3/F3 RUN-1 seed 1, E4/F4 RUN-3 seed 3) are exact_decimal `v`
+    each, so the recomputed statistic is `v`: on an end of the rounding interval of 50. retire: the reason of the retirement of F2 (RES-1, at 400
+    by `by`), None for none. corrected: a formal correction of F2 to a record E5/F5 (rounded 50 nearest_even, the same aggregate) instead."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    one = dict(run_id="RUN-G", seed=1, run=agg_run("G", 2, "RUN-G", 1), aggregation=agg, n_eval=1000)
+    c.reset_fact(value="50", value_object=ROUND("50", e1_rule), **one)
+    second(c, "E2", "F2", value="50", value_object=ROUND("50", e2_rule), **one)
+    for eid, seed in (("E3", 1), ("E4", 3)):
+        second(c, eid, "F" + eid[1], cite=False, run_id=f"RUN-{seed}", seed=seed, run=run("G", seed, f"RUN-{seed}"), value=v, value_object=EXACT(v), n_eval=1000)
+    say(c, "50", 0, selection="group_statistic", aggregation=agg, k=2)
+    if corrected:
+        second(c, "E5", "F5", cite=False, value="50", value_object=ROUND("50", "nearest_even"), **one)
+        resolve(c, "RES-1", "corrected", entry_of(c, "E2", "F2"), corrected_row=entry_of(c, "E5", "F5"), reason="data_entry_error", by=by, at=400)
+    elif retire:
+        resolve(c, "RES-1", "retired", entry_of(c, "E2", "F2"), reason=retire, by=by, at=400)
+    return c.standard_approvals().finish()
+
+
+def _held162(r):
+    return r["submission"] != "ready" and "numeric_rounding_boundary" in r["reason_codes"]
+
+
+for _mode in MODES:
+    for _agg in ("mean", "median"):
+        for _v in ("50.5", "49.5"):
+            case("A-162", f"accuracy {_agg} of two runs both exact {_v}, no retirement of the nearest_unspecified duplicate is held ({_mode})", _held162)(
+                lambda m=_mode, a=_agg, v=_v: build162(m, a, v, retire=None))
+            for _by in ("P-author", "P-rev"):
+                for _reason in ("duplicate_registration", "data_entry_error", "protocol_change", "relevance_changed"):
+                    case("A-162", f"accuracy {_agg} of two runs both exact {_v}, the nearest_unspecified duplicate retired as {_reason} by {_by} keeps the boundary ({_mode})", _held162)(
+                        lambda m=_mode, a=_agg, v=_v, b=_by, r=_reason: build162(m, a, v, retire=r, by=b))
+            case("A-162", f"control: {_agg} of two runs both exact {_v}, the duplicate is nearest_even too, retired is ready ({_mode})", "ready")(
+                lambda m=_mode, a=_agg, v=_v: build162(m, a, v, e2_rule="nearest_even"))
+            case("A-162", f"control: {_agg} of two runs both exact {_v}, both records nearest_even, no retirement is ready ({_mode})", "ready")(
+                lambda m=_mode, a=_agg, v=_v: build162(m, a, v, e2_rule="nearest_even", retire=None))
+        case("A-162", f"control: {_agg} of two runs both exact 50.0 (interior), the nearest_unspecified duplicate retired is ready ({_mode})", "ready")(
+            lambda m=_mode, a=_agg: build162(m, a, "50.0"))
+        case("A-162", f"control: {_agg} of two runs both exact 50.0 (interior), no retirement is ready ({_mode})", "ready")(
+            lambda m=_mode, a=_agg: build162(m, a, "50.0", retire=None))
+        case("A-162", f"control: {_agg} of two runs both exact 50.5, a formal correction of the duplicate to a nearest_even record is judged as before ({_mode})",
+             lambda r: "numeric_rounding_boundary" not in r["reason_codes"])(
+            lambda m=_mode, a=_agg: build162(m, a, "50.5", corrected=True))
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

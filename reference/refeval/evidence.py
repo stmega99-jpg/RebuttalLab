@@ -562,6 +562,15 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
             # live records already have, is not changed.
             if compatible and not with_live.empty and not with_live.boundary and (whole.boundary or joint.boundary):
                 compatible = False
+            # A-162: the rounding boundary can be found only AFTER the recomputation of the aggregate from the registered runs (the mean or
+            # median lies on an end of the rounding interval of the retired record, whose value constraint alone has no such end). The
+            # retirement of a record of unknown rounding must not drop that: it is judged with the recomputed value of the whole observation
+            # (live records, the retired one and its mates) against the recomputed value of the live records alone.
+            if compatible and not with_live.empty and not joint.empty:
+                pool_live = [g for g in facts if (g.eid, g.id) not in retired]
+                pool_all = pool_live + [f] + mates
+                if aggregate_feasible(joint, live + [f] + mates, pool_all).boundary and not aggregate_feasible(with_live, live, pool_live).boundary:
+                    compatible = False
             # A-157: the evaluated items are kept for the comparison with the other runs of the measure (sample_size_differs): a retired record
             # whose n_eval the live records of the observation do not carry must not hide a difference to another observation's n_eval.
             # A-161: the other observations are ALL the records of the measure that are not this observation, retired or not (a retired record

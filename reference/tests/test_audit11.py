@@ -49,5 +49,29 @@ class A161RetirementsKeepTheEvaluatedItems(unittest.TestCase):
                 self.assertEqual(result(r12.build161(m, "accuracy", sel, "A")), ("draft_only", ("numeric_sample_size_differs",)), (m, sel))
 
 
+class A162TheRecomputedBoundaryIsKept(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a162_is_as_expected(self):
+        rows = [r for r in r12.run_all() if r["id"] == "A-162"]
+        self.assertEqual(len(rows), 100)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_the_duplicate_of_unknown_rounding_keeps_the_boundary_whatever_the_reason_the_recorder_and_the_value(self):
+        for m in r12.MODES:
+            for agg in ("mean", "median"):
+                for v in ("50.5", "49.5"):
+                    for by in ("P-author", "P-rev"):
+                        for reason in ("duplicate_registration", "data_entry_error", "protocol_change", "relevance_changed", None):
+                            self.assertEqual(result(r12.build162(m, agg, v, retire=reason, by=by)), ("draft_only", ("numeric_rounding_boundary",)), (m, agg, v, by, reason))
+
+    def test_a_known_rule_an_interior_value_and_a_formal_correction_are_ready(self):
+        for m in r12.MODES:
+            for agg in ("mean", "median"):
+                for v in ("50.5", "49.5"):
+                    self.assertEqual(result(r12.build162(m, agg, v, e2_rule="nearest_even")), ("ready", ()), (m, agg, v))
+                    self.assertEqual(result(r12.build162(m, agg, v, corrected=True)), ("ready", ()), (m, agg, v))
+                self.assertEqual(result(r12.build162(m, agg, "50.0")), ("ready", ()), (m, agg))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -3136,3 +3136,29 @@ for _ident, _needles in _ELEVENTH:
         _ready = _label.startswith("control")
         add(f"{_label} ({_ident})", "normal" if _ready else "anomaly", "ready" if _ready else "draft_only", () if _ready else ("numeric_sample_size_differs",),
             _from_repro12(_index))
+
+
+# ---- eleventh audit, stage 2 (A-162): a selection of the cases of tests/repro_audit12.py (both modes), expectations written by hand: the retirement of a
+# duplicate of unknown rounding (nearest_unspecified) must not drop a rounding boundary that only the recomputation of the aggregate from its runs
+# finds (numeric_rounding_boundary, a hold); a known rule (nearest_even), an interior value and a formal correction are ready.
+_ELEVENTH2 = [
+    "accuracy mean of two runs both exact 50.5, the nearest_unspecified duplicate retired as duplicate_registration by P-author keeps",
+    "accuracy median of two runs both exact 49.5, the nearest_unspecified duplicate retired as duplicate_registration by P-rev keeps",
+    "accuracy mean of two runs both exact 49.5, the nearest_unspecified duplicate retired as data_entry_error by P-author keeps",
+    "accuracy median of two runs both exact 50.5, the nearest_unspecified duplicate retired as protocol_change by P-rev keeps",
+    "accuracy mean of two runs both exact 50.5, no retirement",
+    "accuracy median of two runs both exact 49.5, no retirement",
+    "control: mean of two runs both exact 50.5, the duplicate is nearest_even too",
+    "control: median of two runs both exact 49.5, both records nearest_even, no retirement",
+    "control: mean of two runs both exact 50.0 (interior), the nearest_unspecified duplicate retired",
+    "control: median of two runs both exact 50.0 (interior), no retirement",
+    "control: mean of two runs both exact 50.5, a formal correction",
+]
+for _needle in _ELEVENTH2:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r12().CASES) if _i == "A-162" and _needle in _l]
+    assert len(_hits) == 2, (_needle, _hits)
+    for _index in _hits:
+        _label = _r12().CASES[_index][1]
+        _ready = _label.startswith("control")
+        add(f"{_label} (A-162)", "normal" if _ready else "anomaly", "ready" if _ready else "draft_only", () if _ready else ("numeric_rounding_boundary",),
+            _from_repro12(_index))
