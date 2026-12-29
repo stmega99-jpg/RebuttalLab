@@ -7,7 +7,8 @@ Environment variables (both read when the mutant test runs; nothing here starts 
                           Set: one record is appended per finished mutant, and mutants that a record of the SAME identity
                           already shows as 'detected' are not run again.
 
-A record is reused only when its target (git SHA, digest of refeval/**.py, digest of tests/**.py), mutant-table digest and
+A record is reused only when its target (git SHA, digest of every file under refeval/, digest of every file under tests/ except
+__pycache__ and *.pyc, so test data such as *.json baselines counts), mutant-table digest and
 baseline test count all equal the current run. Anything else is ignored and never overwritten: new records are appended with
 their own identity. Only the outcome 'detected' is ever reused; timeout, passed and every error outcome are run again.
 A 'timeout' is never a detection.
@@ -52,14 +53,20 @@ def table_digest(mutants):
 
 
 def tree_digest(root, subdir):
-    """Digest of the relative names and contents of every .py file below root/subdir (CRLF-insensitive)."""
+    """Digest of the relative names and contents of every file below root/subdir, data files included.
+
+    Only caches (__pycache__ directories, *.pyc) are skipped. Paths are sorted and hashed with the bytes; .py files are
+    CRLF-insensitive, any other file (json baselines, frozen inputs, ...) is hashed byte for byte."""
     base = Path(root) / subdir
     h = hashlib.sha256()
-    for path in sorted(base.rglob("*.py"), key=lambda p: p.relative_to(base).as_posix()):
-        if "__pycache__" in path.parts:
+    for path in sorted((p for p in base.rglob("*") if p.is_file()), key=lambda p: p.relative_to(base).as_posix()):
+        if "__pycache__" in path.parts or path.suffix == ".pyc":
             continue
+        data = path.read_bytes()
+        if path.suffix == ".py":
+            data = data.replace(b"\r\n", b"\n")
         h.update(path.relative_to(base).as_posix().encode("utf-8") + b"\0")
-        h.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+        h.update(data + b"\0")
     return h.hexdigest()
 
 

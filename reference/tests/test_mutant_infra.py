@@ -160,7 +160,7 @@ class Digests(unittest.TestCase):
         for changed in ([("n2", "f.py", "a", "b")], [("n", "f.py", "a", "c")], [("n", "g.py", "a", "b")], base + base):
             self.assertNotEqual(mutantlog.table_digest(base), mutantlog.table_digest(changed))
 
-    def test_tree_digest_follows_py_contents_and_names(self):
+    def test_tree_digest_follows_file_contents_and_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             sub = Path(tmp) / "refeval"
             sub.mkdir()
@@ -170,9 +170,38 @@ class Digests(unittest.TestCase):
             d2 = mutantlog.tree_digest(tmp, "refeval")
             (sub / "b.py").write_text("", encoding="utf-8")
             d3 = mutantlog.tree_digest(tmp, "refeval")
-            (sub / "note.txt").write_text("ignored", encoding="utf-8")
             self.assertEqual(len({d1, d2, d3}), 3)
             self.assertEqual(mutantlog.tree_digest(tmp, "refeval"), d3)
+
+    def test_a_changed_data_file_changes_the_digest_and_prevents_reuse(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sub = Path(tmp) / "tests" / "legacy"
+            sub.mkdir(parents=True)
+            (Path(tmp) / "tests" / "a.py").write_text("x = 1\n", encoding="utf-8")
+            data = sub / "base.json"
+            data.write_text('{"n": 1}', encoding="utf-8")
+            d1 = mutantlog.tree_digest(tmp, "tests")
+            data.write_text('{"n": 2}', encoding="utf-8")
+            d2 = mutantlog.tree_digest(tmp, "tests")
+            self.assertNotEqual(d1, d2)
+            (Path(tmp) / "tests" / "other.txt").write_text("new", encoding="utf-8")
+            self.assertNotEqual(mutantlog.tree_digest(tmp, "tests"), d2)
+            old, new = dict(IDENT, tests_digest=d1), dict(IDENT, tests_digest=d2)
+            rec = mutantlog.make_record(old, "m", "detected", 1.0)
+            self.assertEqual(mutantlog.completed([rec], old), {"m"})
+            self.assertEqual(mutantlog.completed([rec], new), set())
+
+    def test_caches_do_not_change_the_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sub = Path(tmp) / "tests"
+            sub.mkdir()
+            (sub / "a.py").write_text("x = 1\n", encoding="utf-8")
+            d1 = mutantlog.tree_digest(tmp, "tests")
+            (sub / "__pycache__").mkdir()
+            (sub / "__pycache__" / "a.cpython-311.pyc").write_bytes(b"\0\1")
+            (sub / "__pycache__" / "data.json").write_text("{}", encoding="utf-8")
+            (sub / "stray.pyc").write_bytes(b"\2")
+            self.assertEqual(mutantlog.tree_digest(tmp, "tests"), d1)
 
     def test_identity_of_the_real_tree_has_every_field_without_running_mutants(self):
         ident = mutantlog.identity(Path(__file__).resolve().parent.parent, MUTANTS, 7)
