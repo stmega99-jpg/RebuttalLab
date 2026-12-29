@@ -159,6 +159,69 @@ def _ctl_lit(mode, by):
     return lit_retired(mode, "withdrawn_by_source", "only_result", by)
 
 
+# ---------------------------------------------------------------- A-157: the evaluated items of one observation, judged with every retirement candidate at once
+def build157(mode, metric, variant, n_evals=(None, 1000, 2000), retire=("E2", "E3"), by="P-author", other_run=None, selection=None):
+    """Three records E1/F1, E2/F2, E3/F3 of ONE observation (RUN-1 seed 1, group G, protocol PROT-1), exact 50.0 %, with the n_eval `n_evals`. metric
+    precision / recall (per_class, class cat, counts 5/10), f1 (per_class, no counts) or accuracy (variant mean: the same aggregate observation,
+    k=2, over the component runs RUN-4 and RUN-5, 50.0 %, n_eval 1000). E1 is bound. `retire`: the records retired as duplicate_registration (RES-1,
+    RES-2). other_run (best_of_runs, k=2): E3 is another run (RUN-3, 40.0 %, counts 4/10) with its n_eval."""
+    from .fixtures import SLOTS
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    mean = variant == "mean"
+    over = {} if metric == "accuracy" else dict(metric=metric, metric_variant="per_class", class_name="cat")
+    counts = dict(numerator=5, denominator=10) if metric in ("precision", "recall") else None
+    if mean:
+        base = dict(aggregation="mean", run=agg_run("G", 2, "RUN-G", 1), run_id="RUN-G", seed=1)
+        for i in (4, 5):
+            second(c, f"E{i}", f"F{i}", cite=False, run_id=f"RUN-{i}", seed=i, run=run("G", i, f"RUN-{i}"), value="50.0", value_object=EXACT("50.0"), n_eval=1000)
+    else:
+        base = dict(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1)
+    kw = dict(value="50.0", value_object=EXACT("50.0"), observed_counts=counts, **over, **base)
+    c.reset_fact(n_eval=n_evals[0], **kw)
+    second(c, "E2", "F2", n_eval=n_evals[1], **kw)
+    if other_run:
+        okw = dict(kw, value="40.0", value_object=EXACT("40.0"), run_id="RUN-3", seed=3, run=run("G", 3, "RUN-3"),
+                   observed_counts=dict(numerator=4, denominator=10) if counts else None)
+        second(c, "E3", "F3", n_eval=n_evals[2], **okw)
+    else:
+        second(c, "E3", "F3", n_eval=n_evals[2], **kw)
+    if metric != "accuracy":
+        c.set_content("R1", dict(c.el("R1")["content"], metric=metric))
+        c.refresh_deps()
+        c.claim()["rendering"]["slots"] = dict(SLOTS, metric=metric, metric_variant="per_class", class_name="cat")
+    extra = {}
+    if mean:
+        extra = dict(aggregation="mean", selection="group_statistic", k=2)
+    elif other_run:
+        extra = dict(selection="best_of_runs", k=2)
+    say(c, "50.0", 1, **extra)
+    for i, e in enumerate(retire):
+        resolve(c, f"RES-{i + 1}", "retired", entry_of(c, e, "F" + e[1]), reason="duplicate_registration", by=by, at=400 + 10 * i)
+    return c.standard_approvals().finish()
+
+
+METRICS157 = (("precision", "per_class"), ("recall", "per_class"), ("f1", "per_class"), ("accuracy", "mean"))
+for _mode in MODES:
+    for _metric, _variant in METRICS157:
+        for _retire in ((), ("E2",), ("E3",), ("E2", "E3")):
+            case("A-157", f"{_metric}/{_variant}: three records of one observation with n_eval None, 1000, 2000, retired {list(_retire)} ({_mode})",
+                 blocked_with("numeric_fact_contradiction"))(
+                lambda m=_mode, me=_metric, v=_variant, r=_retire: build157(m, me, v, retire=r))
+        case("A-157", f"control: {_metric}/{_variant}: n_eval None, 1000, 1000, E2 and E3 retired as duplicates of E1 stays judged on the whole set ({_mode})",
+             lambda r: "numeric_fact_contradiction" not in r["reason_codes"])(
+            lambda m=_mode, me=_metric, v=_variant: build157(m, me, v, n_evals=(None, 1000, 1000)))
+        case("A-157", f"control: {_metric}/{_variant}: n_eval 1000 on all three records, E2 and E3 retired ({_mode})", "ready")(
+            lambda m=_mode, me=_metric, v=_variant: build157(m, me, v, n_evals=(1000, 1000, 1000)))
+    for _metric in ("precision", "recall", "f1"):
+        for _retire in ((), ("E2",)):
+            case("A-157", f"{_metric}: best_of_runs k=2, E1 and E2 one run (50.0, n_eval None and 1000), E3 another run (40.0, n_eval 2000), retired {list(_retire)} ({_mode})",
+                 lambda r: r["submission"] != "ready" and "numeric_sample_size_differs" in r["reason_codes"])(
+                lambda m=_mode, me=_metric, r=_retire: build157(m, me, "per_class", n_evals=(None, 1000, 2000), retire=r, other_run=True))
+        case("A-157", f"control: {_metric}: best_of_runs k=2, E2 retired, the other run has the same n_eval 1000 ({_mode})", "ready")(
+            lambda m=_mode, me=_metric: build157(m, me, "per_class", n_evals=(None, 1000, 1000), retire=("E2",), other_run=True))
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

@@ -72,5 +72,33 @@ class A156VanishedRecordKind(unittest.TestCase):
                 self.assertEqual(result(lit_retired(m, "withdrawn_by_source", "only_result", by)), ("draft_only", ("numeric_selection_undisclosed",)), (m, by))
 
 
+class A157EvaluatedItems(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a157_is_as_expected(self):
+        rows = [r for r in r11.run_all() if r["id"] == "A-157"]
+        self.assertEqual(len(rows), 66)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_two_n_eval_of_one_observation_are_never_hidden_by_retiring_both_records(self):
+        for m in r11.MODES:
+            for metric, variant in r11.METRICS157:
+                for retire in ((), ("E2",), ("E3",), ("E2", "E3")):
+                    sub, codes = result(r11.build157(m, metric, variant, retire=retire))
+                    self.assertEqual(sub, "blocked", (m, metric, retire))
+                    self.assertIn("numeric_fact_contradiction", codes, (m, metric, retire))
+
+    def test_the_same_n_eval_supplemented_by_retired_duplicates_stays_ready(self):
+        for m in r11.MODES:
+            for metric in ("precision", "recall", "f1"):
+                self.assertEqual(result(r11.build157(m, metric, "per_class", n_evals=(None, 1000, 1000))), ("ready", ()), (m, metric))
+
+    def test_a_retired_record_that_carries_the_n_eval_compared_with_another_run_is_held(self):
+        for m in r11.MODES:
+            for metric in ("precision", "recall", "f1"):
+                sub, codes = result(r11.build157(m, metric, "per_class", retire=("E2",), other_run=True))
+                self.assertNotEqual(sub, "ready")
+                self.assertIn("numeric_sample_size_differs", codes)
+
+
 if __name__ == "__main__":
     unittest.main()

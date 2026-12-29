@@ -545,6 +545,22 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
             with_live, whole = factlib.feasible(live), factlib.feasible(live + [f])
             if whole.empty or (not with_live.empty and _shape(whole) != _shape(with_live)):
                 compatible = False
+            # A-157: the retirement candidates of one observation are judged TOGETHER with the live records (not each alone: two records
+            # that fit the live one separately can contradict each other, e.g. two n_eval).
+            mates = [g for g in facts if g is not f and (g.eid, g.id) in retired and valid[fact_node(g)]["kind"] == "retired"
+                     and g.family == f.family and list(g.core) == list(f.core) and g.measure == f.measure
+                     and factlib.observation_relation(f, g) == "same"]
+            if compatible and mates:
+                # Every constraint of a record only narrows the same hull, so a joint narrowing without a single narrowing candidate cannot
+                # happen: what is left to find jointly is a contradiction (empty).
+                if factlib.feasible(live + [f] + mates).empty:
+                    compatible = False
+            # A-157: the evaluated items are kept for the comparison with the other runs of the measure (sample_size_differs): a retired record
+            # whose n_eval the live records of the observation do not carry must not hide a difference to another observation's n_eval.
+            if compatible and not with_live.empty and with_live.items is None and whole.items is not None:
+                others = [g for r, g in zip(relations, peers) if r != "same"]
+                if any(g.d["n_eval"] is not None and g.d["n_eval"] != whole.items for g in others):
+                    compatible = False
         if compatible or (f.kind == "S" and reason == "withdrawn_by_source"):
             continue
         excluded.discard((f.eid, f.id))

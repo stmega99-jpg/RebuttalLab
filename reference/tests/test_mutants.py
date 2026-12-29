@@ -454,6 +454,9 @@ MUTANTS = [
     ('A-155: a retired node that is a current fact is held as an absent one', 'evidence.py', 'or n in current_nodes or ((n[0]', 'or ((n[0]'),
     ('A-155: no present record shields an earlier retired node of its ID, a live one included', 'evidence.py', 'if fact_node(f) in valid and valid[fact_node(f)]["kind"] == "retired"}\n    for n, x in', 'if False}\n    for n, x in'),
     ('A-142: the group runs are not left out of the entangled records of the best_of_runs check', 'evidence.py', '        ent = entangled_of(in_group)', '        ent = entangled_of()'),
+    ('A-102: two n_eval of one observation are accepted', 'facts.py', '        if len(nevals) > 1:\n            return Feasible(True, f"the records of the observation give {sorted(nevals)} evaluated items")\n        if any(', '        if False:\n            return Feasible(True, f"the records of the observation give {sorted(nevals)} evaluated items")\n        if any('),
+    ('A-157: the retirement candidates of one observation are judged one by one, not together with the live records', 'evidence.py', '            if compatible and mates:', '            if False and mates:'),
+    ('A-157: the n_eval a retired record carries is lost against the n_eval of another observation', 'evidence.py', '            if compatible and not with_live.empty and with_live.items is None and whole.items is not None:', '            if False:'),
 ]
 
 
@@ -473,7 +476,6 @@ DIAGNOSTIC_ONLY = [
     ('A-133: the unknown identity is judged without the values of the observations', 'evidence.py', '    values = observation_values(a) if any(len(g) > 1 for g in by_measure.values()) else {}', '    values = {}'),
     ('A-95: one observation may have two numbers of items', 'facts.py', 'if da is not None and db is not None and da != db:\n        return', 'if False:\n        return'),
     ('A-96: a citation may count other items than its primary', 'evidence.py', 'if da is not None and db is not None and da != db:\n                out.append(', 'if False:\n                out.append('),
-    ('A-102: two n_eval of one observation are accepted', 'facts.py', '        if len(nevals) > 1:\n            return Feasible(True, f"the records of the observation give {sorted(nevals)} evaluated items")\n        if any(', '        if False:\n            return Feasible(True, f"the records of the observation give {sorted(nevals)} evaluated items")\n        if any('),
 ]
 
 
