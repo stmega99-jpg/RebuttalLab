@@ -44,8 +44,10 @@ class A150RemovedRetirement(unittest.TestCase):
 
     def test_a_retirement_of_another_core_key_or_a_withdrawn_study_is_not_held(self):
         for m in r10.MODES:
-            for kind in ("other_core", "other_core_and_dup", "literature"):
+            for kind in ("other_core", "other_core_and_dup"):
                 self.assertEqual(result(r10.build150x(m, kind)), ("ready", ()), (m, kind))
+            # A-156 (tenth audit): a vanished record is not proven to be literature by the current element kind: held, was ready
+            self.assertEqual(result(r10.build150x(m, "literature")), ("draft_only", ("numeric_selection_undisclosed",)), m)
 
     def test_the_retirement_at_600_keeps_approval_predates_record_and_the_unrecorded_removal_is_a_change(self):
         for m in r10.MODES:
@@ -266,7 +268,8 @@ class EarlierApprovals(unittest.TestCase):
         for row in self.rows():
             self.assertFalse(now[row["name"]]["established"], row["name"])
             if not row["counterexample"]:
-                self.assertEqual(now[row["name"]]["submission"], "ready", row["name"])
+                held = row["name"].startswith("control: a literature study withdrawn_by_source whose fact is removed")   # A-156: now held
+                self.assertEqual(now[row["name"]]["submission"], "draft_only" if held else "ready", row["name"])
 
 
 if __name__ == "__main__":

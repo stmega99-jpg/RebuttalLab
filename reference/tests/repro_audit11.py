@@ -98,6 +98,67 @@ for _mode in MODES:
             lambda m=_mode, b=_by: build155(m, "only_result", "data_entry_error", b, versions=3))
 
 
+# ---------------------------------------------------------------- A-156: the kind of a vanished record is not the current kind of its element
+def build156(mode, selection, by, reason="withdrawn_by_source", kind2="S", at=400, keep_old_kind=False):
+    """E1/F1 RUN-1 seed 1 accuracy 74.84 % (bound), group G, protocol PROT-1, n_eval 10000. E2 version 1 is kind E and holds F2 (RUN-2, 90.00 %, another
+    run of the same measure). F2 is retired as `reason` by `by` at `at`. E2 version 2 has the kind `kind2` (S: a literature element with facts [], E: an
+    experiment element with facts []). The trusted register and the resolution are kept. selection as in build155 (best_of_runs adds RUN-3 60.00, k=2;
+    group_statistic bounds the mean 75.0 of RUN-3 70.0 and RUN-4 80.0 and F2 is another run). keep_old_kind: version 2 stays kind E (control)."""
+    from refeval.canon import element_digest
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    f1 = dict(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, value="74.84", value_object=EXACT("74.84"), n_eval=10000)
+    if selection == "group_statistic":
+        f1 = dict(aggregation="mean", run=agg_run("G", 2, "RUN-G", 1), run_id="RUN-G", seed=1, value="75.0", value_object=EXACT("75.0"), n_eval=10000)
+        for i, v in enumerate(("70.0", "80.0")):
+            second(c, f"E{i + 3}", f"F{i + 3}", cite=False, run_id=f"RUN-{i + 3}", seed=i + 3, run=run("G", i + 3, f"RUN-{i + 3}"), value=v,
+                   value_object=EXACT(v), n_eval=10000)
+    c.reset_fact(**f1)
+    second(c, "E2", "F2", run_id="RUN-2", seed=2, run=run("G", 2, "RUN-2"), value="90.00", value_object=EXACT("90.00"), n_eval=10000)
+    extra = {}
+    if selection == "group_statistic":
+        say(c, "75.0", 1, aggregation="mean", selection="group_statistic", k=2)
+    else:
+        if selection == "best_of_runs":
+            second(c, "E3", "F3", run_id="RUN-3", seed=3, run=run("G", 3, "RUN-3"), value="60.00", value_object=EXACT("60.00"), n_eval=10000)
+            extra = dict(selection="best_of_runs", k=2)
+        elif selection != "none":
+            extra = dict(selection=selection)
+        say(c, "74.84", 2, **extra)
+    resolve(c, "RES-1", "retired", entry_of(c, "E2", "F2"), reason=reason, by=by, at=at)
+    e2 = c.el("E2")
+    e2["kind"] = "E" if keep_old_kind else kind2
+    e2["content"] = dict(facts=[]) if e2["kind"] == "E" else dict(title="A study", facts=[])
+    e2["version"] += 1
+    e2["content_digest"] = element_digest(e2["kind"], e2["content"])
+    c.refresh_deps()
+    return c.standard_approvals().finish()
+
+
+def held156(r):
+    return r["submission"] == "draft_only" and "numeric_selection_undisclosed" in r["reason_codes"]
+
+
+for _mode in MODES:
+    for _sel in SEL155:
+        for _by in ("P-author", "P-rev"):
+            case("A-156", f"{_sel}: F2 of another run retired as withdrawn_by_source by {_by}, E2 becomes a literature element without facts ({_mode})", held156)(
+                lambda m=_mode, s=_sel, b=_by: build156(m, s, b))
+            case("A-156", f"{_sel}: F2 retired as withdrawn_by_source by {_by}, E2 stays an experiment element without facts ({_mode})", held156)(
+                lambda m=_mode, s=_sel, b=_by: build156(m, s, b, kind2="E"))
+            case("A-156", f"{_sel}: F2 retired as protocol_change by {_by}, E2 becomes a literature element without facts ({_mode})", held156)(
+                lambda m=_mode, s=_sel, b=_by: build156(m, s, b, reason="protocol_change"))
+    for _by in ("P-author", "P-rev"):
+        case("A-156", f"control: a literature fact withdrawn_by_source that stays in its element is judged as on b401a1f, not a competing candidate ({_mode}, {_by})",
+             lambda r: "numeric_competing_candidate" not in r["reason_codes"] and r["submission"] != "blocked")(
+            lambda m=_mode, b=_by: _ctl_lit(m, b))
+
+
+def _ctl_lit(mode, by):
+    from .repro_audit9 import lit_retired
+    return lit_retired(mode, "withdrawn_by_source", "only_result", by)
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

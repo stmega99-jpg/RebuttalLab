@@ -130,7 +130,9 @@ for _mode in MODES:
             for _rid in ("RES-1", "RES-Z"):
                 case("A-150", f"control: {_kind} retired and removed stays ready, ids {_rid}, order {'first' if _first else 'reversed'} ({_mode})", "ready")(
                     lambda m=_mode, k=_kind, r=_rid, f=_first: build150x(m, k, r, f))
-    case("A-150", f"control: a literature study withdrawn_by_source whose fact is removed leaves the set ({_mode})", "ready")(
+    # A-156 (tenth audit): the register cannot prove that a record that is gone was a literature record, so this is held (was ready)
+    case("A-150", f"control: a literature study withdrawn_by_source whose fact is removed leaves the set ({_mode})",
+         lambda r: r["submission"] == "draft_only" and "numeric_selection_undisclosed" in r["reason_codes"])(
         lambda m=_mode: build150x(m, "literature"))
     for _by in ("P-author", "P-rev"):
         case("A-150", f"one observation recorded twice with another value, the second retired as duplicate_registration and removed, is held ({_by}, {_mode})",

@@ -45,5 +45,32 @@ class A155RetiredIdReused(unittest.TestCase):
             self.assertIn("evidence_resolution_invalid", result(r11.build155(m, "only_result", "data_entry_error", "P-rev", versions=3))[1])
 
 
+class A156VanishedRecordKind(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a156_is_as_expected(self):
+        rows = [r for r in r11.run_all() if r["id"] == "A-156"]
+        self.assertEqual(len(rows), 64)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_a_vanished_record_is_held_whatever_the_current_kind_of_its_element_and_the_recorder(self):
+        for m in r11.MODES:
+            for sel in r11.SEL155:
+                for by in ("P-author", "P-rev"):
+                    for kind2, reason in (("S", "withdrawn_by_source"), ("E", "withdrawn_by_source"), ("S", "protocol_change")):
+                        self.assertEqual(result(r11.build156(m, sel, by, reason=reason, kind2=kind2)),
+                                         ("draft_only", ("numeric_selection_undisclosed",)), (m, sel, by, kind2, reason))
+
+    def test_the_hold_is_the_one_of_every_other_unprovable_removal_and_names_the_resolution(self):
+        r = evaluate(r11.build156("independent", "only_result", "P-rev"))
+        self.assertEqual([x["refs"].get("resolution") for x in r["reasons"] if x["code"] == "numeric_selection_undisclosed"], ["RES-1"])
+
+    def test_a_literature_fact_withdrawn_by_its_source_that_stays_in_its_element_is_judged_as_before(self):
+        # unchanged by A-156 (the same verdict on b401a1f): the record is still a current fact, so its own kind is known; it does not compete
+        from .repro_audit9 import lit_retired
+        for m in r11.MODES:
+            for by in ("P-author", "P-rev"):
+                self.assertEqual(result(lit_retired(m, "withdrawn_by_source", "only_result", by)), ("draft_only", ("numeric_selection_undisclosed",)), (m, by))
+
+
 if __name__ == "__main__":
     unittest.main()

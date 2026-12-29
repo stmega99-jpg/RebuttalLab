@@ -571,8 +571,9 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
             continue
         if (n[4], n[2], n[3]) in live_digests:
             continue
-        if x.get("reason") == "withdrawn_by_source" and elements.get(n[0], {}).get("kind") == "S":
-            continue
+        # A-156: the register keeps the kind of an old record only inside its identity digest, which cannot be read back, and the current element
+        # kind says nothing about the vanished record (the element may have been another kind when it was registered). A record that is gone is
+        # therefore never accepted as a withdrawn literature record: only a proven duplicate (above) leaves, anything else is held.
         unverified.append(dict(eid=n[0], fid=n[1], core=json.loads(n[4]), reason=x.get("reason"), resolution=x["resolution_id"]))
     return out, excluded, retired, unverified
 
