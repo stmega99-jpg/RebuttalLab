@@ -394,6 +394,35 @@ for _mode in MODES:
 
 
 
+# ---------------------------------------------------------------- ruling 5: the trust boundary of a formal correction
+def build_correction(mode, selection, by="P-rev", split_to="test"):
+    """E1/F1 (RUN-1 seed 1, group G, split test) accuracy 74.84 % is bound, n_eval 10000. E2/F2 version 1 is ANOTHER run (RUN-2 seed 2, 90.00 %, split
+    test). Version 2 of F2 is the same run with 74.84 % and the split `split_to`, and a formal correction (kind corrected, data_entry_error, `by`) names
+    version 1 as the target and version 2 as the corrected record. The evaluator trusts the correction: it cannot see whether it is true. selection: none or
+    only_result. Not a redesign of the correction system: the audited commit judges these inputs the same way (the case is a statement of the boundary)."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    c.reset_fact(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, value="74.84", value_object=EXACT("74.84"), n_eval=10000)
+    second(c, "E2", "F2", run_id="RUN-2", seed=2, run=run("G", 2, "RUN-2"), value="90.00", value_object=EXACT("90.00"), n_eval=10000)
+    say(c, "74.84", 2, **({} if selection == "none" else dict(selection=selection)))
+    old = entry_of(c, "E2", "F2")
+    c.set_content("E2", dict(facts=[base_fact("F2", run_id="RUN-2", seed=2, run=run("G", 2, "RUN-2"), value="74.84", value_object=EXACT("74.84"), n_eval=10000,
+                                              split=split_to)]))
+    c.refresh_deps()
+    resolve(c, "RES-1", "corrected", old, entry_of(c, "E2", "F2"), reason="data_entry_error", by=by, at=400)
+    return c.standard_approvals().finish()
+
+
+for _mode in MODES:
+    for _by in ("P-author", "P-rev"):
+        case("R-5", f"formal correction of another run's 90 % to 74.84 %, selection none, split test ({_by}, {_mode})", "ready")(
+            lambda m=_mode, b=_by: build_correction(m, "none", b))
+        case("R-5", f"formal correction of another run's 90 % to 74.84 %, selection only_result, split test ({_by}, {_mode})",
+             blocked_with("numeric_selection_conflict"))(lambda m=_mode, b=_by: build_correction(m, "only_result", b))
+        case("R-5", f"formal correction of another run's 90 % to 74.84 % and of its split from test to dev, selection only_result ({_by}, {_mode})", "ready")(
+            lambda m=_mode, b=_by: build_correction(m, "only_result", b, split_to="dev"))
+
+
 def build159b(mode, c_value="50.4", stated="setting", hidden="time_id"):
     """best_of_runs k=2 over the group G: E1 (bound, rounded 50, `stated`=A, `hidden`=X) and E2 (49.9, the same stated condition, hidden Y) are the runs of the
     group; E3 (group H, 50.1, stated A, hidden X) is another run of the stated condition that must agree with the bound one; E4 (group H, `c_value`,

@@ -182,5 +182,21 @@ class Ruling1ReleasePathsAndRuling2Counts(unittest.TestCase):
                     self.assertEqual(result(r11.build_counts(m, n1, retire=retire)), ("ready", ()), (m, n1, retire))
 
 
+class Ruling5TrustBoundaryOfAFormalCorrection(unittest.TestCase):
+    """A 90 % of another run formally corrected to 74.84 %: the evaluator trusts the correction (not redesigned in the tenth audit)."""
+
+    def test_every_correction_case_is_as_expected(self):
+        rows = [r for r in r11.run_all() if r["id"] == "R-5"]
+        self.assertEqual(len(rows), 12)
+        self.assertEqual([r["label"] for r in rows if r["established"] or r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_none_is_ready_only_result_is_blocked_and_a_split_correction_to_dev_makes_it_ready_for_both_recorders_and_modes(self):
+        for m in r11.MODES:
+            for by in ("P-author", "P-rev"):
+                self.assertEqual(result(r11.build_correction(m, "none", by)), ("ready", ()), (m, by))
+                self.assertEqual(result(r11.build_correction(m, "only_result", by)), ("blocked", ("numeric_selection_conflict",)), (m, by))
+                self.assertEqual(result(r11.build_correction(m, "only_result", by, split_to="dev")), ("ready", ()), (m, by))
+
+
 if __name__ == "__main__":
     unittest.main()

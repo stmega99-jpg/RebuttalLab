@@ -2968,3 +2968,125 @@ for _index, (_ident, _label, _fn, _e) in enumerate(_r10().CASES):
         continue
     _state, _codes = _ninth_expectation(_ident, _label)
     add(f"{_label} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro10(_index))
+
+
+# ---- tenth audit (A-155 .. A-159, rulings 1, 2 and 5): a selection of the cases of tests/repro_audit11.py (both modes; for a retirement the
+# recorder P-rev), expectations written by hand from the requirement of each finding. The full grid stays in repro_audit11.py and test_audit10.py.
+def _r11():
+    from . import repro_audit11
+    return repro_audit11
+
+
+# (finding, needles that all occur in the label of the case)
+_TENTH = [
+    ("A-155", ("only_result: F2 retired as duplicate_registration by P-rev, then version 2 is the observation of F1, not retired again", ", 12)")),
+    ("A-155", ("only_result: F2 retired as duplicate_registration by P-rev, version 2 the observation of F1 retired again", ", 12)")),
+    ("A-155", ("only_result: F2 retired as data_entry_error by P-rev, version 2 the observation of F1 retired again", ", 21)")),
+    ("A-155", ("control: a true duplicate retired, then a note-only change of the same content stays ready", "P-rev")),
+    ("A-155", ("X, Y, X of a distinct run", "P-rev")),
+    ("A-156", ("only_result: F2 of another run retired as withdrawn_by_source by P-rev, E2 becomes a literature element",)),
+    ("A-156", ("only_result: F2 retired as withdrawn_by_source by P-rev, E2 stays an experiment element",)),
+    ("A-156", ("best_of_runs: F2 retired as protocol_change by P-rev, E2 becomes a literature element",)),
+    ("A-156", ("group_statistic: F2 of another run retired as withdrawn_by_source by P-author, E2 becomes a literature element",)),
+    ("A-156", ("control: a literature fact withdrawn_by_source that stays in its element", "P-rev")),
+    ("A-157", ("precision/per_class: three records of one observation with n_eval None, 1000, 2000, retired ['E2', 'E3']",)),
+    ("A-157", ("recall/per_class: three records of one observation with n_eval None, 1000, 2000, retired ['E3']",)),
+    ("A-157", ("control: precision/per_class: n_eval None, 1000, 1000, E2 and E3 retired as duplicates",)),
+    ("A-157", ("control: accuracy/mean: n_eval 1000 on all three records, E2 and E3 retired",)),
+    ("A-157", ("f1: best_of_runs k=2, E1 and E2 one run (50.0, n_eval None and 1000), E3 another run (40.0, n_eval 2000), retired ['E2']",)),
+    ("A-157", ("control: precision: best_of_runs k=2, E2 retired, the other run has the same n_eval 1000",)),
+    ("A-158", ("accuracy 50.5 exact, a rounded 50 nearest_unspecified duplicate retired as duplicate_registration", "(none,")),
+    ("A-158", ("accuracy 49.5 exact, a rounded 50 nearest_unspecified duplicate retired as data_entry_error", "(none,")),
+    ("A-158", ("control: nearest_even 50 with both ends valid, retired as a duplicate of 50.5", "(none,")),
+    ("A-158", ("only the two retirements together put the value on an end", "(none,")),
+    ("A-158", ("control: the interior 50.0 exact with the rounded 50 nearest_unspecified duplicate retired", "(none,")),
+    ("A-158", ("control: a formal correction (not a duplicate retirement)", "(none,")),
+    ("A-159", ("E1 dataset_version=A setting=X rounded 50, E2 and E3 dataset_version=B, the sentence states dataset_version=A and omits setting",)),
+    ("A-159", ("control: E2 and E3 match the stated dataset_version=A and conflict in the unshown setting",)),
+    ("A-159", ("control: setting not shown, s1 75 rounded, s2 74.6, s3 75.4 (A, B, C) is held",)),
+    ("A-159", ("control: setting not shown, s1 75 rounded, s2 and s3 74.6 is ready",)),
+    ("A-159", ("control: time_id not shown, s1 75 rounded, s2 74.6, s3 75.4 (A, B, C) is held",)),
+    ("A-159", ("control: best_of_runs k=2, a record of the stated dataset_version outside the group agrees",)),
+    ("R-1", ("the rounded duplicate stays in its element, retired", "P-rev")),
+    ("R-1", ("the rounded duplicate removed and retired is held", "P-rev")),
+    ("R-1", ("restored_new_id", "P-rev")),
+    ("R-1", ("the original lost, another content under the same ID", "P-rev")),
+    ("R-2", ("control: 74.8 % without counts (n_eval None) and a retired duplicate with 748/1000", "P-rev")),
+    ("R-2", ("control: 74.8 % without counts (n_eval 1000) and a live record with 748/1000",)),
+    ("R-5", ("selection none, split test", "P-rev")),
+    ("R-5", ("selection only_result, split test", "P-rev")),
+    ("R-5", ("from test to dev, selection only_result", "P-rev")),
+    ("R-5", ("selection only_result, split test", "P-author")),
+]
+
+
+def _tenth_expectation(ident, label):
+    """(state, codes). A-155: a retired fact ID that is used again keeps evidence_resolution_invalid; when the reused ID is retired again the past
+    competition cannot be shown and the selection is held too; a note-only change of a true duplicate stays ready; a reuse with another content also
+    leaves the contradiction of the two contents (numeric_selection_conflict); X, Y, X also leaves the unrecorded change. A-156: a retired record
+    that has vanished from the register's elements cannot be shown to be literature: held (numeric_selection_undisclosed), even if it is the fact of
+    a literature element that stays: it still competes as a retired fact of unknown observation. A-157: the retirement candidates are judged
+    together; a candidate with another n_eval is a contradiction and in a best_of_runs the lost n_eval is held. A-158: a retired nearest_unspecified
+    duplicate that puts the value on an end of the interval keeps the boundary check. A-159: a clear difference in the stated condition leaves the
+    record out, otherwise the unshown condition is reported. Rulings 1, 2, 5: the release paths of A-150, a count supplied by a true duplicate and the
+    trust boundary of a formal correction."""
+    if ident == "A-155":
+        if label.startswith("control"):
+            return "ready", ()
+        if label.startswith("X, Y, X"):
+            return "blocked", ("evidence_change_unrecorded", "evidence_resolution_invalid", "numeric_selection_conflict", "numeric_selection_undisclosed")
+        if label.startswith("a true duplicate retired, then another content"):
+            return "blocked", ("evidence_resolution_invalid", "numeric_selection_conflict")
+        if "retired again" in label and "not retired again" not in label:
+            return "blocked", ("evidence_resolution_invalid", "numeric_selection_undisclosed")
+        return "blocked", ("evidence_resolution_invalid",)
+    if ident == "A-156":
+        return "draft_only", ("numeric_selection_undisclosed",)
+    if ident == "A-157":
+        if label.startswith("control"):
+            return "ready", ()
+        if "best_of_runs" in label:
+            return "draft_only", ("numeric_sample_size_differs",)
+        return "blocked", ("numeric_fact_contradiction",)
+    if ident == "A-158":
+        if label.startswith("control"):
+            return "ready", ()
+        if "only the two retirements together" in label:
+            return "blocked", ("numeric_precision_overstated", "numeric_rounding_boundary")
+        return "draft_only", ("numeric_rounding_boundary",)
+    if ident == "A-159":
+        if "best_of_runs k=2" in label:
+            return "draft_only", ("numeric_condition_unreviewed", "numeric_selection_undisclosed")
+        if "is ready" in label or label.startswith("E1 "):
+            return "ready", ()
+        return "draft_only", ("numeric_condition_unreviewed",)
+    if ident == "R-1":
+        if "removed and retired is held" in label:
+            return "draft_only", ("numeric_selection_undisclosed",)
+        if "the original lost" in label:
+            return "blocked", ("evidence_resolution_invalid", "numeric_fact_contradiction")
+        return "ready", ()
+    if ident == "R-2":
+        return "ready", ()
+    if ident == "R-5":
+        return ("blocked", ("numeric_selection_conflict",)) if "selection only_result, split test" in label else ("ready", ())
+    raise AssertionError(ident)
+
+
+def _from_repro11(index):
+    def build():
+        return _r11().CASES[index][2]()
+    return build
+
+
+_seen11 = set()
+for _ident, _needles in _TENTH:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r11().CASES) if _i == _ident and all(n in _l for n in _needles)]
+    assert _hits, (_ident, _needles)
+    for _index in _hits:
+        _label = _r11().CASES[_index][1]
+        if _index in _seen11 or f"{_label} ({_ident})" in _seen11:     # the audit repeats a label for its three hidden conditions: the first of each mode
+            continue
+        _seen11.update((_index, f"{_label} ({_ident})"))
+        _state, _codes = _tenth_expectation(_ident, _label)
+        add(f"{_label} ({_ident})", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro11(_index))
