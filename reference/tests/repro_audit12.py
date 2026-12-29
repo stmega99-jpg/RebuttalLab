@@ -223,6 +223,102 @@ for _mode in MODES:
                 lambda m=_mode, s=_sel, d=_del: build160(m, s, d, v2="same", retire2=False))
 
 
+# ---------------------------------------------------------------- A-163: a stated condition that another record leaves unknown or not applicable
+ITEMS163 = ("dataset_version", "setting", "population_id", "time_id")
+PAIRS163 = [(p, q) for p in ITEMS163 for q in ITEMS163 if p != q]          # (stated condition item, unshown condition item): 12 shown/hidden choices
+STATES163 = ("unknown", "not_applicable", "known", "same")                  # the stated condition of E2: another known value (B), the same value (A)
+HID163 = ("same", "other", "unknown")                                       # the unshown condition of E2: X (as E1), Y, unknown
+
+
+def cond163(v):
+    return {"unknown": "unknown", "not_applicable": "not_applicable", "known": "COND-B", "same": "COND-A", "X": "COND-X", "Y": "COND-Y"}[v]
+
+
+def build163(mode, stated="setting", hidden="time_id", state="unknown", hid="same", v2="80.0", also=None, also_state="known"):
+    """Accuracy, n_eval 1000, separate runs (RUN-1, RUN-2), no group. E1 (bound) has `stated` = COND-A, `hidden` = COND-X and the exact value 50.0; E2 has
+    the exact value `v2`, `stated` as `state` (unknown, not_applicable, known = COND-B, same = COND-A) and `hidden` as `hid` (same = X, other = Y, unknown).
+    The sentence states `stated` = COND-A and omits `hidden`. also: a second stated condition item (E1 COND-A), E2 carries it as `also_state`."""
+    c = Case(mode)
+    base = {stated: "COND-A", hidden: "COND-X"}
+    other = {stated: cond163(state), hidden: {"same": "COND-X", "other": "COND-Y", "unknown": "unknown"}[hid]}
+    if also:
+        base[also] = "COND-A"
+        other[also] = cond163(also_state)
+    c.reset_fact(run=run(None, 1, "RUN-1"), run_id="RUN-1", seed=1, value="50.0", value_object=EXACT("50.0"), n_eval=1000, **base)
+    second(c, "E2", "F2", cite=True, run_id="RUN-2", seed=2, run=run(None, 2, "RUN-2"), value=v2, value_object=EXACT(v2), n_eval=1000, **other)
+    quals = {stated: "COND-A"}
+    if also:
+        quals[also] = "COND-A"
+    say(c, "50.0", 1, qualifiers=quals)
+    c.refresh_deps()
+    return c.standard_approvals().finish()
+
+
+def build163_pair(mode, stated="setting", hidden="time_id", s2="unknown", s3="not_applicable", v2="49.9", v3="50.1"):
+    """E1 (bound) rounded 50 (nearest_even, the stated and the unshown condition COND-A / COND-X); E2 and E3 are exact `v2` / `v3` of two other runs with the
+    unshown condition of E1 and the stated one as s2 / s3: each is compatible with the bound value alone, together they conflict."""
+    c = Case(mode)
+    c.reset_fact(run=run(None, 1, "RUN-1"), run_id="RUN-1", seed=1, value="50", value_object=ROUND("50"), n_eval=1000, **{stated: "COND-A", hidden: "COND-X"})
+    for eid, seed, v, st in (("E2", 2, v2, s2), ("E3", 3, v3, s3)):
+        second(c, eid, "F" + eid[1], cite=False, run_id=f"RUN-{seed}", seed=seed, run=run(None, seed, f"RUN-{seed}"), value=v, value_object=EXACT(v), n_eval=1000,
+               **{stated: cond163(st), hidden: "COND-X"})
+    c.claim()["cites"] = ["E1", "S1", "E2", "E3"]
+    say(c, "50", 0, qualifiers={stated: "COND-A"})
+    c.refresh_deps()
+    return c.standard_approvals().finish()
+
+
+def exp163(state, hid, v2="80.0"):
+    """The ruling: a condition the sentence states and another record leaves unknown or not applicable is no clear difference; the competition of the
+    values is unreviewed. A known other value excludes the record. The same stated value is the ordinary check (the unshown condition decides)."""
+    if v2 == "50.0":
+        return "ready"
+    if state == "known":
+        return "ready"
+    if state == "same" and hid == "same":
+        return "ordinary"
+    return "unreviewed"
+
+
+def _pred163(kind):
+    if kind == "ready":
+        return "ready"
+    if kind == "unreviewed":
+        return lambda r: r["submission"] != "ready" and "numeric_condition_unreviewed" in r["reason_codes"]
+    return lambda r: r["submission"] != "ready" and "numeric_condition_unreviewed" not in r["reason_codes"]
+
+
+for _mode in MODES:
+    for _p, _q in PAIRS163:
+        for _st in STATES163:
+            for _hid in HID163:
+                case("A-163", f"E1 {_p}=A {_q}=X exact 50.0, E2 exact 80.0 {_p}={_st} {_q}={_hid}, the sentence states {_p}=A and omits {_q} ({_mode})",
+                     _pred163(exp163(_st, _hid)))(
+                    lambda m=_mode, p=_p, q=_q, s=_st, h=_hid: build163(m, p, q, s, h))
+        for _st in ("unknown", "not_applicable", "known"):
+            case("A-163", f"control: E2 exact 50.0 agrees, {_p}={_st} {_q}=X: values compatible, ready ({_mode})", "ready")(
+                lambda m=_mode, p=_p, q=_q, s=_st: build163(m, p, q, s, "same", v2="50.0"))
+    for _p, _q, _a in (("setting", "time_id", "dataset_version"), ("dataset_version", "population_id", "setting"), ("population_id", "time_id", "setting")):
+        for _st in ("unknown", "not_applicable", "same"):
+            case("A-163", f"two stated conditions {_p} and {_a}: E2 {_p}={_st} {_a}=known B (a clear difference) {_q}=X is ready ({_mode})", "ready")(
+                lambda m=_mode, p=_p, q=_q, a=_a, s=_st: build163(m, p, q, s, "same", also=a, also_state="known"))
+            for _ast in ("unknown", "not_applicable"):
+                case("A-163", f"two stated conditions {_p} and {_a}: E2 {_p}={_st} {_a}={_ast} {_q}=X (no clear difference) is held ({_mode})",
+                     _pred163("unreviewed" if _st != "same" else "unreviewed"))(
+                    lambda m=_mode, p=_p, q=_q, a=_a, s=_st, t=_ast: build163(m, p, q, s, "same", also=a, also_state=t))
+        case("A-163", f"two stated conditions {_p} and {_a}: E2 {_p}=A {_a}=A {_q}=X is the ordinary check ({_mode})", _pred163("ordinary"))(
+            lambda m=_mode, p=_p, q=_q, a=_a: build163(m, p, q, "same", "same", also=a, also_state="same"))
+
+for _mode in MODES:
+    for _p, _q in PAIRS163:
+        case("A-163", f"E2 49.9 and E3 50.1 of other runs, {_p} unknown and not_applicable (the stated {_p}=A), {_q}=X as E1: E1 rounded 50 ({_mode})", _pred163("unreviewed"))(
+            lambda m=_mode, p=_p, q=_q: build163_pair(m, p, q))
+        case("A-163", f"control: E2 49.9 and E3 50.1 of other runs, {_p} known B (a clearly other condition): E1 rounded 50 ({_mode})", "ready")(
+            lambda m=_mode, p=_p, q=_q: build163_pair(m, p, q, "known", "known"))
+        case("A-163", f"control: E2 and E3 50.0 of other runs, {_p} unknown and not_applicable: compatible with E1 rounded 50 ({_mode})", "ready")(
+            lambda m=_mode, p=_p, q=_q: build163_pair(m, p, q, v2="50.0", v3="50.0"))
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

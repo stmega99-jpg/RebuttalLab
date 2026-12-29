@@ -13385,6 +13385,174 @@
    "id": "P1B1-2120",
    "kind": "normal",
    "name": "control: preselected_run: one true duplicate retired, consecutive identical v2, v3 removes the element stays ready (independent) (A-160)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2121",
+   "kind": "anomaly",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=unknown time_id=same, the sentence states setting=A and omits time_id (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2122",
+   "kind": "anomaly",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=unknown time_id=same, the sentence states setting=A and omits time_id (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2123",
+   "kind": "anomaly",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=not_applicable time_id=same, the sentence states setting=A and omits time_id (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2124",
+   "kind": "anomaly",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=not_applicable time_id=same, the sentence states setting=A and omits time_id (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2125",
+   "kind": "anomaly",
+   "name": "E1 dataset_version=A population_id=X exact 50.0, E2 exact 80.0 dataset_version=unknown population_id=same, the sentence states dataset_version=A and omits population_id (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2126",
+   "kind": "anomaly",
+   "name": "E1 dataset_version=A population_id=X exact 50.0, E2 exact 80.0 dataset_version=unknown population_id=same, the sentence states dataset_version=A and omits population_id (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2127",
+   "kind": "anomaly",
+   "name": "E1 time_id=A setting=X exact 50.0, E2 exact 80.0 time_id=not_applicable setting=other, the sentence states time_id=A and omits setting (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2128",
+   "kind": "anomaly",
+   "name": "E1 time_id=A setting=X exact 50.0, E2 exact 80.0 time_id=not_applicable setting=other, the sentence states time_id=A and omits setting (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2129",
+   "kind": "anomaly",
+   "name": "E1 population_id=A dataset_version=X exact 50.0, E2 exact 80.0 population_id=unknown dataset_version=unknown, the sentence states population_id=A and omits dataset_version (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2130",
+   "kind": "anomaly",
+   "name": "E1 population_id=A dataset_version=X exact 50.0, E2 exact 80.0 population_id=unknown dataset_version=unknown, the sentence states population_id=A and omits dataset_version (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2131",
+   "kind": "normal",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=known time_id=same, the sentence states setting=A and omits time_id (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2132",
+   "kind": "normal",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=known time_id=same, the sentence states setting=A and omits time_id (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2133",
+   "kind": "normal",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=known time_id=other, the sentence states setting=A and omits time_id (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2134",
+   "kind": "normal",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=known time_id=other, the sentence states setting=A and omits time_id (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2135",
+   "kind": "anomaly",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=same time_id=same, the sentence states setting=A and omits time_id (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2136",
+   "kind": "anomaly",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=same time_id=same, the sentence states setting=A and omits time_id (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2137",
+   "kind": "anomaly",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=same time_id=other, the sentence states setting=A and omits time_id (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2138",
+   "kind": "anomaly",
+   "name": "E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=same time_id=other, the sentence states setting=A and omits time_id (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2139",
+   "kind": "normal",
+   "name": "control: E2 exact 50.0 agrees, setting=unknown time_id=X: values compatible, ready (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2140",
+   "kind": "normal",
+   "name": "control: E2 exact 50.0 agrees, setting=unknown time_id=X: values compatible, ready (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2141",
+   "kind": "normal",
+   "name": "control: E2 exact 50.0 agrees, time_id=not_applicable setting=X: values compatible, ready (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2142",
+   "kind": "normal",
+   "name": "control: E2 exact 50.0 agrees, time_id=not_applicable setting=X: values compatible, ready (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2143",
+   "kind": "normal",
+   "name": "two stated conditions setting and dataset_version: E2 setting=unknown dataset_version=known B (a clear difference) time_id=X is ready (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2144",
+   "kind": "normal",
+   "name": "two stated conditions setting and dataset_version: E2 setting=unknown dataset_version=known B (a clear difference) time_id=X is ready (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2145",
+   "kind": "anomaly",
+   "name": "two stated conditions setting and dataset_version: E2 setting=not_applicable dataset_version=unknown time_id=X (no clear difference) is held (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2146",
+   "kind": "anomaly",
+   "name": "two stated conditions setting and dataset_version: E2 setting=not_applicable dataset_version=unknown time_id=X (no clear difference) is held (independent) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2147",
+   "kind": "anomaly",
+   "name": "two stated conditions population_id and setting: E2 population_id=A setting=A time_id=X is the ordinary check (self_confirmed) (A-163)"
+  },
+  {
+   "first_in": "eleventh audit",
+   "id": "P1B1-2148",
+   "kind": "anomaly",
+   "name": "two stated conditions population_id and setting: E2 population_id=A setting=A time_id=X is the ordinary check (independent) (A-163)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -13407,8 +13575,8 @@
   "eighth audit / anomaly / draft_only": 144,
   "eighth audit / normal / ready": 92,
   "eleventh audit / anomaly / blocked": 20,
-  "eleventh audit / anomaly / draft_only": 34,
-  "eleventh audit / normal / ready": 24,
+  "eleventh audit / anomaly / draft_only": 52,
+  "eleventh audit / normal / ready": 34,
   "fifth audit / anomaly / blocked": 55,
   "fifth audit / anomaly / draft_only": 42,
   "fifth audit / normal / ready": 51,

@@ -3187,3 +3187,33 @@ for _needle, _state, _codes in _ELEVENTH3:
     for _index in _hits:
         _label = _r12().CASES[_index][1]
         add(f"{_label} (A-160)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro12(_index))
+
+
+# ---- eleventh audit, stage 4 (A-163): a selection of the cases of tests/repro_audit12.py (both modes), expectations written by hand: a condition the
+# sentence states that another record leaves unknown or not applicable is no clear difference, so a competing value stays unreviewed (a hold); a known
+# other value excludes the record, compatible values are ready, the same stated value is the ordinary selection check.
+_A163 = [
+    ("E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=unknown time_id=same,", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=not_applicable time_id=same,", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 dataset_version=A population_id=X exact 50.0, E2 exact 80.0 dataset_version=unknown population_id=same,", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 time_id=A setting=X exact 50.0, E2 exact 80.0 time_id=not_applicable setting=other,", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 population_id=A dataset_version=X exact 50.0, E2 exact 80.0 population_id=unknown dataset_version=unknown,", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=known time_id=same,", "ready", ()),
+    ("E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=known time_id=other,", "ready", ()),
+    ("E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=same time_id=same,", "draft_only", ("numeric_selection_undisclosed",)),
+    ("E1 setting=A time_id=X exact 50.0, E2 exact 80.0 setting=same time_id=other,", "draft_only", ("numeric_condition_unreviewed",)),
+    ("control: E2 exact 50.0 agrees, setting=unknown time_id=X", "ready", ()),
+    ("control: E2 exact 50.0 agrees, time_id=not_applicable setting=X", "ready", ()),
+    ("two stated conditions setting and dataset_version: E2 setting=unknown dataset_version=known B", "ready", ()),
+    ("two stated conditions setting and dataset_version: E2 setting=not_applicable dataset_version=unknown", "draft_only", ("numeric_condition_unreviewed",)),
+    ("two stated conditions population_id and setting: E2 population_id=A setting=A", "draft_only", ("numeric_selection_undisclosed",)),
+]
+_seen163 = set()
+for _needle, _state, _codes in _A163:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r12().CASES) if _i == "A-163" and _needle in _l]
+    assert len(_hits) == 2, (_needle, _hits)
+    for _index in _hits:
+        assert _index not in _seen163, _needle
+        _seen163.add(_index)
+        _label = _r12().CASES[_index][1]
+        add(f"{_label} (A-163)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro12(_index))

@@ -1102,15 +1102,18 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
     # difference. Only this unreviewed-condition check is lifted; every other finding of the record stays.
     stated = [c for c in qualifiers if c in factlib.CONDITION_KEYS and bound.cond(c)[0] == "value" and bound.cond(c)[1] == qualifiers[c]]
     clear = lambda g: any(g.cond(c)[0] == "value" and g.cond(c) != bound.cond(c) for c in stated)
+    # A-163: a condition the sentence states is not settled for a record that does not carry it (unknown, not_applicable): such a record is no clear
+    # difference, and its difference in the stated condition is unreviewed like an unshown one.
+    unreviewed = lambda g, c: g.cond(c) != bound.cond(c) and (c not in qualifiers or c in stated)
     hidden_of = {}                                     # id(record) -> the unshown conditions in which it differs from the bound record
     for g in a:
         if g is not bound and g.family == bound.family and g.what == bound.what:
-            hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if g.cond(c) != bound.cond(c) and c not in qualifiers]
+            hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if unreviewed(g, c)]
     shown_apart = [g for g in a if g is not bound and g.family == bound.family and g.what == bound.what and hidden_of[id(g)] and not clear(g)]
     for g in a:
         if g is bound or g.family != bound.family or clear(g):
             continue
-        hidden = [c for c in factlib.CONDITION_KEYS if g.cond(c) != bound.cond(c) and c not in qualifiers]
+        hidden = [c for c in factlib.CONDITION_KEYS if unreviewed(g, c)]
         # A-145: not the bound record alone: the whole set that must agree, together, against the record of another condition
         # A-154: nor the coarse bound value alone: two records of other conditions (the same measure, both unshown-different from the bound one)
         # that are known distinct observations with values that cannot be one value conflict whatever the bound record allows

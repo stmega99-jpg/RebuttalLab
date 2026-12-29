@@ -106,3 +106,51 @@ class A160RetiredIdReuseFromTheHistory(unittest.TestCase):
     def test_the_reuse_does_not_depend_on_the_hold_of_a_vanished_retired_record(self):
         # a second retired content that is kept as a current fact is judged by the same history check
         self.assertIn("evidence_resolution_invalid", r12.evaluate(r12.build160("self_confirmed", "none", "fact"))["reason_codes"])
+
+
+class A163StatedConditionUnknownElsewhere(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a163_is_as_expected(self):
+        rows = [r for r in r12.run_all() if r["id"] == "A-163"]
+        self.assertEqual(len(rows), 492)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_twelve_shown_hidden_pairs_and_both_modes_give_the_288_conditions(self):
+        self.assertEqual(len(r12.PAIRS163), 12)
+        self.assertEqual(len(r12.PAIRS163) * len(r12.MODES) * len(r12.STATES163) * len(r12.HID163), 288)
+
+    def test_an_unknown_or_not_applicable_stated_condition_elsewhere_holds_the_competition(self):
+        for m in r12.MODES:
+            for p, q in r12.PAIRS163:
+                for st in ("unknown", "not_applicable"):
+                    for hid in r12.HID163:
+                        self.assertEqual(result(r12.build163(m, p, q, st, hid)), ("draft_only", ("numeric_condition_unreviewed",)), (m, p, q, st, hid))
+
+    def test_a_known_other_value_excludes_and_the_same_value_is_the_ordinary_check(self):
+        for m in r12.MODES:
+            for p, q in r12.PAIRS163:
+                for hid in r12.HID163:
+                    self.assertEqual(result(r12.build163(m, p, q, "known", hid)), ("ready", ()), (m, p, q, hid))
+                self.assertEqual(result(r12.build163(m, p, q, "same", "same")), ("draft_only", ("numeric_selection_undisclosed",)), (m, p, q))
+                self.assertEqual(result(r12.build163(m, p, q, "same", "other")), ("draft_only", ("numeric_condition_unreviewed",)), (m, p, q))
+
+    def test_compatible_values_are_not_held(self):
+        for m in r12.MODES:
+            for p, q in r12.PAIRS163:
+                for st in ("unknown", "not_applicable", "known"):
+                    self.assertEqual(result(r12.build163(m, p, q, st, "same", v2="50.0")), ("ready", ()), (m, p, q, st))
+
+    def test_with_several_stated_conditions_one_clear_difference_excludes_the_record(self):
+        for m in r12.MODES:
+            for p, q, a in (("setting", "time_id", "dataset_version"), ("population_id", "time_id", "setting")):
+                for st in ("unknown", "not_applicable", "same"):
+                    self.assertEqual(result(r12.build163(m, p, q, st, "same", also=a, also_state="known")), ("ready", ()), (m, p, a, st))
+                    for ast in ("unknown", "not_applicable"):
+                        self.assertEqual(result(r12.build163(m, p, q, st, "same", also=a, also_state=ast)), ("draft_only", ("numeric_condition_unreviewed",)), (m, p, a, st, ast))
+
+    def test_two_records_that_conflict_through_a_stated_condition_left_unknown_are_held(self):
+        for m in r12.MODES:
+            for p, q in r12.PAIRS163:
+                self.assertEqual(result(r12.build163_pair(m, p, q)), ("draft_only", ("numeric_condition_unreviewed",)), (m, p, q))
+                self.assertEqual(result(r12.build163_pair(m, p, q, "known", "known")), ("ready", ()), (m, p, q))
+                self.assertEqual(result(r12.build163_pair(m, p, q, v2="50.0", v3="50.0")), ("ready", ()), (m, p, q))

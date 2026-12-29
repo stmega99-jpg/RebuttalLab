@@ -471,14 +471,17 @@ MUTANTS = [
     ('A-162: the recomputed aggregate of the retirement candidates is judged without the registered runs', 'evidence.py', '                pool_all = pool_live + [f] + mates', '                pool_all = [f] + mates'),
     ('A-160: the reuse of a retired ID is looked for only while the fact is still a current fact', 'evidence.py', '        if reused:\n', '        if reused and now_fact is not None:\n'),
     ('A-160: the last retired node of the history counts as reused (a retirement with no later node)', 'evidence.py', 'enumerate(seq[:-1])', 'enumerate(seq)'),
+    ('A-163: a stated condition that another record leaves unknown or not applicable is exempt from the unreviewed conditions', 'evidence.py', 'unreviewed = lambda g, c: g.cond(c) != bound.cond(c) and (c not in qualifiers or c in stated)', 'unreviewed = lambda g, c: g.cond(c) != bound.cond(c) and c not in qualifiers'),
+    ('A-163: a stated condition that another record leaves not applicable is exempt', 'evidence.py', 'unreviewed = lambda g, c: g.cond(c) != bound.cond(c) and (c not in qualifiers or c in stated)', 'unreviewed = lambda g, c: g.cond(c) != bound.cond(c) and (c not in qualifiers or (c in stated and g.cond(c)[0] != "not_applicable"))'),
+    ('A-163: a stated condition that another record leaves unknown is exempt', 'evidence.py', 'unreviewed = lambda g, c: g.cond(c) != bound.cond(c) and (c not in qualifiers or c in stated)', 'unreviewed = lambda g, c: g.cond(c) != bound.cond(c) and (c not in qualifiers or (c in stated and g.cond(c)[0] != "unknown"))'),
     ('A-159: a condition the sentence states never makes a record clearly different', 'evidence.py', 'clear = lambda g: any(', 'clear = lambda g: False and any('),
     ('A-159: a record clearly other than the stated condition is reported for another unshown condition', 'evidence.py', 'if g is bound or g.family != bound.family or clear(g):', 'if g is bound or g.family != bound.family:'),
     ('A-159: a record clearly other than the stated condition still conflicts with the other records of other conditions', 'evidence.py', 'hidden_of[id(g)] and not clear(g)]', 'hidden_of[id(g)]]'),
     ('A-159: an unknown or inapplicable condition is a clear difference', 'evidence.py', 'g.cond(c)[0] == "value" and g.cond(c) != bound.cond(c) for c in stated', 'g.cond(c) != bound.cond(c) for c in stated'),
     ('A-159: only a stated dataset_version makes a record clearly different', 'evidence.py', 'stated = [c for c in qualifiers if c in factlib.CONDITION_KEYS and', 'stated = [c for c in qualifiers if c == "dataset_version" and'),
     ('A-159: a stated time_id does not make a record clearly different', 'evidence.py', 'stated = [c for c in qualifiers if c in factlib.CONDITION_KEYS and', 'stated = [c for c in qualifiers if c in factlib.CONDITION_KEYS and c != "time_id" and'),
-    ('A-154: the records of other conditions are collected without the setting', 'evidence.py', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if g.cond(c)', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if c != "setting" and g.cond(c)'),
-    ('A-154: the records of other conditions are collected without the time_id', 'evidence.py', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if g.cond(c)', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if c != "time_id" and g.cond(c)'),
+    ('A-154: the records of other conditions are collected without the setting', 'evidence.py', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if unreviewed(g, c)', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if c != "setting" and unreviewed(g, c)'),
+    ('A-154: the records of other conditions are collected without the time_id', 'evidence.py', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if unreviewed(g, c)', 'hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if c != "time_id" and unreviewed(g, c)'),
 ]
 
 
