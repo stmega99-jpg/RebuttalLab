@@ -2449,8 +2449,38 @@
 | N2147 | P1B1-2147 | two stated conditions population_id and setting: E2 population_id=A setting=A time_id=X is the ordinary check (self_confirmed) (A-163) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
 | N2148 | P1B1-2148 | two stated conditions population_id and setting: E2 population_id=A setting=A time_id=X is the ordinary check (independent) (A-163) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
 | N2149 | P1B1-2149 | F2 v1 duplicate of F1 retired, the current v2 (another content) has no row in the trusted register: the reuse is reported with the missing row (A-160) | anomaly |  | blocked | blocked | `evidence_register_entry_missing`, `evidence_resolution_invalid` | `evidence_register_entry_missing`, `evidence_resolution_invalid` | はい |
+| N2150 | P1B1-2150 | mean of exact 50.5: E2 duplicate and E3 (protocol_change) retired by P-author, order 12 (self_confirmed) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2151 | P1B1-2151 | mean of exact 50.5: E2 duplicate and E3 (protocol_change) retired by P-author, order 12 (independent) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2152 | P1B1-2152 | median of exact 49.5: E2 duplicate and E3 (data_entry_error) retired by P-rev, order 21 (self_confirmed) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2153 | P1B1-2153 | median of exact 49.5: E2 duplicate and E3 (data_entry_error) retired by P-rev, order 21 (independent) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2154 | P1B1-2154 | mean of exact 49.5: E2 duplicate, E3 and E4 (relevance_changed) retired by P-author, order 21 (self_confirmed) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2155 | P1B1-2155 | mean of exact 49.5: E2 duplicate, E3 and E4 (relevance_changed) retired by P-author, order 21 (independent) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2156 | P1B1-2156 | median of exact 50.5: E2 duplicate, E3 and E4 (protocol_change) retired by P-rev, order 12 (self_confirmed) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2157 | P1B1-2157 | median of exact 50.5: E2 duplicate, E3 and E4 (protocol_change) retired by P-rev, order 12 (independent) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2158 | P1B1-2158 | mean of exact 50.5: config B, E2 and E3 (duplicate of live E5 rounded 50) retired by P-author, order 12 (self_confirmed) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2159 | P1B1-2159 | mean of exact 50.5: config B, E2 and E3 (duplicate of live E5 rounded 50) retired by P-author, order 12 (independent) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2160 | P1B1-2160 | median of exact 49.5: config B, E2 and E3 (duplicate of live E5 rounded 50) retired by P-rev, order 21 (self_confirmed) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2161 | P1B1-2161 | median of exact 49.5: config B, E2 and E3 (duplicate of live E5 rounded 50) retired by P-rev, order 21 (independent) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2162 | P1B1-2162 | mean of exact 50.5: only ['E3'] retired stays held (self_confirmed) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2163 | P1B1-2163 | mean of exact 50.5: only ['E3'] retired stays held (independent) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2164 | P1B1-2164 | median of exact 49.5: only ['E3', 'E4'] retired stays held (self_confirmed) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2165 | P1B1-2165 | median of exact 49.5: only ['E3', 'E4'] retired stays held (independent) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2166 | P1B1-2166 | median of exact 50.5: only ['E2'] retired stays held (self_confirmed) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2167 | P1B1-2167 | median of exact 50.5: only ['E2'] retired stays held (independent) (A-165) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2168 | P1B1-2168 | control: mean of exact 50.1 (interior), E2 and E3 retired, order 12 is ready (self_confirmed) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2169 | P1B1-2169 | control: mean of exact 50.1 (interior), E2 and E3 retired, order 12 is ready (independent) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2170 | P1B1-2170 | control: median of exact 50.1 (interior), E2 and E3 retired, order 21 is ready (self_confirmed) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2171 | P1B1-2171 | control: median of exact 50.1 (interior), E2 and E3 retired, order 21 is ready (independent) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2172 | P1B1-2172 | control: mean of exact 50.5, both records nearest_even, E2 and E3 retired, order 12 is ready (self_confirmed) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2173 | P1B1-2173 | control: mean of exact 50.5, both records nearest_even, E2 and E3 retired, order 12 is ready (independent) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2174 | P1B1-2174 | control: median of exact 49.5, both records nearest_even, E2 and E3 retired, order 21 is ready (self_confirmed) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2175 | P1B1-2175 | control: median of exact 49.5, both records nearest_even, E2 and E3 retired, order 21 is ready (independent) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2176 | P1B1-2176 | control: mean of exact 50.5, formal correction of E2 and E3 retired, order 21 is judged as before (self_confirmed) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2177 | P1B1-2177 | control: mean of exact 50.5, formal correction of E2 and E3 retired, order 21 is judged as before (independent) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2178 | P1B1-2178 | control: median of exact 49.5, formal correction of E2 and E3 retired, order 12 is judged as before (self_confirmed) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2179 | P1B1-2179 | control: median of exact 49.5, formal correction of E2 and E3 retired, order 12 is judged as before (independent) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
 
-追加 2149 件（twin_b 38、normal 585、anomaly 1526）。期待と実測の一致 2149 件。
+追加 2179 件（twin_b 38、normal 597、anomaly 1544）。期待と実測の一致 2179 件。
 
 ## 変更履歴（期待値の変更と削除した変異）
 

@@ -3226,3 +3226,45 @@ add("F2 v1 duplicate of F1 retired, the current v2 (another content) has no row 
     "anomaly", "blocked", ("evidence_register_entry_missing", "evidence_resolution_invalid"),
     lambda: _r12().build160_unregistered("self_confirmed"))
 
+
+
+# ---- twelfth audit, stage 1 (A-165): a selection of the cases of tests/repro_audit13.py (both modes), expectations written by hand: a retired run that is
+# not a confirmed duplicate stays in A and is still a constituent of the aggregate, so the retirement of a nearest_unspecified duplicate of the aggregate
+# keeps its rounding boundary (numeric_rounding_boundary, a hold) whatever the order, the recorder or the number of retirements; a known rule, an interior
+# value and a formal correction are ready.
+def _r13():
+    from . import repro_audit13
+    return repro_audit13
+
+
+def _from_repro13(index):
+    def build():
+        return _r13().CASES[index][2]()
+    return build
+
+
+_TWELFTH1 = [
+    "mean of exact 50.5: E2 duplicate and E3 (protocol_change) retired by P-author, order 12",
+    "median of exact 49.5: E2 duplicate and E3 (data_entry_error) retired by P-rev, order 21",
+    "mean of exact 49.5: E2 duplicate, E3 and E4 (relevance_changed) retired by P-author, order 21",
+    "median of exact 50.5: E2 duplicate, E3 and E4 (protocol_change) retired by P-rev, order 12",
+    "mean of exact 50.5: config B, E2 and E3 (duplicate of live E5 rounded 50) retired by P-author, order 12",
+    "median of exact 49.5: config B, E2 and E3 (duplicate of live E5 rounded 50) retired by P-rev, order 21",
+    "mean of exact 50.5: only ['E3'] retired stays held",
+    "median of exact 49.5: only ['E3', 'E4'] retired stays held",
+    "median of exact 50.5: only ['E2'] retired stays held",
+    "control: mean of exact 50.1 (interior), E2 and E3 retired, order 12 is ready",
+    "control: median of exact 50.1 (interior), E2 and E3 retired, order 21 is ready",
+    "control: mean of exact 50.5, both records nearest_even, E2 and E3 retired, order 12 is ready",
+    "control: median of exact 49.5, both records nearest_even, E2 and E3 retired, order 21 is ready",
+    "control: mean of exact 50.5, formal correction of E2 and E3 retired, order 21 is judged as before",
+    "control: median of exact 49.5, formal correction of E2 and E3 retired, order 12 is judged as before",
+]
+for _needle in _TWELFTH1:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r13().CASES) if _i == "A-165" and _needle in _l]
+    assert len(_hits) == 2, (_needle, _hits)
+    for _index in _hits:
+        _label = _r13().CASES[_index][1]
+        _ready = _label.startswith("control")
+        add(f"{_label} (A-165)", "normal" if _ready else "anomaly", "ready" if _ready else "draft_only", () if _ready else ("numeric_rounding_boundary",),
+            _from_repro13(_index))

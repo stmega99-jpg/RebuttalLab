@@ -13559,6 +13559,186 @@
    "id": "P1B1-2149",
    "kind": "anomaly",
    "name": "F2 v1 duplicate of F1 retired, the current v2 (another content) has no row in the trusted register: the reuse is reported with the missing row (A-160)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2150",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: E2 duplicate and E3 (protocol_change) retired by P-author, order 12 (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2151",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: E2 duplicate and E3 (protocol_change) retired by P-author, order 12 (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2152",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: E2 duplicate and E3 (data_entry_error) retired by P-rev, order 21 (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2153",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: E2 duplicate and E3 (data_entry_error) retired by P-rev, order 21 (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2154",
+   "kind": "anomaly",
+   "name": "mean of exact 49.5: E2 duplicate, E3 and E4 (relevance_changed) retired by P-author, order 21 (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2155",
+   "kind": "anomaly",
+   "name": "mean of exact 49.5: E2 duplicate, E3 and E4 (relevance_changed) retired by P-author, order 21 (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2156",
+   "kind": "anomaly",
+   "name": "median of exact 50.5: E2 duplicate, E3 and E4 (protocol_change) retired by P-rev, order 12 (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2157",
+   "kind": "anomaly",
+   "name": "median of exact 50.5: E2 duplicate, E3 and E4 (protocol_change) retired by P-rev, order 12 (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2158",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: config B, E2 and E3 (duplicate of live E5 rounded 50) retired by P-author, order 12 (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2159",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: config B, E2 and E3 (duplicate of live E5 rounded 50) retired by P-author, order 12 (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2160",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: config B, E2 and E3 (duplicate of live E5 rounded 50) retired by P-rev, order 21 (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2161",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: config B, E2 and E3 (duplicate of live E5 rounded 50) retired by P-rev, order 21 (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2162",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: only ['E3'] retired stays held (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2163",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: only ['E3'] retired stays held (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2164",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: only ['E3', 'E4'] retired stays held (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2165",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: only ['E3', 'E4'] retired stays held (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2166",
+   "kind": "anomaly",
+   "name": "median of exact 50.5: only ['E2'] retired stays held (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2167",
+   "kind": "anomaly",
+   "name": "median of exact 50.5: only ['E2'] retired stays held (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2168",
+   "kind": "normal",
+   "name": "control: mean of exact 50.1 (interior), E2 and E3 retired, order 12 is ready (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2169",
+   "kind": "normal",
+   "name": "control: mean of exact 50.1 (interior), E2 and E3 retired, order 12 is ready (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2170",
+   "kind": "normal",
+   "name": "control: median of exact 50.1 (interior), E2 and E3 retired, order 21 is ready (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2171",
+   "kind": "normal",
+   "name": "control: median of exact 50.1 (interior), E2 and E3 retired, order 21 is ready (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2172",
+   "kind": "normal",
+   "name": "control: mean of exact 50.5, both records nearest_even, E2 and E3 retired, order 12 is ready (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2173",
+   "kind": "normal",
+   "name": "control: mean of exact 50.5, both records nearest_even, E2 and E3 retired, order 12 is ready (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2174",
+   "kind": "normal",
+   "name": "control: median of exact 49.5, both records nearest_even, E2 and E3 retired, order 21 is ready (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2175",
+   "kind": "normal",
+   "name": "control: median of exact 49.5, both records nearest_even, E2 and E3 retired, order 21 is ready (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2176",
+   "kind": "normal",
+   "name": "control: mean of exact 50.5, formal correction of E2 and E3 retired, order 21 is judged as before (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2177",
+   "kind": "normal",
+   "name": "control: mean of exact 50.5, formal correction of E2 and E3 retired, order 21 is judged as before (independent) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2178",
+   "kind": "normal",
+   "name": "control: median of exact 49.5, formal correction of E2 and E3 retired, order 12 is judged as before (self_confirmed) (A-165)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2179",
+   "kind": "normal",
+   "name": "control: median of exact 49.5, formal correction of E2 and E3 retired, order 12 is judged as before (independent) (A-165)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -13606,6 +13786,8 @@
   "tenth audit / normal / ready": 30,
   "third audit / anomaly / blocked": 45,
   "third audit / anomaly / draft_only": 23,
-  "third audit / normal / ready": 47
+  "third audit / normal / ready": 47,
+  "twelfth audit / anomaly / draft_only": 18,
+  "twelfth audit / normal / ready": 12
  }
 }

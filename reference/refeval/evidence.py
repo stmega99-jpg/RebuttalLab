@@ -530,6 +530,7 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
     def _shape(fe):
         iv = fe.interval
         return (iv.lo, iv.lo_in, iv.hi, iv.hi_in, fe.den, fe.ks, fe.ratio_n, fe.values)
+    deferred = []
     for f in sorted(facts, key=lambda g: (g.eid, g.id)):
         if (f.eid, f.id) not in retired or valid[fact_node(f)]["kind"] != "retired":
             continue
@@ -572,11 +573,10 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
             # median lies on an end of the rounding interval of the retired record, whose value constraint alone has no such end). The
             # retirement of a record of unknown rounding must not drop that: it is judged with the recomputed value of the whole observation
             # (live records, the retired one and its mates) against the recomputed value of the live records alone.
+            # A-165: the pool of constituent runs is not known yet: a retired run that is not itself a confirmed duplicate stays in A and is a
+            # constituent like a live one. The check is deferred until every other retirement is settled (below the loop).
             if compatible and not with_live.empty and not joint.empty:
-                pool_live = [g for g in facts if (g.eid, g.id) not in retired]
-                pool_all = pool_live + [f] + mates
-                if aggregate_feasible(joint, live + [f] + mates, pool_all).boundary and not aggregate_feasible(with_live, live, pool_live).boundary:
-                    compatible = False
+                deferred.append((f, live, mates, with_live, joint))
             # A-157: the evaluated items are kept for the comparison with the other runs of the measure (sample_size_differs): a retired record
             # whose n_eval the live records of the observation do not carry must not hide a difference to another observation's n_eval.
             # A-161: the other observations are ALL the records of the measure that are not this observation, retired or not (a retired record
@@ -596,6 +596,21 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
             out.append(_r("evidence_resolution_invalid", valid[fact_node(f)]["resolution_id"],
                           f"{f.eid}/{f.id} is retired as a duplicate registration but is another observation than every live record of its measure",
                           resolution=valid[fact_node(f)]["resolution_id"], fact=[f.eid, f.id, f.version]))
+    # A-165: the retirements of the aggregate observation are judged against the runs that stay in A once the constraints of the configuration
+    # runs are settled (a retired run that stays in A is still a constituent, like a live one). Only single runs are constituents (members_of)
+    # and the check can only change an observation whose value is an aggregate (aggregate_feasible is the identity for a single run, which the
+    # A-158 check above already judged), so a candidate that returns to A never changes the pool of another: one pass over a fixed pool gives
+    # a result that depends on neither the order of the retirements, the registration, nor the recorder.
+    if deferred:
+        pool_now = [g for g in facts if (g.eid, g.id) not in excluded]
+        ids = {(g.eid, g.id) for g in pool_now}
+        back = []
+        for f, live, mates, with_live, joint in deferred:
+            pool_all = pool_now + [g for g in [f] + mates if (g.eid, g.id) not in ids]
+            if aggregate_feasible(joint, live + [f] + mates, pool_all).boundary and not aggregate_feasible(with_live, live, pool_now).boundary:
+                back.append(f)
+        for f in back:
+            excluded.discard((f.eid, f.id))
     # ---- A-150: a retirement of a record that is no longer in the current facts (removed from its element, or the element is gone) is not
     # looked at by the loop above, and the record leaves A with it. The register keeps only digests: the value and the observation cannot be
     # read back from them. The record is accepted as gone only when the digests prove a true duplicate of a live record (same identity digest,
