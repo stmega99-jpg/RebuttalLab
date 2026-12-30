@@ -1134,6 +1134,14 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
         if g is not bound and g.family == bound.family and g.what == bound.what:
             hidden_of[id(g)] = [c for c in factlib.CONDITION_KEYS if unreviewed(g, c)]
     shown_apart = [g for g in a if g is not bound and g.family == bound.family and g.what == bound.what and hidden_of[id(g)] and not clear(g)]
+    # A-167: a record of the bound measure whose identity to the bound record is UNKNOWN is neither the bound observation nor another one: it is no member of
+    # `required`, yet a known conflict between it and a record of another unshown condition stays whatever it is (the same observation: it narrows the bound
+    # value; another one: a competitor). The runs of a disclosed group are the selection itself.
+    in_group = {id(g) for c in observation_classes(members_of(bound, a)) for g in c} \
+        if selection == "best_of_runs" and isinstance(k, int) and not isinstance(k, bool) and k >= 1 and bound.group_id is not None else set()
+    unknown_ids = [h for h in a if h is not bound and h.family == bound.family and h.measure == bound.measure and id(h) not in in_group
+                   and factlib.observation_relation(bound, h) == "unknown"]
+    unknown_conflict = lambda g: any(_equal(g, h, values) is False and factlib.observation_relation(g, h) == "distinct" for h in unknown_ids)
     for g in a:
         if g is bound or g.family != bound.family or clear(g):
             continue
@@ -1141,7 +1149,7 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
         # A-145: not the bound record alone: the whole set that must agree, together, against the record of another condition
         # A-154: nor the coarse bound value alone: two records of other conditions (the same measure, both unshown-different from the bound one)
         # that are known distinct observations with values that cannot be one value conflict whatever the bound record allows
-        if g.what == bound.what and hidden and (_differs(bound, g, values) or joint_with(bound, required, g, values)
+        if g.what == bound.what and hidden and (_differs(bound, g, values) or joint_with(bound, required, g, values) or unknown_conflict(g)
                                                 or any(h is not g and factlib.observation_relation(g, h) == "distinct" and _equal(g, h, values) is False
                                                        for h in shown_apart)):
             out.append(_r("numeric_condition_unreviewed", cid, f"{g.eid}/{g.id} differs in {','.join(hidden)}, which the sentence does not show",

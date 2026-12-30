@@ -89,5 +89,45 @@ class A166RetiredSameObservationRecordStillConstrains(unittest.TestCase):
                     self.assertEqual(result(r13.build166(m, cfg, "S1", ("S3",), by=by, corrected=True)), ready, (m, cfg, by))
 
 
+class A167UnknownIdentityDoesNotHideAConflictWithAnotherCondition(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a167_is_as_expected(self):
+        rows = [r for r in r13.run_all() if r["id"] == "A-167"]
+        self.assertEqual(len(rows), 608)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_the_conflict_of_a_record_of_unknown_identity_with_a_record_of_another_condition_is_held_whatever_the_condition_the_state_and_the_order(self):
+        for m in r13.MODES:
+            for d in r13.ITEMS167:
+                for state in ("unknown", "not_applicable"):
+                    for stated in ("same", "none", "other"):
+                        for v3 in ("50.1", "49.9"):
+                            verdicts = {result(r13.build167(m, d, stated, state, v3=v3, order=o, selection=s))
+                                        for o in ("23", "32") for s in ("none", "preselected_run")}
+                            self.assertEqual(verdicts, {("draft_only", ("numeric_condition_unreviewed",))}, (m, d, state, stated, v3))
+
+    def test_the_runs_of_a_disclosed_group_are_no_unreviewed_condition(self):
+        for m in r13.MODES:
+            for d in r13.ITEMS167:
+                for k in (2, 3):
+                    self.assertEqual(result(r13.build167_group(m, d, k)), ("draft_only", ("numeric_selection_undisclosed",)), (m, d, k))
+
+    def test_a_known_identity_gives_the_same_verdict_as_the_unknown_one(self):
+        for m in r13.MODES:
+            for d in r13.ITEMS167:
+                self.assertEqual(result(r13.build167(m, d, "same", "unknown", e2_seed=2)), result(r13.build167(m, d, "same", "unknown")), (m, d))
+
+    def test_the_normal_controls_stay_ready(self):
+        ready = ("ready", ())
+        for m in r13.MODES:
+            for d in r13.ITEMS167:
+                for state in ("unknown", "not_applicable"):
+                    for stated in ("same", "none", "other"):
+                        self.assertEqual(result(r13.build167(m, d, stated, state, v3="50.0")), ready, (m, d, state, stated))
+                        self.assertEqual(result(r13.build167(m, d, stated, state, v2="50", e2_rule="nearest_even")), ready, (m, d, state, stated))
+                self.assertEqual(result(r13.build167(m, d, "same", "known")), ready, (m, d))
+                self.assertEqual(result(r13.build167(m, d, "same", "unknown", v2="49.0", e2_seed=2, group=True)), ready, (m, d))
+
+
 if __name__ == "__main__":
     unittest.main()

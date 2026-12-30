@@ -3304,3 +3304,42 @@ for _needle, _state, _codes in _TWELFTH2:
     assert len(_hits) == 2, (_needle, _hits)
     for _index in _hits:
         add(f"{_r13().CASES[_index][1]} (A-166)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro13(_index))
+
+
+# ---- twelfth audit, stage 3 (A-167): a selection of the cases of tests/repro_audit13.py (both modes), expectations written by hand: E1 (bound, 50 rounded) and
+# E2 (exact 50.0, the same condition, run RUN-2 with the seed of E1) are of UNKNOWN identity; E3 (another run, seed 3) leaves a condition unknown or not applicable.
+# E2 and E3 are known distinct runs whose values cannot be one value (50.0 against 50.1 or 49.9): whichever E2 is, E3 competes with the reported value, so the
+# condition is unreviewed (numeric_condition_unreviewed), for the stated condition and for an unshown one, with or without a selection (preselected_run), in either
+# record order, with E2 or E3 retired (a retirement that is no confirmed duplicate keeps the record in A). Normal controls: E3 also 50.0, a known other condition B of
+# a stated condition, E2 rounded 50 (no conflict), an exclusion within a disclosed run group.
+_P = "E1 50 rounded, E2 50.0 (seed 1: identity unknown), E3 "
+_TWELFTH3 = [
+    (_P + "50.1 setting=unknown, stated=same, order 23, selection none", "draft_only", ("numeric_condition_unreviewed",)),
+    (_P + "50.1 setting=not_applicable, stated=same, order 32, selection preselected_run", "draft_only", ("numeric_condition_unreviewed",)),
+    (_P + "49.9 setting=unknown, stated=same, order 32, selection none", "draft_only", ("numeric_condition_unreviewed",)),
+    (_P + "49.9 setting=not_applicable, stated=none, order 23, selection preselected_run", "draft_only", ("numeric_condition_unreviewed",)),
+    (_P + "50.1 dataset_version=unknown, stated=same, order 23, selection none", "draft_only", ("numeric_condition_unreviewed",)),
+    (_P + "50.1 population_id=not_applicable, stated=other, order 32, selection none", "draft_only", ("numeric_condition_unreviewed",)),
+    (_P + "49.9 time_id=unknown, stated=none, order 23, selection none", "draft_only", ("numeric_condition_unreviewed",)),
+    (_P + "50.1 time_id=not_applicable, stated=other, order 32, selection preselected_run", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E3 setting=B known but the sentence states no condition: unreviewed", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E2 seed 2 (another run), E3 50.1 setting=unknown: held as before", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E3 retired as protocol_change by P-rev still constrains, setting=unknown, order 32", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E2 and E3 both retired as data_entry_error by P-author (not confirmed duplicates: they stay in A), time_id=unknown, order 23", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E2 retired as relevance_changed stays in A, E3 50.1 population_id=unknown", "draft_only", ("numeric_condition_unreviewed",)),
+    ("control: E3 also 50.0, setting=unknown, stated=same", "ready", ()),
+    ("control: E3 also 50.0, dataset_version=not_applicable, stated=none", "ready", ()),
+    ("control: E3 also 50.0, time_id=unknown, stated=other", "ready", ()),
+    ("control: stated setting=A, E3 setting=B (a known other condition) is ready", "ready", ()),
+    ("control: stated time_id=A, E3 time_id=B (a known other condition) is ready", "ready", ()),
+    ("E3 50.1 setting=unknown, stated=same, E2 rounded 50 nearest_even is no conflict", "ready", ()),
+    ("control: E1 and E2 (49.0) a disclosed run group of 2 (seed 2), E3 outside setting=unknown 50.1 compatible with E1", "ready", ()),
+    ("control: E1 and E2 (49.0) a disclosed run group of 2 (seed 2), E3 outside population_id=unknown 50.1 compatible with E1", "ready", ()),
+    ("control: group G of 2 runs with E2 of unknown identity, E3 outside setting=unknown 50.1: the group is the selection, no unreviewed condition", "draft_only", ("numeric_selection_undisclosed",)),
+    ("control: group G of 3 runs with E2 of unknown identity, E3 outside time_id=unknown 50.1: the group is the selection, no unreviewed condition", "draft_only", ("numeric_selection_undisclosed",)),
+]
+for _needle, _state, _codes in _TWELFTH3:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r13().CASES) if _i == "A-167" and _needle in _l]
+    assert len(_hits) == 2, (_needle, _hits)
+    for _index in _hits:
+        add(f"{_r13().CASES[_index][1]} (A-167)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro13(_index))

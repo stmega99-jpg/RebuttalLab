@@ -167,6 +167,104 @@ for _mode in MODES:
     case("A-166", f"control: config B, interior exact primary 74.84 (internal 74.840) retired S3 is ready ({_mode})", "ready")(
         lambda m=_mode: build166(m, "B", "S1", ("S3",), p_value="74.840"))
 
+# ---------------------------------------------------------------- A-167: records of unknown identity next to a conflict with a record of another condition
+ITEMS167 = ("dataset_version", "setting", "population_id", "time_id")
+
+
+def build167(mode, differ="setting", stated="same", state="unknown", v2="50.0", v3="50.1", e2_seed=1, selection="none", order="23", e3_seed=3, retire=(),
+             by="P-author", reason="protocol_change", rule1="nearest_even", e2_rule="exact", group=False):
+    """Accuracy, n_eval 1000. E1 (bound) RUN-1 seed 1 rounded 50 (`rule1`), the condition `differ` = COND-A. E2: RUN-2 seed `e2_seed` (1: identity to E1 unknown;
+    2: another run), exact `v2` (rounded 50 when e2_rule is rounded), `differ` = COND-A. E3: RUN-3 seed `e3_seed`, exact `v3`, `differ` = `state`
+    (unknown, not_applicable, known = COND-B). stated: same (the sentence states `differ` = COND-A), none (no condition is stated), other (it states another item,
+    which all three records carry as COND-A). selection: the slot (none, preselected_run). order 23 / 32: the order of the records E2, E3. retire: the records retired by
+    `by` for `reason`. group: E1 and E2 form the disclosed run group (best_of_runs, k=2) and E3 is outside it."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    other = next(i for i in ITEMS167 if i != differ)
+    base = {differ: "COND-A"}
+    if stated == "other":
+        base[other] = "COND-A"
+    grp = "G" if group else None
+    c.reset_fact(run=run(grp, 1, "RUN-1"), run_id="RUN-1", seed=1, value="50", value_object=ROUND("50", rule1), n_eval=1000, **base)
+    specs = {"E2": (2, e2_seed, v2, EXACT(v2) if e2_rule == "exact" else ROUND(v2, e2_rule), dict(base), grp),
+             "E3": (3, e3_seed, v3, EXACT(v3), dict(base, **{differ: {"unknown": "unknown", "not_applicable": "not_applicable", "known": "COND-B", "same": "COND-A"}[state]}), None)}
+    for eid in ("E2", "E3") if order == "23" else ("E3", "E2"):
+        n, seed, v, vo, conds, g = specs[eid]
+        second(c, eid, "F" + eid[1], cite=False, run_id=f"RUN-{n}", seed=seed, run=run(g, seed, f"RUN-{n}"), value=v, value_object=vo, n_eval=1000, **conds)
+    c.claim()["cites"] = ["E1", "S1", "E2", "E3"] if order == "23" else ["E1", "S1", "E3", "E2"]
+    extra = dict(selection="best_of_runs", k=2) if group else dict(selection=selection)
+    if stated == "same":
+        extra["qualifiers"] = {differ: "COND-A"}
+    elif stated == "other":
+        extra["qualifiers"] = {other: "COND-A"}
+    say(c, "50", 0, **extra)
+    c.refresh_deps()
+    for i, e in enumerate(retire):
+        resolve(c, f"RES-{i + 1}", "retired", entry_of(c, e, "F" + e[1]), reason=reason, by=by, at=400 + 10 * i)
+    return c.standard_approvals().finish()
+
+
+_unrev167 = lambda r: r["submission"] != "ready" and "numeric_condition_unreviewed" in r["reason_codes"]
+for _mode in MODES:
+    for _d in ITEMS167:
+        for _state in ("unknown", "not_applicable"):
+            for _stated in ("same", "none", "other"):
+                for _v3 in ("50.1", "49.9"):
+                    for _order in ("23", "32"):
+                        for _sel in ("none", "preselected_run"):
+                            case("A-167", f"E1 50 rounded, E2 50.0 (seed 1: identity unknown), E3 {_v3} {_d}={_state}, stated={_stated}, order {_order}, selection {_sel} ({_mode})",
+                                 _unrev167)(
+                                lambda m=_mode, d=_d, st=_state, sd=_stated, v=_v3, o=_order, s=_sel: build167(m, d, sd, st, v3=v, order=o, selection=s))
+                case("A-167", f"E1 50 rounded, E2 50.0 (seed 1), E3 50.1 {_d}={_state}, stated={_stated}, E2 rounded 50 nearest_even is no conflict ({_mode})", "ready")(
+                    lambda m=_mode, d=_d, st=_state, sd=_stated: build167(m, d, sd, st, v2="50", e2_rule="nearest_even"))
+                case("A-167", f"control: E3 also 50.0, {_d}={_state}, stated={_stated} ({_mode})", "ready")(
+                    lambda m=_mode, d=_d, st=_state, sd=_stated: build167(m, d, sd, st, v3="50.0"))
+        # identity known: the pair is a conflict already before the fix
+        case("A-167", f"E2 seed 2 (another run), E3 50.1 {_d}=unknown: held as before ({_mode})", _unrev167)(
+            lambda m=_mode, d=_d: build167(m, d, "same", "unknown", e2_seed=2))
+        # the stated condition and E3 a known other condition B
+        case("A-167", f"control: stated {_d}=A, E3 {_d}=B (a known other condition) is ready ({_mode})", "ready")(
+            lambda m=_mode, d=_d: build167(m, d, "same", "known"))
+        case("A-167", f"E3 {_d}=B known but the sentence states no condition: unreviewed ({_mode})", _unrev167)(
+            lambda m=_mode, d=_d: build167(m, d, "none", "known"))
+        case("A-167", f"control: E3 {_d}=A as E2 (the same condition) 50.1 against E2 50.0 is the ordinary check ({_mode})",
+             lambda r: r["submission"] != "ready" and "numeric_condition_unreviewed" not in r["reason_codes"])(
+            lambda m=_mode, d=_d: build167(m, d, "same", "same"))
+        # exclusion within a disclosed group
+        case("A-167", f"control: E1 and E2 (49.0) a disclosed run group of 2 (seed 2), E3 outside {_d}=unknown 50.1 compatible with E1 ({_mode})", "ready")(
+            lambda m=_mode, d=_d: build167(m, d, "same", "unknown", v2="49.0", e2_seed=2, group=True))
+        # retirements and recorders
+        for _by in ("P-author", "P-rev"):
+            for _ord in ("23", "32"):
+                case("A-167", f"E3 retired as protocol_change by {_by} still constrains, {_d}=unknown, order {_ord} ({_mode})", _unrev167)(
+                    lambda m=_mode, d=_d, b=_by, o=_ord: build167(m, d, "same", "unknown", order=o, retire=("E3",), by=b))
+                case("A-167", f"E2 and E3 both retired as data_entry_error by {_by} (not confirmed duplicates: they stay in A), {_d}=unknown, order {_ord} ({_mode})", _unrev167)(
+                    lambda m=_mode, d=_d, b=_by, o=_ord: build167(m, d, "same", "unknown", order=o, retire=("E2", "E3"), by=b, reason="data_entry_error"))
+        case("A-167", f"E2 retired as relevance_changed stays in A, E3 50.1 {_d}=unknown ({_mode})", _unrev167)(
+            lambda m=_mode, d=_d: build167(m, d, "same", "unknown", retire=("E2",), reason="relevance_changed"))
+
+
+def build167_group(mode, differ="setting", k=2, v3="50.1"):
+    """The runs of a disclosed group are the selection: E1 (bound, 50 rounded), E2 (exact 50.0, seed 1, identity to E1 unknown) and E4 (exact 49.0, another run) are
+    the group G of `k` runs, E3 (exact `v3`, `differ` unknown) is outside it. The group is not settled (unknown identity: undisclosed), but the conflict of E2 with E3
+    is the selection of the group, no unreviewed condition."""
+    c = Case(mode)
+    c.reset_fact(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, value="50", value_object=ROUND("50"), n_eval=1000, **{differ: "COND-A"})
+    for eid, n, seed, v, g, st in (("E2", 2, 1, "50.0", "G", "COND-A"), ("E4", 4, 4, "49.0", "G", "COND-A"), ("E3", 3, 3, v3, None, "unknown")):
+        second(c, eid, "F" + eid[1], cite=False, run_id=f"RUN-{n}", seed=seed, run=run(g, seed, f"RUN-{n}"), value=v, value_object=EXACT(v), n_eval=1000, **{differ: st})
+    c.claim()["cites"] = ["E1", "S1", "E2", "E3", "E4"]
+    say(c, "50", 0, selection="best_of_runs", k=k, qualifiers={differ: "COND-A"})
+    c.refresh_deps()
+    return c.standard_approvals().finish()
+
+
+_group167 = lambda r: r["submission"] != "ready" and "numeric_condition_unreviewed" not in r["reason_codes"]
+for _mode in MODES:
+    for _d in ITEMS167:
+        for _k in (2, 3):
+            case("A-167", f"control: group G of {_k} runs with E2 of unknown identity, E3 outside {_d}=unknown 50.1: the group is the selection, no unreviewed condition ({_mode})", _group167)(
+                lambda m=_mode, d=_d, k=_k: build167_group(m, d, k))
+
 
 def run_all():
     out = []
