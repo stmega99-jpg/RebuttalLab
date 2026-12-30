@@ -14267,6 +14267,246 @@
    "id": "P1B1-2267",
    "kind": "anomaly",
    "name": "control: group G of 3 runs with E2 of unknown identity, E3 outside time_id=unknown 50.1: the group is the selection, no unreviewed condition (independent) (A-167)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2268",
+   "kind": "anomaly",
+   "name": "the sentence states dataset_version=A, E2 has dataset_version=unknown and the same unshown condition: the text says the record does not confirm it, not 'does not show' (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2269",
+   "kind": "anomaly",
+   "name": "the sentence states dataset_version=A, E2 has dataset_version=not_applicable and the same unshown condition: the text says the record does not confirm it, not 'does not show' (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2270",
+   "kind": "anomaly",
+   "name": "the sentence states dataset_version=A, E2 has the same dataset_version=A and another unshown condition: the text says 'does not show' only (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2271",
+   "kind": "normal",
+   "name": "control: the sentence states dataset_version=A, E2 has dataset_version=B (a known other condition) is ready (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2272",
+   "kind": "normal",
+   "name": "control: E2 also 50.0 with dataset_version=unknown is ready (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2273",
+   "kind": "anomaly",
+   "name": "the sentence states setting=A, E2 has setting=unknown and the same unshown condition: the text says the record does not confirm it, not 'does not show' (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2274",
+   "kind": "anomaly",
+   "name": "the sentence states setting=A, E2 has setting=not_applicable and the same unshown condition: the text says the record does not confirm it, not 'does not show' (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2275",
+   "kind": "anomaly",
+   "name": "the sentence states setting=A, E2 has the same setting=A and another unshown condition: the text says 'does not show' only (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2276",
+   "kind": "normal",
+   "name": "control: the sentence states setting=A, E2 has setting=B (a known other condition) is ready (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2277",
+   "kind": "normal",
+   "name": "control: E2 also 50.0 with setting=unknown is ready (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2278",
+   "kind": "anomaly",
+   "name": "the sentence states population_id=A, E2 has population_id=unknown and the same unshown condition: the text says the record does not confirm it, not 'does not show' (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2279",
+   "kind": "anomaly",
+   "name": "the sentence states population_id=A, E2 has population_id=not_applicable and the same unshown condition: the text says the record does not confirm it, not 'does not show' (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2280",
+   "kind": "anomaly",
+   "name": "the sentence states population_id=A, E2 has the same population_id=A and another unshown condition: the text says 'does not show' only (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2281",
+   "kind": "normal",
+   "name": "control: the sentence states population_id=A, E2 has population_id=B (a known other condition) is ready (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2282",
+   "kind": "normal",
+   "name": "control: E2 also 50.0 with population_id=unknown is ready (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2283",
+   "kind": "anomaly",
+   "name": "the sentence states time_id=A, E2 has time_id=unknown and the same unshown condition: the text says the record does not confirm it, not 'does not show' (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2284",
+   "kind": "anomaly",
+   "name": "the sentence states time_id=A, E2 has time_id=not_applicable and the same unshown condition: the text says the record does not confirm it, not 'does not show' (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2285",
+   "kind": "anomaly",
+   "name": "the sentence states time_id=A, E2 has the same time_id=A and another unshown condition: the text says 'does not show' only (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2286",
+   "kind": "normal",
+   "name": "control: the sentence states time_id=A, E2 has time_id=B (a known other condition) is ready (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2287",
+   "kind": "normal",
+   "name": "control: E2 also 50.0 with time_id=unknown is ready (self_confirmed) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2288",
+   "kind": "anomaly",
+   "name": "the sentence states dataset_version=A, E2 has dataset_version=unknown and the same unshown condition: the text says the record does not confirm it, not 'does not show' (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2289",
+   "kind": "anomaly",
+   "name": "the sentence states dataset_version=A, E2 has dataset_version=not_applicable and the same unshown condition: the text says the record does not confirm it, not 'does not show' (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2290",
+   "kind": "anomaly",
+   "name": "the sentence states dataset_version=A, E2 has the same dataset_version=A and another unshown condition: the text says 'does not show' only (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2291",
+   "kind": "normal",
+   "name": "control: the sentence states dataset_version=A, E2 has dataset_version=B (a known other condition) is ready (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2292",
+   "kind": "normal",
+   "name": "control: E2 also 50.0 with dataset_version=unknown is ready (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2293",
+   "kind": "anomaly",
+   "name": "the sentence states setting=A, E2 has setting=unknown and the same unshown condition: the text says the record does not confirm it, not 'does not show' (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2294",
+   "kind": "anomaly",
+   "name": "the sentence states setting=A, E2 has setting=not_applicable and the same unshown condition: the text says the record does not confirm it, not 'does not show' (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2295",
+   "kind": "anomaly",
+   "name": "the sentence states setting=A, E2 has the same setting=A and another unshown condition: the text says 'does not show' only (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2296",
+   "kind": "normal",
+   "name": "control: the sentence states setting=A, E2 has setting=B (a known other condition) is ready (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2297",
+   "kind": "normal",
+   "name": "control: E2 also 50.0 with setting=unknown is ready (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2298",
+   "kind": "anomaly",
+   "name": "the sentence states population_id=A, E2 has population_id=unknown and the same unshown condition: the text says the record does not confirm it, not 'does not show' (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2299",
+   "kind": "anomaly",
+   "name": "the sentence states population_id=A, E2 has population_id=not_applicable and the same unshown condition: the text says the record does not confirm it, not 'does not show' (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2300",
+   "kind": "anomaly",
+   "name": "the sentence states population_id=A, E2 has the same population_id=A and another unshown condition: the text says 'does not show' only (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2301",
+   "kind": "normal",
+   "name": "control: the sentence states population_id=A, E2 has population_id=B (a known other condition) is ready (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2302",
+   "kind": "normal",
+   "name": "control: E2 also 50.0 with population_id=unknown is ready (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2303",
+   "kind": "anomaly",
+   "name": "the sentence states time_id=A, E2 has time_id=unknown and the same unshown condition: the text says the record does not confirm it, not 'does not show' (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2304",
+   "kind": "anomaly",
+   "name": "the sentence states time_id=A, E2 has time_id=not_applicable and the same unshown condition: the text says the record does not confirm it, not 'does not show' (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2305",
+   "kind": "anomaly",
+   "name": "the sentence states time_id=A, E2 has the same time_id=A and another unshown condition: the text says 'does not show' only (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2306",
+   "kind": "normal",
+   "name": "control: the sentence states time_id=A, E2 has time_id=B (a known other condition) is ready (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2307",
+   "kind": "normal",
+   "name": "control: E2 also 50.0 with time_id=unknown is ready (independent) (A-168)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -14316,7 +14556,7 @@
   "third audit / anomaly / draft_only": 23,
   "third audit / normal / ready": 47,
   "twelfth audit / anomaly / blocked": 14,
-  "twelfth audit / anomaly / draft_only": 58,
-  "twelfth audit / normal / ready": 46
+  "twelfth audit / anomaly / draft_only": 82,
+  "twelfth audit / normal / ready": 62
  }
 }

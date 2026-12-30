@@ -271,8 +271,8 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 | `evidence_correction_unresolved` | hold | evidence | いいえ | 訂正の経路の終端が廃止された事実、または記録なく変わった・消えた内容（unresolved）。訂正の対象は復活させず、訂正の効力が未解決として保留 |
 | `evidence_resolution_invalid` | block | evidence | いいえ | 訂正記録が不正（対象が登録簿にない、自己参照、循環、訂正先がない・存在しない、同じ行への複数の記録、廃止した事実の再利用、別観測と証明される記録の `duplicate_registration` 廃止） |
 | `numeric_competing_candidate` | hold | numeric | いいえ | 値が異なり、同一観測かどうかを決められない別の事実がある（観測の同一性が不明） |
-| `numeric_selection_undisclosed` | hold | numeric | いいえ | 同じ指標に値の異なる別の観測があるのに、選択の開示がない、または開示を確認できない（事前選択の申告は確認できないので解除しない）。現行から消えた廃止の記録では、元の文献記録を要素に残す、または同じ ID で後続版に戻して新しく承認する（原記録がなければ内容を推定しない。§13.23） |
-| `numeric_condition_unreviewed` | hold | numeric | いいえ | 文に出ないデータ版・設定・母集団・時点の差で、値が異なる別の事実があり、文がそれを区別していない |
+| `numeric_selection_undisclosed` | hold | numeric | いいえ | 同じ指標に値の異なる別の観測があるのに、選択の開示がない、または開示を確認できない（事前選択の申告は確認できないので解除しない）。現行から消えた廃止の記録では、種類（文献か実験）を推定できないので、種類に依らず元の記録を同じ ID で後続版に戻して新しく承認する（文献の記録は文献の要素に残す案内も維持。原記録がなければ内容を推定しない。§13.23、A-168） |
+| `numeric_condition_unreviewed` | hold | numeric | いいえ | 文に出ないデータ版・設定・母集団・時点の差で、値が異なる別の事実があり、文がそれを区別していない。詳細文は、本文に出ない条件（`which the sentence does not show`）と、本文が述べた条件を相手の記録が確認できない場合（`which the sentence states but this record does not confirm`、相手が `unknown`・`not_applicable`）を区別する（A-168） |
 | `claim_template_mismatch` | block | template | いいえ | テンプレートが主張の型に合わない（`value_statement` は `descriptive_estimate` または `literature_report` を含む主張、`plan_statement` は `procedural_report` だけの主張）。自由記述の分類を持つ描画付きの主張 |
 | `document_claim_text_missing` | block | document | いいえ | 主張の文が文書の本文の範囲にない、または範囲の本文が独立に再描画した主張の文と違う（部分文字列の含有では足りない） |
 | `document_span_invalid` | block | document | いいえ | 本文範囲が不正（範囲外、重複、ダイジェスト不一致、存在しない主張、同じ主張に複数） |
@@ -757,7 +757,7 @@ ID ごとに比べる。同じダイジェストなら変化なし。違えば�
 1. **登録簿への `kind` の追加は見送る**。入力スキーマの版（`refeval-input/3`）は維持する。`schema.py` は変更しない。
 2. **撤回した文献の事実を残した場合**: `selection=none` は両モード ready。要素から消すと draft_only（`numeric_selection_undisclosed`）。元の内容を同じ ID で後続版に戻して新しく承認すると ready。Windows と Claude の Linux で一致。`only_result` と `preselected_run` は、文献の選択を確認できない独立した理由（§13.17、A-120）で保留。
 3. **現行の動作を承認する**。削除済みの文献の旧正常対照を ready から hold（draft_only）へ変更した件も承認する。変更の履歴と理由は `CONTROLS.md` の「変更履歴」に残す。
-4. **理由の詳細文と手引き**: `numeric_selection_undisclosed`（`retired_absent`）の詳細文に、元の文献記録を要素に残す、または同じ ID で後続版に戻して再度承認する方法を書く。原記録がない場合に内容を推定しない。
+4. **理由の詳細文と手引き**: `numeric_selection_undisclosed`（`retired_absent`）の詳細文に、元の記録を種類に依らず同じ ID で後続版に戻して再度承認する方法を書き、文献の記録は文献の要素に残す案内（`keep the original literature record`）も維持する（第 12 回、A-168 で種類中立に改めた。消えた記録の種類は推定できない）。原記録がない場合に内容を推定しない。
 5. **A-150 の削除した変異 2 件**の削除理由を承認する（`CONTROLS.md` に記録。P1B1-NUMERIC §17.4）。
 
 **将来課題: 登録簿の `kind` 項目（未実装。入力スキーマの版は変えない）**

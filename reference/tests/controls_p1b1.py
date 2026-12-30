@@ -3343,3 +3343,13 @@ for _needle, _state, _codes in _TWELFTH3:
     assert len(_hits) == 2, (_needle, _hits)
     for _index in _hits:
         add(f"{_r13().CASES[_index][1]} (A-167)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro13(_index))
+
+
+# ---- A-168 (twelfth audit): the verdict and the codes of these cases are the same before and after the text fix; the detail text itself is asserted in
+# tests/test_wording168.py (the controls compare the state and the codes only)
+_r13_168 = [(i, row) for i, row in enumerate(_r13().CASES) if row[0] == "A-168"]
+for _i, (_id, _label, _f, _e) in _r13_168:
+    if "vanished" in _label or "names both" in _label or "conflicting pair" in _label:
+        continue
+    _ready = _e == "ready"
+    add(f"{_label} (A-168)", "normal" if _ready else "anomaly", "ready" if _ready else "draft_only", () if _ready else ("numeric_condition_unreviewed",), _from_repro13(_i))

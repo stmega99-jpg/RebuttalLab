@@ -266,6 +266,87 @@ for _mode in MODES:
                 lambda m=_mode, d=_d, k=_k: build167_group(m, d, k))
 
 
+# ---------------------------------------------------------------- A-168: the diagnostic texts
+def _details168(r, code, key=None):
+    return [x["detail"] for x in r["reasons"] if x["code"] == code and (key is None or x["refs"].get(key))]
+
+
+_STATES168 = ("unknown", "not_applicable")
+_SAYS168 = "which the sentence states but this record does not confirm"
+_hold168 = lambda r: r["submission"] == "draft_only" and r["reason_codes"] == ["numeric_condition_unreviewed"]
+
+
+def _stated_only168(r):
+    d = _details168(r, "numeric_condition_unreviewed")
+    return _hold168(r) and len(d) == 1 and _SAYS168 in d[0] and "does not show" not in d[0]
+
+
+def _shown_only168(r):
+    d = _details168(r, "numeric_condition_unreviewed")
+    return _hold168(r) and len(d) == 1 and "which the sentence does not show" in d[0] and _SAYS168 not in d[0]
+
+
+def _both168(r):
+    d = _details168(r, "numeric_condition_unreviewed")
+    return _hold168(r) and len(d) == 1 and "which the sentence does not show" in d[0] and _SAYS168 in d[0]
+
+
+def _pair168(r):
+    d = _details168(r, "numeric_condition_unreviewed")
+    return _hold168(r) and d and all(_SAYS168 in x for x in d)
+
+
+for _mode in MODES:
+    for _item in ("dataset_version", "setting", "population_id", "time_id"):
+        _hid = next(i for i in ("time_id", "setting") if i != _item)
+        for _state in _STATES168:
+            case("A-168", f"the sentence states {_item}=A, E2 has {_item}={_state} and the same unshown condition: the text says the record does not confirm it, not 'does not show' ({_mode})",
+                 _stated_only168)(lambda m=_mode, i=_item, h=_hid, st=_state: _b163(m, i, h, st, "same"))
+            case("A-168", f"the sentence states {_item}=A, E2 has {_item}={_state} and another unshown condition: the text names both ({_mode})", _both168)(
+                lambda m=_mode, i=_item, h=_hid, st=_state: _b163(m, i, h, st, "other"))
+            case("A-168", f"the sentence states {_item}=A, E2 and E3 conflicting pair with {_item}={_state}: the text says the record does not confirm it ({_mode})", _pair168)(
+                lambda m=_mode, i=_item, h=_hid, st=_state: _pair163(m, i, h, st))
+        case("A-168", f"the sentence states {_item}=A, E2 has the same {_item}=A and another unshown condition: the text says 'does not show' only ({_mode})", _shown_only168)(
+            lambda m=_mode, i=_item, h=_hid: _b163(m, i, h, "same", "other"))
+        case("A-168", f"control: the sentence states {_item}=A, E2 has {_item}=B (a known other condition) is ready ({_mode})", "ready")(
+            lambda m=_mode, i=_item, h=_hid: _b163(m, i, h, "known", "other"))
+        case("A-168", f"control: E2 also 50.0 with {_item}=unknown is ready ({_mode})", "ready")(
+            lambda m=_mode, i=_item, h=_hid: _b163(m, i, h, "unknown", "same", v2="50.0"))
+
+
+def _b163(m, stated, hidden, state, hid, v2="80.0"):
+    from .repro_audit12 import build163
+    return build163(m, stated, hidden, state, hid, v2=v2)
+
+
+def _pair163(m, stated, hidden, state):
+    from .repro_audit12 import build163_pair
+    return build163_pair(m, stated, hidden, state, state)
+
+
+# the hold of a vanished retired record: the text is kind-neutral and keeps the literature guidance
+_VANISHED168 = ("restore the original record, whatever its kind", "under the same ID in a later version", "keep the original literature record", "approved again",
+                "never inferred")
+
+
+def _vanished168(r):
+    d = _details168(r, "numeric_selection_undisclosed", "retired_absent")
+    return r["submission"] == "draft_only" and len(d) == 1 and all(x in d[0] for x in _VANISHED168)
+
+
+for _mode in MODES:
+    for _sel in ("only_result", "none"):
+        for _by in ("P-author", "P-rev"):
+            for _kind in ("S", "E"):
+                case("A-168", f"vanished retired record (now a {_kind} element), selection {_sel}, retired by {_by}: the restore guidance is kind-neutral and keeps the literature guidance ({_mode})",
+                     _vanished168)(lambda m=_mode, s=_sel, b=_by, k=_kind: _b156(m, s, b, k))
+
+
+def _b156(m, sel, by, kind="S"):
+    from .repro_audit11 import build156
+    return build156(m, sel, by, kind2=kind)
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

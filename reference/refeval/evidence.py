@@ -1084,8 +1084,9 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
         if u["core"] == core_dict(core):
             out.append(_r("numeric_selection_undisclosed", cid,
                           f"{u['eid']}/{u['fid']} was retired ({u['reason']}) and is no longer a current fact: the register keeps its digests only, so whether it was "
-                          "a duplicate or another run, and what it did to the selection, the ranking and the competition, cannot be checked. To resolve this, keep the original "
-                          "literature record in its element (or restore it under the same ID in a later version) and have the evaluation approved again; "
+                          "a duplicate or another run, and what it did to the selection, the ranking and the competition, cannot be checked. To resolve this, restore the original "
+                          "record, whatever its kind, in its element under the same ID in a later version (a literature record stays in its literature element: keep the "
+                          "original literature record there) and have the evaluation approved again; "
                           "its content is never inferred when the original record is absent",
                           fact=[u["eid"], u["fid"]], resolution=u["resolution"], retired_absent=True))
     if cache is not None and ("aggregates",) + key in cache:         # A-143: once per core key, shared by every claim of it
@@ -1152,7 +1153,17 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
         if g.what == bound.what and hidden and (_differs(bound, g, values) or joint_with(bound, required, g, values) or unknown_conflict(g)
                                                 or any(h is not g and factlib.observation_relation(g, h) == "distinct" and _equal(g, h, values) is False
                                                        for h in shown_apart)):
-            out.append(_r("numeric_condition_unreviewed", cid, f"{g.eid}/{g.id} differs in {','.join(hidden)}, which the sentence does not show",
+            # A-168: the detail separates a condition the sentence does not show from one it states and this record leaves unconfirmed
+            unshown = [c for c in hidden if c not in stated]
+            unconfirmed = [c for c in hidden if c in stated]
+            parts = []
+            if unshown:
+                parts.append(f"differs in {','.join(unshown)}, which the sentence does not show")
+            if unconfirmed:
+                parts.append(("differs in " if not unshown else "and in ") + ",".join(f"{c} ({g.cond(c)[0]})" for c in unconfirmed)
+                             + ", which the sentence states but this record does not confirm: its value is unknown or not applicable, so the record is not "
+                             "shown to be of the stated condition")
+            out.append(_r("numeric_condition_unreviewed", cid, f"{g.eid}/{g.id} " + " ".join(parts),
                           fact=[g.eid, g.id, g.version], conditions=hidden))
     # ---- selection (A-66, A-77, A-78, A-83)
     differing = [g for g in others if _differs(bound, g, values)]

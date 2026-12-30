@@ -129,5 +129,15 @@ class A167UnknownIdentityDoesNotHideAConflictWithAnotherCondition(unittest.TestC
                 self.assertEqual(result(r13.build167(m, d, "same", "unknown", v2="49.0", e2_seed=2, group=True)), ready, (m, d))
 
 
+class A168TheDiagnosticTextsSayWhatIsTrue(unittest.TestCase):
+    """The wording tests are in tests/test_wording168.py (a module of the mutant run); the whole set of cases is checked here."""
+
+    def test_every_counterexample_and_control_of_a168_is_as_expected(self):
+        rows = [r for r in r13.run_all() if r["id"] == "A-168"]
+        self.assertEqual(len(rows), 88)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -173,7 +173,7 @@ class A156RulingTheHoldTextSaysHowToRestore(unittest.TestCase):
             r = evaluate(r11.build156(m, "only_result", "P-rev"))
             details = [x["detail"] for x in r["reasons"] if x["code"] == "numeric_selection_undisclosed" and x["refs"].get("retired_absent")]
             self.assertEqual(len(details), 1, m)
-            for phrase in ("keep the original literature record", "under the same ID in a later version", "approved again", "never inferred"):
+            for phrase in ("restore the original record, whatever its kind", "keep the original literature record", "under the same ID in a later version", "approved again", "never inferred"):
                 self.assertIn(phrase, details[0], (m, phrase))
 
     def test_the_verdict_and_the_reason_do_not_change_with_the_text(self):
