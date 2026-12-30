@@ -51,5 +51,43 @@ class A165ManyRetirementsKeepTheBoundary(unittest.TestCase):
                         self.assertEqual(result(r13.build165(m, agg, v, "A", ("E2", "E3"), order=order, corrected=True)), ("ready", ()), (m, agg, v))
 
 
+class A166RetiredSameObservationRecordStillConstrains(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a166_is_as_expected(self):
+        rows = [r for r in r13.run_all() if r["id"] == "A-166"]
+        self.assertEqual(len(rows), 292)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_a_retired_same_observation_record_gives_the_verdict_of_the_unretired_one_on_either_side_in_every_order_and_by_every_recorder(self):
+        for m in r13.MODES:
+            for cfg, side in (("A", "S1"), ("A", "S2e"), ("B", "S1"), ("B", "S2e")):
+                for pv in (("74.845", "74.835") if cfg == "B" else ("74.84",)):
+                    base = result(r13.build166(m, cfg, side, (), p_value=pv))
+                    self.assertNotEqual(base[0], "ready")
+                    for by in ("P-author", "P-rev"):
+                        for order in ("12", "21"):
+                            for reason in ("duplicate_registration", "data_entry_error", "protocol_change", "relevance_changed"):
+                                self.assertEqual(result(r13.build166(m, cfg, side, ("S3",), reason, by, order, p_value=pv)), base, (m, cfg, side, pv, by, order, reason))
+
+    def test_two_retired_records_hold_as_one(self):
+        for m in r13.MODES:
+            for side in ("S1", "S2e"):
+                self.assertEqual(result(r13.build166(m, "A", side, ("S3", "S4"), s4=True)), result(r13.build166(m, "A", side, ())), (m, side))
+
+    def test_the_normal_controls_stay_ready(self):
+        ready = ("ready", ())
+        for m in r13.MODES:
+            for cfg, side in (("A", "S1"), ("A", "S2"), ("A", "S2e"), ("B", "S1"), ("B", "S2e")):
+                self.assertEqual(result(r13.build166(m, cfg, side, ("S3",), "withdrawn_by_source")), ready, (m, cfg, side))
+            for side in ("S1", "S2", "S2e"):
+                for reason in ("duplicate_registration", "data_entry_error"):
+                    self.assertEqual(result(r13.build166(m, "A", side, ("S3",), reason, n3=2500)), ready, (m, side, reason))
+            self.assertEqual(result(r13.build166(m, "B", "S1", ("S3",), s3_rule="nearest_even")), ready)
+            self.assertEqual(result(r13.build166(m, "B", "S1", ("S3",), p_value="74.840")), ready)
+            for cfg in ("A", "B"):
+                for by in ("P-author", "P-rev"):
+                    self.assertEqual(result(r13.build166(m, cfg, "S1", ("S3",), by=by, corrected=True)), ready, (m, cfg, by))
+
+
 if __name__ == "__main__":
     unittest.main()

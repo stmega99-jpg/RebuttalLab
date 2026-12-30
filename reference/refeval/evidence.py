@@ -634,7 +634,14 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
         # kind says nothing about the vanished record (the element may have been another kind when it was registered). A record that is gone is
         # therefore never accepted as a withdrawn literature record: only a proven duplicate (above) leaves, anything else is held.
         unverified.append(dict(eid=n[0], fid=n[1], core=json.loads(n[4]), reason=x.get("reason"), resolution=x["resolution_id"]))
-    return out, excluded, retired, unverified
+    # A-166: the records whose retirement does not lift what they say about their observation: a retired record keeps its value and count
+    # constraints on its observation, whether it left A or stays in A for the competition. Not constraining: a literature record withdrawn by
+    # its source (withdrawn_by_source), a formally corrected record (a correction replaces the value). (A retired record that contradicts the
+    # live records of its own observation is reported by the registry, numeric_fact_contradiction, and is left out by check_literature, A-153.) `retired` (who may be a cited primary) and `constraining` (who still
+    # constrains the numbers of one observation) are different questions.
+    constraining = {(f.eid, f.id) for f in facts if (f.eid, f.id) in retired and valid[fact_node(f)]["kind"] == "retired"
+                    and not (f.kind == "S" and valid[fact_node(f)].get("reason") == "withdrawn_by_source")}
+    return out, excluded, retired, unverified, constraining
 
 
 def _equal(a, b, values=None):
@@ -1454,13 +1461,25 @@ def check_literature(claim, f, ctx):
             # A-113: the primary is EVERY record proven to be its observation (and the citation every record of the citation's): a
             # contradiction cannot be lifted by naming another record of the same source
             pool = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.retired]           # A-153: usable records only
+            # A-166: the eligibility of the cited primary (above, A-153) and the constraints of one observation are different questions: a
+            # retired record of the same observation as the citation or the primary (not withdrawn by its source, not corrected) is no usable
+            # primary but still says what its observation is (value, rounding, evaluated items), so the joint constraints include it.
+            def _fits_own(g):
+                mates = [x for x in pool if x is not g and x.family == g.family and x.what == g.what and x.measure == g.measure
+                         and factlib.observation_relation(g, x) == "same"]
+                return not factlib.feasible(mates + [g]).empty
+            kept = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) in ctx.constraining and _fits_own(g)]
             primaries = [g for g in pool if g is target or (g.family == target.family and g.what == target.what and g.measure == target.measure
                                                               and factlib.observation_relation(target, g) == "same")]
             citations = [g for g in pool if g is f or (g.family == f.family and g.what == f.what and g.measure == f.measure
                                                        and factlib.observation_relation(f, g) == "same")]
+            primaries_c = primaries + [g for g in kept if g not in primaries and g.family == target.family and g.what == target.what
+                                       and g.measure == target.measure and factlib.observation_relation(target, g) == "same"]
+            citations_c = citations + [g for g in kept if g not in citations and g.family == f.family and g.what == f.what
+                                       and g.measure == f.measure and factlib.observation_relation(f, g) == "same"]
             for g in sorted(primaries, key=lambda x: (x.eid, x.id)):
                 out += [dict(r, subject=cid, detail="cited primary: " + r["detail"]) for r in fact_consistency(g, cid)]
-            joint = factlib.feasible(citations + [g for g in primaries if g not in citations]) if target.what == f.what else None
+            joint = factlib.feasible(citations_c + [g for g in primaries_c if g not in citations_c]) if target.what == f.what else None
             if joint is not None and joint.empty and problem is None:
                 out.append(_r("numeric_source_record_mismatch", cid, "the citation and its cited primary cannot be one measurement: " + joint.why,
                               cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
@@ -1476,7 +1495,7 @@ def check_literature(claim, f, ctx):
                 # does not print cannot come from it, so the more precise citation is held until an independent basis is recorded
                 out.append(_r("numeric_source_unverified", cid, "the citation reports a finer value than its cited primary prints: the extra "
                                                               "digits do not come from the primary", cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
-            da, db = factlib.feasible(citations).items, factlib.feasible(primaries).items
+            da, db = factlib.feasible(citations_c).items, factlib.feasible(primaries_c).items
             if da is not None and db is not None and da != db:
                 out.append(_r("numeric_source_record_mismatch", cid, f"the citation says {da} evaluated items, the cited primary {db}", cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
             if f.d["aggregation"] != "single":

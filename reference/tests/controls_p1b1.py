@@ -3268,3 +3268,39 @@ for _needle in _TWELFTH1:
         _ready = _label.startswith("control")
         add(f"{_label} (A-165)", "normal" if _ready else "anomaly", "ready" if _ready else "draft_only", () if _ready else ("numeric_rounding_boundary",),
             _from_repro13(_index))
+
+
+# ---- twelfth audit, stage 2 (A-166): a selection of the cases of tests/repro_audit13.py (both modes), expectations written by hand: a retired record of the
+# SAME observation as the secondary citation or as its cited primary (S3, also S4) still constrains the observation (its evaluated items, its rounding),
+# whatever the side, the order, the recorder, the reason (not withdrawn_by_source) or the number of retirements. The cited primary itself must still be live
+# (A-153). Config A (the primary says 2500 items, S3 5000): numeric_source_record_mismatch, a block; config B (S3 74.84 nearest_unspecified beside an exact
+# 74.845 or 74.835): numeric_rounding_boundary, a hold. A retired S3 on the primary's own source whose count contradicts the live primary stays a
+# numeric_fact_contradiction only (A-153: it is no second record of a live primary). Normal controls: withdrawn_by_source, the same count, a known rounding rule, an interior value.
+_TWELFTH2 = [
+    ("config A, S3 on S1, retired as duplicate_registration by P-author, order 12", "blocked", ("numeric_source_record_mismatch",)),
+    ("config A, S3 on S1, retired as data_entry_error by P-rev, order 21", "blocked", ("numeric_source_record_mismatch",)),
+    ("config A, S3 and S4 on S1 both retired by P-rev, order 12", "blocked", ("numeric_source_record_mismatch",)),
+    ("config A, S3 on S2e, retired as protocol_change by P-author, order 21", "blocked", ("numeric_source_record_mismatch",)),
+    ("config A, S3 on S2e, retired as relevance_changed by P-rev, order 12", "blocked", ("numeric_source_record_mismatch",)),
+    ("config A, S3 on S2, retired as duplicate_registration by P-rev, order 12", "blocked", ("numeric_fact_contradiction",)),
+    ("config A, S3 on S1, not retired stays as before", "blocked", ("numeric_source_record_mismatch",)),
+    ("config B/74.845, S3 on S1, retired as duplicate_registration by P-author, order 12", "draft_only", ("numeric_rounding_boundary",)),
+    ("config B/74.835, S3 on S1, retired as relevance_changed by P-rev, order 21", "draft_only", ("numeric_rounding_boundary",)),
+    ("config B/74.845, S3 on S2e, retired as protocol_change by P-author, order 12", "draft_only", ("numeric_rounding_boundary",)),
+    ("config B/74.835, S3 on S2e, retired as duplicate_registration by P-rev, order 21", "draft_only", ("numeric_rounding_boundary",)),
+    ("config B, S3 on S1, not retired stays as before", "draft_only", ("numeric_rounding_boundary",)),
+    ("control: config A, S3 on S1 retired as withdrawn_by_source is ready", "ready", ()),
+    ("control: config A, S3 on S2e retired as withdrawn_by_source is ready", "ready", ()),
+    ("control: config B, S3 on S1 retired as withdrawn_by_source is ready", "ready", ()),
+    ("control: config A, S3 on S1 with the same n_eval 2500 retired as duplicate_registration is ready", "ready", ()),
+    ("control: config A, S3 on S2e with the same n_eval 2500 retired as data_entry_error is ready", "ready", ()),
+    ("control: config B, S3 nearest_even retired is ready", "ready", ()),
+    ("control: config B, interior exact primary 74.84 (internal 74.840) retired S3 is ready", "ready", ()),
+    ("control: config A, S3 formally corrected to S5 by P-rev is ready", "ready", ()),
+    ("control: config B, S3 formally corrected to S5 by P-author is ready", "ready", ()),
+]
+for _needle, _state, _codes in _TWELFTH2:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r13().CASES) if _i == "A-166" and _needle in _l]
+    assert len(_hits) == 2, (_needle, _hits)
+    for _index in _hits:
+        add(f"{_r13().CASES[_index][1]} (A-166)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro13(_index))

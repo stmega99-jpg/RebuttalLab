@@ -3,7 +3,7 @@ file runs against it and the corrected tree: `python -B -m tests.repro_audit13`.
 appends its section."""
 import json
 
-from refeval import evaluate
+from refeval import element_digest, evaluate
 
 from .fixtures import Case
 from .repro_audit9 import EXACT, ROUND, MODES, agg_run, run, say, second, _ctl
@@ -75,6 +75,97 @@ for _mode in MODES:
                 case("A-165", f"control: {_agg} of exact {_v}, formal correction of E2 and E3 retired, order {_order} is judged as before ({_mode})",
                      lambda r: "numeric_rounding_boundary" not in r["reason_codes"])(
                     lambda m=_mode, a=_agg, v=_v, o=_order: build165(m, a, v, "A", ("E2", "E3"), order=o, corrected=True))
+
+
+# ---------------------------------------------------------------- A-166: a retired same-observation S record still constrains the citation and its primary
+def build166(mode, config="A", side="S1", retire=("S3",), reason="duplicate_registration", by="P-rev", order="12", n3=5000, n2=2500, p_value="74.845",
+             s1_value="74.84", s3_rule="nearest_unspecified", reg="late", s4=False, corrected=False):
+    """A secondary citation S1/FS1 (74.84, rounded nearest_even, no item count, checked, agrees) names its primary S2/FP1 (primary_text of STUDY-0,
+    cited and registered). config A: both 74.84 percent, FP1 n_eval `n2`; S3/FS3 is another record of the SAME observation as `side` (S1: the
+    citation's study, or S2: the primary's), n_eval `n3`, retired as `reason` by `by`. config B: FP1 is exact `p_value` (74.845 or 74.835), S3/FS3
+    is 74.84 `s3_rule` of the citation's observation. retire: the S records retired (S3, and S4 = a second same-observation record with n_eval
+    `n3` in config A). corrected: S3 is formally corrected (data_entry_error) to S5, a record of the observation with the right count (n2) or rule
+    (nearest_even), instead of retired. order 12 / 21: the order of the resolution records. reg early / late: S3 registered before / after S2. s4: a second record."""
+    from .controls_p1b1 import s_fact as _s_fact
+
+    def s_fact(fid, vo=None, **over):
+        fact = _s_fact(fid, value="74.84", **over)
+        if vo is not None:
+            fact["value"] = vo
+        return fact
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    src0 = dict(study_id="STUDY-0", source_version="V1", locator="Table-1", statistic_role="single_run", source_kind="primary_text", group_id=None, k=None,
+                cited_primary=None)
+    primary = s_fact("FP1", source_kind="primary_text",
+                     source=dict(src0), **(dict(n_eval=n2) if config == "A" else dict(vo=EXACT(p_value))))
+    c.add("S2", "S", dict(title="The original", facts=[primary]))
+    c.literature(kind="secondary_citation", cited_primary=c.primary_ref("S2", "FP1"), value=s1_value)
+    c.claim()["cites"].append("S2")
+    on_primary = side == "S2"
+    extra = ["S3"] + (["S4"] if s4 else [])
+    for eid in extra:
+        if side == "S2e":
+            over = dict(n_eval=n3) if config == "A" else dict(vo=ROUND("74.84", s3_rule))
+            c.el("S2")["content"]["facts"].append(s_fact("F" + eid, source_kind="secondary_citation", **over))
+            c.el("S2")["content_digest"] = element_digest("S", c.el("S2")["content"])
+            c.reg_log = {}
+            c.log_register()
+            continue
+        if config == "A":
+            over = dict(n_eval=n3)
+        else:
+            over = dict(vo=ROUND("74.84", s3_rule))
+        if on_primary:
+            fact = s_fact("F" + eid, source_kind="primary_text", source=dict(src0), **over)
+        else:
+            fact = s_fact("F" + eid, source_kind="secondary_citation", **over)
+        c.add(eid, "S", dict(title="Another record", facts=[fact]))
+    if corrected:
+        over = dict(n_eval=n2) if config == "A" else dict(vo=ROUND("74.84", "nearest_even"))
+        c.add("S5", "S", dict(title="The corrected record", facts=[s_fact("FS5", source_kind="secondary_citation", **over)]))
+        resolve(c, "RES-1", "corrected", entry_of(c, "S2" if side == "S2e" else "S3", "FS3"), corrected_row=entry_of(c, "S5", "FS5"), reason="data_entry_error", by=by)
+        retire = ()
+    seq = list(retire if order == "12" else reversed(retire))
+    for i, e in enumerate(seq):
+        resolve(c, f"RES-{i + 1}", "retired", entry_of(c, "S2" if side == "S2e" else e, "F" + e), reason=reason, by=by, at=400 + 10 * i)
+    return c.standard_approvals().finish()
+
+
+def _rows166(m):
+    return m
+
+
+_mism166 = lambda r: r["submission"] != "ready" and bool({"numeric_source_record_mismatch", "numeric_rounding_boundary", "numeric_fact_contradiction"} & set(r["reason_codes"]))
+_sides = (("A", "S1"), ("A", "S2"), ("A", "S2e"), ("B", "S1"), ("B", "S2e"))
+for _mode in MODES:
+    for _cfg, _side in _sides:
+        for _pv in (("74.845", "74.835") if _cfg == "B" else ("74.84",)):
+            for _by in ("P-author", "P-rev"):
+                for _order in ("12", "21"):
+                    for _reason in ("duplicate_registration", "data_entry_error", "protocol_change", "relevance_changed"):
+                        case("A-166", f"config {_cfg}{'/' + _pv if _cfg == 'B' else ''}, S3 on {_side}, retired as {_reason} by {_by}, order {_order} ({_mode})", _mism166)(
+                            lambda m=_mode, c=_cfg, s=_side, p=_pv, b=_by, o=_order, r=_reason: build166(m, c, s, ("S3",), r, b, o, p_value=p))
+                    if _cfg == "A":
+                        case("A-166", f"config A, S3 and S4 on {_side} both retired by {_by}, order {_order} ({_mode})", _mism166)(
+                            lambda m=_mode, s=_side, b=_by, o=_order: build166(m, "A", s, ("S3", "S4"), "duplicate_registration", b, o, s4=True))
+        case("A-166", f"config {_cfg}, S3 on {_side}, not retired stays as before ({_mode})", _mism166)(
+            lambda m=_mode, c=_cfg, s=_side: build166(m, c, s, ()))
+        # normal controls
+        case("A-166", f"control: config {_cfg}, S3 on {_side} retired as withdrawn_by_source is ready ({_mode})", "ready")(
+            lambda m=_mode, c=_cfg, s=_side: build166(m, c, s, ("S3",), "withdrawn_by_source"))
+    for _side in ("S1", "S2", "S2e"):
+        for _reason in ("duplicate_registration", "data_entry_error"):
+            case("A-166", f"control: config A, S3 on {_side} with the same n_eval 2500 retired as {_reason} is ready ({_mode})", "ready")(
+                lambda m=_mode, s=_side, r=_reason: build166(m, "A", s, ("S3",), r, n3=2500))
+    for _cfg in ("A", "B"):
+        for _by in ("P-author", "P-rev"):
+            case("A-166", f"control: config {_cfg}, S3 formally corrected to S5 by {_by} is ready ({_mode})", "ready")(
+                lambda m=_mode, c=_cfg, b=_by: build166(m, c, "S1", ("S3",), by=b, corrected=True))
+    case("A-166", f"control: config B, S3 nearest_even retired is ready ({_mode})", "ready")(
+        lambda m=_mode: build166(m, "B", "S1", ("S3",), s3_rule="nearest_even"))
+    case("A-166", f"control: config B, interior exact primary 74.84 (internal 74.840) retired S3 is ready ({_mode})", "ready")(
+        lambda m=_mode: build166(m, "B", "S1", ("S3",), p_value="74.840"))
 
 
 def run_all():

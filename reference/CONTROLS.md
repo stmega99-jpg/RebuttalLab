@@ -2479,8 +2479,50 @@
 | N2177 | P1B1-2177 | control: mean of exact 50.5, formal correction of E2 and E3 retired, order 21 is judged as before (independent) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N2178 | P1B1-2178 | control: median of exact 49.5, formal correction of E2 and E3 retired, order 12 is judged as before (self_confirmed) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N2179 | P1B1-2179 | control: median of exact 49.5, formal correction of E2 and E3 retired, order 12 is judged as before (independent) (A-165) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2180 | P1B1-2180 | config A, S3 on S1, retired as duplicate_registration by P-author, order 12 (self_confirmed) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2181 | P1B1-2181 | config A, S3 on S1, retired as duplicate_registration by P-author, order 12 (independent) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2182 | P1B1-2182 | config A, S3 on S1, retired as data_entry_error by P-rev, order 21 (self_confirmed) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2183 | P1B1-2183 | config A, S3 on S1, retired as data_entry_error by P-rev, order 21 (independent) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2184 | P1B1-2184 | config A, S3 and S4 on S1 both retired by P-rev, order 12 (self_confirmed) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2185 | P1B1-2185 | config A, S3 and S4 on S1 both retired by P-rev, order 12 (independent) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2186 | P1B1-2186 | config A, S3 on S2e, retired as protocol_change by P-author, order 21 (self_confirmed) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2187 | P1B1-2187 | config A, S3 on S2e, retired as protocol_change by P-author, order 21 (independent) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2188 | P1B1-2188 | config A, S3 on S2e, retired as relevance_changed by P-rev, order 12 (self_confirmed) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2189 | P1B1-2189 | config A, S3 on S2e, retired as relevance_changed by P-rev, order 12 (independent) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2190 | P1B1-2190 | config A, S3 on S2, retired as duplicate_registration by P-rev, order 12 (self_confirmed) (A-166) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N2191 | P1B1-2191 | config A, S3 on S2, retired as duplicate_registration by P-rev, order 12 (independent) (A-166) | anomaly |  | blocked | blocked | `numeric_fact_contradiction` | `numeric_fact_contradiction` | はい |
+| N2192 | P1B1-2192 | config A, S3 on S1, not retired stays as before (self_confirmed) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2193 | P1B1-2193 | config A, S3 on S1, not retired stays as before (independent) (A-166) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2194 | P1B1-2194 | config B/74.845, S3 on S1, retired as duplicate_registration by P-author, order 12 (self_confirmed) (A-166) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2195 | P1B1-2195 | config B/74.845, S3 on S1, retired as duplicate_registration by P-author, order 12 (independent) (A-166) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2196 | P1B1-2196 | config B/74.835, S3 on S1, retired as relevance_changed by P-rev, order 21 (self_confirmed) (A-166) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2197 | P1B1-2197 | config B/74.835, S3 on S1, retired as relevance_changed by P-rev, order 21 (independent) (A-166) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2198 | P1B1-2198 | config B/74.845, S3 on S2e, retired as protocol_change by P-author, order 12 (self_confirmed) (A-166) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2199 | P1B1-2199 | config B/74.845, S3 on S2e, retired as protocol_change by P-author, order 12 (independent) (A-166) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2200 | P1B1-2200 | config B/74.835, S3 on S2e, retired as duplicate_registration by P-rev, order 21 (self_confirmed) (A-166) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2201 | P1B1-2201 | config B/74.835, S3 on S2e, retired as duplicate_registration by P-rev, order 21 (independent) (A-166) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2202 | P1B1-2202 | config B, S3 on S1, not retired stays as before (self_confirmed) (A-166) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2203 | P1B1-2203 | config B, S3 on S1, not retired stays as before (independent) (A-166) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2204 | P1B1-2204 | control: config A, S3 on S1 retired as withdrawn_by_source is ready (self_confirmed) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2205 | P1B1-2205 | control: config A, S3 on S1 retired as withdrawn_by_source is ready (independent) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2206 | P1B1-2206 | control: config A, S3 on S2e retired as withdrawn_by_source is ready (self_confirmed) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2207 | P1B1-2207 | control: config A, S3 on S2e retired as withdrawn_by_source is ready (independent) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2208 | P1B1-2208 | control: config B, S3 on S1 retired as withdrawn_by_source is ready (self_confirmed) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2209 | P1B1-2209 | control: config B, S3 on S1 retired as withdrawn_by_source is ready (independent) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2210 | P1B1-2210 | control: config A, S3 on S1 with the same n_eval 2500 retired as duplicate_registration is ready (self_confirmed) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2211 | P1B1-2211 | control: config A, S3 on S1 with the same n_eval 2500 retired as duplicate_registration is ready (independent) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2212 | P1B1-2212 | control: config A, S3 on S2e with the same n_eval 2500 retired as data_entry_error is ready (self_confirmed) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2213 | P1B1-2213 | control: config A, S3 on S2e with the same n_eval 2500 retired as data_entry_error is ready (independent) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2214 | P1B1-2214 | control: config B, S3 nearest_even retired is ready (self_confirmed) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2215 | P1B1-2215 | control: config B, S3 nearest_even retired is ready (independent) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2216 | P1B1-2216 | control: config B, interior exact primary 74.84 (internal 74.840) retired S3 is ready (self_confirmed) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2217 | P1B1-2217 | control: config B, interior exact primary 74.84 (internal 74.840) retired S3 is ready (independent) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2218 | P1B1-2218 | control: config A, S3 formally corrected to S5 by P-rev is ready (self_confirmed) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2219 | P1B1-2219 | control: config A, S3 formally corrected to S5 by P-rev is ready (independent) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2220 | P1B1-2220 | control: config B, S3 formally corrected to S5 by P-author is ready (self_confirmed) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2221 | P1B1-2221 | control: config B, S3 formally corrected to S5 by P-author is ready (independent) (A-166) | normal |  | ready | ready | （なし） | （なし） | はい |
 
-追加 2179 件（twin_b 38、normal 597、anomaly 1544）。期待と実測の一致 2179 件。
+追加 2221 件（twin_b 38、normal 615、anomaly 1568）。期待と実測の一致 2221 件。
 
 ## 変更履歴（期待値の変更と削除した変異）
 
