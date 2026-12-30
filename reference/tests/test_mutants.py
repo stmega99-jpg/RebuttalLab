@@ -29,7 +29,7 @@ MODULES = ["tests.test_controls", "tests.test_states", "tests.test_render", "tes
            "tests.test_independent_checks", "tests.test_legacy_migration", "tests.test_p1b1_counterexample", "tests.test_p1b1_invariants",
            "tests.legacy.test_legacy", "tests.test_audit2", "tests.test_audit3",
            "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope", "tests.test_audit4", "tests.test_audit5", "tests.test_audit6",
-           "tests.test_audit7", "tests.test_mean_oracle", "tests.test_common_oracle", "tests.test_audit8", "tests.test_audit9", "tests.test_audit10", "tests.test_wording168"]
+           "tests.test_audit7", "tests.test_mean_oracle", "tests.test_common_oracle", "tests.test_audit8", "tests.test_audit9", "tests.test_audit10", "tests.test_wording168", "tests.test_a169"]
 CODE = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x'] + %r)" % (MODULES,)
 
 MUTANTS = [
@@ -467,6 +467,7 @@ MUTANTS = [
     ('A-161: the other observations of the n_eval comparison leave out the retired records (several retirements drop the counts)', 'evidence.py', '                pool = [g for g in facts if g is not f and g.family == f.family and list(g.core) == list(f.core) and g.measure == f.measure]', '                pool = [g for g in facts if g is not f and (g.eid, g.id) not in retired and g.family == f.family and list(g.core) == list(f.core) and g.measure == f.measure]'),
     ('A-158: a retired record that puts the value on an end of a nearest_unspecified interval is retired without the boundary check', 'evidence.py', '            if compatible and not with_live.empty and not with_live.boundary and (whole.boundary or joint.boundary):', '            if False:'),
     ('A-158: the boundary of the retirement candidates taken together is not looked at', 'evidence.py', 'and (whole.boundary or joint.boundary):', 'and whole.boundary:'),
+    ('A-161: joint.items replaced by whole.items (the evaluated items of the retirement candidates taken together are not those of one record)', 'evidence.py', 'with_live.items is None and joint.items is not None:', 'with_live.items is None and whole.items is not None:'),
     ('A-162: the boundary the recomputed aggregate finds on a retired record is dropped by the retirement', 'evidence.py', '            if aggregate_feasible(joint, live + [f] + mates, pool_all).boundary and not aggregate_feasible(with_live, live, pool_now).boundary:', '            if False:'),
     ('A-162: the recomputed aggregate of the retirement candidates is judged without the registered runs', 'evidence.py', '            pool_all = pool_now + [g for g in [f] + mates if (g.eid, g.id) not in ids]', '            pool_all = [f] + mates'),
     ('A-165: the constituent runs of the aggregate leave out every retired record, also the ones that stay in A', 'evidence.py', '        pool_now = [g for g in facts if (g.eid, g.id) not in excluded]', '        pool_now = [g for g in facts if (g.eid, g.id) not in retired]'),

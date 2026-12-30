@@ -2607,8 +2607,20 @@
 | N2305 | P1B1-2305 | the sentence states time_id=A, E2 has the same time_id=A and another unshown condition: the text says 'does not show' only (independent) (A-168) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
 | N2306 | P1B1-2306 | control: the sentence states time_id=A, E2 has time_id=B (a known other condition) is ready (independent) (A-168) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N2307 | P1B1-2307 | control: E2 also 50.0 with time_id=unknown is ready (independent) (A-168) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2308 | P1B1-2308 | f1: E2 (50) and E4 (n_eval 1000) retired by P-author, order 12, E3 live (self_confirmed) (A-169) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2309 | P1B1-2309 | f1: E2 (50) and E4 (n_eval 1000) retired by P-author, order 12, E3 live (independent) (A-169) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2310 | P1B1-2310 | precision: E2 (50) and E4 (n_eval 1000) retired by P-rev, order 21, E3 retired (protocol_change) (self_confirmed) (A-169) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2311 | P1B1-2311 | precision: E2 (50) and E4 (n_eval 1000) retired by P-rev, order 21, E3 retired (protocol_change) (independent) (A-169) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2312 | P1B1-2312 | recall: E2 and E4 retired, preselected_run (self_confirmed) (A-169) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2313 | P1B1-2313 | recall: E2 and E4 retired, preselected_run (independent) (A-169) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2314 | P1B1-2314 | control: f1: E3 also n_eval 1000, E2 and E4 retired is ready (self_confirmed) (A-169) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2315 | P1B1-2315 | control: f1: E3 also n_eval 1000, E2 and E4 retired is ready (independent) (A-169) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2316 | P1B1-2316 | control: precision: E5 is a run of seed 5, E2 and E4 retired is ready (self_confirmed) (A-169) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2317 | P1B1-2317 | control: precision: E5 is a run of seed 5, E2 and E4 retired is ready (independent) (A-169) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2318 | P1B1-2318 | control: recall: E2 is exactly 50.1 too, E2 and E4 retired is ready (self_confirmed) (A-169) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2319 | P1B1-2319 | control: recall: E2 is exactly 50.1 too, E2 and E4 retired is ready (independent) (A-169) | normal |  | ready | ready | （なし） | （なし） | はい |
 
-追加 2307 件（twin_b 38、normal 647、anomaly 1622）。期待と実測の一致 2307 件。
+追加 2319 件（twin_b 38、normal 653、anomaly 1628）。期待と実測の一致 2319 件。
 
 ## 変更履歴（期待値の変更と削除した変異）
 

@@ -347,6 +347,57 @@ def _b156(m, sel, by, kind="S"):
     return build156(m, sel, by, kind2=kind)
 
 
+# ---------------------------------------------------------------- A-169b: the n_eval comparison of a retirement uses the items of the retirement candidates taken together
+def build169(mode, metric="f1", retire=("E2", "E4"), reason3="protocol_change", by="P-author", order="12", n3=2000, seed5=1, v2="50", e2_rule="nearest_even",
+             preselected=False):
+    """F1 (`metric`, per_class, class cat), selection none, group G. E1/F1 RUN-1 seed 1 exact 50.1 without n_eval (the bound record), E2/F2 RUN-1 seed 1
+    `v2` under `e2_rule` without n_eval, E3/F3 RUN-3 seed 3 exact 50.1 with n_eval `n3`, E4/F4 RUN-1 seed 1 exact 50.1 with n_eval 1000, E5/F5 RUN-5 (seed
+    `seed5`) exact 50.1 without n_eval. precision / recall carry the counts 501/1000 on every record but E2. retire: E2 and E4 as duplicate_registration, E3
+    as `reason3` when it is in the list. order 12 / 21: the order of the resolution records. preselected: the claim is preselected_run instead of none."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    from .fixtures import SLOTS
+    c = Case(mode)
+    over = dict(metric=metric, metric_variant="per_class", class_name="cat")
+    cnt = dict(numerator=501, denominator=1000) if metric in ("precision", "recall") else None
+    r1 = dict(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, **over)
+    c.reset_fact(value="50.1", value_object=EXACT("50.1"), observed_counts=cnt, n_eval=None, **r1)
+    second(c, "E2", "F2", cite=False, value=v2, value_object=ROUND(v2, e2_rule) if e2_rule else EXACT(v2), n_eval=None,
+           observed_counts=cnt if v2 == "50.1" else None, **r1)
+    second(c, "E3", "F3", cite=False, run_id="RUN-3", seed=3, run=run("G", 3, "RUN-3"), value="50.1", value_object=EXACT("50.1"), n_eval=n3, observed_counts=cnt, **over)
+    second(c, "E4", "F4", cite=False, value="50.1", value_object=EXACT("50.1"), n_eval=1000, observed_counts=cnt, **r1)
+    second(c, "E5", "F5", cite=False, run_id="RUN-5", seed=seed5, run=run("G", seed5, "RUN-5"), value="50.1", value_object=EXACT("50.1"), n_eval=None,
+           observed_counts=cnt, **over)
+    if metric != "accuracy":
+        c.set_content("R1", dict(c.el("R1")["content"], metric=metric))
+        c.refresh_deps()
+        c.claim()["rendering"]["slots"] = dict(SLOTS, metric=metric, metric_variant="per_class", class_name="cat")
+    say(c, "50.1", 1, **({"selection": "preselected_run"} if preselected else {}))
+    for i, e in enumerate(retire if order == "12" else tuple(reversed(retire))):
+        why = reason3 if e == "E3" else "duplicate_registration"
+        resolve(c, f"RES-{i + 1}", "retired", entry_of(c, e, "F" + e[1]), reason=why, by=by, at=400 + 10 * i)
+    return c.standard_approvals().finish()
+
+
+def _held169(r):
+    return r["submission"] != "ready" and "numeric_competing_candidate" in r["reason_codes"]
+
+
+for _mode in MODES:
+    for _metric in ("f1", "precision", "recall"):
+        for _by in ("P-author", "P-rev"):
+            for _order in ("12", "21"):
+                for _retire, _lab in ((("E2", "E4"), "E3 live"), (("E2", "E3", "E4"), "E3 retired (protocol_change)")):
+                    case("A-169", f"{_metric}: E2 (50) and E4 (n_eval 1000) retired by {_by}, order {_order}, {_lab} ({_mode})", _held169)(
+                        lambda m=_mode, me=_metric, b=_by, o=_order, r=_retire: build169(m, me, r, by=b, order=o))
+        case("A-169", f"{_metric}: E2 and E4 retired, preselected_run ({_mode})", _held169)(lambda m=_mode, me=_metric: build169(m, me, preselected=True))
+        case("A-169", f"control: {_metric}: E3 also n_eval 1000, E2 and E4 retired is ready ({_mode})", "ready")(
+            lambda m=_mode, me=_metric: build169(m, me, n3=1000))
+        case("A-169", f"control: {_metric}: E5 is a run of seed 5, E2 and E4 retired is ready ({_mode})", "ready")(
+            lambda m=_mode, me=_metric: build169(m, me, seed5=5))
+        case("A-169", f"control: {_metric}: E2 is exactly 50.1 too, E2 and E4 retired is ready ({_mode})", "ready")(
+            lambda m=_mode, me=_metric: build169(m, me, v2="50.1", e2_rule=None))
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

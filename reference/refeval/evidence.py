@@ -575,7 +575,9 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
             # (live records, the retired one and its mates) against the recomputed value of the live records alone.
             # A-165: the pool of constituent runs is not known yet: a retired run that is not itself a confirmed duplicate stays in A and is a
             # constituent like a live one. The check is deferred until every other retirement is settled (below the loop).
-            if compatible and not with_live.empty and not joint.empty:
+            # A-169: only an aggregate (mean, median, min, max of registered runs) can have a boundary the recomputation finds; for any other
+            # record the check above (A-158) is the only judge of the boundary, so it is not covered by this one.
+            if compatible and not with_live.empty and not joint.empty and f.kind == "E" and f.d["aggregation"] in ("mean", "median", "min", "max"):
                 deferred.append((f, live, mates, with_live, joint))
             # A-157: the evaluated items are kept for the comparison with the other runs of the measure (sample_size_differs): a retired record
             # whose n_eval the live records of the observation do not carry must not hide a difference to another observation's n_eval.

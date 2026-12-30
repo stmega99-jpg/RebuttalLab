@@ -14507,6 +14507,78 @@
    "id": "P1B1-2307",
    "kind": "normal",
    "name": "control: E2 also 50.0 with time_id=unknown is ready (independent) (A-168)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2308",
+   "kind": "anomaly",
+   "name": "f1: E2 (50) and E4 (n_eval 1000) retired by P-author, order 12, E3 live (self_confirmed) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2309",
+   "kind": "anomaly",
+   "name": "f1: E2 (50) and E4 (n_eval 1000) retired by P-author, order 12, E3 live (independent) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2310",
+   "kind": "anomaly",
+   "name": "precision: E2 (50) and E4 (n_eval 1000) retired by P-rev, order 21, E3 retired (protocol_change) (self_confirmed) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2311",
+   "kind": "anomaly",
+   "name": "precision: E2 (50) and E4 (n_eval 1000) retired by P-rev, order 21, E3 retired (protocol_change) (independent) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2312",
+   "kind": "anomaly",
+   "name": "recall: E2 and E4 retired, preselected_run (self_confirmed) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2313",
+   "kind": "anomaly",
+   "name": "recall: E2 and E4 retired, preselected_run (independent) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2314",
+   "kind": "normal",
+   "name": "control: f1: E3 also n_eval 1000, E2 and E4 retired is ready (self_confirmed) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2315",
+   "kind": "normal",
+   "name": "control: f1: E3 also n_eval 1000, E2 and E4 retired is ready (independent) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2316",
+   "kind": "normal",
+   "name": "control: precision: E5 is a run of seed 5, E2 and E4 retired is ready (self_confirmed) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2317",
+   "kind": "normal",
+   "name": "control: precision: E5 is a run of seed 5, E2 and E4 retired is ready (independent) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2318",
+   "kind": "normal",
+   "name": "control: recall: E2 is exactly 50.1 too, E2 and E4 retired is ready (self_confirmed) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2319",
+   "kind": "normal",
+   "name": "control: recall: E2 is exactly 50.1 too, E2 and E4 retired is ready (independent) (A-169)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -14556,7 +14628,7 @@
   "third audit / anomaly / draft_only": 23,
   "third audit / normal / ready": 47,
   "twelfth audit / anomaly / blocked": 14,
-  "twelfth audit / anomaly / draft_only": 82,
-  "twelfth audit / normal / ready": 62
+  "twelfth audit / anomaly / draft_only": 88,
+  "twelfth audit / normal / ready": 68
  }
 }

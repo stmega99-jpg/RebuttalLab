@@ -3353,3 +3353,22 @@ for _i, (_id, _label, _f, _e) in _r13_168:
         continue
     _ready = _e == "ready"
     add(f"{_label} (A-168)", "normal" if _ready else "anomaly", "ready" if _ready else "draft_only", () if _ready else ("numeric_condition_unreviewed",), _from_repro13(_i))
+
+
+# ---- twelfth audit, stage 5b (A-169): the n_eval comparison of a retirement uses the evaluated items of the retirement candidates taken together.
+# Expectations written by hand: E2 (rounded 50, no n_eval) is not the same observation as E5 (RUN-5, 50.1) and the retired E4 (n_eval 1000) differs from
+# the n_eval 2000 of the live E3, so E2 stays in A (its retirement is not complete) and competes with E5 (numeric_competing_candidate, a hold). Equal
+# n_eval, a run of seed 5 for E5 and an exact 50.1 for E2 leave no competing candidate: ready.
+_TWELFTH5 = [
+    ("f1: E2 (50) and E4 (n_eval 1000) retired by P-author, order 12, E3 live", "draft_only", ("numeric_competing_candidate",)),
+    ("precision: E2 (50) and E4 (n_eval 1000) retired by P-rev, order 21, E3 retired (protocol_change)", "draft_only", ("numeric_competing_candidate",)),
+    ("recall: E2 and E4 retired, preselected_run", "draft_only", ("numeric_competing_candidate",)),
+    ("control: f1: E3 also n_eval 1000, E2 and E4 retired is ready", "ready", ()),
+    ("control: precision: E5 is a run of seed 5, E2 and E4 retired is ready", "ready", ()),
+    ("control: recall: E2 is exactly 50.1 too, E2 and E4 retired is ready", "ready", ()),
+]
+for _needle, _state, _codes in _TWELFTH5:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r13().CASES) if _i == "A-169" and _l.startswith(_needle)]
+    assert len(_hits) == 2, (_needle, _hits)
+    for _index in _hits:
+        add(f"{_r13().CASES[_index][1]} (A-169)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro13(_index))
