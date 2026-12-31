@@ -29,7 +29,7 @@ MODULES = ["tests.test_controls", "tests.test_states", "tests.test_render", "tes
            "tests.test_independent_checks", "tests.test_legacy_migration", "tests.test_p1b1_counterexample", "tests.test_p1b1_invariants",
            "tests.legacy.test_legacy", "tests.test_audit2", "tests.test_audit3",
            "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope", "tests.test_audit4", "tests.test_audit5", "tests.test_audit6",
-           "tests.test_audit7", "tests.test_mean_oracle", "tests.test_common_oracle", "tests.test_audit8", "tests.test_audit9", "tests.test_audit10", "tests.test_wording168", "tests.test_a169"]
+           "tests.test_audit7", "tests.test_mean_oracle", "tests.test_common_oracle", "tests.test_audit8", "tests.test_audit9", "tests.test_audit10", "tests.test_audit11", "tests.test_audit12", "tests.test_wording168", "tests.test_a169"]
 CODE = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x'] + %r)" % (MODULES,)
 
 MUTANTS = [

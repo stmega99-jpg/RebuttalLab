@@ -10,8 +10,8 @@ Environment variables (both read when the mutant test runs; nothing here starts 
 A record is reused only when its target (git SHA, digest of every file under refeval/, digest of every file under tests/ except
 __pycache__ and *.pyc, so test data such as *.json baselines counts), mutant-table digest and
 baseline test count all equal the current run and are all known (a git SHA that cannot be obtained never matches; a record with a
-missing field, a wrong type or an unknown outcome is invalid and skipped without stopping the resume). Anything else is ignored and never overwritten: new records are appended with
-their own identity. Only the outcome 'detected' is ever reused; timeout, passed and every error outcome are run again.
+missing field (elapsed and timestamp included), a wrong type (a bool is not a number; elapsed must be finite and not negative; timestamp a non-empty string) or an unknown outcome is invalid and skipped without stopping the resume). Anything else is ignored and never overwritten: new records are appended with
+their own identity; an existing log is never rewritten or truncated, and a missing final newline (a cut-off last line) is completed before the next record so the two are never merged. Only the outcome 'detected' is ever reused; timeout, passed and every error outcome are run again.
 A 'timeout' is never a detection, and a newer timeout or failure of a mutant outranks an older detection.
 """
 import hashlib
@@ -94,14 +94,14 @@ def make_record(ident, name, outcome, elapsed, now=None):
 def read_records(path):
     """All well-formed records of the log; a missing file, blank or damaged lines give nothing for those lines."""
     try:
-        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").split("\n")
     except OSError:
         return []
     out = []
     for line in lines:
         try:
             rec = json.loads(line)
-        except ValueError:
+        except (ValueError, RecursionError):   # a deeply nested broken line is skipped, never fatal
             continue
         if isinstance(rec, dict) and rec.get("schema") == SCHEMA and isinstance(rec.get("mutant"), str):
             out.append(rec)
@@ -110,8 +110,15 @@ def read_records(path):
 
 def append_record(path, record):
     with _LOCK:
-        with open(path, "a", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+        with open(path, "a+b") as f:
+            f.seek(0, os.SEEK_END)
+            if f.tell() > 0:
+                f.seek(-1, os.SEEK_END)
+                last = f.read(1)
+                f.seek(0, os.SEEK_END)
+                if last != b"\n":                   # cut-off last line: end it so the new record stays on its own line
+                    f.write(b"\n")
+            f.write((json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8"))
             f.flush()
             os.fsync(f.fileno())
 
@@ -130,10 +137,17 @@ def _usable_identity(ident):
         return False
 
 
+def _usable_extras(rec):
+    """elapsed: finite real number >= 0 (bool excluded); timestamp: non-empty string. Both are written by make_record."""
+    elapsed, stamp = rec.get("elapsed"), rec.get("timestamp")
+    return (isinstance(elapsed, (int, float)) and not isinstance(elapsed, bool) and math.isfinite(elapsed) and elapsed >= 0
+            and isinstance(stamp, str) and stamp.strip() != "")
+
+
 def valid_record(rec):
     """True when the record has a known outcome, a mutant name and a complete, well-typed identity. Others are skipped, never raised on."""
     return (isinstance(rec, dict) and isinstance(rec.get("mutant"), str) and isinstance(rec.get("outcome"), str)
-            and rec["outcome"] in OUTCOMES and _usable_identity(rec))
+            and rec["outcome"] in OUTCOMES and _usable_identity(rec) and _usable_extras(rec))
 
 
 def completed(records, ident):

@@ -213,6 +213,53 @@ class Log(unittest.TestCase):
         self.raw(self.rec())
         self.assertEqual(self.done(), {"a"})
 
+    # ---- A-169c: appending after damage, deep nesting, elapsed/timestamp
+    def test_appending_after_a_log_without_a_final_newline_does_not_merge_records(self):
+        first = json.dumps(self.rec(name="old"))
+        Path(self.path).write_text(first, encoding="utf-8")                  # complete record, no trailing newline
+        self.write(IDENT, "new", "detected")
+        self.assertEqual(self.done(), {"old", "new"})
+        self.assertTrue(Path(self.path).read_text(encoding="utf-8").startswith(first + "\n"))
+
+    def test_appending_after_a_truncated_last_line_keeps_the_new_record_and_the_old_bytes(self):
+        before = json.dumps(self.rec(name="old")) + "\n" + json.dumps(self.rec(name="cut"))[:40]
+        Path(self.path).write_bytes(before.encode("utf-8"))
+        self.write(IDENT, "new", "detected")
+        raw = Path(self.path).read_bytes()
+        self.assertTrue(raw.startswith(before.encode("utf-8")))              # nothing rewritten or truncated
+        self.assertEqual(self.done(), {"old", "new"})
+
+    def test_appending_to_a_log_with_a_final_newline_or_to_a_new_file_adds_no_blank_line(self):
+        self.write(IDENT, "a", "detected")
+        self.write(IDENT, "b", "detected")
+        text = Path(self.path).read_text(encoding="utf-8")
+        self.assertEqual(len(text.splitlines()), 2)
+        self.assertNotIn("\n\n", text)
+
+    def test_a_deeply_nested_broken_line_does_not_stop_the_resume(self):
+        deep = "[" * 200000
+        with open(self.path, "w", encoding="utf-8") as f:
+            f.write(deep + "\n" + '{"a":' * 100000 + "\n" + json.dumps(self.rec(name="ok")) + "\n")
+        self.assertEqual(self.done(), {"ok"})
+
+    def test_a_record_without_or_with_a_wrong_elapsed_or_timestamp_is_not_reused(self):
+        bad = [dict(elapsed=KeyError), dict(elapsed=None), dict(elapsed="1.0"), dict(elapsed=True), dict(elapsed=-1.0),
+               dict(elapsed=float("nan")), dict(elapsed=float("inf")), dict(elapsed=[1]),
+               dict(timestamp=KeyError), dict(timestamp=None), dict(timestamp=5), dict(timestamp=""), dict(timestamp="  ")]
+        for change in bad:
+            with self.subTest(change=change):
+                Path(self.path).write_text("", encoding="utf-8")
+                self.raw(self.rec(**change))
+                self.assertFalse(mutantlog.valid_record(mutantlog.read_records(self.path)[0]))
+                self.assertEqual(self.done(), set())
+        Path(self.path).write_text("", encoding="utf-8")
+        self.raw(self.rec(elapsed=0), self.rec(name="b", elapsed=2))          # zero and integers are fine
+        self.assertEqual(self.done(), {"a", "b"})
+
+    def test_a_timeout_or_failure_is_never_counted_as_detected_even_when_incomplete_records_surround_it(self):
+        self.raw(self.rec(state="detected"), self.rec(state="timeout"), self.rec(state="detected", elapsed=KeyError))
+        self.assertEqual(self.done(), set())     # the incomplete newer detection does not restore the old one
+
 
 class Digests(unittest.TestCase):
     def test_table_digest_follows_names_and_definitions(self):
