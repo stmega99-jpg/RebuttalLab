@@ -111,7 +111,7 @@ class ControlIds(unittest.TestCase):
         self.assertEqual(new[0]["id"], "P1B1-667")
         self.assertEqual(new[-1]["id"], "P1B1-934")
         self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(667, 935)])
-        self.assertEqual(len(registry["controls"]), 2319, "1138 of the audited commit, the 530 of the eighth audit, the 298 of the ninth audit, the 76 of the tenth audit, the 107 of the eleventh audit and the 170 of the twelfth audit so far")
+        self.assertEqual(len(registry["controls"]), 2319, "1138 of the audited commit, the 530 of the eighth audit, the 298 of the ninth audit, the 76 of the tenth audit, the 107 of the eleventh audit and the 170 of the twelfth audit")
         self.assertEqual(sum(1 for e in new if e["kind"] == "normal"), sum(1 for c in NEW[666:934] if c[1] == "normal"))
         self.assertFalse(any("changed_since_94bc1aa" in e for e in new))
 

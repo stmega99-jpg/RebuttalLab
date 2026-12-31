@@ -1,6 +1,8 @@
 """Tests of the twelfth independent audit (A-165 ..) that are not single controls: every counterexample of tests.repro_audit13 and the normal
 controls that must stay as they are, and properties over the transformations that must not change a verdict. Each stage of the round adds its
 section."""
+import json
+import pathlib
 import unittest
 
 from refeval import evaluate
@@ -137,6 +139,66 @@ class A168TheDiagnosticTextsSayWhatIsTrue(unittest.TestCase):
         self.assertEqual(len(rows), 88)
         self.assertEqual([r["label"] for r in rows if r["established"]], [])
         self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+
+HERE = pathlib.Path(__file__).resolve().parent
+DROP = ("approvals", "signatures", "impact_judgements", "revocation_history")
+
+
+def science(data):
+    """The scientific input and the register: everything except approvals, signatures, impact judgements and the revocation history."""
+    return {k: v for k, v in data.items() if k not in DROP}
+
+
+class EarlierApprovals(unittest.TestCase):
+    """legacy11: the inputs of tests.repro_audit13 that the audited commit 6962e0e (p1b-1.11, ref-numeric-10) judged ready, built and approved there and
+    passed unchanged to the corrected evaluator: 896 counterexamples (false ready: A-165 224, A-166 208, A-167 464; A-168 and A-169 have none, A-169 is
+    mutant-only) and 220 normal controls (A-165 40, A-166 34, A-167 112, A-168 16, A-169 18). The over-holds, the missing-reason cases and the cases
+    already held on 6962e0e are not in the file."""
+
+    def rows(self):
+        return json.loads((HERE / "legacy11" / "frozen_6962e0e_audit13.json").read_text(encoding="utf-8"))
+
+    def test_the_old_approvals_give_no_ready_under_the_new_rules(self):
+        rows = self.rows()
+        self.assertEqual((len(rows), sum(r["counterexample"] for r in rows)), (1116, 896))
+        self.assertEqual({r["verdict_then"] for r in rows}, {"ready"})
+        by = {}
+        for r in rows:
+            by[(r["id"], r["counterexample"])] = by.get((r["id"], r["counterexample"]), 0) + 1
+        self.assertEqual(by, {("A-165", True): 224, ("A-166", True): 208, ("A-167", True): 464,
+                              ("A-165", False): 40, ("A-166", False): 34, ("A-167", False): 112, ("A-168", False): 16, ("A-169", False): 18})
+        for row in rows:
+            r = evaluate(row["input"])
+            self.assertNotEqual(r["submission"], "ready", row["name"])
+            self.assertIn("approval_impact_pending", r["reason_codes"], row["name"])
+
+    def test_the_old_approvals_carry_the_rules_of_the_old_evaluator(self):
+        from refeval import vocab
+        from refeval.canon import rules_digest
+        now = rules_digest("ref-rules-2", vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION)
+        old = rules_digest("ref-rules-2", "ref-numeric-10", "p1b-1.11")
+        self.assertNotEqual(now, old)
+        self.assertEqual((vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION), ("ref-numeric-11", "p1b-1.12"))
+        for row in self.rows():
+            self.assertEqual({a["rules_version"] for a in row["input"]["approvals"]} & {now}, set(), row["name"])
+
+    def test_three_levels_of_identity_between_the_old_and_the_new_tree(self):
+        """Scientific input and register: identical between the trees (the same builders). Registry of the construction: the same labels and indexes.
+        The complete input with approvals: never identical (the approvals bind the rules version of their evaluator)."""
+        rows = self.rows()
+        cases = r13.CASES
+        self.assertEqual(sum(cases[r["index"]][2]() == cases[r["index"]][2]() for r in rows), 1116)
+        self.assertEqual(sum(science(cases[r["index"]][2]()) == science(r["input"]) for r in rows), 1116)
+        self.assertEqual(sum(cases[r["index"]][2]() == r["input"] for r in rows), 0)
+        self.assertEqual({cases[r["index"]][1] for r in rows}, {r["name"] for r in rows})
+
+    def test_rebuilt_with_new_approvals_the_counterexamples_do_not_stand_and_the_normal_inputs_are_ready(self):
+        now = r13.run_all()
+        for row in self.rows():
+            self.assertFalse(now[row["index"]]["established"], row["name"])
+            if not row["counterexample"]:
+                self.assertEqual(now[row["index"]]["submission"], "ready", row["name"])
 
 
 if __name__ == "__main__":

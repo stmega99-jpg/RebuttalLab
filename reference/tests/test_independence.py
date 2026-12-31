@@ -142,7 +142,7 @@ class StandAlone(unittest.TestCase):
             shutil.copytree(ROOT, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
             self.assertEqual([p.name for p in Path(tmp).iterdir()], ["reference"], "nothing but the copy exists")
             env = child_env(REFEVAL_STANDALONE_CHILD="1")
-            done, timed_out = run_python(["-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=target, env=env, timeout=600)
+            done, timed_out = run_python(["-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=target, env=env, timeout=1500)   # the whole suite in the copy takes about 10 minutes (12th audit: 600 s was no longer enough)
             self.assertFalse(timed_out, "the stand-alone run timed out")
             self.assertEqual(done.returncode, 0, done.stderr[-3000:])
             self.assertRegex(done.stderr, r"Ran [1-9][0-9]* tests")
