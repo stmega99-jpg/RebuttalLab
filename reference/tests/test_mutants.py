@@ -29,7 +29,7 @@ MODULES = ["tests.test_controls", "tests.test_states", "tests.test_render", "tes
            "tests.test_independent_checks", "tests.test_legacy_migration", "tests.test_p1b1_counterexample", "tests.test_p1b1_invariants",
            "tests.legacy.test_legacy", "tests.test_audit2", "tests.test_audit3",
            "tests.test_schema_versions", "tests.test_identity_oracle", "tests.test_numeric_oracle", "tests.test_scope", "tests.test_audit4", "tests.test_audit5", "tests.test_audit6",
-           "tests.test_audit7", "tests.test_mean_oracle", "tests.test_common_oracle", "tests.test_audit8", "tests.test_audit9", "tests.test_audit10", "tests.test_audit11", "tests.test_audit12", "tests.test_wording168", "tests.test_a169"]
+           "tests.test_audit7", "tests.test_mean_oracle", "tests.test_common_oracle", "tests.test_audit8", "tests.test_audit9", "tests.test_audit10", "tests.test_audit11", "tests.test_audit12", "tests.test_audit13", "tests.test_wording168", "tests.test_a169"]
 CODE = "import sys, unittest; sys.path.insert(0, '.'); unittest.main(module=None, argv=['x'] + %r)" % (MODULES,)
 
 MUTANTS = [
@@ -480,6 +480,11 @@ MUTANTS = [
     ('A-168: a condition the sentence states and the record does not confirm is called unshown', 'evidence.py', 'unshown = [c for c in hidden if c not in stated]\n', 'unshown = list(hidden)\n'),
     ('A-168: a condition the sentence states and the record does not confirm is not told at all', 'evidence.py', 'unconfirmed = [c for c in hidden if c in stated]\n', 'unconfirmed = []\n'),
     ('A-168: the hold of a vanished retired record drops the literature guidance', 'evidence.py', 'keep the "\n                          "original literature record there)', 'keep the "\n                          "original record there)'),
+    ('A-170: an aggregate that is not bound never reports its rounding boundary', 'evidence.py', '            elif aggregate_boundary(cls, a):', '            elif False:'),
+    ('A-170: the boundary of the recomputed mean or median of an aggregate is not looked for', 'evidence.py', '    return verdict == "confirmed" and factlib.boundary_only(values, cls)', '    return False'),
+    ('A-170: the boundary of a maximum or minimum of registered runs is not looked for', 'evidence.py', '        return fe.interval.contains(stat) and factlib.boundary_only((stat,), cls)', '        return False'),
+    ('A-170: the boundary of an aggregate is looked for without the registered number of constituent runs', 'evidence.py', '    if not classes or run_count(classes, rep.k)[0] != "ok":\n        return False', '    if not classes:\n        return False'),
+    ('A-170: the boundary of the bound aggregate is reported a second time by the related-set check', 'evidence.py', 'for cls, agg in rounded if not_checked_here(cls)])', 'for cls, agg in rounded])'),
     ('A-160: the reuse of a retired ID is looked for only while the fact is still a current fact', 'evidence.py', '        if reused:\n', '        if reused and now_fact is not None:\n'),
     ('A-160: the last retired node of the history counts as reused (a retirement with no later node)', 'evidence.py', 'enumerate(seq[:-1])', 'enumerate(seq)'),
     ('A-160: an unregistered current version is never added to the nodes of the history (the reuse after a retirement is missed)', 'evidence.py', '            seq.append(fact_node(now_fact))\n', '            pass\n'),

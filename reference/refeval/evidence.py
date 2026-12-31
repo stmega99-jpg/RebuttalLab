@@ -767,10 +767,12 @@ def aggregate_feasible(fe, cls, pool):
 
 
 def related_aggregates(a):
-    """A-143: the aggregate observations of the relevant set A, bound or not, whose registered constituent runs PROVE that the reported value
-    cannot be the statistic: [(class, aggregation)]. Computed once per core key (the caller caches it). Only a proof counts: constituents
-    missing or not exactly determined, and aggregates that are not recomputed, are not contradictions."""
-    out, groups = [], {}
+    """A-143, A-170: the aggregate observations of the relevant set A, bound or not, that the registered constituent runs judge:
+    ([(class, aggregation)] whose runs PROVE that the reported value cannot be the statistic, [(class, aggregation)] whose recomputed
+    statistic is CONFIRMED but lies on an end of a rounding interval of a record with an unknown rounding implementation). Computed once
+    per core key (the caller caches it). Only a proof counts: constituents missing or not exactly determined, and aggregates that are not
+    recomputed, are neither contradictions nor boundaries. Which record is bound does not matter."""
+    out, boundary, groups = [], [], {}
     for f in a:
         if f.kind == "E" and f.d["aggregation"] in ("mean", "median", "max", "min"):
             groups.setdefault((f.family, f.measure), []).append(f)
@@ -778,7 +780,30 @@ def related_aggregates(a):
         for cls in observation_classes(group):
             if aggregate_state(factlib.feasible(cls), cls, a)[0] == "impossible":
                 out.append((cls, cls[0].d["aggregation"]))
-    return out
+            elif aggregate_boundary(cls, a):
+                boundary.append((cls, cls[0].d["aggregation"]))
+    return out, boundary
+
+
+def aggregate_boundary(cls, pool):
+    """A-170: the recomputed mean, median, maximum or minimum of the registered constituent runs of the aggregate observation `cls` is
+    determined, the reported value allows it, and it is on an end of the rounding interval of a record of `cls` whose rounding
+    implementation is not known (factlib.boundary_only, A-114): the computation path must be confirmed, as for a bound aggregate."""
+    fe = factlib.feasible(cls)
+    rep = cls[0]
+    if fe.empty or rep.kind != "E" or rep.d["aggregation"] not in ("mean", "median", "max", "min") or rep.group_id is None or rep.k is None:
+        return False
+    classes = observation_classes(members_of(rep, pool))
+    if not classes or run_count(classes, rep.k)[0] != "ok":
+        return False
+    runs = [factlib.feasible(c) for c in classes]
+    if rep.d["aggregation"] in ("max", "min"):
+        if any(r.empty or r.point is None for r in runs):
+            return False
+        stat = (max if rep.d["aggregation"] == "max" else min)(r.point for r in runs)
+        return fe.interval.contains(stat) and factlib.boundary_only((stat,), cls)
+    verdict, values = recompute(rep.d["aggregation"], runs, fe.interval)
+    return verdict == "confirmed" and factlib.boundary_only(values, cls)
 
 
 def mean_lattice(aggregation, runs):
@@ -1092,16 +1117,20 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
                           "its content is never inferred when the original record is absent",
                           fact=[u["eid"], u["fid"]], resolution=u["resolution"], retired_absent=True))
     if cache is not None and ("aggregates",) + key in cache:         # A-143: once per core key, shared by every claim of it
-        impossible = cache[("aggregates",) + key]
+        impossible, rounded = cache[("aggregates",) + key]
     else:
-        impossible = related_aggregates(a)
+        impossible, rounded = related_aggregates(a)
         if cache is not None:
-            cache[("aggregates",) + key] = impossible
+            cache[("aggregates",) + key] = (impossible, rounded)
+    not_checked_here = lambda cls: not (b is not None and any((x.eid, x.id) == (b["source"]["element_id"], b["source"]["fact_id"]) for x in cls)
+                                        and claim_selection(slots) == "group_statistic")        # the selection check of the bound aggregate says it
     out += _capped("numeric_selection_conflict", cid, [
         (f"{min((x.eid, x.id) for x in cls)[0]}/{min((x.eid, x.id) for x in cls)[1]}: no possible values of the constituent runs give this {agg}",
-         dict(facts=sorted([x.eid, x.id, x.version] for x in cls))) for cls, agg in impossible
-        if not (b is not None and any((x.eid, x.id) == (b["source"]["element_id"], b["source"]["fact_id"]) for x in cls)
-                and claim_selection(slots) == "group_statistic")])
+         dict(facts=sorted([x.eid, x.id, x.version] for x in cls))) for cls, agg in impossible if not_checked_here(cls)])
+    out += _capped("numeric_rounding_boundary", cid, [
+        (f"{min((x.eid, x.id) for x in cls)[0]}/{min((x.eid, x.id) for x in cls)[1]}: the recomputed {agg} of the constituent runs is on an end of the "
+         "rounding interval of a record whose rounding implementation is not known (nearest_unspecified): the computation path must be confirmed",
+         dict(facts=sorted([x.eid, x.id, x.version] for x in cls))) for cls, agg in rounded if not_checked_here(cls)])
     if b is not None and bound is None and (b["source"]["element_id"], b["source"]["fact_id"]) in retired:
         out.append(_r("numeric_source_retired", cid, f"{b['source']['element_id']}/{b['source']['fact_id']} was retired or corrected",
                       fact=[b["source"]["element_id"], b["source"]["fact_id"]]))

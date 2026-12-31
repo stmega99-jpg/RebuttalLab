@@ -2619,8 +2619,34 @@
 | N2317 | P1B1-2317 | control: precision: E5 is a run of seed 5, E2 and E4 retired is ready (independent) (A-169) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N2318 | P1B1-2318 | control: recall: E2 is exactly 50.1 too, E2 and E4 retired is ready (self_confirmed) (A-169) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N2319 | P1B1-2319 | control: recall: E2 is exactly 50.1 too, E2 and E4 retired is ready (independent) (A-169) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2320 | P1B1-2320 | mean of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound g1 is held for the rounding boundary of G2 (self_confirmed) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2321 | P1B1-2321 | mean of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound g1 is held for the rounding boundary of G2 (independent) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2322 | P1B1-2322 | median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (self_confirmed) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2323 | P1B1-2323 | median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (independent) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2324 | P1B1-2324 | max of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (self_confirmed) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2325 | P1B1-2325 | max of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (independent) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2326 | P1B1-2326 | min of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (self_confirmed) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2327 | P1B1-2327 | min of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (independent) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2328 | P1B1-2328 | mean of exact 50.5: G1 and G2 nearest_unspecified, bound g1 is held (self_confirmed) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2329 | P1B1-2329 | mean of exact 50.5: G1 and G2 nearest_unspecified, bound g1 is held (independent) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2330 | P1B1-2330 | median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound g2 is held for the rounding boundary of G2 (self_confirmed) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2331 | P1B1-2331 | median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound g2 is held for the rounding boundary of G2 (independent) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2332 | P1B1-2332 | mean of exact 50.5: bound G1, constituent duplicates dup retired by P-author, order 12 is held (self_confirmed) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2333 | P1B1-2333 | mean of exact 50.5: bound G1, constituent duplicates dup retired by P-author, order 12 is held (independent) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2334 | P1B1-2334 | median of exact 49.5: bound G1, constituent duplicates dup2 retired by P-rev, order 21 is held (self_confirmed) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2335 | P1B1-2335 | median of exact 49.5: bound G1, constituent duplicates dup2 retired by P-rev, order 21 is held (independent) (A-170) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2336 | P1B1-2336 | control: mean of 50.1, both groups nearest_even, bound g1 is ready (self_confirmed) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2337 | P1B1-2337 | control: mean of 50.1, both groups nearest_even, bound g1 is ready (independent) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2338 | P1B1-2338 | control: median of exact 50.5, both groups nearest_even, bound single is ready (self_confirmed) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2339 | P1B1-2339 | control: median of exact 50.5, both groups nearest_even, bound single is ready (independent) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2340 | P1B1-2340 | control: max of 50.1, G2 nearest_unspecified (interior), bound single is ready (self_confirmed) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2341 | P1B1-2341 | control: max of 50.1, G2 nearest_unspecified (interior), bound single is ready (independent) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2342 | P1B1-2342 | control: min of 50.1, both groups nearest_even, bound single is ready (self_confirmed) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2343 | P1B1-2343 | control: min of 50.1, both groups nearest_even, bound single is ready (independent) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2344 | P1B1-2344 | control: median of 50.1, G2 nearest_unspecified (interior), bound g2 is ready (self_confirmed) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2345 | P1B1-2345 | control: median of 50.1, G2 nearest_unspecified (interior), bound g2 is ready (independent) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
 
-追加 2319 件（twin_b 38、normal 653、anomaly 1628）。期待と実測の一致 2319 件。
+追加 2345 件（twin_b 38、normal 663、anomaly 1644）。期待と実測の一致 2345 件。
 
 ## 変更履歴（期待値の変更と削除した変異）
 

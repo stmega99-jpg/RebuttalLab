@@ -3372,3 +3372,40 @@ for _needle, _state, _codes in _TWELFTH5:
     assert len(_hits) == 2, (_needle, _hits)
     for _index in _hits:
         add(f"{_r13().CASES[_index][1]} (A-169)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro13(_index))
+
+
+# ---- thirteenth audit, stage 1 (A-170): a selection of the cases of tests/repro_audit14.py (both modes), expectations written by hand: the rounding boundary
+# of a recomputed aggregate of the relevant set (the statistic of its registered constituent runs is on an end of the rounding interval of a
+# nearest_unspecified record) is reported whichever record is bound, a single run, the aggregate of another group or the aggregate itself (mean, median,
+# max, min); an interior value and a known rule are ready.
+def _r14():
+    from . import repro_audit14
+    return repro_audit14
+
+
+def _from_repro14(index):
+    def build():
+        return _r14().CASES[index][2]()
+    return build
+
+
+_THIRTEENTH1 = [
+    ("mean of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound g1 is held", "draft_only", ("numeric_rounding_boundary",)),
+    ("median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held", "draft_only", ("numeric_rounding_boundary",)),
+    ("max of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound single is held", "draft_only", ("numeric_rounding_boundary",)),
+    ("min of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held", "draft_only", ("numeric_rounding_boundary",)),
+    ("mean of exact 50.5: G1 and G2 nearest_unspecified, bound g1 is held", "draft_only", ("numeric_rounding_boundary",)),
+    ("median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound g2 is held", "draft_only", ("numeric_rounding_boundary",)),
+    ("mean of exact 50.5: bound G1, constituent duplicates dup retired by P-author, order 12 is held", "draft_only", ("numeric_rounding_boundary",)),
+    ("median of exact 49.5: bound G1, constituent duplicates dup2 retired by P-rev, order 21 is held", "draft_only", ("numeric_rounding_boundary",)),
+    ("control: mean of 50.1, both groups nearest_even, bound g1 is ready", "ready", ()),
+    ("control: median of exact 50.5, both groups nearest_even, bound single is ready", "ready", ()),
+    ("control: max of 50.1, G2 nearest_unspecified (interior), bound single is ready", "ready", ()),
+    ("control: min of 50.1, both groups nearest_even, bound single is ready", "ready", ()),
+    ("control: median of 50.1, G2 nearest_unspecified (interior), bound g2 is ready", "ready", ()),
+]
+for _needle, _state, _codes in _THIRTEENTH1:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r14().CASES) if _i == "A-170" and _l.startswith(_needle)]
+    assert len(_hits) == 2, (_needle, _hits)
+    for _index in _hits:
+        add(f"{_r14().CASES[_index][1]} (A-170)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro14(_index))

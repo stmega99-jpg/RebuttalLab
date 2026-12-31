@@ -14579,6 +14579,162 @@
    "id": "P1B1-2319",
    "kind": "normal",
    "name": "control: recall: E2 is exactly 50.1 too, E2 and E4 retired is ready (independent) (A-169)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2320",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound g1 is held for the rounding boundary of G2 (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2321",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound g1 is held for the rounding boundary of G2 (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2322",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2323",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2324",
+   "kind": "anomaly",
+   "name": "max of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2325",
+   "kind": "anomaly",
+   "name": "max of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2326",
+   "kind": "anomaly",
+   "name": "min of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2327",
+   "kind": "anomaly",
+   "name": "min of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2328",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: G1 and G2 nearest_unspecified, bound g1 is held (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2329",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: G1 and G2 nearest_unspecified, bound g1 is held (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2330",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound g2 is held for the rounding boundary of G2 (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2331",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound g2 is held for the rounding boundary of G2 (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2332",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: bound G1, constituent duplicates dup retired by P-author, order 12 is held (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2333",
+   "kind": "anomaly",
+   "name": "mean of exact 50.5: bound G1, constituent duplicates dup retired by P-author, order 12 is held (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2334",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: bound G1, constituent duplicates dup2 retired by P-rev, order 21 is held (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2335",
+   "kind": "anomaly",
+   "name": "median of exact 49.5: bound G1, constituent duplicates dup2 retired by P-rev, order 21 is held (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2336",
+   "kind": "normal",
+   "name": "control: mean of 50.1, both groups nearest_even, bound g1 is ready (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2337",
+   "kind": "normal",
+   "name": "control: mean of 50.1, both groups nearest_even, bound g1 is ready (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2338",
+   "kind": "normal",
+   "name": "control: median of exact 50.5, both groups nearest_even, bound single is ready (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2339",
+   "kind": "normal",
+   "name": "control: median of exact 50.5, both groups nearest_even, bound single is ready (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2340",
+   "kind": "normal",
+   "name": "control: max of 50.1, G2 nearest_unspecified (interior), bound single is ready (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2341",
+   "kind": "normal",
+   "name": "control: max of 50.1, G2 nearest_unspecified (interior), bound single is ready (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2342",
+   "kind": "normal",
+   "name": "control: min of 50.1, both groups nearest_even, bound single is ready (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2343",
+   "kind": "normal",
+   "name": "control: min of 50.1, both groups nearest_even, bound single is ready (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2344",
+   "kind": "normal",
+   "name": "control: median of 50.1, G2 nearest_unspecified (interior), bound g2 is ready (self_confirmed) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2345",
+   "kind": "normal",
+   "name": "control: median of 50.1, G2 nearest_unspecified (interior), bound g2 is ready (independent) (A-170)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -14628,7 +14784,7 @@
   "third audit / anomaly / draft_only": 23,
   "third audit / normal / ready": 47,
   "twelfth audit / anomaly / blocked": 14,
-  "twelfth audit / anomaly / draft_only": 88,
-  "twelfth audit / normal / ready": 68
+  "twelfth audit / anomaly / draft_only": 104,
+  "twelfth audit / normal / ready": 78
  }
 }
