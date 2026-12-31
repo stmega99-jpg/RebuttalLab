@@ -2645,8 +2645,50 @@
 | N2343 | P1B1-2343 | control: min of 50.1, both groups nearest_even, bound single is ready (independent) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N2344 | P1B1-2344 | control: median of 50.1, G2 nearest_unspecified (interior), bound g2 is ready (self_confirmed) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N2345 | P1B1-2345 | control: median of 50.1, G2 nearest_unspecified (interior), bound g2 is ready (independent) (A-170) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2346 | P1B1-2346 | config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S3 is a count mismatch (self_confirmed) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2347 | P1B1-2347 | config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S3 is a count mismatch (independent) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2348 | P1B1-2348 | config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S1 is a count mismatch (self_confirmed) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2349 | P1B1-2349 | config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S1 is a count mismatch (independent) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2350 | P1B1-2350 | config A n_eval 10000 vs primary 2500, S1 cites S4, bound S1 is a count mismatch (self_confirmed) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2351 | P1B1-2351 | config A n_eval 10000 vs primary 2500, S1 cites S4, bound S1 is a count mismatch (independent) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2352 | P1B1-2352 | config A n_eval 5000, S1 cites nothing, S3 retired as duplicate_registration by P-author, bound S1 is a count mismatch (self_confirmed) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2353 | P1B1-2353 | config A n_eval 5000, S1 cites nothing, S3 retired as duplicate_registration by P-author, bound S1 is a count mismatch (independent) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2354 | P1B1-2354 | config A n_eval 10000, S1 cites S4, S3 retired as protocol_change by P-rev, bound S1 is a count mismatch (self_confirmed) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2355 | P1B1-2355 | config A n_eval 10000, S1 cites S4, S3 retired as protocol_change by P-rev, bound S1 is a count mismatch (independent) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2356 | P1B1-2356 | config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S3 is held for the boundary (self_confirmed) (A-171) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2357 | P1B1-2357 | config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S3 is held for the boundary (independent) (A-171) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2358 | P1B1-2358 | config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S1 is held for the boundary (self_confirmed) (A-171) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2359 | P1B1-2359 | config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S1 is held for the boundary (independent) (A-171) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2360 | P1B1-2360 | config B primary exact 74.835, S3 retired as data_entry_error by P-rev, bound S1 is held for the boundary (self_confirmed) (A-171) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2361 | P1B1-2361 | config B primary exact 74.835, S3 retired as data_entry_error by P-rev, bound S1 is held for the boundary (independent) (A-171) | anomaly |  | draft_only | draft_only | `numeric_rounding_boundary` | `numeric_rounding_boundary` | はい |
+| N2362 | P1B1-2362 | control: config A n_eval 5000, S1 cites S4, S3 withdrawn by its source, bound S1 is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2363 | P1B1-2363 | control: config A n_eval 5000, S1 cites S4, S3 withdrawn by its source, bound S1 is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2364 | P1B1-2364 | control: config A n_eval 10000, S1 cites nothing, the primary has the same count, S3 (wrong count) formally corrected, bound S1 is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2365 | P1B1-2365 | control: config A n_eval 10000, S1 cites nothing, the primary has the same count, S3 (wrong count) formally corrected, bound S1 is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2366 | P1B1-2366 | control: config A n_eval 5000, S1 cites nothing, S3 names no primary, bound S1 is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2367 | P1B1-2367 | control: config A n_eval 5000, S1 cites nothing, S3 names no primary, bound S1 is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2368 | P1B1-2368 | control: config A n_eval 10000, S1 cites S4, the primary has the same count, bound S1 is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2369 | P1B1-2369 | control: config A n_eval 10000, S1 cites S4, the primary has the same count, bound S1 is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2370 | P1B1-2370 | control: config B primary exact 74.845, S3 withdrawn by its source, bound S1 is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2371 | P1B1-2371 | control: config B primary exact 74.845, S3 withdrawn by its source, bound S1 is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2372 | P1B1-2372 | control: config B primary exact 74.840 (interior), bound S1 is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2373 | P1B1-2373 | control: config B primary exact 74.840 (interior), bound S1 is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2374 | P1B1-2374 | control: config A n_eval 5000, the primary named by S3 was withdrawn by its source, bound S1 is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2375 | P1B1-2375 | control: config A n_eval 5000, the primary named by S3 was withdrawn by its source, bound S1 is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2376 | P1B1-2376 | control: config A n_eval 5000, the primary named by S3 measures another dataset, bound S1 is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2377 | P1B1-2377 | control: config A n_eval 5000, the primary named by S3 measures another dataset, bound S1 is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2378 | P1B1-2378 | control: config A n_eval 5000, the primary named by S3 is not cited by the claim, bound S1 is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2379 | P1B1-2379 | control: config A n_eval 5000, the primary named by S3 is not cited by the claim, bound S1 is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2380 | P1B1-2380 | config A n_eval 5000 vs primary 2500, S1 states no count (S3 does), bound S1 is a count mismatch (self_confirmed) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2381 | P1B1-2381 | config A n_eval 5000 vs primary 2500, S1 states no count (S3 does), bound S1 is a count mismatch (independent) (A-171) | anomaly |  | blocked | blocked | `numeric_source_record_mismatch` | `numeric_source_record_mismatch` | はい |
+| N2382 | P1B1-2382 | config B the primary named by S3 is exact 70.00, bound S1 is a contradiction (self_confirmed) (A-171) | anomaly |  | blocked | blocked | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | はい |
+| N2383 | P1B1-2383 | config B the primary named by S3 is exact 70.00, bound S1 is a contradiction (independent) (A-171) | anomaly |  | blocked | blocked | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | `numeric_selection_undisclosed`, `numeric_source_record_mismatch` | はい |
+| N2384 | P1B1-2384 | control: config A n_eval 5000, the primary named by S3 was retired (protocol_change), bound S1 is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2385 | P1B1-2385 | control: config A n_eval 5000, the primary named by S3 was retired (protocol_change), bound S1 is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2386 | P1B1-2386 | control: config C the primary named by S3 prints 74.8, bound S1 keeps its own printing and is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2387 | P1B1-2387 | control: config C the primary named by S3 prints 74.8, bound S1 keeps its own printing and is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
 
-追加 2345 件（twin_b 38、normal 663、anomaly 1644）。期待と実測の一致 2345 件。
+追加 2387 件（twin_b 38、normal 685、anomaly 1664）。期待と実測の一致 2387 件。
 
 ## 変更履歴（期待値の変更と削除した変異）
 

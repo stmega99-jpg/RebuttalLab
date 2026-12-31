@@ -14735,6 +14735,258 @@
    "id": "P1B1-2345",
    "kind": "normal",
    "name": "control: median of 50.1, G2 nearest_unspecified (interior), bound g2 is ready (independent) (A-170)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2346",
+   "kind": "anomaly",
+   "name": "config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S3 is a count mismatch (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2347",
+   "kind": "anomaly",
+   "name": "config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S3 is a count mismatch (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2348",
+   "kind": "anomaly",
+   "name": "config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S1 is a count mismatch (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2349",
+   "kind": "anomaly",
+   "name": "config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S1 is a count mismatch (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2350",
+   "kind": "anomaly",
+   "name": "config A n_eval 10000 vs primary 2500, S1 cites S4, bound S1 is a count mismatch (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2351",
+   "kind": "anomaly",
+   "name": "config A n_eval 10000 vs primary 2500, S1 cites S4, bound S1 is a count mismatch (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2352",
+   "kind": "anomaly",
+   "name": "config A n_eval 5000, S1 cites nothing, S3 retired as duplicate_registration by P-author, bound S1 is a count mismatch (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2353",
+   "kind": "anomaly",
+   "name": "config A n_eval 5000, S1 cites nothing, S3 retired as duplicate_registration by P-author, bound S1 is a count mismatch (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2354",
+   "kind": "anomaly",
+   "name": "config A n_eval 10000, S1 cites S4, S3 retired as protocol_change by P-rev, bound S1 is a count mismatch (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2355",
+   "kind": "anomaly",
+   "name": "config A n_eval 10000, S1 cites S4, S3 retired as protocol_change by P-rev, bound S1 is a count mismatch (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2356",
+   "kind": "anomaly",
+   "name": "config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S3 is held for the boundary (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2357",
+   "kind": "anomaly",
+   "name": "config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S3 is held for the boundary (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2358",
+   "kind": "anomaly",
+   "name": "config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S1 is held for the boundary (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2359",
+   "kind": "anomaly",
+   "name": "config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S1 is held for the boundary (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2360",
+   "kind": "anomaly",
+   "name": "config B primary exact 74.835, S3 retired as data_entry_error by P-rev, bound S1 is held for the boundary (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2361",
+   "kind": "anomaly",
+   "name": "config B primary exact 74.835, S3 retired as data_entry_error by P-rev, bound S1 is held for the boundary (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2362",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, S1 cites S4, S3 withdrawn by its source, bound S1 is ready (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2363",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, S1 cites S4, S3 withdrawn by its source, bound S1 is ready (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2364",
+   "kind": "normal",
+   "name": "control: config A n_eval 10000, S1 cites nothing, the primary has the same count, S3 (wrong count) formally corrected, bound S1 is ready (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2365",
+   "kind": "normal",
+   "name": "control: config A n_eval 10000, S1 cites nothing, the primary has the same count, S3 (wrong count) formally corrected, bound S1 is ready (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2366",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, S1 cites nothing, S3 names no primary, bound S1 is ready (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2367",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, S1 cites nothing, S3 names no primary, bound S1 is ready (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2368",
+   "kind": "normal",
+   "name": "control: config A n_eval 10000, S1 cites S4, the primary has the same count, bound S1 is ready (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2369",
+   "kind": "normal",
+   "name": "control: config A n_eval 10000, S1 cites S4, the primary has the same count, bound S1 is ready (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2370",
+   "kind": "normal",
+   "name": "control: config B primary exact 74.845, S3 withdrawn by its source, bound S1 is ready (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2371",
+   "kind": "normal",
+   "name": "control: config B primary exact 74.845, S3 withdrawn by its source, bound S1 is ready (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2372",
+   "kind": "normal",
+   "name": "control: config B primary exact 74.840 (interior), bound S1 is ready (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2373",
+   "kind": "normal",
+   "name": "control: config B primary exact 74.840 (interior), bound S1 is ready (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2374",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, the primary named by S3 was withdrawn by its source, bound S1 is ready (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2375",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, the primary named by S3 was withdrawn by its source, bound S1 is ready (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2376",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, the primary named by S3 measures another dataset, bound S1 is ready (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2377",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, the primary named by S3 measures another dataset, bound S1 is ready (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2378",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, the primary named by S3 is not cited by the claim, bound S1 is ready (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2379",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, the primary named by S3 is not cited by the claim, bound S1 is ready (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2380",
+   "kind": "anomaly",
+   "name": "config A n_eval 5000 vs primary 2500, S1 states no count (S3 does), bound S1 is a count mismatch (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2381",
+   "kind": "anomaly",
+   "name": "config A n_eval 5000 vs primary 2500, S1 states no count (S3 does), bound S1 is a count mismatch (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2382",
+   "kind": "anomaly",
+   "name": "config B the primary named by S3 is exact 70.00, bound S1 is a contradiction (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2383",
+   "kind": "anomaly",
+   "name": "config B the primary named by S3 is exact 70.00, bound S1 is a contradiction (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2384",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, the primary named by S3 was retired (protocol_change), bound S1 is ready (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2385",
+   "kind": "normal",
+   "name": "control: config A n_eval 5000, the primary named by S3 was retired (protocol_change), bound S1 is ready (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2386",
+   "kind": "normal",
+   "name": "control: config C the primary named by S3 prints 74.8, bound S1 keeps its own printing and is ready (self_confirmed) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2387",
+   "kind": "normal",
+   "name": "control: config C the primary named by S3 prints 74.8, bound S1 keeps its own printing and is ready (independent) (A-171)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -14783,8 +15035,8 @@
   "third audit / anomaly / blocked": 45,
   "third audit / anomaly / draft_only": 23,
   "third audit / normal / ready": 47,
-  "twelfth audit / anomaly / blocked": 14,
-  "twelfth audit / anomaly / draft_only": 104,
-  "twelfth audit / normal / ready": 78
+  "twelfth audit / anomaly / blocked": 28,
+  "twelfth audit / anomaly / draft_only": 110,
+  "twelfth audit / normal / ready": 100
  }
 }

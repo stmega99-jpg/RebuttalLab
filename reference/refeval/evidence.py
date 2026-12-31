@@ -1467,6 +1467,62 @@ CHECK_OUTCOMES = ("agrees", "disagrees", "withdrawn")
 RECORD_KEYS = {"fact", "source", "checked_by", "checked_at", "outcome"}
 
 
+def _mate_primaries(cid, f, cp, reach, ctx):
+    """A-171: the cited primary of ANOTHER record of the citation's own observation. Records proven to be one observation (same study, version,
+    locator and statistic role, one measure) are one measurement: a cited_primary named by a mate (live, or retired but still constraining as in
+    A-166; never a record withdrawn by its source or formally corrected, A-153) is a primary of this observation too, so it must not be lost
+    because another mate is bound. The mate's reference is used only for what the explicit numbers say: a contradiction with the observation, the
+    number of evaluated items and a rounding boundary of the joint value. It is no source of a qualification: the check, the resolution printed
+    by the primary and the chain of this record are judged from this record's own cited_primary alone. Nothing is demanded of an observation
+    none of whose records names a primary."""
+    if f.kind != "S":
+        return []
+    usable = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) not in ctx.retired]
+
+    def one_observation(x, g):
+        return g.family == x.family and g.what == x.what and g.measure == x.measure and factlib.observation_relation(x, g) == "same"
+
+    def fits_alone(g):
+        return not factlib.feasible([x for x in usable if x is not g and one_observation(g, x)] + [g]).empty
+    standing = [g for g in ctx.fact_by_ref.values() if (g.eid, g.id) in ctx.constraining and fits_alone(g)]
+    mates = [g for g in usable + standing if g is not f and g.kind == "S" and one_observation(f, g)]
+    named = {}
+    for m in mates:
+        mcp = m.d["source"]["cited_primary"]
+        if mcp is None or (cp is not None and (mcp["element_id"], mcp["fact_id"]) == (cp["element_id"], cp["fact_id"])):
+            continue
+        t = ctx.fact_by_ref.get((mcp["element_id"], mcp["fact_id"]))
+        if (t is None or t.kind != "S" or t.d["source"]["source_kind"] != "primary_text" or (t.version, t.digest) != (mcp["version"], mcp["fact_digest"])
+                or (t.eid, t.id) in ctx.retired or t.eid not in reach or t.what != f.what or any(t.cond(k) != f.cond(k) for k in factlib.CONDITION_KEYS)
+                or _equal(f, t) is None):
+            continue                                       # the mate's own reference is not a usable one: that is judged when the mate is bound
+        named[(t.eid, t.id)] = t
+    if not named:
+        return []
+    out = []
+    citations = [g for g in usable + standing if g is f or one_observation(f, g)]
+    citations = list(dict.fromkeys(citations))
+    own = ctx.fact_by_ref.get((cp["element_id"], cp["fact_id"])) if cp is not None else None
+    base = []
+    if own is not None and own.kind == "S" and own.d["source"]["source_kind"] == "primary_text":
+        base = [g for g in usable + standing if g is own or one_observation(own, g)]
+    for key in sorted(named):
+        t = named[key]
+        theirs = list(dict.fromkeys(g for g in usable + standing if g is t or one_observation(t, g)))
+        joint = factlib.feasible(citations + [g for g in theirs + base if g not in citations])
+        cited = [key[0], key[1]]
+        if joint.empty:
+            if base and factlib.feasible(citations + [g for g in base if g not in citations]).empty:
+                continue                                   # already reported for the record's own cited primary
+            out.append(_r("numeric_source_record_mismatch", cid, "the citation and the cited primary named by another record of its "
+                          "observation cannot be one measurement: " + joint.why, cited=cited, fact=[f.eid, f.id]))
+        elif joint.boundary and not factlib.feasible(citations + [g for g in base if g not in citations]).boundary:
+            out.append(_r("numeric_rounding_boundary", cid, "the citation and the cited primary named by another record of its "
+                          "observation are one measurement only on an end of a rounding interval whose implementation is not known "
+                          "(nearest_unspecified)", cited=cited, fact=[f.eid, f.id]))
+    return out
+
+
 def check_literature(claim, f, ctx):
     """Provenance of a fact of a literature element (A-57, A-74, A-87). The evaluator compares the recorded check with the fact; it does
     not read the publication. A fact is `numeric_source_unverified` (hold) unless a T element in the claim's citations records a check
@@ -1557,6 +1613,7 @@ def check_literature(claim, f, ctx):
             if tuple(f.d["source"][k] for k in ("study_id", "source_version", "locator")) == tuple(target.d["source"][k] for k in ("study_id", "source_version", "locator")):
                 out.append(_r("numeric_source_unverified", cid, "the citation and its cited primary have the same study, version and locator: "
                                                               "that is no citation of another source and cannot be confirmed", cited=[cp["element_id"], cp["fact_id"]], fact=[f.eid, f.id]))
+    out += _mate_primaries(cid, f, cp, reach, ctx)
     sc, src = f.d["source_check"], f.d["source"]
     if sc["check_state"] != "checked":
         return out + [_r("numeric_source_unverified", cid, f"{f.eid}/{f.id} is a {src['source_kind']} with no recorded check against its source", fact=[f.eid, f.id])]

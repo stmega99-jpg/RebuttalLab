@@ -3409,3 +3409,37 @@ for _needle, _state, _codes in _THIRTEENTH1:
     assert len(_hits) == 2, (_needle, _hits)
     for _index in _hits:
         add(f"{_r14().CASES[_index][1]} (A-170)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro14(_index))
+
+
+# ---- thirteenth audit, stage 2 (A-171): a selection of the cases of tests/repro_audit14.py (both modes), expectations written by hand: the cited primary
+# named by another record of the same proven observation (a mate of the citation: same study, version, locator and statistic role) is not lost when the claim
+# is bound to another mate, or when the mate that names it is only retired; its count and its rounding boundary are kept. A mate withdrawn by its source,
+# a formally corrected mate, a primary with the same count and an observation none of whose records names a primary are as before.
+_THIRTEENTH2 = [
+    ("config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S3 is a count mismatch", "blocked", ("numeric_source_record_mismatch",)),
+    ("config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S1 is a count mismatch", "blocked", ("numeric_source_record_mismatch",)),
+    ("config A n_eval 10000 vs primary 2500, S1 cites S4, bound S1 is a count mismatch", "blocked", ("numeric_source_record_mismatch",)),
+    ("config A n_eval 5000, S1 cites nothing, S3 retired as duplicate_registration by P-author, bound S1 is a count mismatch", "blocked", ("numeric_source_record_mismatch",)),
+    ("config A n_eval 10000, S1 cites S4, S3 retired as protocol_change by P-rev, bound S1 is a count mismatch", "blocked", ("numeric_source_record_mismatch",)),
+    ("config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S3 is held for the boundary", "draft_only", ("numeric_rounding_boundary",)),
+    ("config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S1 is held for the boundary", "draft_only", ("numeric_rounding_boundary",)),
+    ("config B primary exact 74.835, S3 retired as data_entry_error by P-rev, bound S1 is held for the boundary", "draft_only", ("numeric_rounding_boundary",)),
+    ("control: config A n_eval 5000, S1 cites S4, S3 withdrawn by its source, bound S1 is ready", "ready", ()),
+    ("control: config A n_eval 10000, S1 cites nothing, the primary has the same count, S3 (wrong count) formally corrected, bound S1 is ready", "ready", ()),
+    ("control: config A n_eval 5000, S1 cites nothing, S3 names no primary, bound S1 is ready", "ready", ()),
+    ("control: config A n_eval 10000, S1 cites S4, the primary has the same count, bound S1 is ready", "ready", ()),
+    ("control: config B primary exact 74.845, S3 withdrawn by its source, bound S1 is ready", "ready", ()),
+    ("control: config B primary exact 74.840 (interior), bound S1 is ready", "ready", ()),
+    ("control: config A n_eval 5000, the primary named by S3 was withdrawn by its source, bound S1 is ready", "ready", ()),
+    ("control: config A n_eval 5000, the primary named by S3 measures another dataset, bound S1 is ready", "ready", ()),
+    ("control: config A n_eval 5000, the primary named by S3 is not cited by the claim, bound S1 is ready", "ready", ()),
+    ("config A n_eval 5000 vs primary 2500, S1 states no count (S3 does), bound S1 is a count mismatch", "blocked", ("numeric_source_record_mismatch",)),
+    ("config B the primary named by S3 is exact 70.00, bound S1 is a contradiction", "blocked", ("numeric_selection_undisclosed", "numeric_source_record_mismatch")),
+    ("control: config A n_eval 5000, the primary named by S3 was retired (protocol_change), bound S1 is ready", "ready", ()),
+    ("control: config C the primary named by S3 prints 74.8, bound S1 keeps its own printing and is ready", "ready", ()),
+]
+for _needle, _state, _codes in _THIRTEENTH2:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r14().CASES) if _i == "A-171" and _l.startswith(_needle)]
+    assert len(_hits) == 2, (_needle, _hits)
+    for _index in _hits:
+        add(f"{_r14().CASES[_index][1]} (A-171)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro14(_index))

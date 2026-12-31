@@ -71,5 +71,76 @@ class A170UnboundAggregateBoundary(unittest.TestCase):
         self.assertIn("nearest_unspecified", details[0])
 
 
+SRC_MISMATCH = ("blocked", ("numeric_source_record_mismatch",))
+
+
+class A171MateCitedPrimary(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a171_is_as_expected(self):
+        rows = [r for r in r14.run_all() if r["id"] == "A-171"]
+        self.assertEqual(len(rows), 186)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_the_count_of_the_primary_named_by_a_mate_is_checked_whichever_mate_is_bound(self):
+        for m in r14.MODES:
+            for n1 in (5000, 10000):
+                for s4 in (False, True):
+                    verdicts = {result(r14.build171(m, "A", bind, n1=n1, s4=s4)) for bind in ("S1", "S3")}
+                    self.assertEqual(verdicts, {SRC_MISMATCH}, (m, n1, s4))
+
+    def test_the_boundary_with_the_primary_named_by_a_mate_is_kept_whichever_mate_is_bound(self):
+        for m in r14.MODES:
+            for pv in ("74.845", "74.835"):
+                verdicts = {result(r14.build171(m, "B", bind, p_value=pv)) for bind in ("S1", "S3")}
+                self.assertEqual(verdicts, {HELD}, (m, pv))
+
+    def test_a_retired_mate_still_names_its_primary_whatever_the_reason_and_the_recorder(self):
+        for m in r14.MODES:
+            for reason in ("duplicate_registration", "data_entry_error", "protocol_change", "relevance_changed"):
+                for by in ("P-author", "P-rev"):
+                    self.assertEqual(result(r14.build171(m, "A", "S1", retire=reason, by=by)), SRC_MISMATCH, (m, reason, by))
+                    self.assertEqual(result(r14.build171(m, "B", "S1", retire=reason, by=by)), HELD, (m, reason, by))
+
+    def test_a_mate_withdrawn_by_its_source_or_formally_corrected_is_left_out(self):
+        for m in r14.MODES:
+            self.assertEqual(result(r14.build171(m, "A", "S1", retire="withdrawn_by_source")), READY, m)
+            self.assertEqual(result(r14.build171(m, "B", "S1", retire="withdrawn_by_source")), READY, m)
+            self.assertEqual(result(r14.build171(m, "A", "S1", n2=5000, corrected=True)), READY, m)
+
+    def test_an_observation_that_names_no_primary_is_not_forced_to_and_a_matching_primary_is_ready(self):
+        for m in r14.MODES:
+            self.assertEqual(result(r14.build171(m, "A", "S1", s3_cp=False)), READY, m)
+            for bind in ("S1", "S3"):
+                self.assertEqual(result(r14.build171(m, "A", bind, n2=5000)), READY, (m, bind))
+                self.assertEqual(result(r14.build171(m, "B", bind, p_value="74.840")), READY, (m, bind))
+                self.assertEqual(result(r14.build171(m, "B", bind, rule="nearest_even")), READY, (m, bind))
+
+    def test_a_primary_of_a_mate_that_is_withdrawn_measures_something_else_or_is_not_cited_is_not_used(self):
+        for m in r14.MODES:
+            for over in (dict(retire_primary="withdrawn_by_source"), dict(p_dataset="other-set"), dict(cite_primary=False)):
+                self.assertEqual(result(r14.build171(m, "A", "S1", **over)), READY, (m, over))
+
+    def test_the_constraints_of_every_mate_count_not_only_those_of_the_bound_record_and_a_value_contradiction_is_kept(self):
+        for m in r14.MODES:
+            self.assertEqual(result(r14.build171(m, "A", "S1", s1_items=False)), SRC_MISMATCH, m)
+            self.assertIn("numeric_source_record_mismatch", result(r14.build171(m, "B", "S1", p_value="70.00"))[1], m)
+
+    def test_a_primary_that_was_retired_is_no_primary_of_the_observation(self):
+        for m in r14.MODES:
+            self.assertEqual(result(r14.build171(m, "A", "S1", retire_primary="protocol_change")), READY, m)
+
+    def test_the_printing_of_the_primary_named_by_a_mate_is_not_promoted_to_the_bound_record(self):
+        for m in r14.MODES:
+            self.assertEqual(result(r14.build171(m, "C", "S1")), READY, m)
+
+    def test_the_primary_of_a_mate_does_not_promote_the_provenance_or_the_printing_of_the_bound_record(self):
+        # S1 cites no primary of its own: its extra digits, its check and its qualification are judged from its own record, so only the explicit numbers matter
+        for m in r14.MODES:
+            r = evaluate(r14.build171(m, "A", "S1"))
+            self.assertEqual(sorted(r["reason_codes"]), ["numeric_source_record_mismatch"])
+            details = " ".join(x["detail"] for x in r["reasons"])
+            self.assertIn("another record of its observation", details)
+
+
 if __name__ == "__main__":
     unittest.main()

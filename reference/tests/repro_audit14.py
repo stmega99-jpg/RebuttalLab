@@ -98,6 +98,125 @@ for _mode in MODES:
                 lambda m=_mode, a=_agg, b=_bind: build170(m, a, b, "50.5", skip=("E22",)))
 
 
+# ---------------------------------------------------------------- A-171: the cited primary of a mate of the same observation is not lost when another mate is bound
+def build171(mode, config="A", bind="S3", n1=5000, n2=2500, s4=False, retire=None, by="P-rev", p_value="74.845", rule="nearest_unspecified", s3_cp=True,
+             s1_cp=False, corrected=False, cited=True, retire_primary=None, p_dataset=None, cite_primary=True, s1_items=True):
+    """S1/FS1 and S3/FS3 are two secondary_citation records of ONE observation (STUDY-1, V1, Table-2, single_run), both 74.84, both checked (T1, T3, agrees),
+    all of them cited by the claim. S3 names the primary S2/FP1 (primary_text of STUDY-0) when `s3_cp`. S1 names nothing, or (s4) the primary S4/FP4 (STUDY-4,
+    consistent with S1). config A: S1, S3 and S4 have n_eval `n1`, FP1 `n2`. config B: S1 and S3 are 74.84 `rule`, FP1 is exact `p_value`. bind: the record
+    the claim is bound to. retire: S3 retired as that reason by `by` (None: not retired; withdrawn_by_source is a formal withdrawal). corrected: S3 (n_eval
+    3000 in config A) is formally corrected (data_entry_error) to S5, the same source with the right content. s1_cp: S1 names FP1 as well. cited: S3, T3 and S4 are cited.
+    config C: like A without counts, the primary prints a coarser value (74.8, nearest_even). retire_primary: the primary S2 is retired as that reason.
+    p_dataset: the primary measures another dataset. s1_items: S1 states its n_eval (config A). cite_primary: S2 is cited by the claim."""
+    from .controls_p1b1 import s_fact as _s_fact
+    from refeval.canon import element_digest
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+
+    def mk(fid, vo=None, **over):
+        fact = _s_fact(fid, value="74.84", **over)
+        if vo is not None:
+            fact["value"] = vo
+        return fact
+    c = Case(mode)
+    src0 = dict(study_id="STUDY-0", source_version="V1", locator="Table-1", statistic_role="single_run", source_kind="primary_text", group_id=None, k=None,
+                cited_primary=None)
+    own = dict(n_eval=n1) if config == "A" else ({} if config == "C" else dict(vo=ROUND("74.84", rule)))
+    c.add("S2", "S", dict(title="The original", facts=[mk("FP1", source_kind="primary_text", source=dict(src0),
+                                                  **(dict(n_eval=n2) if config == "A" else (dict(vo=ROUND("74.8")) if config == "C" else dict(vo=EXACT(p_value)))),
+                                                  **(dict(dataset=p_dataset) if p_dataset else {}))]))
+    if s4:
+        src4 = dict(src0, study_id="STUDY-4", locator="Table-4")
+        c.add("S4", "S", dict(title="Another original", facts=[mk("FP4", source_kind="primary_text", source=src4, **own)]))
+    c.literature(kind="secondary_citation", cited_primary=c.primary_ref("S2", "FP1") if s1_cp else (c.primary_ref("S4", "FP4") if s4 else None))
+    s1 = c.el("S1")
+    s1["content"]["facts"][0].update({("value" if k == "vo" else k): v for k, v in own.items()})
+    if not s1_items:
+        s1["content"]["facts"][0]["n_eval"] = None
+    s1["content_digest"] = element_digest("S", s1["content"])
+    c.reg_log = {}
+    c.log_register()
+    t1 = c.el("T1")
+    t1["content"]["check"]["fact"]["fact_digest"] = next(f for f in c.facts() if f.id == "FS1").digest
+    t1["content_digest"] = element_digest("T", t1["content"])
+    c.reg_log = {}
+    c.log_register()
+    chk = dict(check_state="checked", check_element="T3", checked_by="P-rev", checked_version=1)
+    cp3 = c.primary_ref("S2", "FP1") if s3_cp else None
+    f3 = mk("FS3", source_kind="secondary_citation", check=chk, **(dict(own, n_eval=3000) if corrected else own))
+    f3["source"]["cited_primary"] = cp3
+    c.add("S3", "S", dict(title="Another record of the study", facts=[f3]))
+    dig = next(f for f in c.facts() if f.id == "FS3").digest
+    c.add("T3", "T", dict(check=dict(fact=dict(element_id="S3", fact_id="FS3", fact_digest=dig),
+                                     source=dict(study_id="STUDY-1", source_version="V1", locator="Table-2"), checked_by="P-rev", checked_at=400,
+                                     outcome="agrees")))
+    if corrected:
+        f5 = mk("FS5", source_kind="secondary_citation", **own)
+        f5["source"] = dict(f3["source"])
+        c.add("S5", "S", dict(title="The corrected record", facts=[f5]))
+        resolve(c, "RES-1", "corrected", entry_of(c, "S3", "FS3"), corrected_row=entry_of(c, "S5", "FS5"), reason="data_entry_error", by=by)
+    elif retire:
+        resolve(c, "RES-1", "retired", entry_of(c, "S3", "FS3"), reason=retire, by=by, at=400)
+    if retire_primary:
+        resolve(c, "RES-2", "retired", entry_of(c, "S2", "FP1"), reason=retire_primary, by=by, at=410)
+    cites = (["S2"] if cite_primary else []) + (["S3", "T3"] if cited else []) + (["S4"] if s4 and cited else []) + (["S5"] if corrected else [])
+    c.claim()["cites"] += cites
+    c.refresh_deps()
+    c.bind("CL1", bind, "FS1" if bind == "S1" else "FS3")
+    return c.standard_approvals().finish()
+
+
+_mism171 = lambda r: r["submission"] != "ready" and "numeric_source_record_mismatch" in r["reason_codes"]
+_bound171 = lambda r: r["submission"] != "ready" and "numeric_rounding_boundary" in r["reason_codes"]
+for _mode in MODES:
+    for _n1 in (5000, 10000):
+        for _s4 in (False, True):
+            for _bind in ("S3", "S1"):
+                case("A-171", f"config A n_eval {_n1} vs primary 2500, S1 {'cites S4' if _s4 else 'cites nothing'}, bound {_bind} is a count mismatch ({_mode})", _mism171)(
+                    lambda m=_mode, n=_n1, s=_s4, b=_bind: build171(m, "A", b, n1=n, s4=s))
+            for _reason in ("duplicate_registration", "data_entry_error", "protocol_change", "relevance_changed"):
+                for _by in ("P-author", "P-rev"):
+                    case("A-171", f"config A n_eval {_n1}, S1 {'cites S4' if _s4 else 'cites nothing'}, S3 retired as {_reason} by {_by}, bound S1 is a count mismatch ({_mode})", _mism171)(
+                        lambda m=_mode, n=_n1, s=_s4, r=_reason, b=_by: build171(m, "A", "S1", n1=n, s4=s, retire=r, by=b))
+            case("A-171", f"control: config A n_eval {_n1}, S1 cites {'S4' if _s4 else 'nothing'}, S3 withdrawn by its source, bound S1 is ready ({_mode})", "ready")(
+                lambda m=_mode, n=_n1, s=_s4: build171(m, "A", "S1", n1=n, s4=s, retire="withdrawn_by_source"))
+            case("A-171", f"control: config A n_eval {_n1}, S1 cites {'S4' if _s4 else 'nothing'}, the primary has the same count, S3 (wrong count) formally corrected, bound S1 is ready ({_mode})", "ready")(
+                lambda m=_mode, n=_n1, s=_s4: build171(m, "A", "S1", n1=n, n2=n, s4=s, corrected=True))
+            case("A-171", f"control: config A n_eval {_n1}, S1 cites {'S4' if _s4 else 'nothing'}, S3 names no primary, bound S1 is ready ({_mode})", "ready")(
+                lambda m=_mode, n=_n1, s=_s4: build171(m, "A", "S1", n1=n, s4=s, s3_cp=False))
+            for _bind in ("S3", "S1"):
+                case("A-171", f"control: config A n_eval {_n1}, S1 cites {'S4' if _s4 else 'nothing'}, the primary has the same count, bound {_bind} is ready ({_mode})", "ready")(
+                    lambda m=_mode, n=_n1, s=_s4, b=_bind: build171(m, "A", b, n1=n, n2=n, s4=s))
+    for _pv in ("74.845", "74.835"):
+        for _bind in ("S3", "S1"):
+            case("A-171", f"config B primary exact {_pv}, S1 and S3 nearest_unspecified, bound {_bind} is held for the boundary ({_mode})", _bound171)(
+                lambda m=_mode, p=_pv, b=_bind: build171(m, "B", b, p_value=p))
+        for _reason in ("duplicate_registration", "data_entry_error", "protocol_change", "relevance_changed"):
+            for _by in ("P-author", "P-rev"):
+                case("A-171", f"config B primary exact {_pv}, S3 retired as {_reason} by {_by}, bound S1 is held for the boundary ({_mode})", _bound171)(
+                    lambda m=_mode, p=_pv, r=_reason, b=_by: build171(m, "B", "S1", p_value=p, retire=r, by=b))
+        case("A-171", f"control: config B primary exact {_pv}, S3 withdrawn by its source, bound S1 is ready ({_mode})", "ready")(
+            lambda m=_mode, p=_pv: build171(m, "B", "S1", p_value=p, retire="withdrawn_by_source"))
+    case("A-171", f"config A n_eval 5000 vs primary 2500, S1 states no count (S3 does), bound S1 is a count mismatch ({_mode})", _mism171)(
+        lambda m=_mode: build171(m, "A", "S1", s1_items=False))
+    case("A-171", f"config B the primary named by S3 is exact 70.00, bound S1 is a contradiction ({_mode})", _mism171)(
+        lambda m=_mode: build171(m, "B", "S1", p_value="70.00"))
+    case("A-171", f"control: config A n_eval 5000, the primary named by S3 was retired (protocol_change), bound S1 is ready ({_mode})", "ready")(
+        lambda m=_mode: build171(m, "A", "S1", retire_primary="protocol_change"))
+    case("A-171", f"control: config A n_eval 5000, the primary named by S3 was withdrawn by its source, bound S1 is ready ({_mode})", "ready")(
+        lambda m=_mode: build171(m, "A", "S1", retire_primary="withdrawn_by_source"))
+    case("A-171", f"control: config A n_eval 5000, the primary named by S3 measures another dataset, bound S1 is ready ({_mode})", "ready")(
+        lambda m=_mode: build171(m, "A", "S1", p_dataset="other-set"))
+    case("A-171", f"control: config A n_eval 5000, the primary named by S3 is not cited by the claim, bound S1 is ready ({_mode})", "ready")(
+        lambda m=_mode: build171(m, "A", "S1", cite_primary=False))
+    case("A-171", f"control: config C the primary named by S3 prints 74.8, bound S1 keeps its own printing and is ready ({_mode})", "ready")(
+        lambda m=_mode: build171(m, "C", "S1"))
+    for _bind in ("S3", "S1"):
+        case("A-171", f"control: config B primary exact 74.840 (interior), bound {_bind} is ready ({_mode})", "ready")(
+            lambda m=_mode, b=_bind: build171(m, "B", b, p_value="74.840"))
+        case("A-171", f"control: config B S1 and S3 nearest_even, primary exact 74.845, bound {_bind} is ready ({_mode})", "ready")(
+            lambda m=_mode, b=_bind: build171(m, "B", b, rule="nearest_even"))
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:
