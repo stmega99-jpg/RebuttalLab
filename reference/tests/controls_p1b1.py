@@ -3500,3 +3500,35 @@ for _needle, _state, _codes in _THIRTEENTH4:
     assert len(_hits) == 2, (_needle, _hits)
     for _index in _hits:
         add(f"{_r14().CASES[_index][1]} (A-173)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro14(_index))
+
+
+# ---- thirteenth audit, stage 5 (A-174): a selection of the cases of tests/repro_audit14.py (both modes), expectations written by hand: the relation of two
+# observations (same, unknown, distinct) presumes one measurement: records of other conditions are other observations whatever their run, seed and protocol say.
+# E1 50 rounded (setting A, bound), E2 50.0 (setting A), E3 50.1 of another setting, unknown or not applicable, the sentence stating no condition or setting A, the
+# run of E3 another one or the run of E2 itself, and E2 of a third setting, are held
+# (numeric_condition_unreviewed). Values that agree, a sentence that names the condition, a record of the condition of E2 and a retired record that stays in A
+# are as before (controls).
+_THIRTEENTH5 = [
+    ("E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=known, stated=none, selection none, order 23", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=unknown, stated=same, selection preselected_run, order 32", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=not_applicable, stated=none, selection none, order 32", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=known, stated=none, selection none, order 23", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=unknown, stated=same, selection none, order 32", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=not_applicable, stated=none, selection preselected_run, order 23", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 50 rounded setting A bound, E2 50.0 setting C, E3 50.1 setting=known, no condition stated, selection none, order 23", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E1 50 rounded setting A bound, E2 50.0 setting C, E3 50.1 setting=unknown, no condition stated, selection preselected_run, order 32", "draft_only", ("numeric_condition_unreviewed",)),
+    ("E3 (RUN-2 seed 1, setting B) retired as protocol_change by P-rev still constrains, order 32", "draft_only", ("numeric_condition_unreviewed",)),
+    ("control: E3 (RUN-2 seed 1, setting B) retired as duplicate_registration of E2 by P-rev", "draft_only", ("numeric_condition_unreviewed",)),
+    ("control: E3 also 50.0 (RUN-2 seed 1), setting=known, stated=none is ready", "ready", ()),
+    ("control: E3 also 50.0 (RUN-3 seed 1), setting=unknown, stated=same is ready", "ready", ()),
+    ("control: the sentence names setting A, E3 (RUN-2 seed 1) setting=B known is out of the competition is ready", "ready", ()),
+    ("control: the sentence names setting A, E2 setting C and E3 setting B are out of the competition is ready", "ready", ()),
+    ("control: E2 setting C, E3 setting B 50.0 (no conflict between them) is ready", "ready", ()),
+    ("control: E3 (RUN-3 seed 1) in the same setting A as E2 (the ordinary selection check)", "draft_only", ("numeric_competing_candidate",)),
+    ("control: E3 (RUN-2 seed 1) in the same setting A as E2 (the ordinary selection check)", "blocked", ("numeric_competing_candidate", "numeric_fact_contradiction")),
+]
+for _needle, _state, _codes in _THIRTEENTH5:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r14().CASES) if _i == "A-174" and _l.startswith(_needle)]
+    assert len(_hits) == 2, (_needle, _hits)
+    for _index in _hits:
+        add(f"{_r14().CASES[_index][1]} (A-174)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro14(_index))

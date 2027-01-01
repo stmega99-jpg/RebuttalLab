@@ -253,3 +253,61 @@ class A173FormalCorrectionAndWithdrawal(unittest.TestCase):
                     r = result(r14.build173b(m, s4, reason4=why))
                     self.assertNotEqual(r[0], "ready", (m, s4, why))
                     self.assertIn("numeric_competing_candidate", r[1], (m, s4, why))
+
+
+HELD174 = ("draft_only", ("numeric_condition_unreviewed",))
+
+
+class A174ObservationRelationAcrossConditions(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a174_is_as_expected(self):
+        rows = [r for r in r14.run_all() if r["id"] == "A-174"]
+        self.assertEqual(len(rows), 150)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_the_conflict_of_records_of_other_conditions_is_found_whatever_their_run_and_seed_say(self):
+        for m in r14.MODES:
+            for sel in ("none", "preselected_run"):
+                for order in ("23", "32"):
+                    for stated, state in (("none", "unknown"), ("none", "not_applicable"), ("none", "known"), ("same", "unknown"), ("same", "not_applicable")):
+                        for run in ("RUN-3", "RUN-2"):       # RUN-2 seed 1: the run, the seed and the protocol of E2, the relation says `same`
+                            self.assertEqual(result(r14.build174(m, stated, state, run, selection=sel, order=order)), HELD174, (m, sel, order, stated, state, run))
+                    for state in ("known", "unknown", "not_applicable"):
+                        self.assertEqual(result(r14.build174(m, "none", state, e2_setting="C", selection=sel, order=order)), HELD174, (m, sel, order, state))
+
+    def test_two_records_of_other_conditions_that_are_distinct_runs_with_no_common_value_are_still_a_conflict(self):
+        for m in r14.MODES:
+            for e3 in ("B", "C"):
+                r = result(r14.build174b(m, e3))
+                self.assertEqual(r[0], "draft_only", (m, e3))
+                self.assertIn("numeric_condition_unreviewed", r[1], (m, e3))
+
+    def test_the_set_of_a172_keeps_its_scope_of_known_other_observations(self):
+        """The decision of A-172 stays: only records that are KNOWN other observations form the set with the records that must agree. The relation is asked again
+        only for a pair of records of the one measure (A-174); equal seeds of a record of another condition and the bound one are not made `distinct` here."""
+        for m in r14.MODES:
+            self.assertEqual(result(r14.build172(m, "setting", seeds=(1, 1, 3), bind=1)), READY, m)
+
+    def test_values_that_agree_and_a_sentence_that_names_the_condition_stay_ready(self):
+        for m in r14.MODES:
+            for stated, state in (("none", "unknown"), ("none", "not_applicable"), ("none", "known"), ("same", "unknown"), ("same", "not_applicable")):
+                for run in ("RUN-3", "RUN-2"):
+                    self.assertEqual(result(r14.build174(m, stated, state, run, v3="50.0")), READY, (m, stated, state, run))
+            for run in ("RUN-3", "RUN-2"):
+                self.assertEqual(result(r14.build174(m, "same", "known", run)), READY, (m, run))
+            self.assertEqual(result(r14.build174(m, "same", "known", e2_setting="C")), READY, m)      # A-159: explicit other conditions are out
+            self.assertEqual(result(r14.build174(m, "none", "known", e2_setting="C", v3="50.0")), READY, m)
+
+    def test_the_same_condition_keeps_the_ordinary_selection_check_and_the_relation_of_one_measure_is_unchanged(self):
+        for m in r14.MODES:
+            for run in ("RUN-3", "RUN-2"):
+                r = result(r14.build174(m, "none", "same", run))
+                self.assertNotEqual(r[0], "ready", (m, run))
+                self.assertNotIn("numeric_condition_unreviewed", r[1], (m, run))
+
+    def test_a_retired_record_of_another_condition_that_stays_in_a_still_constrains(self):
+        for m in r14.MODES:
+            for by in ("P-author", "P-rev"):
+                for order in ("23", "32"):
+                    self.assertEqual(result(r14.build174(m, "none", "known", "RUN-2", order=order, retire=("E3",), by=by)), HELD174, (m, by, order))
+            self.assertEqual(result(r14.build174(m, "none", "known", "RUN-2", retire=("E3",), by="P-rev", reason="duplicate_registration")), HELD174, m)

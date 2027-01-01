@@ -419,6 +419,83 @@ for _mode in MODES:
             lambda m=_mode, s=_s4: build173b(m, s, reason4="duplicate_registration"))
 
 
+# ---------------------------------------------------------------- A-174: records of other measurement conditions: the relation of observations presumes one condition
+def build174(mode, stated="none", state="known", e3_run="RUN-3", e2_setting="A", selection="none", order="23", v2="50.0", v3="50.1", e3_seed=1, retire=(), by="P-author",
+             reason="protocol_change"):
+    """Accuracy, n_eval 1000. E1 (bound) RUN-1 seed 1 rounded 50 nearest_even, setting A. E2 RUN-2 seed 1 exact `v2`, setting `e2_setting`. E3 run `e3_run` seed
+    `e3_seed` exact `v3`, setting `state` (known = B, unknown, not_applicable, same = A). With e3_run RUN-2 and seed 1 the run, seed and protocol of E3 are those of E2:
+    the relation of the two observations says `same`, although their settings differ. stated: none (the sentence states no condition), same (it states setting A).
+    selection: none, preselected_run. order 23 / 32: the order of E2, E3. retire: the records retired by `by` for `reason`."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    c.reset_fact(run=run(None, 1, "RUN-1"), run_id="RUN-1", seed=1, value="50", value_object=ROUND("50"), n_eval=1000, setting="A")
+    e3_setting = {"known": "B", "unknown": "unknown", "not_applicable": "not_applicable", "same": "A"}[state]
+    specs = {"E2": ("RUN-2", 1, v2, e2_setting), "E3": (e3_run, e3_seed, v3, e3_setting)}
+    for eid in ("E2", "E3") if order == "23" else ("E3", "E2"):
+        rid, seed, v, st = specs[eid]
+        second(c, eid, "F" + eid[1], cite=False, run_id=rid, seed=seed, run=run(None, seed, rid), value=v, value_object=EXACT(v), n_eval=1000, setting=st)
+    c.claim()["cites"] = ["E1", "S1", "E2", "E3"] if order == "23" else ["E1", "S1", "E3", "E2"]
+    extra = dict(selection=selection)
+    if stated == "same":
+        extra["qualifiers"] = {"setting": "A"}
+    say(c, "50", 0, **extra)
+    c.refresh_deps()
+    for i, e in enumerate(retire):
+        resolve(c, f"RES-{i + 1}", "retired", entry_of(c, e, "F" + e[1]), reason=reason, by=by, at=400 + 10 * i)
+    return c.standard_approvals().finish()
+
+
+def build174b(mode, e3_setting="B", v2="49.9", v3="50.1"):
+    """Scope of the pair check of two records of other conditions (A-154, kept by A-174): E1 (bound) RUN-1 seed 1 rounded 50, setting A; E4 RUN-4 seed 4 exact 80,
+    setting A (a distinct run that cannot agree with E1: the set that must agree has no common value on its own); E2 RUN-2 seed 2 exact `v2`, setting B; E3 RUN-3
+    seed 3 exact `v3`, setting `e3_setting` (B or C). E2 and E3 are distinct runs whose values cannot be one value, each meets the bound value."""
+    c = Case(mode)
+    c.reset_fact(run=run(None, 1, "RUN-1"), run_id="RUN-1", seed=1, value="50", value_object=ROUND("50"), n_eval=1000, setting="A")
+    for eid, rid, seed, v, st in (("E4", "RUN-4", 4, "80", "A"), ("E2", "RUN-2", 2, v2, "B"), ("E3", "RUN-3", 3, v3, e3_setting)):
+        second(c, eid, "F" + eid[1], cite=False, run_id=rid, seed=seed, run=run(None, seed, rid), value=v, value_object=EXACT(v), n_eval=1000, setting=st)
+    c.claim()["cites"] = ["E1", "S1", "E4", "E2", "E3"]
+    say(c, "50", 0)
+    c.refresh_deps()
+    return c.standard_approvals().finish()
+
+
+_unrev174 = lambda r: r["submission"] != "ready" and "numeric_condition_unreviewed" in r["reason_codes"]
+for _mode in MODES:
+    for _sel in ("none", "preselected_run"):
+        for _order in ("23", "32"):
+            for _stated, _state in (("none", "unknown"), ("none", "not_applicable"), ("none", "known"), ("same", "unknown"), ("same", "not_applicable")):
+                for _run in ("RUN-3", "RUN-2"):
+                    case("A-174", f"E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 ({_run} seed 1) setting={_state}, stated={_stated}, "
+                         f"selection {_sel}, order {_order} ({_mode})", _unrev174)(
+                        lambda m=_mode, st=_stated, s=_state, r=_run, se=_sel, o=_order: build174(m, st, s, r, selection=se, order=o))
+            for _state in ("known", "unknown", "not_applicable"):
+                case("A-174", f"E1 50 rounded setting A bound, E2 50.0 setting C, E3 50.1 setting={_state}, no condition stated, selection {_sel}, order {_order} ({_mode})",
+                     _unrev174)(lambda m=_mode, s=_state, se=_sel, o=_order: build174(m, "none", s, e2_setting="C", selection=se, order=o))
+    # normal controls: no conflict between the records, the sentence names the condition, a distinct run as before
+    for _stated, _state in (("none", "unknown"), ("none", "not_applicable"), ("none", "known"), ("same", "unknown"), ("same", "not_applicable")):
+        for _run in ("RUN-3", "RUN-2"):
+            case("A-174", f"control: E3 also 50.0 ({_run} seed 1), setting={_state}, stated={_stated} is ready ({_mode})", "ready")(
+                lambda m=_mode, st=_stated, s=_state, r=_run: build174(m, st, s, r, v3="50.0"))
+    for _run in ("RUN-3", "RUN-2"):
+        case("A-174", f"control: the sentence names setting A, E3 ({_run} seed 1) setting=B known is out of the competition is ready ({_mode})", "ready")(
+            lambda m=_mode, r=_run: build174(m, "same", "known", r))
+        case("A-174", f"control: E3 ({_run} seed 1) in the same setting A as E2 (the ordinary selection check) 50.1 is not an unreviewed condition ({_mode})",
+             lambda r: r["submission"] != "ready" and "numeric_condition_unreviewed" not in r["reason_codes"])(
+            lambda m=_mode, r=_run: build174(m, "none", "same", r))
+    case("A-174", f"control: E2 setting C, E3 setting B 50.0 (no conflict between them) is ready ({_mode})", "ready")(lambda m=_mode: build174(m, "none", "known", e2_setting="C", v3="50.0"))
+    case("A-174", f"control: the sentence names setting A, E2 setting C and E3 setting B are out of the competition is ready ({_mode})", "ready")(
+        lambda m=_mode: build174(m, "same", "known", e2_setting="C"))
+    for _by in ("P-author", "P-rev"):
+        for _order in ("23", "32"):
+            case("A-174", f"E3 (RUN-2 seed 1, setting B) retired as protocol_change by {_by} still constrains, order {_order} ({_mode})", _unrev174)(
+                lambda m=_mode, b=_by, o=_order: build174(m, "none", "known", "RUN-2", order=o, retire=("E3",), by=b))
+    for _e3 in ("B", "C"):
+        case("A-174", f"E2 49.9 setting B and E3 50.1 setting {_e3} (distinct runs that cannot be one value), E4 80 of the condition of E1 (the set cannot agree on its own): still unreviewed ({_mode})",
+             _unrev174)(lambda m=_mode, e=_e3: build174b(m, e))
+    case("A-174", f"control: E3 (RUN-2 seed 1, setting B) retired as duplicate_registration of E2 by P-rev (the same observation as E2 only in name) still constrains ({_mode})",
+         _unrev174)(lambda m=_mode: build174(m, "none", "known", "RUN-2", retire=("E3",), by="P-rev", reason="duplicate_registration"))
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

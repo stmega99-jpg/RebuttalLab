@@ -15347,6 +15347,210 @@
    "id": "P1B1-2447",
    "kind": "anomaly",
    "name": "control: config B: S4 (value) retired as duplicate_registration stays held (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2448",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=known, stated=none, selection none, order 23 (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2449",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=known, stated=none, selection none, order 23 (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2450",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=unknown, stated=same, selection preselected_run, order 32 (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2451",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=unknown, stated=same, selection preselected_run, order 32 (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2452",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=not_applicable, stated=none, selection none, order 32 (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2453",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=not_applicable, stated=none, selection none, order 32 (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2454",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=known, stated=none, selection none, order 23 (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2455",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=known, stated=none, selection none, order 23 (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2456",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=unknown, stated=same, selection none, order 32 (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2457",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=unknown, stated=same, selection none, order 32 (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2458",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=not_applicable, stated=none, selection preselected_run, order 23 (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2459",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=not_applicable, stated=none, selection preselected_run, order 23 (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2460",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 setting C, E3 50.1 setting=known, no condition stated, selection none, order 23 (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2461",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 setting C, E3 50.1 setting=known, no condition stated, selection none, order 23 (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2462",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 setting C, E3 50.1 setting=unknown, no condition stated, selection preselected_run, order 32 (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2463",
+   "kind": "anomaly",
+   "name": "E1 50 rounded setting A bound, E2 50.0 setting C, E3 50.1 setting=unknown, no condition stated, selection preselected_run, order 32 (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2464",
+   "kind": "anomaly",
+   "name": "E3 (RUN-2 seed 1, setting B) retired as protocol_change by P-rev still constrains, order 32 (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2465",
+   "kind": "anomaly",
+   "name": "E3 (RUN-2 seed 1, setting B) retired as protocol_change by P-rev still constrains, order 32 (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2466",
+   "kind": "anomaly",
+   "name": "control: E3 (RUN-2 seed 1, setting B) retired as duplicate_registration of E2 by P-rev (the same observation as E2 only in name) still constrains (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2467",
+   "kind": "anomaly",
+   "name": "control: E3 (RUN-2 seed 1, setting B) retired as duplicate_registration of E2 by P-rev (the same observation as E2 only in name) still constrains (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2468",
+   "kind": "normal",
+   "name": "control: E3 also 50.0 (RUN-2 seed 1), setting=known, stated=none is ready (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2469",
+   "kind": "normal",
+   "name": "control: E3 also 50.0 (RUN-2 seed 1), setting=known, stated=none is ready (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2470",
+   "kind": "normal",
+   "name": "control: E3 also 50.0 (RUN-3 seed 1), setting=unknown, stated=same is ready (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2471",
+   "kind": "normal",
+   "name": "control: E3 also 50.0 (RUN-3 seed 1), setting=unknown, stated=same is ready (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2472",
+   "kind": "normal",
+   "name": "control: the sentence names setting A, E3 (RUN-2 seed 1) setting=B known is out of the competition is ready (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2473",
+   "kind": "normal",
+   "name": "control: the sentence names setting A, E3 (RUN-2 seed 1) setting=B known is out of the competition is ready (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2474",
+   "kind": "normal",
+   "name": "control: the sentence names setting A, E2 setting C and E3 setting B are out of the competition is ready (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2475",
+   "kind": "normal",
+   "name": "control: the sentence names setting A, E2 setting C and E3 setting B are out of the competition is ready (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2476",
+   "kind": "normal",
+   "name": "control: E2 setting C, E3 setting B 50.0 (no conflict between them) is ready (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2477",
+   "kind": "normal",
+   "name": "control: E2 setting C, E3 setting B 50.0 (no conflict between them) is ready (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2478",
+   "kind": "anomaly",
+   "name": "control: E3 (RUN-3 seed 1) in the same setting A as E2 (the ordinary selection check) 50.1 is not an unreviewed condition (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2479",
+   "kind": "anomaly",
+   "name": "control: E3 (RUN-3 seed 1) in the same setting A as E2 (the ordinary selection check) 50.1 is not an unreviewed condition (independent) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2480",
+   "kind": "anomaly",
+   "name": "control: E3 (RUN-2 seed 1) in the same setting A as E2 (the ordinary selection check) 50.1 is not an unreviewed condition (self_confirmed) (A-174)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2481",
+   "kind": "anomaly",
+   "name": "control: E3 (RUN-2 seed 1) in the same setting A as E2 (the ordinary selection check) 50.1 is not an unreviewed condition (independent) (A-174)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -15395,8 +15599,8 @@
   "third audit / anomaly / blocked": 45,
   "third audit / anomaly / draft_only": 23,
   "third audit / normal / ready": 47,
-  "twelfth audit / anomaly / blocked": 32,
-  "twelfth audit / anomaly / draft_only": 140,
-  "twelfth audit / normal / ready": 126
+  "twelfth audit / anomaly / blocked": 34,
+  "twelfth audit / anomaly / draft_only": 162,
+  "twelfth audit / normal / ready": 136
  }
 }

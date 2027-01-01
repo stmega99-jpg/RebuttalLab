@@ -1194,7 +1194,10 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
         if selection == "best_of_runs" and isinstance(k, int) and not isinstance(k, bool) and k >= 1 and bound.group_id is not None else set()
     unknown_ids = [h for h in a if h is not bound and h.family == bound.family and h.measure == bound.measure and id(h) not in in_group
                    and factlib.observation_relation(bound, h) == "unknown"]
-    unknown_conflict = lambda g: any(_equal(g, h, values) is False and factlib.observation_relation(g, h) == "distinct" for h in unknown_ids)
+    # A-174: the relation of two observations presumes ONE measurement (one set of conditions). Two records of other conditions are other observations
+    # whatever their run, seed and protocol say (`same`, `unknown`): the relation is asked only inside one measure.
+    another = lambda g, h: g.measure != h.measure or factlib.observation_relation(g, h) == "distinct"
+    unknown_conflict = lambda g: any(_equal(g, h, values) is False and another(g, h) for h in unknown_ids)
     # A-172: the records of other, unshown conditions that are KNOWN other observations: all of them, together with the set that must agree, are
     # one set (each pair meeting is not a common value of all of them). The runs of a disclosed group are the selection itself.
     cross = [g for g in a if g is not bound and g.family == bound.family and g.what == bound.what and hidden_of.get(id(g)) and not clear(g)
@@ -1210,7 +1213,7 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
         # that are known distinct observations with values that cannot be one value conflict whatever the bound record allows
         if g.what == bound.what and hidden and (_differs(bound, g, values) or joint_with(bound, required, g, values) or unknown_conflict(g)
                                                 or (cross_fail and id(g) in cross_ids)
-                                                or any(h is not g and factlib.observation_relation(g, h) == "distinct" and _equal(g, h, values) is False
+                                                or any(h is not g and another(g, h) and _equal(g, h, values) is False
                                                        for h in shown_apart)):
             # A-168: the detail separates a condition the sentence does not show from one it states and this record leaves unconfirmed
             unshown = [c for c in hidden if c not in stated]
