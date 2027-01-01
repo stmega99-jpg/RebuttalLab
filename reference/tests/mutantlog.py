@@ -140,8 +140,13 @@ def _usable_identity(ident):
 def _usable_extras(rec):
     """elapsed: finite real number >= 0 (bool excluded); timestamp: non-empty string. Both are written by make_record."""
     elapsed, stamp = rec.get("elapsed"), rec.get("timestamp")
-    return (isinstance(elapsed, (int, float)) and not isinstance(elapsed, bool) and math.isfinite(elapsed) and elapsed >= 0
-            and isinstance(stamp, str) and stamp.strip() != "")
+    if not isinstance(elapsed, (int, float)) or isinstance(elapsed, bool):
+        return False
+    try:
+        finite = math.isfinite(elapsed)       # OverflowError for an int too large for a float (10**400): unusable, not fatal
+    except (OverflowError, ValueError, TypeError):
+        return False
+    return finite and elapsed >= 0 and isinstance(stamp, str) and stamp.strip() != ""
 
 
 def valid_record(rec):

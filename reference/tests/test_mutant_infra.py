@@ -256,6 +256,20 @@ class Log(unittest.TestCase):
         self.raw(self.rec(elapsed=0), self.rec(name="b", elapsed=2))          # zero and integers are fine
         self.assertEqual(self.done(), {"a", "b"})
 
+    def test_a_huge_or_non_finite_number_in_a_record_is_unusable_and_does_not_stop_the_resume(self):
+        for change in (dict(elapsed=10**400), dict(elapsed=-10**400), dict(elapsed=10**309), dict(elapsed=True),
+                       dict(elapsed=float("-inf")), dict(timestamp=10**400)):
+            with self.subTest(change=change):
+                Path(self.path).write_text("", encoding="utf-8")
+                self.raw(self.rec(**change), self.rec(name="next"))
+                self.assertEqual(self.done(), {"next"})
+        huge = json.dumps(self.rec()).replace('"elapsed": 1.0', '"elapsed": 1' + "0" * 400)      # a literal written by another tool
+        self.assertIn("0" * 400, huge)
+        Path(self.path).write_text(huge + "\n" + '{"elapsed": 1e999, "mutant": "x"}\n' + json.dumps(self.rec(name="next")) + "\n",
+                                   encoding="utf-8")
+        self.assertEqual(self.done(), {"next"})
+        self.assertFalse(mutantlog.valid_record(dict(self.rec(), elapsed=10**400)))      # direct call never raises
+
     def test_a_timeout_or_failure_is_never_counted_as_detected_even_when_incomplete_records_surround_it(self):
         self.raw(self.rec(state="detected"), self.rec(state="timeout"), self.rec(state="detected", elapsed=KeyError))
         self.assertEqual(self.done(), set())     # the incomplete newer detection does not restore the old one
