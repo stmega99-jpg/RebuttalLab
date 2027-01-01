@@ -217,6 +217,87 @@ for _mode in MODES:
             lambda m=_mode, b=_bind: build171(m, "B", b, rule="nearest_even"))
 
 
+# ---------------------------------------------------------------- A-172: the common value of the whole set across conditions the sentence does not show
+ITEMS172 = ("dataset_version", "setting", "population_id", "time_id")
+
+
+def build172(mode, differ="setting", conds=("A", "B", "B"), ns=(202, 206, 10403), bind=1, selection="none", order="123", stated=None, retire=(),
+             by="P-author", reason="duplicate_registration", rules=("nearest_even",) * 3, seeds=(1, 2, 3), v3=None):
+    """Accuracy; E1, E2, E3 are three runs (RUN-i, seed i), each printed 50 (rounded, `rules`) with n_eval `ns`, the item `differ` = COND-`conds` (the
+    others are not applicable). bind: the record the claim is bound to (1, 2, 3). selection none / preselected_run. order: the order of the records
+    and of the citations. stated: the sentence names the condition of the bound record (qualifier). retire: the records retired by `by` for `reason`.
+    seeds: the seed of each run (equal seeds of two runs: their identity is unknown). v3: E3 is exact `v3` instead of the rounded 50."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    c = Case(mode)
+    cond = lambda i: {differ: "COND-" + conds[i - 1]}
+    spec = lambda i: dict(run_id=f"RUN-{i}", seed=seeds[i - 1], run=run(None, seeds[i - 1], f"RUN-{i}"), n_eval=ns[i - 1], **cond(i),
+                          **(dict(value=v3, value_object=EXACT(v3)) if (i == 3 and v3) else dict(value="50", value_object=ROUND("50", rules[i - 1]))))
+    c.reset_fact(**spec(bind))
+    names = {}
+    for i in (int(x) for x in order):
+        if i == bind:
+            names[i] = ("E1", "F1")
+            continue
+        names[i] = (f"E{i + 1}" if i < bind else f"E{i}", None)
+    ids = [e for e in range(2, 10)]
+    for i in (int(x) for x in order):
+        if i == bind:
+            continue
+        eid = f"E{ids.pop(0)}"
+        names[i] = (eid, "F" + eid[1:])
+        second(c, eid, "F" + eid[1:], cite=False, **spec(i))
+    c.claim()["cites"] = ["E1", "S1"] + [names[int(x)][0] for x in order if int(x) != bind]
+    extra = dict(selection=selection)
+    if stated:
+        extra["qualifiers"] = {differ: "COND-" + conds[bind - 1]}
+    say(c, "50", 0, **extra)
+    c.refresh_deps()
+    for j, i in enumerate(retire):
+        eid, fid = (names[i][0], names[i][1]) if i != bind else ("E1", "F1")
+        resolve(c, f"RES-{j + 1}", "retired", entry_of(c, eid, fid), reason=reason, by=by, at=400 + 10 * j)
+    return c.standard_approvals().finish()
+
+
+_unrev172 = lambda r: r["submission"] != "ready" and "numeric_condition_unreviewed" in r["reason_codes"]
+_held172 = lambda r: r["submission"] != "ready" and bool({"numeric_condition_unreviewed", "numeric_selection_undisclosed"} & set(r["reason_codes"]))
+for _mode in MODES:
+    for _d in ITEMS172:
+        for _sel in ("none", "preselected_run"):
+            for _order in ("123", "132", "213", "231", "312", "321"):
+                for _bind in (1, 2, 3):
+                    case("A-172", f"202/206/10403 all 50 nearest_even, {_d}=A,B,B, order {_order}, E{_bind} bound, selection {_sel} is held ({_mode})", _held172)(
+                        lambda m=_mode, d=_d, s=_sel, o=_order, b=_bind: build172(m, d, selection=s, order=o, bind=b))
+        for _bind in (1, 2, 3):
+            case("A-172", f"{_d}=A,B,C: E{_bind} bound is held (each pair of other conditions is a conflict) ({_mode})", _held172)(
+                lambda m=_mode, d=_d, b=_bind: build172(m, d, ("A", "B", "C"), bind=b))
+            case("A-172", f"control: 10403 -> 10404 (a common value 1/2 exists), {_d}=A,B,B, E{_bind} bound is ready ({_mode})", "ready")(
+                lambda m=_mode, d=_d, b=_bind: build172(m, d, ns=(202, 206, 10404), bind=b))
+            case("A-172", f"control: the sentence names the condition of E{_bind}, {_d}=A,B,B, the other conditions are out of the competition ({_mode})", "ready")(
+                lambda m=_mode, d=_d, b=_bind: build172(m, d, bind=b, stated=True))
+        for _bind in (1, 2, 3):
+            case("A-172", f"all in condition A ({_d}), E{_bind} bound is held as before ({_mode})", _held172)(
+                lambda m=_mode, d=_d, b=_bind: build172(m, d, ("A", "A", "A"), bind=b))
+    for _by in ("P-author", "P-rev"):
+        for _ret in (2, 3):
+            for _reason in ("protocol_change", "relevance_changed"):
+                case("A-172", f"setting=A,B,B, E{_ret} retired as {_reason} by {_by} still constrains, E1 bound is held ({_mode})", _held172)(
+                    lambda m=_mode, b=_by, t=_ret, r=_reason: build172(m, "setting", bind=1, retire=(t,), by=b, reason=r))
+
+
+def build172_unknown(mode, v2="49.9", v4="50.1"):
+    """Scope of A-172 (not a registered case; the A-145 check of a record whose identity to the bound record is unknown): accuracy, n_eval 1000. E1 (bound) RUN-1 seed 1
+    rounded 50, setting A; E4 RUN-4 seed 4 exact `v4`, setting A (a distinct run of the bound condition: the set that must agree is E1 and E4); E2 RUN-2 seed 1 (identity
+    to E1 unknown) exact `v2`, setting B."""
+    c = Case(mode)
+    c.reset_fact(run_id="RUN-1", seed=1, run=run(None, 1, "RUN-1"), value="50", value_object=ROUND("50"), n_eval=1000, setting="COND-A")
+    second(c, "E4", "F4", cite=False, run_id="RUN-4", seed=4, run=run(None, 4, "RUN-4"), value=v4, value_object=EXACT(v4), n_eval=1000, setting="COND-A")
+    second(c, "E2", "F2", cite=False, run_id="RUN-2", seed=1, run=run(None, 1, "RUN-2"), value=v2, value_object=EXACT(v2), n_eval=1000, setting="COND-B")
+    c.claim()["cites"] = ["E1", "S1", "E4", "E2"]
+    say(c, "50", 0)
+    c.refresh_deps()
+    return c.standard_approvals().finish()
+
+
 def run_all():
     out = []
     for ident, label, build, expect in CASES:

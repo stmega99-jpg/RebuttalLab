@@ -144,3 +144,62 @@ class A171MateCitedPrimary(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+UNREV = ("draft_only", ("numeric_condition_unreviewed",))
+
+
+class A172CommonValueAcrossConditions(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a172_is_as_expected(self):
+        rows = [r for r in r14.run_all() if r["id"] == "A-172"]
+        self.assertEqual(len(rows), 400)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_three_records_that_meet_pair_by_pair_are_held_whichever_is_bound_the_item_the_order_and_the_selection(self):
+        for m in r14.MODES:
+            for d in r14.ITEMS172:
+                for sel in ("none", "preselected_run"):
+                    for order in ("123", "321", "213"):
+                        verdicts = {result(r14.build172(m, d, selection=sel, order=order, bind=b)) for b in (1, 2, 3)}
+                        self.assertEqual(verdicts, {UNREV}, (m, d, sel, order))
+
+    def test_three_different_conditions_are_held_whichever_is_bound(self):
+        for m in r14.MODES:
+            self.assertEqual({result(r14.build172(m, "setting", ("A", "B", "C"), bind=b)) for b in (1, 2, 3)}, {UNREV}, m)
+
+    def test_a_common_value_or_a_condition_the_sentence_names_stays_ready(self):
+        for m in r14.MODES:
+            for b in (1, 2, 3):
+                self.assertEqual(result(r14.build172(m, "setting", ns=(202, 206, 10404), bind=b)), READY, (m, b))
+                self.assertEqual(result(r14.build172(m, "setting", bind=b, stated=True)), READY, (m, b))
+
+    def test_the_conditions_all_equal_are_the_ordinary_selection_check(self):
+        for m in r14.MODES:
+            for b in (1, 2, 3):
+                self.assertEqual(result(r14.build172(m, "setting", ("A", "A", "A"), bind=b)), ("draft_only", ("numeric_selection_undisclosed",)), (m, b))
+
+    def test_a_retired_record_that_still_constrains_keeps_the_hold(self):
+        for m in r14.MODES:
+            for by in ("P-author", "P-rev"):
+                self.assertEqual(result(r14.build172(m, "setting", retire=(3,), by=by, reason="protocol_change")), UNREV, (m, by))
+
+    def test_a_large_denominator_is_never_enumerated(self):
+        import time
+        start = time.time()
+        self.assertEqual(result(r14.build172("self_confirmed", "setting", ns=(202, 206, 99999989), bind=1)), UNREV)
+        self.assertLess(time.time() - start, 60)
+
+    def test_a_record_of_unknown_identity_in_another_condition_is_not_taken_as_another_observation(self):
+        for m in r14.MODES:
+            self.assertEqual(result(r14.build172(m, "setting", seeds=(1, 1, 3), bind=1)), READY, m)
+
+    def test_a_set_that_cannot_agree_on_its_own_is_the_selection_check_and_no_second_condition_reason(self):
+        for m in r14.MODES:
+            self.assertEqual(result(r14.build172(m, "setting", ns=(202, 206, 10405), v3="80", bind=2)), ("draft_only", ("numeric_selection_undisclosed",)), m)
+
+    def test_a_record_of_unknown_identity_of_another_condition_is_still_compared_with_the_set_that_must_agree(self):
+        for m in r14.MODES:
+            self.assertEqual(result(r14.build172_unknown(m)), UNREV, m)
+            self.assertEqual(result(r14.build172_unknown(m, v2="50.0")), UNREV, m)
+            self.assertEqual(result(r14.build172_unknown(m, v4="49.9")), READY, m)

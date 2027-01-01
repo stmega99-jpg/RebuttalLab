@@ -3443,3 +3443,32 @@ for _needle, _state, _codes in _THIRTEENTH2:
     assert len(_hits) == 2, (_needle, _hits)
     for _index in _hits:
         add(f"{_r14().CASES[_index][1]} (A-171)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro14(_index))
+
+
+# ---- thirteenth audit, stage 3 (A-172): a selection of the cases of tests/repro_audit14.py (both modes), expectations written by hand: the observations of
+# conditions the sentence does not show (all of them known other observations) are one set with the records that must agree: pairs that meet are not a common
+# value (50 % printed over 202, 206 and 10403 items: 1/2, 50/101 or 51/101, 51/103 or 52/103, no value of the three), whichever record is bound, in whichever
+# order, with selection none or preselected_run and for each of the four condition items. A condition the sentence names, a common value that exists
+# (10404 items) and the conditions all equal (the ordinary selection check) are as before.
+_THIRTEENTH3 = [
+    ("202/206/10403 all 50 nearest_even, setting=A,B,B, order 123, E1 bound, selection none is held", "draft_only", ("numeric_condition_unreviewed",)),
+    ("202/206/10403 all 50 nearest_even, setting=A,B,B, order 321, E2 bound, selection none is held", "draft_only", ("numeric_condition_unreviewed",)),
+    ("202/206/10403 all 50 nearest_even, setting=A,B,B, order 231, E3 bound, selection preselected_run is held", "draft_only", ("numeric_condition_unreviewed",)),
+    ("202/206/10403 all 50 nearest_even, dataset_version=A,B,B, order 132, E1 bound, selection preselected_run is held", "draft_only", ("numeric_condition_unreviewed",)),
+    ("202/206/10403 all 50 nearest_even, population_id=A,B,B, order 213, E1 bound, selection none is held", "draft_only", ("numeric_condition_unreviewed",)),
+    ("202/206/10403 all 50 nearest_even, time_id=A,B,B, order 312, E1 bound, selection none is held", "draft_only", ("numeric_condition_unreviewed",)),
+    ("setting=A,B,C: E1 bound is held", "draft_only", ("numeric_condition_unreviewed",)),
+    ("setting=A,B,C: E3 bound is held", "draft_only", ("numeric_condition_unreviewed",)),
+    ("time_id=A,B,C: E2 bound is held", "draft_only", ("numeric_condition_unreviewed",)),
+    ("all in condition A (setting), E1 bound is held as before", "draft_only", ("numeric_selection_undisclosed",)),
+    ("setting=A,B,B, E3 retired as protocol_change by P-rev still constrains, E1 bound is held", "draft_only", ("numeric_condition_unreviewed",)),
+    ("control: 10403 -> 10404 (a common value 1/2 exists), setting=A,B,B, E1 bound is ready", "ready", ()),
+    ("control: 10403 -> 10404 (a common value 1/2 exists), population_id=A,B,B, E3 bound is ready", "ready", ()),
+    ("control: the sentence names the condition of E1, setting=A,B,B, the other conditions are out of the competition", "ready", ()),
+    ("control: the sentence names the condition of E2, time_id=A,B,B, the other conditions are out of the competition", "ready", ()),
+]
+for _needle, _state, _codes in _THIRTEENTH3:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r14().CASES) if _i == "A-172" and _l.startswith(_needle)]
+    assert len(_hits) == 2, (_needle, _hits)
+    for _index in _hits:
+        add(f"{_r14().CASES[_index][1]} (A-172)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro14(_index))

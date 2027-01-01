@@ -2687,8 +2687,38 @@
 | N2385 | P1B1-2385 | control: config A n_eval 5000, the primary named by S3 was retired (protocol_change), bound S1 is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N2386 | P1B1-2386 | control: config C the primary named by S3 prints 74.8, bound S1 keeps its own printing and is ready (self_confirmed) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N2387 | P1B1-2387 | control: config C the primary named by S3 prints 74.8, bound S1 keeps its own printing and is ready (independent) (A-171) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2388 | P1B1-2388 | 202/206/10403 all 50 nearest_even, setting=A,B,B, order 123, E1 bound, selection none is held (self_confirmed) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2389 | P1B1-2389 | 202/206/10403 all 50 nearest_even, setting=A,B,B, order 123, E1 bound, selection none is held (independent) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2390 | P1B1-2390 | 202/206/10403 all 50 nearest_even, setting=A,B,B, order 321, E2 bound, selection none is held (self_confirmed) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2391 | P1B1-2391 | 202/206/10403 all 50 nearest_even, setting=A,B,B, order 321, E2 bound, selection none is held (independent) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2392 | P1B1-2392 | 202/206/10403 all 50 nearest_even, setting=A,B,B, order 231, E3 bound, selection preselected_run is held (self_confirmed) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2393 | P1B1-2393 | 202/206/10403 all 50 nearest_even, setting=A,B,B, order 231, E3 bound, selection preselected_run is held (independent) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2394 | P1B1-2394 | 202/206/10403 all 50 nearest_even, dataset_version=A,B,B, order 132, E1 bound, selection preselected_run is held (self_confirmed) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2395 | P1B1-2395 | 202/206/10403 all 50 nearest_even, dataset_version=A,B,B, order 132, E1 bound, selection preselected_run is held (independent) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2396 | P1B1-2396 | 202/206/10403 all 50 nearest_even, population_id=A,B,B, order 213, E1 bound, selection none is held (self_confirmed) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2397 | P1B1-2397 | 202/206/10403 all 50 nearest_even, population_id=A,B,B, order 213, E1 bound, selection none is held (independent) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2398 | P1B1-2398 | 202/206/10403 all 50 nearest_even, time_id=A,B,B, order 312, E1 bound, selection none is held (self_confirmed) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2399 | P1B1-2399 | 202/206/10403 all 50 nearest_even, time_id=A,B,B, order 312, E1 bound, selection none is held (independent) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2400 | P1B1-2400 | setting=A,B,C: E1 bound is held (each pair of other conditions is a conflict) (self_confirmed) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2401 | P1B1-2401 | setting=A,B,C: E1 bound is held (each pair of other conditions is a conflict) (independent) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2402 | P1B1-2402 | setting=A,B,C: E3 bound is held (each pair of other conditions is a conflict) (self_confirmed) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2403 | P1B1-2403 | setting=A,B,C: E3 bound is held (each pair of other conditions is a conflict) (independent) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2404 | P1B1-2404 | time_id=A,B,C: E2 bound is held (each pair of other conditions is a conflict) (self_confirmed) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2405 | P1B1-2405 | time_id=A,B,C: E2 bound is held (each pair of other conditions is a conflict) (independent) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2406 | P1B1-2406 | all in condition A (setting), E1 bound is held as before (self_confirmed) (A-172) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N2407 | P1B1-2407 | all in condition A (setting), E1 bound is held as before (independent) (A-172) | anomaly |  | draft_only | draft_only | `numeric_selection_undisclosed` | `numeric_selection_undisclosed` | はい |
+| N2408 | P1B1-2408 | setting=A,B,B, E3 retired as protocol_change by P-rev still constrains, E1 bound is held (self_confirmed) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2409 | P1B1-2409 | setting=A,B,B, E3 retired as protocol_change by P-rev still constrains, E1 bound is held (independent) (A-172) | anomaly |  | draft_only | draft_only | `numeric_condition_unreviewed` | `numeric_condition_unreviewed` | はい |
+| N2410 | P1B1-2410 | control: 10403 -> 10404 (a common value 1/2 exists), setting=A,B,B, E1 bound is ready (self_confirmed) (A-172) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2411 | P1B1-2411 | control: 10403 -> 10404 (a common value 1/2 exists), setting=A,B,B, E1 bound is ready (independent) (A-172) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2412 | P1B1-2412 | control: 10403 -> 10404 (a common value 1/2 exists), population_id=A,B,B, E3 bound is ready (self_confirmed) (A-172) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2413 | P1B1-2413 | control: 10403 -> 10404 (a common value 1/2 exists), population_id=A,B,B, E3 bound is ready (independent) (A-172) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2414 | P1B1-2414 | control: the sentence names the condition of E1, setting=A,B,B, the other conditions are out of the competition (self_confirmed) (A-172) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2415 | P1B1-2415 | control: the sentence names the condition of E1, setting=A,B,B, the other conditions are out of the competition (independent) (A-172) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2416 | P1B1-2416 | control: the sentence names the condition of E2, time_id=A,B,B, the other conditions are out of the competition (self_confirmed) (A-172) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2417 | P1B1-2417 | control: the sentence names the condition of E2, time_id=A,B,B, the other conditions are out of the competition (independent) (A-172) | normal |  | ready | ready | （なし） | （なし） | はい |
 
-追加 2387 件（twin_b 38、normal 685、anomaly 1664）。期待と実測の一致 2387 件。
+追加 2417 件（twin_b 38、normal 693、anomaly 1686）。期待と実測の一致 2417 件。
 
 ## 変更履歴（期待値の変更と削除した変異）
 

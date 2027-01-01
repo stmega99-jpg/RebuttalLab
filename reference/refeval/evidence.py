@@ -680,6 +680,16 @@ def joint_with(bound, others, g, values=None):
     return factlib.can_all_equal(fes) is True and factlib.can_all_equal(fes + [fe(g)]) is not True
 
 
+def joint_with_set(bound, others, cross, values=None):
+    """A-172: the observations that a selection requires to agree (the bound one and the others that must share its value) CAN have one common true
+    value (proven), but not together with ALL the observations of other conditions the sentence does not show (`cross`, each a distinct observation,
+    whatever the pair with the bound record or with each other allows). Three records of 50 % over 202, 206 and 10403 items meet pair by pair, no
+    value is common to the three. True only for that proven difference or an undecided one (a hold, never a pass). Arithmetic only (facts.can_all_equal)."""
+    fe = lambda x: (values.get(id(x)) if values else None) or factlib.feasible([x])
+    base = [fe(x) for x in [bound] + list(others)]
+    return bool(cross) and factlib.can_all_equal(base) is True and factlib.can_all_equal(base + [fe(g) for g in cross]) is not True
+
+
 def conflict_edges(a, values=None):
     """A-142: id(x) -> {id(y)} for the pairs of facts of one measure that are KNOWN distinct observations whose true values cannot be shown to be
     one value. A relation among records that are not the bound one: it does not depend on which record a claim binds. Computed once per set A."""
@@ -1174,6 +1184,12 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
     unknown_ids = [h for h in a if h is not bound and h.family == bound.family and h.measure == bound.measure and id(h) not in in_group
                    and factlib.observation_relation(bound, h) == "unknown"]
     unknown_conflict = lambda g: any(_equal(g, h, values) is False and factlib.observation_relation(g, h) == "distinct" for h in unknown_ids)
+    # A-172: the records of other, unshown conditions that are KNOWN other observations: all of them, together with the set that must agree, are
+    # one set (each pair meeting is not a common value of all of them). The runs of a disclosed group are the selection itself.
+    cross = [g for g in a if g is not bound and g.family == bound.family and g.what == bound.what and hidden_of.get(id(g)) and not clear(g)
+             and id(g) not in in_group and factlib.observation_relation(bound, g) == "distinct"]
+    cross_fail = joint_with_set(bound, required, cross, values)
+    cross_ids = {id(g) for g in cross}
     for g in a:
         if g is bound or g.family != bound.family or clear(g):
             continue
@@ -1182,6 +1198,7 @@ def check_competition(claim, facts, excluded, record, cache=None, retired=None, 
         # A-154: nor the coarse bound value alone: two records of other conditions (the same measure, both unshown-different from the bound one)
         # that are known distinct observations with values that cannot be one value conflict whatever the bound record allows
         if g.what == bound.what and hidden and (_differs(bound, g, values) or joint_with(bound, required, g, values) or unknown_conflict(g)
+                                                or (cross_fail and id(g) in cross_ids)
                                                 or any(h is not g and factlib.observation_relation(g, h) == "distinct" and _equal(g, h, values) is False
                                                        for h in shown_apart)):
             # A-168: the detail separates a condition the sentence does not show from one it states and this record leaves unconfirmed

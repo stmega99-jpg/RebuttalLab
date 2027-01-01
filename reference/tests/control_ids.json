@@ -14987,6 +14987,186 @@
    "id": "P1B1-2387",
    "kind": "normal",
    "name": "control: config C the primary named by S3 prints 74.8, bound S1 keeps its own printing and is ready (independent) (A-171)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2388",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 123, E1 bound, selection none is held (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2389",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 123, E1 bound, selection none is held (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2390",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 321, E2 bound, selection none is held (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2391",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 321, E2 bound, selection none is held (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2392",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 231, E3 bound, selection preselected_run is held (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2393",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 231, E3 bound, selection preselected_run is held (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2394",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, dataset_version=A,B,B, order 132, E1 bound, selection preselected_run is held (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2395",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, dataset_version=A,B,B, order 132, E1 bound, selection preselected_run is held (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2396",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, population_id=A,B,B, order 213, E1 bound, selection none is held (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2397",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, population_id=A,B,B, order 213, E1 bound, selection none is held (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2398",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, time_id=A,B,B, order 312, E1 bound, selection none is held (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2399",
+   "kind": "anomaly",
+   "name": "202/206/10403 all 50 nearest_even, time_id=A,B,B, order 312, E1 bound, selection none is held (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2400",
+   "kind": "anomaly",
+   "name": "setting=A,B,C: E1 bound is held (each pair of other conditions is a conflict) (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2401",
+   "kind": "anomaly",
+   "name": "setting=A,B,C: E1 bound is held (each pair of other conditions is a conflict) (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2402",
+   "kind": "anomaly",
+   "name": "setting=A,B,C: E3 bound is held (each pair of other conditions is a conflict) (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2403",
+   "kind": "anomaly",
+   "name": "setting=A,B,C: E3 bound is held (each pair of other conditions is a conflict) (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2404",
+   "kind": "anomaly",
+   "name": "time_id=A,B,C: E2 bound is held (each pair of other conditions is a conflict) (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2405",
+   "kind": "anomaly",
+   "name": "time_id=A,B,C: E2 bound is held (each pair of other conditions is a conflict) (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2406",
+   "kind": "anomaly",
+   "name": "all in condition A (setting), E1 bound is held as before (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2407",
+   "kind": "anomaly",
+   "name": "all in condition A (setting), E1 bound is held as before (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2408",
+   "kind": "anomaly",
+   "name": "setting=A,B,B, E3 retired as protocol_change by P-rev still constrains, E1 bound is held (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2409",
+   "kind": "anomaly",
+   "name": "setting=A,B,B, E3 retired as protocol_change by P-rev still constrains, E1 bound is held (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2410",
+   "kind": "normal",
+   "name": "control: 10403 -> 10404 (a common value 1/2 exists), setting=A,B,B, E1 bound is ready (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2411",
+   "kind": "normal",
+   "name": "control: 10403 -> 10404 (a common value 1/2 exists), setting=A,B,B, E1 bound is ready (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2412",
+   "kind": "normal",
+   "name": "control: 10403 -> 10404 (a common value 1/2 exists), population_id=A,B,B, E3 bound is ready (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2413",
+   "kind": "normal",
+   "name": "control: 10403 -> 10404 (a common value 1/2 exists), population_id=A,B,B, E3 bound is ready (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2414",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1, setting=A,B,B, the other conditions are out of the competition (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2415",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E1, setting=A,B,B, the other conditions are out of the competition (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2416",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E2, time_id=A,B,B, the other conditions are out of the competition (self_confirmed) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2417",
+   "kind": "normal",
+   "name": "control: the sentence names the condition of E2, time_id=A,B,B, the other conditions are out of the competition (independent) (A-172)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -15036,7 +15216,7 @@
   "third audit / anomaly / draft_only": 23,
   "third audit / normal / ready": 47,
   "twelfth audit / anomaly / blocked": 28,
-  "twelfth audit / anomaly / draft_only": 110,
-  "twelfth audit / normal / ready": 100
+  "twelfth audit / anomaly / draft_only": 132,
+  "twelfth audit / normal / ready": 108
  }
 }
