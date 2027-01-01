@@ -15167,6 +15167,186 @@
    "id": "P1B1-2417",
    "kind": "normal",
    "name": "control: the sentence names the condition of E2, time_id=A,B,B, the other conditions are out of the competition (independent) (A-172)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2418",
+   "kind": "normal",
+   "name": "f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 12 is ready (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2419",
+   "kind": "normal",
+   "name": "f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 12 is ready (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2420",
+   "kind": "normal",
+   "name": "f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 21 is ready (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2421",
+   "kind": "normal",
+   "name": "f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 21 is ready (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2422",
+   "kind": "normal",
+   "name": "precision: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 12 is ready (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2423",
+   "kind": "normal",
+   "name": "precision: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 12 is ready (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2424",
+   "kind": "normal",
+   "name": "recall: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 21 is ready (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2425",
+   "kind": "normal",
+   "name": "recall: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 21 is ready (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2426",
+   "kind": "normal",
+   "name": "f1: E3 corrected to E6, preselected_run is ready (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2427",
+   "kind": "normal",
+   "name": "f1: E3 corrected to E6, preselected_run is ready (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2428",
+   "kind": "normal",
+   "name": "control: f1: only the corrected E6 registered (E3 never), E2 and E4 retired is ready (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2429",
+   "kind": "normal",
+   "name": "control: f1: only the corrected E6 registered (E3 never), E2 and E4 retired is ready (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2430",
+   "kind": "anomaly",
+   "name": "control: f1: E3 (2000) corrected to E6 with the same 2000, E2 and E4 retired stays held (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2431",
+   "kind": "anomaly",
+   "name": "control: f1: E3 (2000) corrected to E6 with the same 2000, E2 and E4 retired stays held (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2432",
+   "kind": "anomaly",
+   "name": "control: f1: E3 (2000) retired (protocol_change) instead of corrected, E2 and E4 retired stays held (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2433",
+   "kind": "anomaly",
+   "name": "control: f1: E3 (2000) retired (protocol_change) instead of corrected, E2 and E4 retired stays held (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2434",
+   "kind": "anomaly",
+   "name": "control: recall: E3 (2000) retired as withdrawn_by_source (an experiment record is not withdrawn by a source), E2 and E4 retired stays held (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2435",
+   "kind": "anomaly",
+   "name": "control: recall: E3 (2000) retired as withdrawn_by_source (an experiment record is not withdrawn by a source), E2 and E4 retired stays held (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2436",
+   "kind": "anomaly",
+   "name": "control: precision: E3 live (2000), E2 and E4 retired stays held (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2437",
+   "kind": "anomaly",
+   "name": "control: precision: E3 live (2000), E2 and E4 retired stays held (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2438",
+   "kind": "normal",
+   "name": "config B: S4 (items) withdrawn by its source, S3 retired as duplicate, by P-author, order 12, S2-S4 cited is ready (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2439",
+   "kind": "normal",
+   "name": "config B: S4 (items) withdrawn by its source, S3 retired as duplicate, by P-author, order 12, S2-S4 cited is ready (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2440",
+   "kind": "normal",
+   "name": "config B: S4 (value) withdrawn by its source, S3 retired as duplicate, by P-rev, order 21, S2-S4 not cited is ready (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2441",
+   "kind": "normal",
+   "name": "config B: S4 (value) withdrawn by its source, S3 retired as duplicate, by P-rev, order 21, S2-S4 not cited is ready (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2442",
+   "kind": "normal",
+   "name": "control: config B without S4 is ready (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2443",
+   "kind": "normal",
+   "name": "control: config B without S4 is ready (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2444",
+   "kind": "anomaly",
+   "name": "control: config B: S4 (items) retired as protocol_change (not withdrawn by its source) stays held (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2445",
+   "kind": "anomaly",
+   "name": "control: config B: S4 (items) retired as protocol_change (not withdrawn by its source) stays held (independent) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2446",
+   "kind": "anomaly",
+   "name": "control: config B: S4 (value) retired as duplicate_registration stays held (self_confirmed) (A-173)"
+  },
+  {
+   "first_in": "twelfth audit",
+   "id": "P1B1-2447",
+   "kind": "anomaly",
+   "name": "control: config B: S4 (value) retired as duplicate_registration stays held (independent) (A-173)"
   }
  ],
  "in_110b371_but_not_current": [
@@ -15215,8 +15395,8 @@
   "third audit / anomaly / blocked": 45,
   "third audit / anomaly / draft_only": 23,
   "third audit / normal / ready": 47,
-  "twelfth audit / anomaly / blocked": 28,
-  "twelfth audit / anomaly / draft_only": 132,
-  "twelfth audit / normal / ready": 108
+  "twelfth audit / anomaly / blocked": 32,
+  "twelfth audit / anomaly / draft_only": 140,
+  "twelfth audit / normal / ready": 126
  }
 }

@@ -530,6 +530,12 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
     def _shape(fe):
         iv = fe.interval
         return (iv.lo, iv.lo_in, iv.hi, iv.hi_in, fe.den, fe.ks, fe.ratio_n, fe.values)
+    def withdrawn(g):
+        return g.kind == "S" and (g.eid, g.id) in retired and valid[fact_node(g)]["kind"] == "retired" and valid[fact_node(g)].get("reason") == "withdrawn_by_source"
+
+    def replaced_by_correction(g):
+        n = fact_node(g)
+        return (g.eid, g.id) in retired and n in valid and valid[n]["kind"] == "corrected" and terminal.get(n) == "active"
     deferred = []
     for f in sorted(facts, key=lambda g: (g.eid, g.id)):
         if (f.eid, f.id) not in retired or valid[fact_node(f)]["kind"] != "retired":
@@ -554,7 +560,10 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
                 compatible = False
             # A-157: the retirement candidates of one observation are judged TOGETHER with the live records (not each alone: two records
             # that fit the live one separately can contradict each other, e.g. two n_eval).
+            # A-173: a literature record withdrawn by its source (formally, S only) is no candidate: it says nothing about the observation any more
+            # (A-166 `constraining`), so it can neither contradict nor narrow the retirement of another record. An ordinary retirement stays one.
             mates = [g for g in facts if g is not f and (g.eid, g.id) in retired and valid[fact_node(g)]["kind"] == "retired"
+                     and not withdrawn(g)
                      and g.family == f.family and list(g.core) == list(f.core) and g.measure == f.measure
                      and factlib.observation_relation(f, g) == "same"]
             joint = factlib.feasible(live + [f] + mates) if mates else whole
@@ -588,7 +597,9 @@ def check_registry(facts, rows, conflicts, resolutions, elements, now):
             # depends on the order of the retirements, of the registration, or on the IDs.
             if compatible and not with_live.empty and with_live.items is None and joint.items is not None:
                 pool = [g for g in facts if g is not f and g.family == f.family and list(g.core) == list(f.core) and g.measure == f.measure]
-                others = [g for g in pool if factlib.observation_relation(f, g) != "same"]
+                # A-173: what a formal correction replaced (its path ends in an active record) and a literature record withdrawn by its source
+                # are no other observation: the corrected record stands in the comparison with its own count, a retirement stays what it was.
+                others = [g for g in pool if factlib.observation_relation(f, g) != "same" and not withdrawn(g) and not replaced_by_correction(g)]
                 if any(g.d["n_eval"] is not None and g.d["n_eval"] != joint.items for g in others):
                     compatible = False
         if compatible or (f.kind == "S" and reason == "withdrawn_by_source"):

@@ -6,6 +6,7 @@ import json
 from refeval import evaluate
 
 from .fixtures import Case
+from refeval.canon import element_digest
 from .repro_audit9 import EXACT, ROUND, MODES, agg_run, run, say, second, _ctl
 
 CASES = []
@@ -296,6 +297,126 @@ def build172_unknown(mode, v2="49.9", v4="50.1"):
     say(c, "50", 0)
     c.refresh_deps()
     return c.standard_approvals().finish()
+
+
+# ---------------------------------------------------------------- A-173: a formal correction or a legitimate literature withdrawal does not keep its old record in the comparison
+def build173a(mode, metric="f1", corrected=True, order="12", by="P-author", preselected=False, e6_n=1000, e2_retired=True, e4_retired=True, e3_retire="corrected",
+              e6_first=False, e3_reason="data_entry_error"):
+    """The A-169 configuration (F1 per_class cat, selection none, group G; build169): E1 RUN-1 seed 1 exact 50.1 without n_eval (bound), E2 RUN-1 seed 1 50
+    nearest_even without n_eval, E3 RUN-3 seed 3 exact 50.1 n_eval 2000, E4 RUN-1 seed 1 exact 50.1 n_eval 1000, E5 RUN-5 seed 1 exact 50.1 without n_eval.
+    E3 is formally corrected (`e3_reason`) to E6 (RUN-3 seed 3 exact 50.1, n_eval `e6_n`); E2 and E4 are retired as duplicate_registration. e3_retire: corrected,
+    or a retirement of E3 (protocol_change) instead; None: E3 stays live and no E6. e6_first: E6 only, E3 never registered. order 12 / 21: the order of the
+    resolution records."""
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+    from .fixtures import SLOTS
+    c = Case(mode)
+    over = dict(metric=metric, metric_variant="per_class", class_name="cat")
+    cnt = dict(numerator=501, denominator=1000) if metric in ("precision", "recall") else None
+    r1 = dict(run=run("G", 1, "RUN-1"), run_id="RUN-1", seed=1, **over)
+    r3 = dict(run_id="RUN-3", seed=3, run=run("G", 3, "RUN-3"), value="50.1", value_object=EXACT("50.1"), observed_counts=cnt, **over)
+    c.reset_fact(value="50.1", value_object=EXACT("50.1"), observed_counts=cnt, n_eval=None, **r1)
+    second(c, "E2", "F2", cite=False, value="50", value_object=ROUND("50"), n_eval=None, **r1)
+    if not e6_first:
+        second(c, "E3", "F3", cite=False, n_eval=2000, **r3)
+    second(c, "E4", "F4", cite=False, value="50.1", value_object=EXACT("50.1"), n_eval=1000, observed_counts=cnt, **r1)
+    second(c, "E5", "F5", cite=False, run_id="RUN-5", seed=1, run=run("G", 1, "RUN-5"), value="50.1", value_object=EXACT("50.1"), n_eval=None,
+           observed_counts=cnt, **over)
+    if e3_retire == "corrected" or e6_first:
+        second(c, "E6", "F6", cite=False, n_eval=e6_n, **r3)
+    if metric != "accuracy":
+        c.set_content("R1", dict(c.el("R1")["content"], metric=metric))
+        c.refresh_deps()
+        c.claim()["rendering"]["slots"] = dict(SLOTS, metric=metric, metric_variant="per_class", class_name="cat")
+    say(c, "50.1", 1, **({"selection": "preselected_run"} if preselected else {}))
+    steps = []
+    if e2_retired:
+        steps.append(("retired", "E2", "duplicate_registration"))
+    if e4_retired:
+        steps.append(("retired", "E4", "duplicate_registration"))
+    if not e6_first and e3_retire == "corrected":
+        steps.append(("corrected", "E3", e3_reason))
+    elif not e6_first and e3_retire:
+        steps.append(("retired", "E3", e3_retire))
+    for i, (kind, e, why) in enumerate(steps if order == "12" else reversed(steps)):
+        if kind == "corrected":
+            resolve(c, f"RES-{i + 1}", "corrected", entry_of(c, e, "F" + e[1]), corrected_row=entry_of(c, "E6", "F6"), reason=why, by=by, at=400 + 10 * i)
+        else:
+            resolve(c, f"RES-{i + 1}", "retired", entry_of(c, e, "F" + e[1]), reason=why, by=by, at=400 + 10 * i)
+    return c.standard_approvals().finish()
+
+
+def build173b(mode, s4="items", by="P-rev", reason4="withdrawn_by_source", s3_retired="duplicate_registration", with_s4=True, order="12", cite_all=True,
+              s2=True, s4_n=2500):
+    """S1/FS1 primary_text 74.84 n_eval 5000 (STUDY-1, V1, Table-2, checked, agrees, bound). S2/FS2 the same study at another locator (Table-3), the same value
+    and count. S3/FS3 the same observation as S1 (same locator) printed 75 nearest_even, n_eval 5000, retired as `s3_retired`. S4/FS4 the same observation
+    too, withdrawn as `reason4`: s4 = items (n_eval `s4_n`, value 74.84) or value (60.00 exact, n_eval 5000). with_s4 False: no S4. S1 is bound."""
+    from .controls_p1b1 import s_fact as _s_fact
+    resolve, entry_of = _ctl("resolve"), _ctl("entry_of")
+
+    def mk(fid, vo=None, **over):
+        fact = _s_fact(fid, value="74.84", source_kind="primary_text", **over)
+        if vo is not None:
+            fact["value"] = vo
+        return fact
+    c = Case(mode)
+    c.literature(kind="primary_text")
+    c.el("S1")["content"]["facts"][0]["n_eval"] = 5000
+    c.el("S1")["content_digest"] = element_digest("S", c.el("S1")["content"])
+    c.reg_log = {}
+    c.log_register()
+    t1 = c.el("T1")
+    t1["content"]["check"]["fact"]["fact_digest"] = next(f for f in c.facts() if f.id == "FS1").digest
+    t1["content_digest"] = element_digest("T", t1["content"])
+    c.reg_log = {}
+    c.log_register()
+    f2 = mk("FS2", n_eval=5000)
+    f2["source"]["locator"] = "Table-3"
+    if s2:
+        c.add("S2", "S", dict(title="The same study, another table", facts=[f2]))
+    c.add("S3", "S", dict(title="Another record", facts=[mk("FS3", ROUND("75"), n_eval=5000)]))
+    if with_s4:
+        over = dict(n_eval=s4_n) if s4 == "items" else dict(vo=EXACT("60.00"), n_eval=5000)
+        c.add("S4", "S", dict(title="A withdrawn record", facts=[mk("FS4", **over)]))
+    steps = [("S3", "FS3", s3_retired)] + ([("S4", "FS4", reason4)] if with_s4 else [])
+    for i, (e, f, why) in enumerate(steps if order == "12" else reversed(steps)):
+        resolve(c, f"RES-{i + 1}", "retired", entry_of(c, e, f), reason=why, by=by, at=400 + 10 * i)
+    if cite_all:
+        c.claim()["cites"] += (["S2"] if s2 else []) + ["S3"] + (["S4"] if with_s4 else [])
+    c.refresh_deps()
+    c.bind("CL1", "S1", "FS1")
+    return c.standard_approvals().finish()
+
+
+_cand173 = lambda r: r["submission"] != "ready" and "numeric_competing_candidate" in r["reason_codes"]
+for _mode in MODES:
+    for _metric in ("f1", "precision", "recall"):
+        for _by in ("P-author", "P-rev"):
+            for _order in ("12", "21"):
+                case("A-173", f"{_metric}: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by {_by}, order {_order} is ready ({_mode})", "ready")(
+                    lambda m=_mode, me=_metric, b=_by, o=_order: build173a(m, me, by=b, order=o))
+        case("A-173", f"{_metric}: E3 corrected to E6, preselected_run is ready ({_mode})", "ready")(lambda m=_mode, me=_metric: build173a(m, me, preselected=True))
+        case("A-173", f"control: {_metric}: only the corrected E6 registered (E3 never), E2 and E4 retired is ready ({_mode})", "ready")(
+            lambda m=_mode, me=_metric: build173a(m, me, e6_first=True))
+        case("A-173", f"control: {_metric}: E3 (2000) corrected to E6 with the same 2000, E2 and E4 retired stays held ({_mode})", _cand173)(
+            lambda m=_mode, me=_metric: build173a(m, me, e6_n=2000))
+        case("A-173", f"control: {_metric}: E3 (2000) retired (protocol_change) instead of corrected, E2 and E4 retired stays held ({_mode})", _cand173)(
+            lambda m=_mode, me=_metric: build173a(m, me, e3_retire="protocol_change"))
+        case("A-173", f"control: {_metric}: E3 (2000) retired as withdrawn_by_source (an experiment record is not withdrawn by a source), E2 and E4 retired stays held ({_mode})", _cand173)(
+            lambda m=_mode, me=_metric: build173a(m, me, e3_retire="withdrawn_by_source"))
+        case("A-173", f"control: {_metric}: E3 live (2000), E2 and E4 retired stays held ({_mode})", _cand173)(
+            lambda m=_mode, me=_metric: build173a(m, me, e3_retire=None))
+    for _s4 in ("items", "value"):
+        for _by in ("P-author", "P-rev"):
+            for _order in ("12", "21"):
+                for _cite in (True, False):
+                    case("A-173", f"config B: S4 ({_s4}) withdrawn by its source, S3 retired as duplicate, by {_by}, order {_order}, S2-S4 {'cited' if _cite else 'not cited'} is ready ({_mode})", "ready")(
+                        lambda m=_mode, s=_s4, y=_by, o=_order, ci=_cite: build173b(m, s, by=y, order=o, cite_all=ci))
+    case("A-173", f"control: config B without S4 is ready ({_mode})", "ready")(lambda m=_mode: build173b(m, with_s4=False))
+    for _s4 in ("items", "value"):
+        case("A-173", f"control: config B: S4 ({_s4}) retired as protocol_change (not withdrawn by its source) stays held ({_mode})",
+             lambda r: r["submission"] != "ready")(lambda m=_mode, s=_s4: build173b(m, s, reason4="protocol_change"))
+        case("A-173", f"control: config B: S4 ({_s4}) retired as duplicate_registration stays held ({_mode})", lambda r: r["submission"] != "ready")(
+            lambda m=_mode, s=_s4: build173b(m, s, reason4="duplicate_registration"))
 
 
 def run_all():

@@ -5,6 +5,7 @@ import unittest
 
 from refeval import evaluate
 
+from . import repro_audit13 as r13
 from . import repro_audit14 as r14
 
 
@@ -203,3 +204,52 @@ class A172CommonValueAcrossConditions(unittest.TestCase):
             self.assertEqual(result(r14.build172_unknown(m)), UNREV, m)
             self.assertEqual(result(r14.build172_unknown(m, v2="50.0")), UNREV, m)
             self.assertEqual(result(r14.build172_unknown(m, v4="49.9")), READY, m)
+
+
+HELD173 = ("draft_only", ("numeric_competing_candidate",))
+
+
+class A173FormalCorrectionAndWithdrawal(unittest.TestCase):
+    def test_every_counterexample_and_control_of_a173_is_as_expected(self):
+        rows = [r for r in r14.run_all() if r["id"] == "A-173"]
+        self.assertEqual(len(rows), 102)
+        self.assertEqual([r["label"] for r in rows if r["established"]], [])
+        self.assertEqual([r["label"] for r in rows if r["rejected"] or r["submission"] == "builder_error"], [])
+
+    def test_the_record_replaced_by_a_formal_correction_is_not_another_observation_of_the_comparison(self):
+        for m in r14.MODES:
+            for metric in ("f1", "precision", "recall"):
+                for by in ("P-author", "P-rev"):
+                    for order in ("12", "21"):
+                        self.assertEqual(result(r14.build173a(m, metric, by=by, order=order)), READY, (m, metric, by, order))
+                self.assertEqual(result(r14.build173a(m, metric, preselected=True)), READY, (m, metric))
+                self.assertEqual(result(r14.build173a(m, metric, e6_first=True)), READY, (m, metric))
+
+    def test_a_correction_that_keeps_the_count_an_ordinary_retirement_and_a_live_record_keep_the_hold(self):
+        for m in r14.MODES:
+            self.assertEqual(result(r14.build173a(m, e6_n=2000)), HELD173, m)
+            for why in ("protocol_change", "relevance_changed", "data_entry_error", "withdrawn_by_source"):
+                self.assertEqual(result(r14.build173a(m, e3_retire=why)), HELD173, (m, why))
+            self.assertEqual(result(r14.build173a(m, e3_retire=None)), HELD173, m)
+
+    def test_the_needed_holds_of_the_a161_and_a169_configurations_stay(self):
+        for m in r14.MODES:
+            self.assertEqual(result(r14.build173a(m, e3_retire=None)), HELD173, m)
+            self.assertEqual(result(r13.build169(m)), HELD173, m)
+            self.assertEqual(result(r13.build169(m, retire=("E2", "E3", "E4"))), HELD173, m)
+
+    def test_a_literature_record_withdrawn_by_its_source_is_no_candidate_of_the_retirement_of_a_mate(self):
+        for m in r14.MODES:
+            for s4 in ("items", "value"):
+                for by in ("P-author", "P-rev"):
+                    for order in ("12", "21"):
+                        self.assertEqual(result(r14.build173b(m, s4, by=by, order=order)), READY, (m, s4, by, order))
+            self.assertEqual(result(r14.build173b(m, with_s4=False)), READY, m)
+
+    def test_another_retirement_of_the_literature_record_still_constrains(self):
+        for m in r14.MODES:
+            for s4 in ("items", "value"):
+                for why in ("protocol_change", "duplicate_registration", "relevance_changed"):
+                    r = result(r14.build173b(m, s4, reason4=why))
+                    self.assertNotEqual(r[0], "ready", (m, s4, why))
+                    self.assertIn("numeric_competing_candidate", r[1], (m, s4, why))

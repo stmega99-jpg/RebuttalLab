@@ -2717,8 +2717,38 @@
 | N2415 | P1B1-2415 | control: the sentence names the condition of E1, setting=A,B,B, the other conditions are out of the competition (independent) (A-172) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N2416 | P1B1-2416 | control: the sentence names the condition of E2, time_id=A,B,B, the other conditions are out of the competition (self_confirmed) (A-172) | normal |  | ready | ready | （なし） | （なし） | はい |
 | N2417 | P1B1-2417 | control: the sentence names the condition of E2, time_id=A,B,B, the other conditions are out of the competition (independent) (A-172) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2418 | P1B1-2418 | f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 12 is ready (self_confirmed) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2419 | P1B1-2419 | f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 12 is ready (independent) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2420 | P1B1-2420 | f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 21 is ready (self_confirmed) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2421 | P1B1-2421 | f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 21 is ready (independent) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2422 | P1B1-2422 | precision: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 12 is ready (self_confirmed) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2423 | P1B1-2423 | precision: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 12 is ready (independent) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2424 | P1B1-2424 | recall: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 21 is ready (self_confirmed) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2425 | P1B1-2425 | recall: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 21 is ready (independent) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2426 | P1B1-2426 | f1: E3 corrected to E6, preselected_run is ready (self_confirmed) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2427 | P1B1-2427 | f1: E3 corrected to E6, preselected_run is ready (independent) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2428 | P1B1-2428 | control: f1: only the corrected E6 registered (E3 never), E2 and E4 retired is ready (self_confirmed) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2429 | P1B1-2429 | control: f1: only the corrected E6 registered (E3 never), E2 and E4 retired is ready (independent) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2430 | P1B1-2430 | control: f1: E3 (2000) corrected to E6 with the same 2000, E2 and E4 retired stays held (self_confirmed) (A-173) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2431 | P1B1-2431 | control: f1: E3 (2000) corrected to E6 with the same 2000, E2 and E4 retired stays held (independent) (A-173) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2432 | P1B1-2432 | control: f1: E3 (2000) retired (protocol_change) instead of corrected, E2 and E4 retired stays held (self_confirmed) (A-173) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2433 | P1B1-2433 | control: f1: E3 (2000) retired (protocol_change) instead of corrected, E2 and E4 retired stays held (independent) (A-173) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2434 | P1B1-2434 | control: recall: E3 (2000) retired as withdrawn_by_source (an experiment record is not withdrawn by a source), E2 and E4 retired stays held (self_confirmed) (A-173) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2435 | P1B1-2435 | control: recall: E3 (2000) retired as withdrawn_by_source (an experiment record is not withdrawn by a source), E2 and E4 retired stays held (independent) (A-173) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2436 | P1B1-2436 | control: precision: E3 live (2000), E2 and E4 retired stays held (self_confirmed) (A-173) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2437 | P1B1-2437 | control: precision: E3 live (2000), E2 and E4 retired stays held (independent) (A-173) | anomaly |  | draft_only | draft_only | `numeric_competing_candidate` | `numeric_competing_candidate` | はい |
+| N2438 | P1B1-2438 | config B: S4 (items) withdrawn by its source, S3 retired as duplicate, by P-author, order 12, S2-S4 cited is ready (self_confirmed) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2439 | P1B1-2439 | config B: S4 (items) withdrawn by its source, S3 retired as duplicate, by P-author, order 12, S2-S4 cited is ready (independent) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2440 | P1B1-2440 | config B: S4 (value) withdrawn by its source, S3 retired as duplicate, by P-rev, order 21, S2-S4 not cited is ready (self_confirmed) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2441 | P1B1-2441 | config B: S4 (value) withdrawn by its source, S3 retired as duplicate, by P-rev, order 21, S2-S4 not cited is ready (independent) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2442 | P1B1-2442 | control: config B without S4 is ready (self_confirmed) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2443 | P1B1-2443 | control: config B without S4 is ready (independent) (A-173) | normal |  | ready | ready | （なし） | （なし） | はい |
+| N2444 | P1B1-2444 | control: config B: S4 (items) retired as protocol_change (not withdrawn by its source) stays held (self_confirmed) (A-173) | anomaly |  | blocked | blocked | `numeric_competing_candidate`, `numeric_fact_contradiction` | `numeric_competing_candidate`, `numeric_fact_contradiction` | はい |
+| N2445 | P1B1-2445 | control: config B: S4 (items) retired as protocol_change (not withdrawn by its source) stays held (independent) (A-173) | anomaly |  | blocked | blocked | `numeric_competing_candidate`, `numeric_fact_contradiction` | `numeric_competing_candidate`, `numeric_fact_contradiction` | はい |
+| N2446 | P1B1-2446 | control: config B: S4 (value) retired as duplicate_registration stays held (self_confirmed) (A-173) | anomaly |  | blocked | blocked | `numeric_competing_candidate`, `numeric_fact_contradiction` | `numeric_competing_candidate`, `numeric_fact_contradiction` | はい |
+| N2447 | P1B1-2447 | control: config B: S4 (value) retired as duplicate_registration stays held (independent) (A-173) | anomaly |  | blocked | blocked | `numeric_competing_candidate`, `numeric_fact_contradiction` | `numeric_competing_candidate`, `numeric_fact_contradiction` | はい |
 
-追加 2417 件（twin_b 38、normal 693、anomaly 1686）。期待と実測の一致 2417 件。
+追加 2447 件（twin_b 38、normal 711、anomaly 1698）。期待と実測の一致 2447 件。
 
 ## 変更履歴（期待値の変更と削除した変異）
 

@@ -3472,3 +3472,31 @@ for _needle, _state, _codes in _THIRTEENTH3:
     assert len(_hits) == 2, (_needle, _hits)
     for _index in _hits:
         add(f"{_r14().CASES[_index][1]} (A-172)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro14(_index))
+
+
+# ---- thirteenth audit, stage 4 (A-173): a selection of the cases of tests/repro_audit14.py (both modes), expectations written by hand: a record replaced by a formal
+# correction (E3 with 2000 items corrected to E6 with 1000) and a literature record withdrawn by its source (S4, a count or a value of its own) are not other
+# observations of the comparison of the evaluated items and not candidates of the retirement of another record: the duplicates E2/E4 and S3 leave as before.
+# A correction that keeps the old count, an ordinary retirement (also one of an experiment record "withdrawn by a source") and a live E3 are as before.
+_THIRTEENTH4 = [
+    ("f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 12 is ready", "ready", ()),
+    ("f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 21 is ready", "ready", ()),
+    ("precision: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 12 is ready", "ready", ()),
+    ("recall: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 21 is ready", "ready", ()),
+    ("f1: E3 corrected to E6, preselected_run is ready", "ready", ()),
+    ("control: f1: only the corrected E6 registered (E3 never), E2 and E4 retired is ready", "ready", ()),
+    ("control: f1: E3 (2000) corrected to E6 with the same 2000, E2 and E4 retired stays held", "draft_only", ("numeric_competing_candidate",)),
+    ("control: f1: E3 (2000) retired (protocol_change) instead of corrected, E2 and E4 retired stays held", "draft_only", ("numeric_competing_candidate",)),
+    ("control: recall: E3 (2000) retired as withdrawn_by_source (an experiment record is not withdrawn by a source), E2 and E4 retired stays held", "draft_only", ("numeric_competing_candidate",)),
+    ("control: precision: E3 live (2000), E2 and E4 retired stays held", "draft_only", ("numeric_competing_candidate",)),
+    ("config B: S4 (items) withdrawn by its source, S3 retired as duplicate, by P-author, order 12, S2-S4 cited is ready", "ready", ()),
+    ("config B: S4 (value) withdrawn by its source, S3 retired as duplicate, by P-rev, order 21, S2-S4 not cited is ready", "ready", ()),
+    ("control: config B without S4 is ready", "ready", ()),
+    ("control: config B: S4 (items) retired as protocol_change (not withdrawn by its source) stays held", "blocked", ("numeric_competing_candidate", "numeric_fact_contradiction")),
+    ("control: config B: S4 (value) retired as duplicate_registration stays held", "blocked", ("numeric_competing_candidate", "numeric_fact_contradiction")),
+]
+for _needle, _state, _codes in _THIRTEENTH4:
+    _hits = [i for i, (_i, _l, _f, _e) in enumerate(_r14().CASES) if _i == "A-173" and _l.startswith(_needle)]
+    assert len(_hits) == 2, (_needle, _hits)
+    for _index in _hits:
+        add(f"{_r14().CASES[_index][1]} (A-173)", "normal" if _state == "ready" else "anomaly", _state, _codes, _from_repro14(_index))
