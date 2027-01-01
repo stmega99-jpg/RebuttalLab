@@ -1,6 +1,8 @@
 """Tests of the thirteenth independent audit (A-170 ..) that are not single controls: every counterexample of tests.repro_audit14 and the normal
 controls that must stay as they are, and properties over the transformations that must not change a verdict. Each stage of the round adds its
 section."""
+import json
+import pathlib
 import unittest
 
 from refeval import evaluate
@@ -143,8 +145,64 @@ class A171MateCitedPrimary(unittest.TestCase):
             self.assertIn("another record of its observation", details)
 
 
-if __name__ == "__main__":
-    unittest.main()
+HERE = pathlib.Path(__file__).resolve().parent
+DROP = ("approvals", "signatures", "impact_judgements", "revocation_history")
+
+
+def science(data):
+    """The scientific input and the register: everything except approvals, signatures, impact judgements and the revocation history."""
+    return {k: v for k, v in data.items() if k not in DROP}
+
+
+class EarlierApprovals(unittest.TestCase):
+    """legacy12: the inputs of tests.repro_audit14 that the audited commit 8391b8b (p1b-1.12, ref-numeric-11) judged ready, built and approved there and
+    passed unchanged to the corrected evaluator: 464 counterexamples (false ready: A-170 104, A-171 110, A-172 136, A-174 114; A-173 has none, its cases
+    are over-holds) and 206 normal controls (A-170 60, A-171 62, A-172 48, A-173 8, A-174 28). The over-holds, the missing-reason cases and the cases
+    already held on 8391b8b are not in the file."""
+
+    def rows(self):
+        return json.loads((HERE / "legacy12" / "frozen_8391b8b_audit14.json").read_text(encoding="utf-8"))
+
+    def test_the_old_approvals_give_no_ready_under_the_new_rules(self):
+        rows = self.rows()
+        self.assertEqual((len(rows), sum(r["counterexample"] for r in rows)), (670, 464))
+        self.assertEqual({r["verdict_then"] for r in rows}, {"ready"})
+        by = {}
+        for r in rows:
+            by[(r["id"], r["counterexample"])] = by.get((r["id"], r["counterexample"]), 0) + 1
+        self.assertEqual(by, {("A-170", True): 104, ("A-171", True): 110, ("A-172", True): 136, ("A-174", True): 114,
+                              ("A-170", False): 60, ("A-171", False): 62, ("A-172", False): 48, ("A-173", False): 8, ("A-174", False): 28})
+        for row in rows:
+            r = evaluate(row["input"])
+            self.assertNotEqual(r["submission"], "ready", row["name"])
+            self.assertIn("approval_impact_pending", r["reason_codes"], row["name"])
+
+    def test_the_old_approvals_carry_the_rules_of_the_old_evaluator(self):
+        from refeval import vocab
+        from refeval.canon import rules_digest
+        now = rules_digest("ref-rules-2", vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION)
+        old = rules_digest("ref-rules-2", "ref-numeric-11", "p1b-1.12")
+        self.assertNotEqual(now, old)
+        self.assertEqual((vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION), ("ref-numeric-12", "p1b-1.13"))
+        for row in self.rows():
+            self.assertEqual({a["rules_version"] for a in row["input"]["approvals"]} & {now}, set(), row["name"])
+
+    def test_three_levels_of_identity_between_the_old_and_the_new_tree(self):
+        """Scientific input and register: identical between the trees (the same builders). Registry of the construction: the same labels and indexes.
+        The complete input with approvals: never identical (the approvals bind the rules version of their evaluator)."""
+        rows = self.rows()
+        cases = r14.CASES
+        self.assertEqual(sum(cases[r["index"]][2]() == cases[r["index"]][2]() for r in rows), 670)
+        self.assertEqual(sum(science(cases[r["index"]][2]()) == science(r["input"]) for r in rows), 670)
+        self.assertEqual(sum(cases[r["index"]][2]() == r["input"] for r in rows), 0)
+        self.assertEqual({cases[r["index"]][1] for r in rows}, {r["name"] for r in rows})
+
+    def test_rebuilt_with_new_approvals_the_counterexamples_do_not_stand_and_the_normal_inputs_are_ready(self):
+        now = r14.run_all()
+        for row in self.rows():
+            self.assertFalse(now[row["index"]]["established"], row["name"])
+            if not row["counterexample"]:
+                self.assertEqual(now[row["index"]]["submission"], "ready", row["name"])
 
 
 UNREV = ("draft_only", ("numeric_condition_unreviewed",))
@@ -311,3 +369,7 @@ class A174ObservationRelationAcrossConditions(unittest.TestCase):
                 for order in ("23", "32"):
                     self.assertEqual(result(r14.build174(m, "none", "known", "RUN-2", order=order, retire=("E3",), by=by)), HELD174, (m, by, order))
             self.assertEqual(result(r14.build174(m, "none", "known", "RUN-2", retire=("E3",), by="P-rev", reason="duplicate_registration")), HELD174, m)
+
+
+if __name__ == "__main__":
+    unittest.main()

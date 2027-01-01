@@ -38,7 +38,7 @@ class ControlIds(unittest.TestCase):
                                    "a retired fact id is used again in a later version (A-64)",
                                    "the same two values with an unspecified tie rule: they may be one value (A-80)"])
         by = {e["first_in"] for e in registry["controls"]}
-        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit", "fifth audit", "sixth audit", "seventh audit", "eighth audit", "ninth audit", "tenth audit", "eleventh audit", "twelfth audit"})
+        self.assertEqual(by, {"110b371", "5a23fb0", "second audit", "third audit", "fourth audit", "fifth audit", "sixth audit", "seventh audit", "eighth audit", "ninth audit", "tenth audit", "eleventh audit", "twelfth audit", "thirteenth audit"})
         kept = sum(1 for e in registry["controls"] if e["first_in"] == "110b371")
         self.assertEqual(kept + len(registry["in_110b371_but_not_current"]), 153, "every control of the first round is kept or accounted for")
 
@@ -111,7 +111,7 @@ class ControlIds(unittest.TestCase):
         self.assertEqual(new[0]["id"], "P1B1-667")
         self.assertEqual(new[-1]["id"], "P1B1-934")
         self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(667, 935)])
-        self.assertEqual(len(registry["controls"]), 2481, "1138 of the audited commit, the 530 of the eighth audit, the 298 of the ninth audit, the 76 of the tenth audit, the 107 of the eleventh audit and the 170 of the twelfth audit and the 162 of the thirteenth audit so far (still labelled twelfth until its baseline is added)")
+        self.assertEqual(len(registry["controls"]), 2481, "1138 of the audited commit, the 530 of the eighth audit, the 298 of the ninth audit, the 76 of the tenth audit, the 107 of the eleventh audit, the 170 of the twelfth audit and the 162 of the thirteenth audit")
         self.assertEqual(sum(1 for e in new if e["kind"] == "normal"), sum(1 for c in NEW[666:934] if c[1] == "normal"))
         self.assertFalse(any("changed_since_94bc1aa" in e for e in new))
 
@@ -233,21 +233,39 @@ class ControlIds(unittest.TestCase):
         self.assertEqual([(r["kind"], r["state"], r["codes"]) for r in base], [(k, s, sorted(c)) for _n, k, _b, s, c, _t in NEW[:2042]])
 
     def test_the_new_controls_of_the_twelfth_audit(self):
-        """332 new controls (P1B1-2150 ..; the last 162 are the thirteenth audit, labelled twelfth until the baseline of 8391b8b is added), a selection of the cases of tests/repro_audit13.py in both modes with hand-written expectations (A-165 30,
-        A-166 42, A-167 46, A-168 40, A-169 12, A-170 26, A-171 42, A-172 30, A-173 30, A-174 34 so far). No control of the 2149 before changes its expectation, its construction or its name (baseline p1b1_controls_6962e0e.json)."""
+        """170 new controls (P1B1-2150 ..), a selection of the cases of tests/repro_audit13.py in both modes with hand-written expectations (A-165 30,
+        A-166 42, A-167 46, A-168 40, A-169 12). No control of the 2149 before changes its expectation, its construction or its name (baseline p1b1_controls_6962e0e.json)."""
         registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
         new = [e for e in registry["controls"] if e["first_in"] == "twelfth audit"]
-        self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(2150, 2482)])
-        self.assertEqual([e["name"] for e in new], [n for n, *_ in NEW[2149:]])
+        self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(2150, 2320)])
+        self.assertEqual([e["name"] for e in new], [n for n, *_ in NEW[2149:2319]])
         by = {}
         for e in new:
             ident = e["name"].rsplit("(", 1)[1].rstrip(")")
             by[ident] = by.get(ident, 0) + 1
-        self.assertEqual(by, {"A-165": 30, "A-166": 42, "A-167": 46, "A-168": 40, "A-169": 12, "A-170": 26, "A-171": 42, "A-172": 30, "A-173": 30, "A-174": 34})
+        self.assertEqual(by, {"A-165": 30, "A-166": 42, "A-167": 46, "A-168": 40, "A-169": 12})
         self.assertFalse(any("changed_since_6962e0e" in e for e in registry["controls"]), "no existing control of the 2149 changed in the twelfth audit")
         base = g.load("p1b1_controls_6962e0e.json")
         self.assertEqual([r["name"] for r in base], [n for n, *_ in NEW[:2149]])
         self.assertEqual([(r["kind"], r["state"], r["codes"]) for r in base], [(k, s, sorted(c)) for _n, k, _b, s, c, _t in NEW[:2149]])
+
+    def test_the_new_controls_of_the_thirteenth_audit(self):
+        """162 new controls (P1B1-2320 .. 2481), a selection of the cases of tests/repro_audit14.py in both modes with hand-written expectations (A-170 26,
+        A-171 42, A-172 30, A-173 30, A-174 34; A-175 is a test of the mutant log, no control). No control of the 2319 before changes its expectation, its
+        construction or its name (baseline p1b1_controls_8391b8b.json)."""
+        registry = json.loads(g.REGISTRY.read_text(encoding="utf-8"))
+        new = [e for e in registry["controls"] if e["first_in"] == "thirteenth audit"]
+        self.assertEqual([e["id"] for e in new], [f"P1B1-{n}" for n in range(2320, 2482)])
+        self.assertEqual([e["name"] for e in new], [n for n, *_ in NEW[2319:]])
+        by = {}
+        for e in new:
+            ident = e["name"].rsplit("(", 1)[1].rstrip(")")
+            by[ident] = by.get(ident, 0) + 1
+        self.assertEqual(by, {"A-170": 26, "A-171": 42, "A-172": 30, "A-173": 30, "A-174": 34})
+        self.assertFalse(any("changed_since_8391b8b" in e for e in registry["controls"]), "no existing control of the 2319 changed in the thirteenth audit")
+        base = g.load("p1b1_controls_8391b8b.json")
+        self.assertEqual([r["name"] for r in base], [n for n, *_ in NEW[:2319]])
+        self.assertEqual([(r["kind"], r["state"], r["codes"]) for r in base], [(k, s, sorted(c)) for _n, k, _b, s, c, _t in NEW[:2319]])
 
     def test_the_expectation_changes_of_the_eighth_audit_are_exactly_the_documented_ones(self):
         """Since 032f9f0 (1138 controls): exactly the 11 controls below, all because of the second ruling on A-146 (a retired record leaves the

@@ -179,7 +179,7 @@ class EarlierApprovals(unittest.TestCase):
         now = rules_digest("ref-rules-2", vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION)
         old = rules_digest("ref-rules-2", "ref-numeric-10", "p1b-1.11")
         self.assertNotEqual(now, old)
-        self.assertEqual((vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION), ("ref-numeric-11", "p1b-1.12"))
+        self.assertEqual((vocab.NUMERIC_RULES_VERSION, vocab.EVALUATOR_VERSION), ("ref-numeric-12", "p1b-1.13"))
         for row in self.rows():
             self.assertEqual({a["rules_version"] for a in row["input"]["approvals"]} & {now}, set(), row["name"])
 

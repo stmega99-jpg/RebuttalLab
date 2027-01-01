@@ -14581,973 +14581,973 @@
    "name": "control: recall: E2 is exactly 50.1 too, E2 and E4 retired is ready (independent) (A-169)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2320",
    "kind": "anomaly",
    "name": "mean of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound g1 is held for the rounding boundary of G2 (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2321",
    "kind": "anomaly",
    "name": "mean of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound g1 is held for the rounding boundary of G2 (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2322",
    "kind": "anomaly",
    "name": "median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2323",
    "kind": "anomaly",
    "name": "median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2324",
    "kind": "anomaly",
    "name": "max of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2325",
    "kind": "anomaly",
    "name": "max of exact 50.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2326",
    "kind": "anomaly",
    "name": "min of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2327",
    "kind": "anomaly",
    "name": "min of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound single is held for the rounding boundary of G2 (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2328",
    "kind": "anomaly",
    "name": "mean of exact 50.5: G1 and G2 nearest_unspecified, bound g1 is held (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2329",
    "kind": "anomaly",
    "name": "mean of exact 50.5: G1 and G2 nearest_unspecified, bound g1 is held (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2330",
    "kind": "anomaly",
    "name": "median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound g2 is held for the rounding boundary of G2 (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2331",
    "kind": "anomaly",
    "name": "median of exact 49.5: G1 nearest_even, G2 nearest_unspecified, bound g2 is held for the rounding boundary of G2 (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2332",
    "kind": "anomaly",
    "name": "mean of exact 50.5: bound G1, constituent duplicates dup retired by P-author, order 12 is held (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2333",
    "kind": "anomaly",
    "name": "mean of exact 50.5: bound G1, constituent duplicates dup retired by P-author, order 12 is held (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2334",
    "kind": "anomaly",
    "name": "median of exact 49.5: bound G1, constituent duplicates dup2 retired by P-rev, order 21 is held (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2335",
    "kind": "anomaly",
    "name": "median of exact 49.5: bound G1, constituent duplicates dup2 retired by P-rev, order 21 is held (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2336",
    "kind": "normal",
    "name": "control: mean of 50.1, both groups nearest_even, bound g1 is ready (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2337",
    "kind": "normal",
    "name": "control: mean of 50.1, both groups nearest_even, bound g1 is ready (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2338",
    "kind": "normal",
    "name": "control: median of exact 50.5, both groups nearest_even, bound single is ready (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2339",
    "kind": "normal",
    "name": "control: median of exact 50.5, both groups nearest_even, bound single is ready (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2340",
    "kind": "normal",
    "name": "control: max of 50.1, G2 nearest_unspecified (interior), bound single is ready (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2341",
    "kind": "normal",
    "name": "control: max of 50.1, G2 nearest_unspecified (interior), bound single is ready (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2342",
    "kind": "normal",
    "name": "control: min of 50.1, both groups nearest_even, bound single is ready (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2343",
    "kind": "normal",
    "name": "control: min of 50.1, both groups nearest_even, bound single is ready (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2344",
    "kind": "normal",
    "name": "control: median of 50.1, G2 nearest_unspecified (interior), bound g2 is ready (self_confirmed) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2345",
    "kind": "normal",
    "name": "control: median of 50.1, G2 nearest_unspecified (interior), bound g2 is ready (independent) (A-170)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2346",
    "kind": "anomaly",
    "name": "config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S3 is a count mismatch (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2347",
    "kind": "anomaly",
    "name": "config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S3 is a count mismatch (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2348",
    "kind": "anomaly",
    "name": "config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S1 is a count mismatch (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2349",
    "kind": "anomaly",
    "name": "config A n_eval 5000 vs primary 2500, S1 cites nothing, bound S1 is a count mismatch (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2350",
    "kind": "anomaly",
    "name": "config A n_eval 10000 vs primary 2500, S1 cites S4, bound S1 is a count mismatch (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2351",
    "kind": "anomaly",
    "name": "config A n_eval 10000 vs primary 2500, S1 cites S4, bound S1 is a count mismatch (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2352",
    "kind": "anomaly",
    "name": "config A n_eval 5000, S1 cites nothing, S3 retired as duplicate_registration by P-author, bound S1 is a count mismatch (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2353",
    "kind": "anomaly",
    "name": "config A n_eval 5000, S1 cites nothing, S3 retired as duplicate_registration by P-author, bound S1 is a count mismatch (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2354",
    "kind": "anomaly",
    "name": "config A n_eval 10000, S1 cites S4, S3 retired as protocol_change by P-rev, bound S1 is a count mismatch (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2355",
    "kind": "anomaly",
    "name": "config A n_eval 10000, S1 cites S4, S3 retired as protocol_change by P-rev, bound S1 is a count mismatch (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2356",
    "kind": "anomaly",
    "name": "config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S3 is held for the boundary (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2357",
    "kind": "anomaly",
    "name": "config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S3 is held for the boundary (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2358",
    "kind": "anomaly",
    "name": "config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S1 is held for the boundary (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2359",
    "kind": "anomaly",
    "name": "config B primary exact 74.845, S1 and S3 nearest_unspecified, bound S1 is held for the boundary (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2360",
    "kind": "anomaly",
    "name": "config B primary exact 74.835, S3 retired as data_entry_error by P-rev, bound S1 is held for the boundary (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2361",
    "kind": "anomaly",
    "name": "config B primary exact 74.835, S3 retired as data_entry_error by P-rev, bound S1 is held for the boundary (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2362",
    "kind": "normal",
    "name": "control: config A n_eval 5000, S1 cites S4, S3 withdrawn by its source, bound S1 is ready (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2363",
    "kind": "normal",
    "name": "control: config A n_eval 5000, S1 cites S4, S3 withdrawn by its source, bound S1 is ready (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2364",
    "kind": "normal",
    "name": "control: config A n_eval 10000, S1 cites nothing, the primary has the same count, S3 (wrong count) formally corrected, bound S1 is ready (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2365",
    "kind": "normal",
    "name": "control: config A n_eval 10000, S1 cites nothing, the primary has the same count, S3 (wrong count) formally corrected, bound S1 is ready (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2366",
    "kind": "normal",
    "name": "control: config A n_eval 5000, S1 cites nothing, S3 names no primary, bound S1 is ready (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2367",
    "kind": "normal",
    "name": "control: config A n_eval 5000, S1 cites nothing, S3 names no primary, bound S1 is ready (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2368",
    "kind": "normal",
    "name": "control: config A n_eval 10000, S1 cites S4, the primary has the same count, bound S1 is ready (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2369",
    "kind": "normal",
    "name": "control: config A n_eval 10000, S1 cites S4, the primary has the same count, bound S1 is ready (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2370",
    "kind": "normal",
    "name": "control: config B primary exact 74.845, S3 withdrawn by its source, bound S1 is ready (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2371",
    "kind": "normal",
    "name": "control: config B primary exact 74.845, S3 withdrawn by its source, bound S1 is ready (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2372",
    "kind": "normal",
    "name": "control: config B primary exact 74.840 (interior), bound S1 is ready (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2373",
    "kind": "normal",
    "name": "control: config B primary exact 74.840 (interior), bound S1 is ready (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2374",
    "kind": "normal",
    "name": "control: config A n_eval 5000, the primary named by S3 was withdrawn by its source, bound S1 is ready (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2375",
    "kind": "normal",
    "name": "control: config A n_eval 5000, the primary named by S3 was withdrawn by its source, bound S1 is ready (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2376",
    "kind": "normal",
    "name": "control: config A n_eval 5000, the primary named by S3 measures another dataset, bound S1 is ready (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2377",
    "kind": "normal",
    "name": "control: config A n_eval 5000, the primary named by S3 measures another dataset, bound S1 is ready (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2378",
    "kind": "normal",
    "name": "control: config A n_eval 5000, the primary named by S3 is not cited by the claim, bound S1 is ready (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2379",
    "kind": "normal",
    "name": "control: config A n_eval 5000, the primary named by S3 is not cited by the claim, bound S1 is ready (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2380",
    "kind": "anomaly",
    "name": "config A n_eval 5000 vs primary 2500, S1 states no count (S3 does), bound S1 is a count mismatch (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2381",
    "kind": "anomaly",
    "name": "config A n_eval 5000 vs primary 2500, S1 states no count (S3 does), bound S1 is a count mismatch (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2382",
    "kind": "anomaly",
    "name": "config B the primary named by S3 is exact 70.00, bound S1 is a contradiction (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2383",
    "kind": "anomaly",
    "name": "config B the primary named by S3 is exact 70.00, bound S1 is a contradiction (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2384",
    "kind": "normal",
    "name": "control: config A n_eval 5000, the primary named by S3 was retired (protocol_change), bound S1 is ready (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2385",
    "kind": "normal",
    "name": "control: config A n_eval 5000, the primary named by S3 was retired (protocol_change), bound S1 is ready (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2386",
    "kind": "normal",
    "name": "control: config C the primary named by S3 prints 74.8, bound S1 keeps its own printing and is ready (self_confirmed) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2387",
    "kind": "normal",
    "name": "control: config C the primary named by S3 prints 74.8, bound S1 keeps its own printing and is ready (independent) (A-171)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2388",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 123, E1 bound, selection none is held (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2389",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 123, E1 bound, selection none is held (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2390",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 321, E2 bound, selection none is held (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2391",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 321, E2 bound, selection none is held (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2392",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 231, E3 bound, selection preselected_run is held (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2393",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, setting=A,B,B, order 231, E3 bound, selection preselected_run is held (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2394",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, dataset_version=A,B,B, order 132, E1 bound, selection preselected_run is held (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2395",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, dataset_version=A,B,B, order 132, E1 bound, selection preselected_run is held (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2396",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, population_id=A,B,B, order 213, E1 bound, selection none is held (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2397",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, population_id=A,B,B, order 213, E1 bound, selection none is held (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2398",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, time_id=A,B,B, order 312, E1 bound, selection none is held (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2399",
    "kind": "anomaly",
    "name": "202/206/10403 all 50 nearest_even, time_id=A,B,B, order 312, E1 bound, selection none is held (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2400",
    "kind": "anomaly",
    "name": "setting=A,B,C: E1 bound is held (each pair of other conditions is a conflict) (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2401",
    "kind": "anomaly",
    "name": "setting=A,B,C: E1 bound is held (each pair of other conditions is a conflict) (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2402",
    "kind": "anomaly",
    "name": "setting=A,B,C: E3 bound is held (each pair of other conditions is a conflict) (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2403",
    "kind": "anomaly",
    "name": "setting=A,B,C: E3 bound is held (each pair of other conditions is a conflict) (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2404",
    "kind": "anomaly",
    "name": "time_id=A,B,C: E2 bound is held (each pair of other conditions is a conflict) (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2405",
    "kind": "anomaly",
    "name": "time_id=A,B,C: E2 bound is held (each pair of other conditions is a conflict) (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2406",
    "kind": "anomaly",
    "name": "all in condition A (setting), E1 bound is held as before (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2407",
    "kind": "anomaly",
    "name": "all in condition A (setting), E1 bound is held as before (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2408",
    "kind": "anomaly",
    "name": "setting=A,B,B, E3 retired as protocol_change by P-rev still constrains, E1 bound is held (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2409",
    "kind": "anomaly",
    "name": "setting=A,B,B, E3 retired as protocol_change by P-rev still constrains, E1 bound is held (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2410",
    "kind": "normal",
    "name": "control: 10403 -> 10404 (a common value 1/2 exists), setting=A,B,B, E1 bound is ready (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2411",
    "kind": "normal",
    "name": "control: 10403 -> 10404 (a common value 1/2 exists), setting=A,B,B, E1 bound is ready (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2412",
    "kind": "normal",
    "name": "control: 10403 -> 10404 (a common value 1/2 exists), population_id=A,B,B, E3 bound is ready (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2413",
    "kind": "normal",
    "name": "control: 10403 -> 10404 (a common value 1/2 exists), population_id=A,B,B, E3 bound is ready (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2414",
    "kind": "normal",
    "name": "control: the sentence names the condition of E1, setting=A,B,B, the other conditions are out of the competition (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2415",
    "kind": "normal",
    "name": "control: the sentence names the condition of E1, setting=A,B,B, the other conditions are out of the competition (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2416",
    "kind": "normal",
    "name": "control: the sentence names the condition of E2, time_id=A,B,B, the other conditions are out of the competition (self_confirmed) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2417",
    "kind": "normal",
    "name": "control: the sentence names the condition of E2, time_id=A,B,B, the other conditions are out of the competition (independent) (A-172)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2418",
    "kind": "normal",
    "name": "f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 12 is ready (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2419",
    "kind": "normal",
    "name": "f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 12 is ready (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2420",
    "kind": "normal",
    "name": "f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 21 is ready (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2421",
    "kind": "normal",
    "name": "f1: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 21 is ready (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2422",
    "kind": "normal",
    "name": "precision: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 12 is ready (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2423",
    "kind": "normal",
    "name": "precision: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-rev, order 12 is ready (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2424",
    "kind": "normal",
    "name": "recall: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 21 is ready (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2425",
    "kind": "normal",
    "name": "recall: E3 (2000) formally corrected to E6 (1000), E2 and E4 retired by P-author, order 21 is ready (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2426",
    "kind": "normal",
    "name": "f1: E3 corrected to E6, preselected_run is ready (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2427",
    "kind": "normal",
    "name": "f1: E3 corrected to E6, preselected_run is ready (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2428",
    "kind": "normal",
    "name": "control: f1: only the corrected E6 registered (E3 never), E2 and E4 retired is ready (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2429",
    "kind": "normal",
    "name": "control: f1: only the corrected E6 registered (E3 never), E2 and E4 retired is ready (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2430",
    "kind": "anomaly",
    "name": "control: f1: E3 (2000) corrected to E6 with the same 2000, E2 and E4 retired stays held (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2431",
    "kind": "anomaly",
    "name": "control: f1: E3 (2000) corrected to E6 with the same 2000, E2 and E4 retired stays held (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2432",
    "kind": "anomaly",
    "name": "control: f1: E3 (2000) retired (protocol_change) instead of corrected, E2 and E4 retired stays held (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2433",
    "kind": "anomaly",
    "name": "control: f1: E3 (2000) retired (protocol_change) instead of corrected, E2 and E4 retired stays held (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2434",
    "kind": "anomaly",
    "name": "control: recall: E3 (2000) retired as withdrawn_by_source (an experiment record is not withdrawn by a source), E2 and E4 retired stays held (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2435",
    "kind": "anomaly",
    "name": "control: recall: E3 (2000) retired as withdrawn_by_source (an experiment record is not withdrawn by a source), E2 and E4 retired stays held (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2436",
    "kind": "anomaly",
    "name": "control: precision: E3 live (2000), E2 and E4 retired stays held (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2437",
    "kind": "anomaly",
    "name": "control: precision: E3 live (2000), E2 and E4 retired stays held (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2438",
    "kind": "normal",
    "name": "config B: S4 (items) withdrawn by its source, S3 retired as duplicate, by P-author, order 12, S2-S4 cited is ready (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2439",
    "kind": "normal",
    "name": "config B: S4 (items) withdrawn by its source, S3 retired as duplicate, by P-author, order 12, S2-S4 cited is ready (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2440",
    "kind": "normal",
    "name": "config B: S4 (value) withdrawn by its source, S3 retired as duplicate, by P-rev, order 21, S2-S4 not cited is ready (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2441",
    "kind": "normal",
    "name": "config B: S4 (value) withdrawn by its source, S3 retired as duplicate, by P-rev, order 21, S2-S4 not cited is ready (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2442",
    "kind": "normal",
    "name": "control: config B without S4 is ready (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2443",
    "kind": "normal",
    "name": "control: config B without S4 is ready (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2444",
    "kind": "anomaly",
    "name": "control: config B: S4 (items) retired as protocol_change (not withdrawn by its source) stays held (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2445",
    "kind": "anomaly",
    "name": "control: config B: S4 (items) retired as protocol_change (not withdrawn by its source) stays held (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2446",
    "kind": "anomaly",
    "name": "control: config B: S4 (value) retired as duplicate_registration stays held (self_confirmed) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2447",
    "kind": "anomaly",
    "name": "control: config B: S4 (value) retired as duplicate_registration stays held (independent) (A-173)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2448",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=known, stated=none, selection none, order 23 (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2449",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=known, stated=none, selection none, order 23 (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2450",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=unknown, stated=same, selection preselected_run, order 32 (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2451",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=unknown, stated=same, selection preselected_run, order 32 (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2452",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=not_applicable, stated=none, selection none, order 32 (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2453",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-3 seed 1) setting=not_applicable, stated=none, selection none, order 32 (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2454",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=known, stated=none, selection none, order 23 (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2455",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=known, stated=none, selection none, order 23 (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2456",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=unknown, stated=same, selection none, order 32 (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2457",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=unknown, stated=same, selection none, order 32 (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2458",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=not_applicable, stated=none, selection preselected_run, order 23 (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2459",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 (RUN-2 seed 1, setting A), E3 50.1 (RUN-2 seed 1) setting=not_applicable, stated=none, selection preselected_run, order 23 (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2460",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 setting C, E3 50.1 setting=known, no condition stated, selection none, order 23 (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2461",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 setting C, E3 50.1 setting=known, no condition stated, selection none, order 23 (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2462",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 setting C, E3 50.1 setting=unknown, no condition stated, selection preselected_run, order 32 (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2463",
    "kind": "anomaly",
    "name": "E1 50 rounded setting A bound, E2 50.0 setting C, E3 50.1 setting=unknown, no condition stated, selection preselected_run, order 32 (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2464",
    "kind": "anomaly",
    "name": "E3 (RUN-2 seed 1, setting B) retired as protocol_change by P-rev still constrains, order 32 (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2465",
    "kind": "anomaly",
    "name": "E3 (RUN-2 seed 1, setting B) retired as protocol_change by P-rev still constrains, order 32 (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2466",
    "kind": "anomaly",
    "name": "control: E3 (RUN-2 seed 1, setting B) retired as duplicate_registration of E2 by P-rev (the same observation as E2 only in name) still constrains (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2467",
    "kind": "anomaly",
    "name": "control: E3 (RUN-2 seed 1, setting B) retired as duplicate_registration of E2 by P-rev (the same observation as E2 only in name) still constrains (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2468",
    "kind": "normal",
    "name": "control: E3 also 50.0 (RUN-2 seed 1), setting=known, stated=none is ready (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2469",
    "kind": "normal",
    "name": "control: E3 also 50.0 (RUN-2 seed 1), setting=known, stated=none is ready (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2470",
    "kind": "normal",
    "name": "control: E3 also 50.0 (RUN-3 seed 1), setting=unknown, stated=same is ready (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2471",
    "kind": "normal",
    "name": "control: E3 also 50.0 (RUN-3 seed 1), setting=unknown, stated=same is ready (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2472",
    "kind": "normal",
    "name": "control: the sentence names setting A, E3 (RUN-2 seed 1) setting=B known is out of the competition is ready (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2473",
    "kind": "normal",
    "name": "control: the sentence names setting A, E3 (RUN-2 seed 1) setting=B known is out of the competition is ready (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2474",
    "kind": "normal",
    "name": "control: the sentence names setting A, E2 setting C and E3 setting B are out of the competition is ready (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2475",
    "kind": "normal",
    "name": "control: the sentence names setting A, E2 setting C and E3 setting B are out of the competition is ready (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2476",
    "kind": "normal",
    "name": "control: E2 setting C, E3 setting B 50.0 (no conflict between them) is ready (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2477",
    "kind": "normal",
    "name": "control: E2 setting C, E3 setting B 50.0 (no conflict between them) is ready (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2478",
    "kind": "anomaly",
    "name": "control: E3 (RUN-3 seed 1) in the same setting A as E2 (the ordinary selection check) 50.1 is not an unreviewed condition (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2479",
    "kind": "anomaly",
    "name": "control: E3 (RUN-3 seed 1) in the same setting A as E2 (the ordinary selection check) 50.1 is not an unreviewed condition (independent) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2480",
    "kind": "anomaly",
    "name": "control: E3 (RUN-2 seed 1) in the same setting A as E2 (the ordinary selection check) 50.1 is not an unreviewed condition (self_confirmed) (A-174)"
   },
   {
-   "first_in": "twelfth audit",
+   "first_in": "thirteenth audit",
    "id": "P1B1-2481",
    "kind": "anomaly",
    "name": "control: E3 (RUN-2 seed 1) in the same setting A as E2 (the ordinary selection check) 50.1 is not an unreviewed condition (independent) (A-174)"
@@ -15599,8 +15599,11 @@
   "third audit / anomaly / blocked": 45,
   "third audit / anomaly / draft_only": 23,
   "third audit / normal / ready": 47,
-  "twelfth audit / anomaly / blocked": 34,
-  "twelfth audit / anomaly / draft_only": 162,
-  "twelfth audit / normal / ready": 136
+  "thirteenth audit / anomaly / blocked": 20,
+  "thirteenth audit / anomaly / draft_only": 74,
+  "thirteenth audit / normal / ready": 68,
+  "twelfth audit / anomaly / blocked": 14,
+  "twelfth audit / anomaly / draft_only": 88,
+  "twelfth audit / normal / ready": 68
  }
 }
