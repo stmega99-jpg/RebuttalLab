@@ -1116,10 +1116,13 @@ b401a1f で ready の 238 入力（誤 ready 138、正常 100）をそのまま�
 
 - 通常の変異: 438 件（第 12 回の 409 + 29）。追加 29: A-170 の 5、A-171 の 10、A-172 の 5、A-173 の 5、A-174 の 4。すべて `par_mutants.py` で検出。影響を受ける既存の変異（A-114、A-135、A-143、A-144、A-162、A-165、A-169、A-153、A-166、A-113、A-106、A-122、A-161、A-158、A-140、A-145、A-154、A-159、A-167）はすべて検出。
 - 変更した既存の変異: A-154 の 2 件（「二つの記録の衝突を確認しない」「集めない」）。A-172 の集合の検査に吸収されたので、置換の対象の行を `cross_fail` の行まで広げた（工程 3）。A-174 で競合の行が `another(g, h)` に変わったので、同じ置換を新しい行に書き直した（工程 5）。狙いは同じで、削除・期待値の緩和はしていない（両版とも検出）。
+- **e20be94 で置換の対象を書き直した 3 件**: 第 13 回の工程の後、A-170 の `aggregate_boundary` などの変更で、古い置換の対象の文が `evidence.py` に 2 箇所以上現れ、置換が一意の変異点に当たらなくなった。対象は「A-65: a duplicate registration counts as another run」（対象を続く `selection = ` の行まで広げた）、「A-134: an aggregate is narrowed without the exact number of runs」（`if not classes or run_count(classes, rep.k)[0] != "ok":` の行が `aggregate_boundary` にも現れるので、`return "none", fe` と `runs = ` まで広げた）、「A-134: the median is narrowed like the mean only」（`return "none", fe` まで広げた）。広げたのは対象の文だけで、変異は同じ。削除も期待値の緩和もしていない。一意性の確認: MUTANTS 438 件は一意 438、FROZEN 28 件は一意 28、合わせて 448 で一意。`tests.test_mutants.MutantTable` の 3 試験は OK。3 件とも `par_mutants.py` で検出（変異の基準は 579 試験、17 分）。
 - A-172 の検討して入れなかった変異: 「未確定（None）を一致と認める」は、`ratio_n > 200000` が要り、fixture で到達できず、実際には同値のため入れなかった。A-173 の `withdrawn(g)` の A-161 の比較からの除外は、撤回された記録の件数が違えば互換でない（退役が通らない）ので観測できる入力がなく、変異を置いていない。
 - A-174 の 4 変異: Claude の案（`relation != "same"`）、測定の比較だけ（`g.measure != h.measure` のみ）、2 箇所のそれぞれを元に戻す形。Claude の案は 64 件を取りこぼし、測定の比較だけは `build174b` の形（E4 80 の束縛先と別条件の E2 49.9、E3 50.1）を取りこぼすので、いずれも検出される。
 - **A-169 で整理した集約チェックの E 条件を外す変異**: 技術統括側で集約条件全体を広げた複製を 5,514 入力で確認し、判定・理由・診断の差は 0 件だった。§19.4 と `tests/test_a169.py` の説明を維持し、現時点では追加の必須変異としない。
-- 凍結入力の変異: 28 件（変更なし）。全変異の `test_mutants` と凍結入力の変異の試験は Linux では実行していない（Windows 側の公式実行）。
+- **最終の HEAD（e20be94）の変異の実行（Linux、`par_mutants.py`）**: `refeval/` はこのコミットで be7e034、27eece9 と同一。76 件すべて検出、生き残り 0、時間切れ（検出に数えない）0。内訳: 書き直した 3 件。第 13 回の 29 件すべて（A-170 5、A-171 10、A-172 5、A-173 5、A-174 4）。A-169 の 3 件（A-173 が比較の集合に触れる `joint.items` の変異を含む）。A-170〜A-173 が変えたコードにある既存の変異のうち、工程の実行が古い `evidence.py` で行われたもの: A-106 2、A-113 1、A-114 3、A-122 1、A-135 2、A-143 4、A-144 2、A-152 1、A-153 3、A-157 2、A-158 2、A-161 1、A-162 2、A-165 1、A-166 4。工程 4 で呼び出しが時間切れになり実行していなかった A-146 の 9 件と A-151 の 1 件。判定のコードの最後の変更の後（工程 5。以降の `refeval` の差は `numeric.py` と `vocab.py` の版の文字列だけ）に実行済みなので省いたもの: A-140 16、A-145 3、A-154 5、A-159 6、A-167 3。
+- **並列数と時間切れ**: この 8 コアの Linux で並列 8 にすると、A-146 の 9 件のうち 8 件が CPU の競合で既定の 900 秒に達した。並列 3、`REFEVAL_MUTANT_TIMEOUT=1700` で再実行して全件検出。残りの束は並列 5 から 6、同じ 1700 秒で実行した。既定の 900 秒は変えていない。時間切れは検出に数えない。
+- 凍結入力の変異: 28 件（変更なし）。全変異の `test_mutants` の全体は Linux では実行していない（Windows 側の公式実行）。凍結入力の変異の試験は下の 20.5 に実測を記す。
 
 ### 20.5 試験の数と変異の試験基盤、Windows の実測
 
@@ -1127,8 +1130,8 @@ b401a1f で ready の 238 入力（誤 ready 138、正常 100）をそのまま�
 - **時間切れの規則**: 既定の 900 秒（`tests/mutantlog.py` の `DEFAULT_TIMEOUT`）は変えない。時間切れは検出に数えない（生き残りか失敗として報告する）。既存の環境変数 `REFEVAL_MUTANT_TIMEOUT`（秒。不正または 0 以下は `ValueError`）で変更できる。最長の変異が既定に近いので、変異の子プロセスの試験が増えた環境（§19.5 の 1 変異あたり約 1.3 倍）では、この変数で余裕を持たせる。
 - **再開記録（A-175）**: `_usable_extras` が `math.isfinite` の `OverflowError`（`10**400` のような float に変換できない整数の `elapsed`）を利用できない記録として扱い、次の正常な記録を読み進める。A-169 の末尾の改行、深い JSON、`timestamp` と `elapsed` の欠落の修正はそのまま維持する。試験は `tests/test_mutant_infra.py`（1 試験追加。旧コードでは `OverflowError`）。
 - **変異の基準の試験数（Linux、`unittest` の読み込みで数えた値。実測の実行ではない）**: 533（監査の Windows の実測）に、工程 1 で `test_audit13` を `MODULES` に加えて 8、工程 2 で 11、工程 3 で 10、工程 4 で 6、工程 5 で 7（合計 575）、最終工程で `EarlierApprovals` の 4 で **579**。`test_mutant_infra` は `MODULES` に含まれないので A-175 の 1 試験は数えない（工程 6 の記録の 576 は誤りで、この値に訂正する）。Windows の実測は第 14 回の公式実行で確認する。
-- **v2 の試験数の見込み（未実測。Windows の公式実行で確認）**: 610 + `test_audit13` 46（`EarlierApprovals` 4 を含む）+ `test_control_ids` 1 + `test_mutant_infra` 1 = 658。Linux の `run_suites` の実測は最終工程の B 部で記録する。
-- **最終状態の実測（Linux）**: 最終工程の A 部では、影響する試験（`test_schema_versions`、`test_control_ids`、`test_spec_consistency`、`test_controls`、`test_p1b1_controls`、`test_audit13`、`test_a169`、`test_mutant_infra`、`tests/legacy`）と `cmp_controls.py`（287 件、differences []）だけを実行した。長い実行（`run_suites`、凍結入力の変異、変異の表、影響範囲の変異）は B 部。
+- **最終状態の実測（Linux、e20be94）**: `python3 -B -m tests.run_suites --exclude test_mutants` は legacy 16/16、v2 649/649、失敗・エラー・スキップ 0、23 分 2 秒（1381.6 秒）。凍結入力の変異と表の試験（`python3 -B -m unittest tests.test_mutants.MutantTable tests.test_mutants.Mutants.test_mutants_judged_on_frozen_inputs_are_caught tests.test_mutants.Mutants.test_the_unmutated_copy_passes_completely_and_ran_every_test`）は 5 件 OK、583.9 秒（凍結入力の変異 28/28 検出、変異なしの複製は基準 579 試験で完走）。変異の基準の実測は 579 試験（`par_mutants.py` の基準）。`tests/repro_audit14` は 1026 件で成立 0、`tests/repro_audit13` は 1348 件で成立 0。`cmp_controls.py` は 287 件で differences []。
+- **Windows の見込み（未実測。Codex の公式実行で確認）**: v2 = 非変異 649 + `test_mutants` の 9 メソッド = 658（前の見込みの 658 と一致）、legacy 16、変異の基準 579、通常の変異 438、凍結入力の変異 28。`test_mutants` の全体と、`test_mutants` を含む全体の一括実行は Linux では実行していない（Windows の公式実行は Codex 側）。
 
 ### 20.6 保証範囲と既知の限界
 
@@ -1139,3 +1142,11 @@ b401a1f で ready の 238 入力（誤 ready 138、正常 100）をそのまま�
 - **A-174**: 保証と保証しない範囲は SPEC §13.25 と `A174-DESIGN-NOTE.md`。
 - **A-175**: 全変異の実行は Windows 側。
 - 範囲外（P1b-2 以降、製品接続、GUI）: 変更なし。第 14 回独立監査まで P1b-2 へ移行しない。
+
+### 20.7 意味レビュー
+
+- 8391b8b..e20be94 の意味レビュー: v1 で APPROVED（レビューの記録は `.agents/tasks/task-p1b1-audit13/2027-01-01-163730-review.md`。リポジトリには含めない）。修正は発生せず、再レビューはない。
+- 承認に付いた、ブロックしない指摘:
+  1. A-172 の `cross` は、束縛した記録に対して既知の別の関係を引き続き要求する。同一性が不明な 3 件の別条件の記録で、値が 2 件ずつ組になる形は ready のまま（記録済みの残り。`A174-DESIGN-NOTE.md`、20.6）。
+  2. `aggregate_boundary` は `aggregate_state` の前提の検査を複製しており、将来ずれる可能性がある。
+  3. `_mate_primaries` は立っている記録ごとに `fits_alone` を呼ぶので、1 つの観測の系列の記録数に対して二乗になる可能性がある（未測定）。
